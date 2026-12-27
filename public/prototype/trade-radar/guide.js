@@ -1,4 +1,4 @@
-import { guide, tier } from './guide-copy.js?v=9'
+import { guide, tier } from './guide-copy.js?v=auto'
 
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 
@@ -11,6 +11,14 @@ export function renderGuide(dialog, zh, inWalkthrough, onWalkthrough, markets, c
     <small class="guide-kicker">${t(guide.kicker)}</small>
     <h2 id="guideTitle">${t(guide.title)}</h2>
     <p class="guide-answer">${t(guide.answer)}</p>
+    <div class="guide-trial">
+      <h3>${t(guide.trialTitle)}</h3>
+      <ol>${guide.trial.map(step=>`<li>${t(step)}</li>`).join('')}</ol>
+      <div class="trial-links">
+        <button type="button" data-guide="pick">${t(guide.trialPick)}</button>
+        <a href="play/?lang=${zh?'zh':'en'}">${t(guide.trialStory)}</a>
+      </div>
+    </div>
     <h3>${t(current?guide.caseTitle:guide.stepsTitle)}</h3>
     <ol class="guide-steps">${(guide.cases[current]??guide.steps).map(s=>`<li>${t(s)}</li>`).join('')}</ol>
     <h3>${t(guide.nextTitle)}</h3>
@@ -37,6 +45,13 @@ export function renderGuide(dialog, zh, inWalkthrough, onWalkthrough, markets, c
       return
     }
     const action = e.target.closest('[data-guide]')?.dataset.guide
+    if (action==='pick') {
+      dialog.close()
+      const product=document.querySelector('#markets [aria-pressed="true"]') || document.querySelector('#markets button')
+      product?.focus({preventScroll:true})
+      product?.scrollIntoView({block:'center',inline:'nearest'})
+      return
+    }
     if (e.target===dialog || action==='close') dialog.close()
     if (action==='walkthrough') { dialog.close(); onWalkthrough() }
   }

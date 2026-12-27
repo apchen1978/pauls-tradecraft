@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const PAGE = "/prototype/trade-station/";
-const CASES = ["jp-pet-bowl", "de-curtain", "ae-wallpaper", "us-carryon", "sg-backpack", "uk-umbrella"];
+const CASES = ["jp-pet-bowl", "de-curtain", "ae-wallpaper", "us-carryon", "sg-backpack", "uk-umbrella", "au-flask"];
 const STOPS = ["find", "contact", "sample", "deal", "make", "ship"];
 const ANSWER = {
   title: "Tote bags to Australia", unit: "bags", port: "Sydney", currency: "Australian dollars",

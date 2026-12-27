@@ -392,6 +392,86 @@ const followups = {
   },
 };
 
+// Both pictures are scenario illustrations, not customer records. Every note retains its period.
+const scenarioArt = {
+  weekday: { desktop: "assets/queue-desktop.webp", mobile: "assets/queue-mobile.webp" },
+  weekend: { desktop: "assets/weekend-desktop.webp", mobile: "assets/weekend-mobile.webp" },
+};
+const sceneDetails = {
+  zh: {
+    scenarioReturn: "回到街角，看這個傍晚 ↗",
+    scenarioExplore: "想回到同一個街角，看看另一個傍晚？",
+    compareHint: "同一街角，兩個傍晚。兩幅畫是範例情境，不是連續的實地記錄。",
+    compareShared: "都有人等候；週末畫面裡隊伍較長，還有紙袋在交接。",
+    compareCardText: "兩個傍晚都有人等；週末畫面隊伍較長，卻仍不能確認成交、需求或營收。",
+    weekendAlt: "週末暮色較深的街角麵包店，隊伍較長，店員遞出紙袋，櫥窗有麵包也有空的托盤，路燈亮著。",
+    weekend: {
+      queue: { seen: "週末傍晚，畫面中的隊伍比平日長。", possible: "等待這件事在這個範例時刻更明顯，可能和來客或交接速度有關。", unknown: "這些人是現買還是取預訂？是否已付款？其他週末是否一樣？" },
+      window: { seen: "櫥窗有剩下的麵包，也有空的托盤。", possible: "不同品項的補貨節奏可能不同。", unknown: "空托盤是賣完了，還是尚未補貨？有貨的品項是不是客人要的？" },
+      bags: { seen: "有人接過紙袋，另有包好的紙袋在櫃檯。", possible: "這一刻有商品交接，也可能是預訂取貨。", unknown: "遞出紙袋不表示此刻已付款；這是現買、預訂，還是其他安排？" },
+      lamp: { seen: "天空是較深的藍紫色，路燈已亮。", possible: "兩幅畫呈現傍晚的不同光線。", unknown: "光線不同不等於確切時刻；全天與其他日期的節奏仍要觀察。" },
+    },
+  },
+  en: {
+    scenarioReturn: "Return to the corner at this hour ↗",
+    scenarioExplore: "Revisit the same corner on another evening?",
+    compareHint: "The same corner, two evenings. Both pictures are example scenes, not a continuous field record.",
+    compareShared: "People are waiting in both; the weekend picture shows a longer line and paper bags changing hands.",
+    compareCardText: "People wait in both scenes; the weekend line looks longer. Neither picture establishes sales, demand or revenue.",
+    weekendAlt: "The bakery on a cooler weekend evening, with a longer line, a paper bag being handed over, bread and an empty tray in the window, and the streetlamp glowing.",
+    weekend: {
+      queue: { seen: "On the weekend evening, the pictured line is longer than on the weekday.", possible: "Waiting is more visible at this example moment; arrivals or handoff speed could play a part.", unknown: "Are people buying now or collecting orders? Have they paid? Are other weekends similar?" },
+      window: { seen: "The window has bread left and an empty tray.", possible: "Stocking patterns might differ between products.", unknown: "Did the empty tray sell out, or is it waiting to be filled? Is the remaining bread what customers want?" },
+      bags: { seen: "A paper bag changes hands; more packed bags wait on the counter.", possible: "A handoff is happening now, perhaps for a pre-order.", unknown: "A bag changing hands does not show payment; is this a walk-in sale, pickup, or another arrangement?" },
+      lamp: { seen: "The sky is a deeper blue-violet and the streetlamp glows.", possible: "The pictures show different evening light.", unknown: "Different light does not tell us the exact time; other hours and dates still need observing." },
+    },
+  },
+};
+for (const language of ["zh", "en"]) {
+  const detail = sceneDetails[language];
+  Object.assign(copy[language], { scenarioReturn: detail.scenarioReturn, scenarioExplore: detail.scenarioExplore, compareHint: detail.compareHint, compareShared: detail.compareShared, compareCardText: detail.compareCardText });
+  Object.assign(copy[language].scenarioQueue.weekend, detail.weekend.queue);
+}
+
+// Sunny's reply offers a direction, not a completed transaction. The reader chooses
+// a next move, which never creates a real order, shipment or payment commitment.
+const nextMove = {
+  zh: {
+    title: "信讀完了，下一步呢？", intro: "小葵給了方向，還不是一張訂單。依收到的回答，選一個你現在願意做的小動作。",
+    answered: "已收到的方向", unasked: "還沒問到的事", remains: "即使收到回覆，仍要確認", choice: "你的下一步",
+    still: "確切品項與每次數量、交付日期及雙方同意的價款與付款條件，都還沒有定案。",
+    options: {
+      trial: { label: "先規劃小量試送", action: "只先在紙上規劃小量試送：訂出可撤回的範圍，再和小葵對清品項、數量、交付、成本與結款條件。未確認前，不烘焙出貨、不承諾固定供應。" },
+      ask: { label: "先補問關鍵條件", action: "把還沒回答的要點排在前面；已收到的說法也不等於雙方同意。先問清楚，再決定能不能試送。" },
+      hold: { label: "暫不承諾", action: "先保留善意，不接下固定供應。等小葵與麵包店都能確認需求、供應能力及交易條件，再回到這封信。" },
+    },
+    nextQuestion: "此刻優先確認", reason: "為什麼這樣做", relevant: "目前較清楚的是", noCommit: "這是範例故事中的準備與判斷；沒有下單、出貨或付款。",
+    questions: {
+      some: "每次究竟要幾個、哪些品項？", spec: "要試哪一款、怎麼確認口味？", regular: "哪一天送到、什麼時段與頻率？", delivery: "在哪裡交貨、由誰收貨？", pay: "每次的價款與付款日期是什麼？雙方是否同意？", trial: "試送多久、如何結束或停止？", same: "先對清共同的參考份量。",
+    },
+    received: { some: "約一早上能賣完的份量，週末或許多一些。", spec: "希望甜度低一點，先嚐同一款樣品。", regular: "希望開店前送到，平日固定。", delivery: "提議後門交接，外加盒子。", pay: "提議每個月底結清。", trial: "提議先試一季，觀察回頭客與剩貨。", same: "參考朋友帶來的一大袋，份量仍要核對。" },
+    agree: { some: "把約一早上能賣完的份量換成確切數量。", spec: "把甜度與試吃樣品定成雙方同意的品項與規格。", regular: "把開店前的方向定為雙方可行的日期與時段。", delivery: "確認後門交接與包裝方式能否實行。", pay: "月底結清只是提議；還要確認價款、結款日與雙方同意。", trial: "一季的提議仍要確認開始、結束與中止條件。", same: "把朋友帶來的一袋換成雙方可確認的份量。" },
+  },
+  en: {
+    title: "The letter is read. What now?", intro: "Sunny has given us a direction, not an order. Choose a small next step based on the reply you received.",
+    answered: "Directions received", unasked: "Still unasked", remains: "Even with the reply, confirm", choice: "Your next step",
+    still: "The exact items and quantities, delivery date, and mutually agreed price and payment terms are not settled.",
+    options: {
+      trial: { label: "Plan a small trial", action: "Plan a small reversible trial on paper only. Agree on items, quantity, delivery, cost and payment with Sunny first. Do not bake for dispatch, ship or promise regular supply yet." },
+      ask: { label: "Clarify key terms first", action: "Put the unanswered points first. A reply does not mean both sides have agreed. Clarify before deciding whether a trial is possible." },
+      hold: { label: "Do not commit yet", action: "Keep the goodwill without promising regular supply. Revisit the letter once both sides can establish demand, capacity and terms." },
+    },
+    nextQuestion: "Clarify this first", reason: "Why this step", relevant: "What is clearer now", noCommit: "This is preparation and judgment in an example story; no order, shipment or payment is made.",
+    questions: {
+      some: "How many, and which items, per delivery?", spec: "Which item will be tried, and how will taste be accepted?", regular: "Which day and time, and how often?", delivery: "Where is delivery made, and who receives it?", pay: "What is the price and exact payment date? Do both sides agree?", trial: "How long is the trial, and when does it stop?", same: "Agree on a common reference quantity.",
+    },
+    received: { some: "About a morning’s worth, possibly more on weekends.", spec: "A less-sweet sample of the same item to taste first.", regular: "Before opening, on regular weekdays.", delivery: "Suggested back-door handoff with a box.", pay: "Proposed month-end settlement.", trial: "Proposed a season-long trial, watching requests and leftovers.", same: "The big bag a friend brought; quantity still needs checking." },
+    agree: { some: "Turn a morning's worth into an exact quantity.", spec: "Agree on the item and specification for the less-sweet tasting sample.", regular: "Make 'before opening' a mutually feasible date and time.", delivery: "Check that back-door handoff and packaging are feasible.", pay: "Month-end settlement is a proposal; confirm price, due date and both sides' consent.", trial: "A season is a proposal; confirm start, finish and stop conditions.", same: "Turn the bag your friend brought into an agreed quantity." },
+  },
+};
+const movePriority = ["some", "pay", "spec", "regular", "delivery", "trial", "same"];
+let chosenMove = null;
+
 const replyLimit = 2;
 const letterOrder = ["some", "regular", "same", "trial", "spec", "delivery", "pay"];
 const letterViewed = new Set();
@@ -443,9 +523,33 @@ function renderImpression() {
   if (!status.hidden) status.textContent = copy[lang].impressionSaved(copy[lang][`impression${firstImpression[0].toUpperCase()}${firstImpression.slice(1)}`]);
 }
 
-function getClue(id) {
+function getClue(id, period = scenario) {
   const clue = copy[lang].clues[id];
-  return id === "queue" ? { ...clue, ...copy[lang].scenarioQueue[scenario] } : clue;
+  if (period === "weekend") return { ...clue, ...sceneDetails[lang].weekend[id] };
+  return id === "queue" ? { ...clue, ...copy[lang].scenarioQueue[period] } : clue;
+}
+
+function sceneAlt(period) {
+  return period === "weekend" ? sceneDetails[lang].weekendAlt : copy[lang].imageAlt;
+}
+
+function updateScene() {
+  const art = scenarioArt[scenario];
+  node("scene-mobile").srcset = art.mobile;
+  node("scene-image").src = art.desktop;
+  node("scene-image").alt = sceneAlt(scenario);
+  node("scenario-preview-mobile").srcset = art.mobile;
+  node("scenario-preview-image").src = art.desktop;
+  node("scenario-preview-image").alt = sceneAlt(scenario);
+  node("scene-period").textContent = copy[lang].scenarios[scenario];
+  node("scene").dataset.period = scenario;
+}
+
+function observedNotes() {
+  return ["weekday", "weekend"].flatMap(period => clueOrder.filter(id => viewedByScenario[period].has(id)).map(id => {
+    const clue = getClue(id, period);
+    return `${copy[lang].scenarios[period]} · ${clue.name}${lang === "zh" ? "：" : ": "}${clue.seen}`;
+  }));
 }
 
 function getAlternatives(question = chosenQuestion) {
@@ -464,6 +568,7 @@ function updateScenarioControls() {
     button.textContent = t.scenarios[button.dataset.scenario];
     button.setAttribute("aria-pressed", String(button.dataset.scenario === scenario));
   });
+  updateScene();
   updateRouteProgress();
 }
 
@@ -474,6 +579,8 @@ function renderScenarioComparison() {
   if (!available) return;
   node("comparison-weekday").textContent = copy[lang].scenarioQueue.weekday.seen;
   node("comparison-weekend").textContent = copy[lang].scenarioQueue.weekend.seen;
+  node("comparison-weekday-image").alt = sceneAlt("weekday");
+  node("comparison-weekend-image").alt = sceneAlt("weekend");
 }
 
 function makePart(label, value) {
@@ -551,7 +658,7 @@ function renderQuestions() {
     const small = document.createElement("small"); small.textContent = question.tease;
     const lens = document.createElement("span");
     lens.className = "question-lens";
-    lens.textContent = viewed.has(questionClue[id]) ? question.lensSeen : question.lensMissing;
+    lens.textContent = viewedByScenario[scenario].has(questionClue[id]) ? question.lensSeen : question.lensMissing;
     label.append(strong, small, lens);
     button.append(icon, label);
     button.addEventListener("click", () => chooseQuestion(id));
@@ -570,16 +677,15 @@ function renderResult() {
     node("reflection-before").textContent = t[`impression${firstImpression[0].toUpperCase()}${firstImpression.slice(1)}`];
     node("reflection-now").textContent = question.title;
   }
-  node("result-lens").textContent = viewed.has(questionClue[chosenQuestion]) ? question.lensSeen : question.lensMissing;
+  node("result-lens").textContent = viewedByScenario[scenario].has(questionClue[chosenQuestion]) ? question.lensSeen : question.lensMissing;
   node("result-action").textContent = question.action;
   node("result-boundary").textContent = t.resultBoundary;
   node("result-business-text").textContent = t.business[chosenQuestion][scenario];
   const list = node("result-seen");
   list.replaceChildren();
-  clueOrder.filter(id => viewed.has(id)).forEach(id => {
+  observedNotes().forEach(note => {
     const item = document.createElement("li");
-    const clue = getClue(id);
-    item.textContent = `${clue.name}${lang === "zh" ? "：" : ": "}${clue.seen}`;
+    item.textContent = note;
     list.append(item);
   });
   renderAlternatives();
@@ -669,6 +775,7 @@ function chooseQuestion(id) {
 function chooseScenario(next) {
   if (scenario === next) return;
   scenario = next;
+  activeClue = null;
   resetLetter();
   chosenQuestion = null;
   chosenAlternative = null;
@@ -692,7 +799,6 @@ function setLanguage(next) {
   node("trade-bridge-link").href = `/prototype/take-the-lantern-apart/?lang=${lang}`;
   node("trade-secondary-link").href = `/prototype/trade-street/?lang=${lang}`;
   updateScenarioControls();
-  node("scene-image").alt = copy[lang].imageAlt;
   const url = new URL(location.href);
   url.searchParams.set("lang", lang);
   url.searchParams.set("period", scenario);
@@ -728,7 +834,7 @@ async function downloadCard() {
   if (!chosenQuestion) return;
   const t = copy[lang], question = t.questions[chosenQuestion], canvas = document.createElement("canvas");
   canvas.width = 1200; const ctx = canvas.getContext("2d");
-  const left = [[t.cardSeen, clueOrder.filter(id => viewed.has(id)).map(id => `${getClue(id).name}${lang === "zh" ? "：" : ": "}${getClue(id).seen}`)]];
+  const left = [[t.cardSeen, observedNotes()]];
   if (firstImpression !== null) left.push([t.cardFirst, [t[`impression${firstImpression[0].toUpperCase()}${firstImpression.slice(1)}`]]]);
   if (viewedByScenario.weekday.has("queue") && viewedByScenario.weekend.has("queue")) left.push([t.compareCardTitle, [t.compareCardText]], [t.compareNextLabel, [t.compareNext]]);
   const right = [[t.cardNext, [question.title]]];
@@ -772,7 +878,16 @@ async function downloadCard() {
     const later = [[l.unasked, letterOrder.filter(id => !selected.includes(id)).map(id => l.notes[id].name)]];
     y = Math.max(column(asked, 72, letterTop, 494), column(later, 634, letterTop, 494)) + 3;
     y = paragraph(l.boundary, 72, y, 1056, `700 30px ${sans}`, "#193644", 44) + 14;
-    y = paragraph(l.tradeLine, 72, y, 1056) + 66;
+    y = paragraph(l.tradeLine, 72, y, 1056) + 38;
+    if (replyRevealed && chosenMove) {
+      const m = nextMove[lang], plan = selectedMove();
+      y = paragraph(m.choice, 72, y, 1056, `700 32px ${sans}`, "#9e5d37", 44) + 12;
+      y = paragraph(plan.label, 72, y, 1056, `700 30px ${sans}`, "#193644", 43) + 8;
+      y = paragraph(plan.action, 72, y, 1056) + 12;
+      y = paragraph(plan.priority, 72, y, 1056) + 12;
+      y = paragraph(m.noCommit, 72, y, 1056, `25px ${sans}`, "#3e5360", 38) + 24;
+    }
+    y += 28;
   }
   rules.push({ x: 72, y: y - 30, width: 1056 });
   y = paragraph(t.cardStillUnknown, 72, y, 1056, `700 27px ${sans}`, "#9e5d37", 40) + 11;
@@ -783,7 +898,7 @@ async function downloadCard() {
   const scene = new Image();
   const loaded = await new Promise(resolve => {
     scene.onload = () => resolve(true); scene.onerror = () => resolve(false);
-    scene.src = "assets/queue-desktop.webp";
+    scene.src = scenarioArt[scenario].desktop;
   });
   if (loaded) {
     const cropHeight = scene.naturalWidth * 340 / 1200;
@@ -851,7 +966,7 @@ function letterTextElement(tag, text, className) {
 
 function resetLetter() {
   letterViewed.clear(); replySelection = []; replyTone = 0;
-  letterComplete = false; savedReply = null; replyRevealed = false; letterStage = "read"; activeLetterNote = null;
+  letterComplete = false; savedReply = null; replyRevealed = false; chosenMove = null; letterStage = "read"; activeLetterNote = null;
   if (node("letter-dialog").open) node("letter-dialog").close();
   renderLetter(); renderLetterResult();
 }
@@ -952,6 +1067,40 @@ function renderReply() {
   renderReplyPreview();
 }
 
+function selectedMove() {
+  const m = nextMove[lang], selected = savedReply.selection;
+  const relevant = movePriority.find(id => !selected.includes(id)) ?? movePriority[0];
+  const clarify = selected.includes(relevant) ? m.agree[relevant] : m.questions[relevant];
+  return { ...m.options[chosenMove], priority: m.nextQuestion + (lang === "zh" ? "：" : ": ") + clarify };
+}
+
+function renderNextMove() {
+  const m = nextMove[lang], selected = savedReply.selection, l = copy[lang].letter;
+  const section = document.createElement("section"); section.className = "next-move"; section.id = "next-move"; section.setAttribute("aria-labelledby", "next-move-title");
+  const title = letterTextElement("h4", m.title); title.id = "next-move-title";
+  const evidence = document.createElement("div"); evidence.className = "move-evidence";
+  evidence.append(makePart(m.answered, selected.map(id => m.received[id]).join(" ")), makePart(m.unasked, joinShortNames(letterOrder.filter(id => !selected.includes(id)).map(id => l.notes[id].name))));
+  const options = document.createElement("div"); options.className = "move-options"; options.setAttribute("role", "group"); options.setAttribute("aria-label", m.choice);
+  const detail = document.createElement("div"); detail.className = "move-detail"; detail.id = "move-detail"; detail.setAttribute("aria-live", "polite");
+  const renderDetail = () => {
+    detail.replaceChildren();
+    if (!chosenMove) return;
+    const plan = selectedMove();
+    detail.append(makePart(m.reason, plan.action), letterTextElement("p", plan.priority, "move-priority"), letterTextElement("p", m.noCommit, "letter-source"));
+  };
+  Object.entries(m.options).forEach(([id, option]) => {
+    const button = letterTextElement("button", option.label, "move-option"); button.type = "button"; button.dataset.move = id;
+    button.setAttribute("aria-pressed", String(chosenMove === id)); button.setAttribute("aria-controls", "move-detail");
+    button.addEventListener("click", () => {
+      chosenMove = id;
+      options.querySelectorAll("button").forEach(item => item.setAttribute("aria-pressed", String(item.dataset.move === id)));
+      renderDetail();
+    }); options.append(button);
+  });
+  section.append(title, letterTextElement("p", m.intro), evidence, makePart(m.remains, m.still), options, detail);
+  renderDetail(); return section;
+}
+
 function renderLetterResult() {
   const l = copy[lang].letter, reply = sunnyReply[lang], content = node("letter-result-content"); content.hidden = !letterComplete; content.replaceChildren();
   node("letter-result-title").textContent = letterComplete ? l.resultTitle : l.invitation;
@@ -975,7 +1124,7 @@ function renderLetterResult() {
     const title = letterTextElement("h4", reply.replied); title.id = "sunny-reply-title"; title.tabIndex = -1;
     const ending = unasked.length === 0 ? reply.endingAll : selected.length === 1 ? reply.endingOne(joinShortNames(unasked)) : reply.endingMany(joinShortNames(unasked));
     paper.append(title, letterTextElement("p", selected.length === 1 ? reply.openingOne : reply.openingMany), ...selected.map(id => letterTextElement("p", reply.answers[id])), letterTextElement("p", ending), letterTextElement("p", reply.signature, "sunny-reply-signature"), letterTextElement("p", reply.postscript, "sunny-reply-postscript"));
-    content.append(paper);
+    content.append(paper, renderNextMove());
   }
   content.append(letterTextElement("p", l.boundary, "letter-conclusion"), letterTextElement("p", l.tradeLine));
 }
@@ -994,7 +1143,7 @@ node("reply-tone").addEventListener("change", event => { replyTone = Number(even
 node("reply-save").addEventListener("click", () => {
   if (!replySelection.length) return;
   savedReply = { selection: [...replySelection], tone: replyTone };
-  letterComplete = true; replyRevealed = false; renderLetterResult(); node("letter-dialog").close();
+  letterComplete = true; replyRevealed = false; chosenMove = null; renderLetterResult(); node("letter-dialog").close();
 });
 node("note-back").addEventListener("click", () => node("field-note").close());
 node("field-note").addEventListener("close", () => {

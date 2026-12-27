@@ -1,3 +1,8 @@
+import { renderFollowUp } from './follow-up-ui.js?v=auto'
+import { storageKey as followUpKey } from './follow-up.js?v=auto'
+import {openCard} from './opportunity.js?v=auto'
+import {flaskDesk, resetFlask, clearFlaskBuyer, flaskScope, flaskAssumption, flaskRisk, exploreFlask} from './flask.js?v=auto'
+import {openTrial, researchTask} from './trial.js?v=auto'
 import { freightCase, sampleTerms } from './freight.js?v=3'
 import { openResearch, recentCount } from './research.js?v=47'
 import { showFieldNotes } from './field-notes.js?v=auto'
@@ -5,7 +10,7 @@ import { attachAssociate, clearBriefs } from './colleague.js?v=9'
 import { renderTerms, bindTerms, termsChanged } from './terms.js?v=7'
 import { forgetDoors } from './doors.js?v=2'
 import { renderSteps, bindSteps, markStep, forgetSteps, startTalk, triedMarkets } from './steps.js?v=5'
-import { startView, easyWanted, setView, forgetView, renderEasyMore, bindEasy } from './easy.js?v=1'
+import { startView, easyWanted, setView, forgetView, renderEasyMore, bindEasy } from './easy.js?v=auto'
 import { renderDial, slideRows, pointAt } from './radar-dial.js?v=2'
 import { unmet } from './reasons.js?v=1'
 import { askOf } from './next-answer.js?v=2'
@@ -28,7 +33,7 @@ import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpa
 import { deriveAnatomy, renderAnatomyBlock, anatomyQuestions } from './anatomy.js?v=2'
 
 import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=23'
-import { renderGuide, tier, tierClass } from './guide.js?v=12'
+import { renderGuide, tier, tierClass } from './guide.js?v=auto'
 import { firstOrder, updateCost } from './first-order.js?v=5'
 
 const $ = id => document.getElementById(id)
@@ -71,7 +76,11 @@ let view='all', filter='', sort='score', selected, rows=[], visible=[], report
 let apiMode='chat', apiProvider='gemini', apiDevOpen=false, apiCustomProduct, apiCustomCountry, sessionGeminiKey=''
 let liveSearchState={loading:false,error:'',results:null}
 const state = id=>pool[id] ?? {status:'new',checks:[]}
-const getChecks = id=>normalizeChecks(state(id).checks)
+// A lid approval cannot cover another production method or a different order commitment.
+const getChecks = id=>{
+  const saved=state(id),checks=normalizeChecks(saved.checks)
+  return id.startsWith('au')&&saved.flaskScope!==flaskScope()?checks.filter(k=>k!=='terms'):checks
+}
 const ids = tab=>Object.keys(pool).filter(id=>pool[id][tab] && (tab==='out'|| !pool[id].out))
 const titles = ['all','star','short','out']
 const storage = ()=>$('storage').textContent=persisted ?
@@ -94,8 +103,9 @@ const backpack = markets.findIndex(m=>m.id==='sg')
 const pet = markets.findIndex(m=>m.id==='jp')
 const curtain = markets.findIndex(m=>m.id==='de')
 const umbrella = markets.findIndex(m=>m.id==='uk')
+const flask = markets.findIndex(m=>m.id==='au')
 const luggage = markets.findIndex(m=>m.id==='us')
-let supplyRows=null, petRows=null, wallRows=null, curtainRows=null, luggageRows=null, refreshVersion=0
+let supplyRows=null, petRows=null, wallRows=null, curtainRows=null, luggageRows=null, flaskRows=null, refreshVersion=0
 const matchesPreset = i => Object.entries(preset(i)).every(([k,v])=>k==='limit'||query[k]===v)
 // In the walkthrough the buyer list opens at step 4 (Buyer), or earlier on request.
 let listOpen=params.get('task')!=='P'
@@ -128,6 +138,15 @@ function mountCurtain() {
   else curtainRows=curtainDesk(host,zh,next=>{
     curtainRows=next
     if(view==='all') { selected=undefined; void refresh() }
+  },ids('out'))
+}
+function mountFlask(){
+  const host=$('flaskDesk')
+  host.hidden=query.product!==markets[flask].product[0]
+  if(host.hidden){host.replaceChildren();flaskRows=null;clearFlaskBuyer()}
+  else flaskRows=flaskDesk(host,zh,next=>{
+    flaskRows=next
+    if(view==='all'){selected=undefined;void refresh()}
   },ids('out'))
 }
 function mountLuggage() {
@@ -295,6 +314,7 @@ function shell() {
   mountCurtain()
   mountUmbrella()
   mountLuggage()
+  mountFlask()
   document.documentElement.lang=zh?'zh-Hant':'en'
   document.title = t('TradeRadar · Overseas Lead Discovery | Paul’s Tradecraft', 'TradeRadar · 海外商機雷達 | Paul’s Tradecraft')
   $('home').href='/?lang='+lang()+'#trade-radar'
@@ -317,17 +337,17 @@ function shell() {
     <button id="guideOpen" aria-haspopup="dialog" aria-controls="guide">${t('Guide','導覽')}</button></div>`
   placePick()
   updateResume()
-  const codeZh={ae:'阿聯',de:'德國',us:'美國',sg:'新加坡',jp:'日本',uk:'英國'}
-  const shortNames={ae:'Wallpaper',de:'Curtains',us:'Luggage',sg:'Pack',jp:'Pet bowl',uk:'Umbrella'}
-  const art={ae:'wallpaper',de:'curtain',us:'carryon',sg:'backpack',jp:'bowl',uk:'umbrella'}
+  const codeZh={ae:'阿聯',de:'德國',us:'美國',sg:'新加坡',jp:'日本',uk:'英國',au:'澳洲'}
+  const shortNames={ae:'Wallpaper',de:'Curtains',us:'Luggage',sg:'Pack',jp:'Pet bowl',uk:'Umbrella',au:'Bottle'}
+  const art={ae:'wallpaper',de:'curtain',us:'carryon',sg:'backpack',jp:'bowl',uk:'umbrella',au:'flask'}
   renderGuide($('guide'),zh,!supply.hidden&&walking,walkFour,markets,markets.find((m,i)=>matchesPreset(i))?.id,async i=>{
     await run(preset(i))
     $('markets').querySelector(`[data-market="${i}"]`)?.focus({preventScroll:true})
   })
   gate()
   const grid=document.querySelector('.grid')
-  if(listOpen)grid.after(supply,$('petDesk'),$('wallDesk'),$('curtainDesk'),$('umbrellaDesk'),$('luggageDesk'))
-  else $('listGate').before(supply,$('petDesk'),$('wallDesk'),$('curtainDesk'),$('umbrellaDesk'),$('luggageDesk'))
+  if(listOpen)grid.after(supply,$('petDesk'),$('wallDesk'),$('curtainDesk'),$('umbrellaDesk'),$('luggageDesk'),$('flaskDesk'))
+  else $('listGate').before(supply,$('petDesk'),$('wallDesk'),$('curtainDesk'),$('umbrellaDesk'),$('luggageDesk'),$('flaskDesk'))
   $('markets').setAttribute('aria-label',t('Sample searches','示範搜尋'))
   $('markets').innerHTML=markets.map((m,i)=>`<button data-market="${i}" aria-pressed="${JSON.stringify(query)===JSON.stringify(preset(i))}">
     <img src="${art[m.id]}-800.webp?v=${art[m.id] === 'backpack' ? 5 : ['jp','de'].includes(m.id) ? 4 : ['us','uk'].includes(m.id) ? 3 : 2}" alt="" width="80" height="60"><b>${zh?codeZh[m.id]:m.id==='ae'?'UAE':m.id.toUpperCase()}</b><span><span class="long-label">${label(m.product)}</span><span class="compact-label">${zh?label(m.product):shortNames[m.id]}</span><small>${label(m.country)}</small></span>${icon('arrow')}</button>`).join('')
@@ -386,9 +406,10 @@ function tools() {
   const isWall=!$('wallDesk').hidden
   const isCurtain=!$('curtainDesk').hidden
   const isLuggage=!$('luggageDesk').hidden
-  const noDesk=$('supplyDesk').hidden && !isPet && !isWall && !isCurtain && !isLuggage
-  const applied=isPet?matchesPreset(pet):isWall?matchesPreset(wall):isCurtain?matchesPreset(curtain):isLuggage?matchesPreset(luggage):linksSupply()
-  const activeRows=isPet?petRows:isWall?wallRows:isCurtain?curtainRows:isLuggage?luggageRows:supplyRows
+  const isFlask=!$('flaskDesk').hidden
+  const noDesk=$('supplyDesk').hidden && !isPet && !isWall && !isCurtain && !isLuggage && !isFlask
+  const applied=isPet?matchesPreset(pet):isWall?matchesPreset(wall):isCurtain?matchesPreset(curtain):isLuggage?matchesPreset(luggage):isFlask?matchesPreset(flask):linksSupply()
+  const activeRows=isPet?petRows:isWall?wallRows:isCurtain?curtainRows:isLuggage?luggageRows:isFlask?flaskRows:supplyRows
   const scope=noDesk?'':view!=='all' ? t('Saved lists use the search-based score.','儲存名單顯示搜尋匹配度。') :
     !applied ? t('This ranking uses only the search filters, not your supply terms.','此排名只依搜尋條件，未套用你的供貨條件') :
     !activeRows ? t('Complete the supply terms to apply them to this ranking. Until then, results use the search filters only.','填妥供貨條件後才會套用；目前只依搜尋條件排名。') :
@@ -431,6 +452,7 @@ const category = r=>r.categories.map(label).join(' · ') || tr('unknown')
 const reason = r=>[r.match==='unknown'?t('Unconfirmed product','品類待核實'):tr(r.match),r.type && r.type===r.query.type ? t('Type match','類型相符'):null,
   r.channel ? label(r.channel) : null].filter(Boolean).join(' · ')
 const supplyLabels=r=>r.supplyUnmodeled ? [t('Supply not tested','這家沒做供貨試算')] : (r.supplyGaps??[]).map(k=>({
+  lid:t('Different production method','瓶蓋供貨方式不合'),
   moq:t('MOQ exceeds this route','起訂量超出此通路'),
   price:t('Price exceeds this route’s cap','單價超出此通路上限'),
   days:t('Lead time exceeds this route’s limit','交期超出此通路上限'),
@@ -501,6 +523,7 @@ function currentTrialAssumption(effectiveProduct) {
   }
   const curtainHost = $('curtainDesk')
   if (curtainHost && !curtainHost.hidden && prodCanon === markets[curtain].product[0]) return curtainAssumption(t)
+  if(!$('flaskDesk').hidden && prodCanon===markets[flask].product[0]) return flaskAssumption(t)
   const luggageHost = $('luggageDesk')
   if (luggageHost && !luggageHost.hidden && prodCanon === markets[luggage].product[0]) return luggageAssumption(t)
   const supplyHost = $('supplyDesk')
@@ -674,7 +697,7 @@ const comparePicks=()=>{
   const all=visible.map(r=>r.id), kept=comparePick?.filter(id=>all.includes(id))
   return kept??all.slice(0,4)
 }
-const deskHosts={ae:'wallDesk',de:'curtainDesk',us:'luggageDesk',sg:'supplyDesk',jp:'petDesk',uk:'umbrellaDesk'}
+const deskHosts={ae:'wallDesk',de:'curtainDesk',us:'luggageDesk',sg:'supplyDesk',jp:'petDesk',uk:'umbrellaDesk',au:'flaskDesk'}
 // The visitor's own list loads only when asked for.
 let ownList
 async function openMyList(){
@@ -683,18 +706,54 @@ async function openMyList(){
   if(!document.querySelector('#ownList')) ownList.openOwnList({zh,market:markets.find((m,i)=>matchesPreset(i))?.id})
 }
 const deskMarket=()=>Object.keys(deskHosts).find(k=>!$(deskHosts[k]).hidden)
+function launchTrial(event,manual){
+  if(event && (event.ctrlKey||event.metaKey||event.altKey||event.shiftKey))return
+  event?.preventDefault()
+  const market=markets.find((m,i)=>matchesPreset(i))
+  if(market?.id==='au')return exploreFlask(zh,ids('out'))
+  const lead=market&&leads.get(market.id)?.lead
+  const current=(event||manual)&&listOpen&&view==='all'&&lead?{product:market.product,company:lead.name}:null
+  if(manual&&!current)return
+  openTrial({zh,current,manual})
+}
 const jumpToTerms=()=>{const k=deskMarket();if(k)(k==='sg'?$('supplyDesk').querySelector('.supply'):$(deskHosts[k])).scrollIntoView()}
 // The answer card asks the same first question as the product's desk, so each company has one first question.
-const deskQuestion={ae:'wall',de:'curtain',us:'luggage',sg:'pack',jp:'pet',uk:'umbrella'}
+const deskQuestion={ae:'wall',de:'curtain',us:'luggage',sg:'pack',jp:'pet',uk:'umbrella',au:'flask'}
 const firstAsk=(id,lead)=>{const q=askOf(deskQuestion[id]);return q&&(!q.company||q.company===lead.name)?q.ask[zh?1:0]:approach(lead)}
 // The company panel, the side-by-side view and the brief use that same question for the company the desk names,
 // or, when the desk names none (the umbrella desk), for the company the answer card puts first.
 const askFor=r=>{const id=deskMarket(), q=view==='all'&&askOf(deskQuestion[id]), who=q&&(q.company||leads.get(id)?.lead?.name);return who&&who===r.name?q.ask[zh?1:0]:approach(r)}
 // The terms as they stand on the page, for the sentence that explains a change.
 const offerNow=()=>{const v=id=>$(id)?.value;return {width:v('wallWidth'),moq:v({ae:'wallMoq',jp:'petMoq',sg:'moq'}[deskMarket()]),fabric:v('curtainMetres'),finished:v('curtainPieces'),price:v('price'),days:v('days')}}
+function updateCardLink(id,lead,route,fit){
+  const el=$('cardLaunch')
+  // Keep the first leads visible. The simple view hides the entire results column.
+  if(easyWanted()) $('easyMore').before(el)
+  else $('list').after(el)
+  const quick=$('steps').querySelector('.quick-card')
+  if(quick)quick.hidden=true
+  el.hidden=!id||!lead
+  if(el.hidden){el.replaceChildren();el.onclick=null;return}
+  const terms=id==='uk'?document.querySelector('[data-umbrella-supply][aria-pressed=true]')?.textContent:currentTrialAssumption(query.product)
+  if(!terms){el.hidden=true;el.onclick=null;return}
+  const why=route?.use?label(route.use):id==='uk'?t('The catalogue pairs umbrellas with backpacks. Verify who sources each item.','型錄有傘和背包套組，兩項產品的採購窗口要分開核對。'):label(lead.observation)||reason(lead)
+  el.innerHTML=`<div><b>${esc(lead.name)} · ${esc(label(lead.country))}</b><small>${t('Reason, first question and three checks','先查的原因、第一句問法和三件待辦')}</small></div>
+    <a class="lot-link" href="?lang=${lang()}&product=${id}&trial=lot" aria-haspopup="dialog">${t('Check stock risk','試算未承購成本')} ↗</a>
+    <button type="button" class="take-opportunity">${t('Get my export card','帶走海外商機卡')} ↓</button>`
+  el.querySelector('.lot-link').onclick=event=>launchTrial(event,true)
+  const show=()=>openCard({
+    id,zh,where:label(lead.country),company:lead.name,terms,why,fit,
+    ask:firstAsk(id,lead),follow:route?.next?label(route.next):'',
+    spares:$('luggageSpares')?.value,supply:$('curtainSupply')?.value,
+    gift:document.querySelector('[data-umbrella-supply][aria-pressed=true]')?.dataset.umbrellaSupply
+  })
+  el.querySelector('button').onclick=show
+  if(quick){quick.hidden=false;quick.onclick=show}
+}
+
 function terms() {
   const id=deskMarket(), uk=id==='uk'
-  const routes=id==='sg'?supplyRows:id==='jp'?petRows:id==='ae'?wallRows:id==='de'?curtainRows:id==='us'?luggageRows:null
+  const routes=id==='sg'?supplyRows:id==='jp'?petRows:id==='ae'?wallRows:id==='de'?curtainRows:id==='us'?luggageRows:id==='au'?flaskRows:null
   const applied=view==='all'&&(id==='sg'?linksSupply():id?matchesPreset(markets.findIndex(m=>m.id===id)):false)
   const gone=ids('out'), top=[...rows].sort(byFit)[0]
   // The list already carries the recommendation. Without one, hold, unless it was excluded or never modelled.
@@ -710,14 +769,15 @@ function terms() {
   if(applied) {
     const abroad=id==='sg'&&lead&&!lead.id.startsWith('sg')
     const moved=abroad?t(' This case also compares the UAE, so the first company is there.',' 本案同時比較阿聯，所以第一家在阿聯。'):''
-    leads.set(id,{complete:uk||!!routes,why:why&&why+moved,brief:brief&&brief+moved,fit:fit&&{...fit,was},
+    const riskLine=id==='au'&&lead?flaskRisk(t):''
+    leads.set(id,{complete:uk||!!routes,why:riskLine?[why,riskLine].filter(Boolean).join(' '):why&&why+moved,brief:riskLine||brief&&brief+moved,fit:fit&&{...fit,was},
       fits:uk?t('Its catalogue already pairs umbrellas with backpacks. The supply choice does not change the ranking.','它的型錄已經把傘和背包配成套組。供貨方式不影響排名。'):t('It fits every term you set.','符合你設定的每一項條件。')+moved,
       lead:lead?{id:lead.id,name:lead.name,where:label(lead.country),role:label(types[lead.type]),tier:tier(lead.score),tierText:tierText(tier(lead.score)),ask:firstAsk(id,lead)}:null})
   }
-  // The answer belongs to the six sample products. A custom search or the walkthrough has its own flow.
+  // The answer belongs to the sample products. A custom search or the walkthrough has its own flow.
   const guided=listOpen&&(applied||(view!=='all'&&leads.has(id)))
   if(id) $('dealPath').dataset.market=id
-  // Only the six samples have an easy view. Anything else needs the list, so the full desk shows.
+  // Only the samples have an easy view. Anything else needs the list, so the full desk shows.
   const easy=guided&&easyWanted()&&view==='all'
   document.documentElement.classList.toggle('is-easy',easy)
   viewPick.hidden=!guided
@@ -726,12 +786,33 @@ function terms() {
   const order=[...rows].map(r=>r.id+r.score).join()
   if(peek&&(peek.order!==order||peek.id===leads.get(id)?.lead?.id)) peek=null
   const dot=easy&&peek&&rows.find(r=>r.id===peek.id)
-  renderSteps($('steps'),$('buyerCard'),{market:guided?id:null,zh,...leads.get(id),easy,peek:dot?{name:dot.name,text:dotSays(dot,routes)}:null,
-    paused:gone.includes({ae:'ae1',de:'de8',us:'us8',sg:'sg0',jp:'pet0',uk:'uk0'}[id])})
+  renderSteps($('steps'),$('buyerCard'),{market:guided?id:null,zh,...leads.get(id),easy,fromStory:applied&&params.get('product')===id&&params.get('story')===({de:'xiu',uk:'qing',us:'zhe'})[id],peek:dot?{name:dot.name,text:dotSays(dot,routes)}:null,
+    paused:gone.includes({ae:'ae1',de:'de8',us:'us8',sg:'sg0',jp:'pet0',uk:'uk0',au:'au0'}[id])})
   renderDial($('steps'),guided?{market:id,focus:{uk:.85}[id],zh,lead:leads.get(id)?.lead?.id??null,
     product:label(markets.find(m=>m.id===id).product),img:$('markets').querySelector('[aria-pressed=true] img'),
     rows:applied?[...rows].sort(byFit).map(r=>({id:r.id,name:r.name,mark:initials(r),tier:tier(r.score),gap:!!r.supplyGaps?.length})):null,
     open:x=>{if(!easy) return $('list').querySelector(`[data-open="${x}"]`)?.click();peek={id:x,order};terms()}}:null)
+  updateCardLink(guided&&applied&&leads.get(id)?.complete?id:null,lead,routes?.find(r=>r.buyer===lead?.id),fit)
+  // Keep the standard desk's first screen available for its company list.
+  const followUp = $('followUp')
+  if (easy) $('cardLaunch').before(followUp)
+  else $('results').closest('.grid').after(followUp)
+  renderFollowUp(followUp, {
+    market: guided && applied ? id : null, lead, t, esc,
+    showStage(stage) {
+      const title = $('steps').querySelector('.ans-who dt > span:first-child')
+      if (!title || !lead) return
+      title.dataset.original ??= title.textContent
+      title.textContent = stage ? t('Best fit · ', '條件最相符 · ') + stage : title.dataset.original
+    },
+    rows: applied ? [...rows].sort(byFit).map(r => ({
+      id:r.id, name:r.name, fit:tier(r.score), grade:tier(r.score) + ' · ' + tierText(tier(r.score)),
+      confidence: r.confidence==='paired' ? t('Multiple sources','多項來源') :
+        r.confidence==='single' ? t('One source','單一來源') : t('Source pending','來源待查'),
+      hold:state(r.id).status==='hold', unmodeled:r.supplyUnmodeled,
+      gate:evaluateGate(r,getChecks(r.id),zh)
+    })) : []
+  })
   renderEasyMore($('easyMore'),{zh,on:easy,tried:triedMarkets(),total:markets.length,names:Object.fromEntries(markets.map(m=>[m.id,label(m.product)]))})
   showFieldNotes($('steps'), {
     id: guided && applied ? id : null, zh, easy,
@@ -762,7 +843,7 @@ function render() {
 }
 async function refresh() {
   const version=++refreshVersion
-  const modelled=view==='all'?(linksSupply()?supplyRows:matchesPreset(pet)?petRows:matchesPreset(wall)?wallRows:matchesPreset(curtain)?curtainRows:matchesPreset(luggage)?luggageRows:null):null
+  const modelled=view==='all'?(linksSupply()?supplyRows:matchesPreset(pet)?petRows:matchesPreset(wall)?wallRows:matchesPreset(curtain)?curtainRows:matchesPreset(luggage)?luggageRows:matchesPreset(flask)?flaskRows:null):null
   // An excluded company cannot stay the recommendation, so the list follows the desk to the next route.
   const routes=modelled?.filter(r=>!r.buyer||!ids('out').includes(r.buyer))??null
   const cfg=lensConfig(lens)
@@ -839,6 +920,7 @@ function changeLead(id,action,status) {
   if(action==='out' && !$('wallDesk').hidden) mountWall()
   if(action==='out' && !$('curtainDesk').hidden) mountCurtain()
   if(action==='out' && !$('umbrellaDesk').hidden) mountUmbrella()
+  if(action==='out' && !$('flaskDesk').hidden) mountFlask()
   if(action==='out' && !$('luggageDesk').hidden) mountLuggage()
   if(view!=='all' || action==='out') $('drawer').close()
   return refresh()
@@ -847,10 +929,14 @@ function toggleCheck(id,checkKey) {
   const r=visible.find(item=>item.id===id)
   if(!r) return
   const next={query:r.query,...state(id)}
-  const prev=new Set(normalizeChecks(next.checks))
+  const prev=new Set(getChecks(id))
   if(prev.has(checkKey)) prev.delete(checkKey)
   else prev.add(checkKey)
   const checks=normalizeChecks([...prev])
+  if(id.startsWith('au')){
+    if(checks.includes('terms'))next.flaskScope=flaskScope()
+    else delete next.flaskScope
+  }
   if(checks.length) next.checks=checks
   else delete next.checks
   if(!next.star && !next.short && !next.out && next.status==='new' && !checks.length) delete pool[id]
@@ -875,7 +961,7 @@ function shareUrl(){
   }
   if(!listOpen) u.searchParams.set('task','P')
   const market=markets.find(m=>m.product.includes(query.product)&&m.country.includes(query.country))
-  if(market&&['jp','uk','de','us','sg'].includes(market.id)) u.searchParams.set('product',market.id)
+  if(market&&['jp','uk','de','us','sg','au'].includes(market.id)) u.searchParams.set('product',market.id)
   return u.href
 }
 async function copyShareText(text){
@@ -1193,7 +1279,7 @@ document.addEventListener('click',async e=>{
     zh=!zh
     const jpActive=query.product===markets[pet].product[0]
     const nextSearch='?lang='+lang()+
-      (!entry.hidden?'&case='+scene:!listOpen?'&task=P':jpActive?'&product=jp'+(handoffScenario?'&handoff='+handoffScenario:''):query.product===markets[curtain].product[0]?'&product=de':matchesPreset(umbrella)?'&product=uk':query.product===markets[luggage].product[0]?'&product=us':matchesPreset(backpack)?'&product=sg':'')
+      (!entry.hidden?'&case='+scene:!listOpen?'&task=P':jpActive?'&product=jp'+(handoffScenario?'&handoff='+handoffScenario:''):query.product===markets[curtain].product[0]?'&product=de':matchesPreset(flask)?'&product=au':matchesPreset(umbrella)?'&product=uk':query.product===markets[luggage].product[0]?'&product=us':matchesPreset(backpack)?'&product=sg':'')
     history.replaceState(null,'',nextSearch)
     shell()
     await refresh()
@@ -1211,9 +1297,11 @@ document.addEventListener('click',async e=>{
     clearCurtainBuyer()
     resetUmbrella()
     resetLuggage()
+    resetFlask()
     forgetSteps()
     forgetDoors()
     ownList?.forgetOwnList()
+    try { localStorage.removeItem(followUpKey) } catch { persisted=false; storage() }
     await run(preset(0))
     try { localStorage.removeItem(key) } catch { persisted=false; storage() }
     forgetView()
@@ -1266,6 +1354,7 @@ const quickTerms=bindTerms($('terms'),jumpToTerms)
 $('terms').addEventListener('click',()=>{ if(deskMarket()==='uk') setTimeout(terms) })
 $('terms').open=!narrow.matches
 const stepActs={
+  trial(){exploreFlask(zh,ids('out'))},
   products(){$('markets').scrollIntoView({block:'nearest'});$('markets').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})},
   terms(change){
     if(change) return quickTerms.set(...change)
@@ -1274,11 +1363,17 @@ const stepActs={
     $('terms').querySelector('.desk-controls button,.desk-controls input')?.focus({preventScroll:true})
   },
   reset(){quickTerms.reset()},
-  async open(){
-    if(view!=='all') { view='all'; filter=''; await refresh() }
-    const row=$('list').querySelector(`[data-open="${leads.get(deskMarket())?.lead?.id}"]`)??$('list').querySelector('[data-open]')
+  async open(evidence=false){
+    const id=leads.get(deskMarket())?.lead?.id
+    if(view!=='all'||(evidence&&filter)) { view='all'; filter=''; await refresh() }
+    const row=$('list').querySelector(`[data-open="${id}"]`)??(evidence?null:$('list').querySelector('[data-open]'))
     row?.click()
     if(!mobile.matches) row?.scrollIntoView({block:'nearest'})
+    if(evidence&&row){
+      const tab=$(mobile.matches?'drawer':'panel').querySelector('[data-dossier="evidence"]')
+      tab?.click()
+      tab?.focus()
+    }
   },
   next(){void run(preset((markets.findIndex(m=>m.id===deskMarket())+1)%markets.length))}
 }
@@ -1319,6 +1414,7 @@ if(params.get('product')==='us'&&!params.has('task')){
   query=draft=preset(luggage)
   if(params.get('story')==='zhe')resetLuggage(params.get('spares'))
 }
+if((params.get('product')==='au'||params.get('trial')==='au'||params.get('research')==='au')&&!params.has('task'))query=draft=preset(flask)
 if(params.get('product')==='sg'&&!params.has('task'))query=draft=preset(backpack)
 if(params.get('task')==='P' && query.product!==markets[backpack].product[0]) query=draft=preset(backpack)
 shell()
@@ -1340,6 +1436,10 @@ else if(params.get('case')==='coach'){
 
 if(params.get('list')==='own')await openMyList()
 if(params.get('research')==='executive')$('executive-open').click()
+if (!document.querySelector('dialog[open]') && !['case','task','list','handoff'].some(key=>params.has(key))) {
+  if(params.get('research')==='au') openResearch({zh,...researchTask(zh,params.get('route'))})
+  else if(!params.has('research')&&['au','lot'].includes(params.get('trial')))launchTrial(null,params.get('trial')==='lot')
+}
 if(params.get('research')==='director')$('director-open').click()
 if(params.get('research')==='demo'){openResearch({zh,product:'Wallpaper',country:'UAE'});$('rd-demo').click()}
 

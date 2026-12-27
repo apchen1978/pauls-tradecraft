@@ -1,3 +1,6 @@
+import {QUESTIONS} from '../next-answer.js?v=auto'
+import {openCard} from '../opportunity.js?v=auto'
+import {readStory,rememberStory,clearStories} from './progress.js?v=auto'
 import {img,instructions} from './art.js?v=auto'
 import {mountWheel,stopWheel,mark,reduce,speaking,tick,toggleSound,sound} from './motion.js?v=auto'
 import {compareLuggage,luggageRoutes} from '../luggage-routes.js?v=auto'
@@ -143,7 +146,7 @@ function lastPage(){
  '<div class="actions">'+btn('copy',L('複製筆記','Copy notes'))+ret('restart',L('換個選擇再玩','Play again'))+'</div>'+
  '<details class="log" id="prompt"><summary>'+L('換成我的產品，用 AI 查保固頁','Research my own product with AI')+'</summary><p>'+pair(instructions)+'</p>'+ret('promptCopy',L('複製研究指令','Copy research prompt'))+'</details>'+
  '<p id="copied" role="status"></p><textarea id="manual" readonly hidden aria-label="'+L('手動複製','Copy manually')+'"></textarea>'+
- '<a class="link" href="'+$('desk').href+'" target="_blank" rel="noopener">'+L('到正式工作台，自己換尺寸與測試條件 ↗','Try other sizes and tests in TradeRadar ↗')+'</a></section>'
+ '</section>'
 }
 
 function drawZhe(n,focus=true){
@@ -255,7 +258,7 @@ function leaveRule(){
 function curtainData(){
  const terms={supply:game.supply,metres:300,pieces:game.pieces,wash:game.wash}
  const list=compareCurtain(terms)
- return {best:list[0],matched:list.filter(a=>!a.gaps.length),re:curtainBuyerReaction(terms)}
+ return {list,best:list[0],matched:list.filter(a=>!a.gaps.length),re:curtainBuyerReaction(terms)}
 }
 function shop(){
  const {best,matched,re}=curtainData(),fabric=game.supply==='fabric'
@@ -373,6 +376,39 @@ function updateDeskLink(){
 const titleOf=k=>({xiu:L('秀琴姐的最後一課','Xiuqin’s last lesson'),qing:L('小晴的倫敦雨','Xiaoqing in London'),zhe:L('阿哲的第一天','Zhe’s first day')})[k]
 const template=()=>({scene:0,doc:null,found:false,spread:0,rule:'',supply:'fabric',pieces:80,wash:true,person:'',closed:false,logo:'',sent:false,batch:6,gift:'unsure',history:[]})
 const stage=$('stage')
+let savedHere=true
+function restoreStories(){
+ for(const id of ids){
+  const saved=readStory(id)
+  if(id==='zhe')savedZ=saved?{...saved,point:''}:null
+  else if(saved) games[id]={...template(),...saved}
+ }
+}
+function saveProgress(){
+ if(!chapter)return
+ const snapshot=chapter==='zhe'?{scene,decision,fitGuess,parts,picks,warn}:game
+ savedHere=rememberStory(chapter,snapshot)
+}
+function chapterCard(){
+ const us=chapter==='zhe',de=isX()
+ const routes=us?rows():de?curtainData().list:null
+ const best=routes?.[0]
+ const company=best?.company||'Alder Quay Gifts'
+ const how=us?current():terms()
+ const why=best?pair(best.use):L('型錄有傘與背包的套組，須分別確認由誰審樣。','The catalogue pairs umbrellas and bags. Verify who approves each sample.')
+ const practice=us?'Ray · Aster Reach':de?'Jens · Havel Day':'Eleanor · Alder Quay Gifts'
+ const first=us?QUESTIONS.luggage:de?QUESTIONS.curtain:QUESTIONS.umbrella
+ const ask=pair(first.ask(best||{}))
+ const follow=best?pair(best.next):giftCheck()
+ const fit=routes?{of:routes.length,ok:routes.filter(r=>!r.gaps.length).length}:null
+ const tools=document.createElement('div')
+ tools.className='story-takeaway'
+ tools.innerHTML=`<button class="take-opportunity" type="button">${L('帶走海外商機卡','Get my export card')} ↓</button>
+  <a class="link desk-link" target="_blank" rel="noopener">${L('沿用「'+how+'」，去工作台查證','Check these terms in the desk · '+how)} ↗</a>`
+ tools.querySelector('a').href=$('desk').href
+ tools.querySelector('button').onclick=()=>openCard({id:us?'us':de?'de':'uk',zh,terms:how,company,why,ask,practice,follow,fit,spares:parts,supply:game.supply,gift:game.gift})
+ stage.querySelector('.notebook').after(tools)
+}
 function homeScreen(){
  $('heading').hidden=true
  document.title=L('外銷小劇場','Export stories')+' · TradeRadar'
@@ -384,10 +420,14 @@ function homeScreen(){
  ['quiet',L('英國　／　雨傘','UK · Umbrellas'),L('爸爸閃到腰那天，<br>小晴獨自去倫敦顧攤。','Dad hurt his back.<br>Today the stand is yours.'),L('開傘、排交期','Plan a shipment')],
  ['hero',L('美國　／　行李箱','US · Luggage'),L('修了八年行李箱。<br>做外銷，先翻保固頁。','Eight years fixing luggage.<br>One line in the warranty.'),L('撥輪子、找買家','Find the buyer')]]
  stage.className='shelf'
+ const completed=ids.filter(id=>(id==='zhe'?savedZ:games[id])?.scene===5).length
  stage.innerHTML='<div class="shelfTitle"><div class="kicker">TRADE RADAR　/　'+L('外銷小劇場','EXPORT STORIES')+'</div><h1 tabindex="-1">'+L('今天，換你做外銷。','Your turn at the export desk.')+'</h1><p>'+L('三個故事，三種看生意的眼光。今天想跟誰學一招？','Three people, three ways to spot an opportunity. Pick a story.')+'</p></div><div class="books">'+ids.map((id,i)=>{
  const [image,place,blurb,action]=data[i],progress=id==='zhe'?savedZ?.scene:games[id]?.scene
- return '<button class="book '+id+'" data-book="'+id+'"><div class="cover"><img src="'+img[image]+'" alt=""><span>0'+(i+1)+'</span></div><div class="synopsis"><small>'+place+'</small><b>'+titleOf(id)+'</b><p>'+blurb+'</p><em>'+(progress===5?L('看筆記','View notes'):progress?L('繼續這一幕','Resume'):action)+' →</em></div></button>'
+ return '<button class="book '+id+'" data-book="'+id+'"><div class="cover"><img src="'+img[image]+'" alt=""><span class="'+(progress===5?'earned':'')+'">'+(progress===5?'✓':'0'+(i+1))+'</span></div><div class="synopsis"><small>'+place+'</small><b>'+titleOf(id)+'</b><p>'+blurb+'</p><em>'+(progress===5?L('看筆記','View notes'):progress?L('繼續這一幕','Resume'):action)+' →</em></div></button>'
  }).join('')+'</div>'
+ stage.insertAdjacentHTML('beforeend',`<div id="progressShelf"><b>${L('完成','Completed')} ${completed} / 3</b>
+ <span>${savedHere?L('進度只存在本機','Progress saved on this device'):L('進度僅限這次開啟','Session only')}</span>
+ <button data-clear="stories">${L('清除故事進度','Clear story progress')}</button></div>`)
 }
 function dress(){
  $('home').hidden=!chapter
@@ -503,6 +543,8 @@ function render(n,focus=true){
    stage.querySelector('h1').focus({preventScroll:true})
   }
  }
+ saveProgress()
+ if(n===5)chapterCard()
  if(n===5)stage.querySelector('section').insertAdjacentHTML('beforeend','<button class="nextbook" data-book="'+ids[(ids.indexOf(chapter)+1)%3]+'">'+L('下一篇　','Next　')+titleOf(ids[(ids.indexOf(chapter)+1)%3])+' →</button>')
 }
 function reset(){
@@ -557,6 +599,14 @@ stage.onclick=e=>{
  const b=e.target.closest('button')
  if(!b)return
  const {book,act,doc,rule,supply,person,logo,box,gift:kit,reply}=b.dataset
+ if(b.dataset.clear==='stories'){
+  if(confirm(L('清除三篇進度？工作台資料不會改變。','Clear the three stories? Desk records will be kept.'))){
+   savedHere=clearStories()
+   savedZ=null;games={};decision=fitGuess=point='';parts='with';picks=[];warn=false
+   homeScreen()
+  }
+  return
+ }
  if(book){tick('paper');location.hash=book;return}
  if(chapter==='zhe'){zheClick(e);return}
  tick(doc||act==='market'||act==='pull'?'paper':'click')
@@ -587,4 +637,7 @@ stage.onclick=e=>{
  if(act==='copy'||act==='promptCopy')copyNote(act==='promptCopy')
  if(act==='restart')reset()
 }
+stage.addEventListener('click',saveProgress)
+stage.addEventListener('change',saveProgress)
+restoreStories()
 routeTo()

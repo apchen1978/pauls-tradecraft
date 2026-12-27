@@ -3,9 +3,17 @@ export const guide = {
   open:['New here? Read this page in 30 seconds','第一次來？30 秒看懂這頁'],
   kicker:['Quick guide','使用導覽'],
   title:['Read this page in 30 seconds','30 秒看懂這頁'],
-  answer:['Your factory wants its first overseas order, but the market is full of companies you have never heard of. TradeRadar ranks which ones to research first and what to ask them.',
-    '你的工廠想拿到第一張海外訂單，但海外有一大堆沒聽過的公司。TradeRadar 幫你排出先研究哪幾家，以及第一句該問什麼。'],
-  productsTitle:['Six products to try','六大產品範本'],
+  answer:['Looking for your first overseas order? TradeRadar shows you which buyer to check first and what to ask.',
+    '第一張海外訂單，先找誰？雷達幫你挑出值得先查的買家，還會告訴你第一句怎麼問。'],
+  trialTitle:['Try it in 5 minutes','花 5 分鐘，帶走一張商機卡'],
+  trial:[
+    ['Pick a product. Change one detail.','選一款商品，改個條件，例如數量。'],
+    ['See who to check first, why and what to ask.','看先查誰、為什麼、第一句問什麼。'],
+    ['Tap “View card” to save, copy or print.','點「看商機卡」，存圖、複製或列印。'],
+  ],
+  trialPick:['Pick a product','選商品試試'],
+  trialStory:['Play a story instead →','也可以從故事開始 →'],
+  productsTitle:['Seven products to try','七大產品範本'],
   stepsTitle:['How to use it','怎麼用'],
   steps:[
     ['Choose a product. The answer card says who to look for and what to ask first.','選一個產品，最上面的卡片會說先找誰、第一句問什麼。'],
@@ -32,6 +40,10 @@ export const guide = {
       ['The same factory can sell curtain fabric or finished curtains. The first buyer to look for is not the same.','同一家工廠，可以賣窗簾布，也可以賣做好的窗簾，先找的買家不一樣。'],
       ['If you supply both, start with Linden Fold, a fabric dealer. Sell finished curtains only and Birken Haus, a shop, comes first.','兩種都供，先找布料經銷商 Linden Fold。只供成品簾，第一家會換成零售店 Birken Haus。'],
       ['Ask the first question on the card, then practise with Jens from Havel Day.','問卡片上的第一句，再和 Havel Day 的 Jens 練習。']],
+    au:[
+      ['An annual forecast is not an order. Check the first 300 bottles separately.','年預估不是訂單，先看首批 300 支。'],
+      ['Complete sets lead to Harbourline Merch. Keeping only spare lids moves Wattle Dispatch up.','整瓶同色先查 Harbourline Merch，只多做蓋改查 Wattle Dispatch。'],
+      ['Ask Mia who pays if the brand colour changes.','問 Mia，品牌換色誰付餘貨的錢。']],
     us:[
       ['After a suitcase is sold, a wheel may break. Who takes care of it decides which buyer to look for.','行李箱賣出去以後，輪子可能會壞。誰來負責，決定先找哪種買家。'],
       ['Tested and shipped with spare parts, start with Juniper Route. Without spare parts, Mesa Roam, a travel-kit supplier, comes first.','有測試又附備品，先找經銷商 Juniper Route。不附備品，第一家會換成做商旅套組的 Mesa Roam。'],

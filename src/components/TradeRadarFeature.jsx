@@ -1,5 +1,6 @@
 import { ArrowRight } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
+import ResultStrip from "./ResultStrip.jsx";
 
 export default function TradeRadarFeature() {
   const { lang } = useLang();
@@ -35,16 +36,23 @@ export default function TradeRadarFeature() {
             <h2 id="trade-radar-title" className="text-2xl font-semibold leading-tight lg:text-3xl">
               {en ? "TradeRadar" : "TradeRadar 海外商機雷達"}
             </h2>
-            <p className="text-sm text-sky-100/85">{en ? "Sample data · No live search" : "示範資料 · 非即時企業搜尋"}</p>
+            <p className="text-sm text-sky-100/85">{en ? "Seven products · Sample data · No live search" : "七款產品 · 示範資料 · 非即時企業搜尋"}</p>
           </div>
           <div className="space-y-1 md:space-y-1.5">
             <p className="text-balance text-lg font-semibold leading-snug lg:text-xl">
               {en ? "Where could your product sell next? Explore markets, then verify buyers." : "手上的產品，下一步賣往哪裡？先找方向，再查證買家。"}
             </p>
             <p className="text-pretty text-sm leading-relaxed text-ondark lg:text-base">
-              {en ? "Check sources, match leads to your supply terms and export a one-page executive brief." : "查核線索來源，對照供貨條件，選出優先接洽的買家，匯出一頁主管簡報。"}
+              {en ? "From wallpaper to insulated bottles for Australia, change your supply terms, check buyer evidence and export a one-page executive brief." : "從壁紙到澳洲白馬保溫瓶，調整供貨條件，查核買家線索，匯出一頁主管簡報。"}
             </p>
           </div>
+          <ResultStrip
+            items={
+              en
+                ? [["Offer hotel width only", "4 → 3 buyers fit"], ["First buyer to contact", "Dealer → hotel supplier"]]
+                : [["壁紙只供飯店寬幅", "符合 4 → 3 家"], ["第一家要找誰", "經銷網 → 飯店專案"]]
+            }
+          />
           <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--folio-gold)] px-4 text-sm font-semibold text-[#0B101B] group-hover:bg-[#ffe0ac]">
             {en ? "Explore Opportunities" : "探索海外商機"} <ArrowRight aria-hidden="true" />
           </span>

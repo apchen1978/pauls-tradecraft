@@ -57,6 +57,49 @@ for (const [width, lang] of [[390, "zh"], [1440, "en"]]) {
   });
 }
 
+test("the index keeps the section across languages and a rail can be browsed without swiping", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/gallery/?lang=zh");
+  const menu = page.locator("#directory summary");
+  await menu.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+  await menu.press("Enter");
+  await page.locator('#index-links a[href="#record-sleeves"]').press("Enter");
+  await expect(page.locator("#index-links")).toBeHidden();
+  await expect(page.locator("#sound-title")).toBeInViewport();
+  const rail = page.locator("#sleeves + .rail-controls");
+  await rail.locator("button").last().click();
+  await expect(rail.locator("span")).toHaveText("2 / 8");
+  await page.locator("#sleeves article").nth(1).locator("button").click();
+  const position = page.locator("#catalog-position");
+  await expect(position).toHaveText(/全館 \d+ \/ \d+/);
+  const current = await position.textContent();
+  await page.locator("#next").click();
+  await expect(position).not.toHaveText(current);
+  await page.keyboard.press("Escape");
+  await expect(rail.locator("span")).toHaveText("2 / 8");
+  await menu.click();
+  await page.locator('#index-links a[href="#lyrics-covers"]').click();
+  await page.locator('.languages a[lang="en"]').click();
+  await expect(page).toHaveURL(/lang=en#lyrics-covers$/);
+  await expect(page.locator("#lyrics-title")).toBeInViewport();
+});
+
+test("a queued viewer close does not steal focus from the exhibition index", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.goto("/gallery/?lang=en#record-sleeves");
+  await page.locator("#sleeves article").first().locator("button").press("Enter");
+  await page.locator("#viewer").evaluate(dialog => new Promise(resolve => {
+    dialog.addEventListener("close", () => resolve(), { once: true });
+    dialog.close();
+    document.querySelector("#directory summary").focus();
+  }));
+  await expect(page.locator("#directory summary")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#index-links")).toBeVisible();
+});
+
 test("night lighting works when storage is unavailable", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } });

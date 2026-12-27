@@ -2,7 +2,8 @@
 export const samples = [
   ['jp-pet-bowl','水碗 → 日本','Bowls → Japan'], ['de-curtain','窗簾 → 德國','Curtains → Germany'],
   ['ae-wallpaper','壁紙 → 阿聯','Wallpaper → UAE'], ['us-carryon','登機箱 → 美國','Carry-ons → US'],
-  ['sg-backpack','背包 → 新加坡','Backpacks → Singapore'], ['uk-umbrella','摺疊傘 → 英國','Umbrellas → UK']
+  ['sg-backpack','背包 → 新加坡','Backpacks → Singapore'], ['uk-umbrella','摺疊傘 → 英國','Umbrellas → UK'],
+  ['au-flask','保溫瓶 → 澳洲','Bottles → Australia']
 ]
 export const routes = new Map([
   ['plain',['現成款，不印商標','Existing design, no logo']],

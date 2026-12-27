@@ -5,7 +5,7 @@ const routes = [
   ["commercial-decision-desk", "現在能答應嗎", "看接單判斷", "say yes", "See the order decision"],
   ["trade-profit-navigator-demo", "降價", "試算讓價後利潤", "price cut", "Check profit after a discount"],
   ["supplier-scorecard", "哪家能當主力", "比較供應商", "main supplier", "Compare suppliers"],
-  ["before-sailing", "晚付 30 天", "試談付款條款", "30 days late", "Try negotiating payment terms"],
+  ["before-sailing", "訂單有賺，出貨前的現金夠嗎？", "試談付款條款", "The order is profitable. Can you fund it?", "Try negotiating payment terms"],
 ];
 
 for (const lang of ["zh", "en"]) {

@@ -5,7 +5,7 @@ import { OPTIONS, DECIDING, ANGLE, UNKNOWN, MAX, company, judge, rank, addNames,
 
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const PRODUCTS=[['wallcoverings','壁紙、壁材','Wallpaper'],['windowTreatments','窗簾、布料','Curtains, fabric'],['flooring','地板','Flooring'],['other','其他產品','Something else']]
-const START={ae:['wallcoverings','AE'],de:['windowTreatments','DE'],us:['other','US'],jp:['other','JP'],uk:['other','GB'],sg:['other','']}
+const START={au:['other','AU'],ae:['wallcoverings','AE'],de:['windowTreatments','DE'],us:['other','US'],jp:['other','JP'],uk:['other','GB'],sg:['other','']}
 const TIER={ENGAGE:['先聯絡','Contact first'],VERIFY:['先查證','Check first'],HOLD:['先放著','Set aside'],EXCLUDE:['不用找','Skip']}
 const ASK={
   buyer:['它自己會下單買成品嗎？','Does it place orders for finished goods itself?'],

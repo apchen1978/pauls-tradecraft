@@ -7,6 +7,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 // term: the desk control that is pressed. choices: value, then its name in plain words.
 // keep: what every choice of this case shows. It must stay true of the sample data; tests/radar-easy.spec.js checks it.
 const cases={
+  au:{say:['An Australian company expects to use 1,200 bottles a year. The first delivery is 300.','年估 1,200 支保溫瓶，澳洲首批提 300 支。'],
+    ask:['How will you handle the lids?','瓶蓋怎麼配？'],term:'#flaskRoute',
+    choices:[['bottle','Matched set','整瓶同色'],['lids','Extra lids','只多做蓋'],['stock','Black lid','現貨黑蓋']],
+    keep:['A forecast does not cover the remaining stock. Check who commits to the balance.','預估量不能抵庫存，要問清楚誰承購餘量。']},
   ae:{say:['You make wallpaper and want to sell it in the UAE. Homes mostly use 53 cm rolls, hotels 106 cm.','你做壁紙，想賣進阿聯。住家多用 53 公分寬，飯店多用 106 公分。'],
     ask:['Which width can you supply?','你能供哪種寬度？'],term:'#wallWidth',
     choices:[['both','Both','兩種都有'],['53','53 cm only','只有 53 公分'],['106','106 cm only','只有 106 公分']],
@@ -56,7 +60,7 @@ export function easyTop(market,zh,tried){
   return `<div class="ez-top"><p class="ez-say">${esc(pick(c.say,zh))}</p>
     <div class="ez-pick" role="group" aria-labelledby="ezAsk"><b id="ezAsk">${esc(pick(c.ask,zh))}</b>
     <div>${c.choices.map(([v,en,cn])=>`<button type="button" data-ez="${v}" aria-pressed="${v===now}">${esc(zh?cn:en)}</button>`).join('')}</div></div>
-    ${tried?'':`<p class="ez-hint">${market==='uk'?(zh?'換個做法，看看買家會怎麼問。':'Try another option and see what the buyer asks.'):(zh?'換一個試試，看第一家怎麼變。':'Pick another one and watch the first company.')}</p>`}</div>`
+    ${tried?'':`<p class="ez-hint">${market==='ae'?`<a href="play/?lang=${zh?'zh':'en'}#zhe">${zh?'不熟壁紙？跟阿哲玩一題，帶走商機卡 →':'New here? Play with Zhe and get your card →'}</a>`:market==='uk'?(zh?'換個做法，看看買家會怎麼問。':'Try another option and see what the buyer asks.'):(zh?'換一個試試，看第一家怎麼變。':'Pick another one and watch the first company.')}</p>`}</div>`
 }
 // Below the card: one line for each product tried in this visit, then the way to everything else.
 export function renderEasyMore(host,{zh,on,tried,total,names}){
@@ -66,7 +70,7 @@ export function renderEasyMore(host,{zh,on,tried,total,names}){
   const html=(tried.length?`<section class="ez-notes" aria-labelledby="ezNotes"><h2 id="ezNotes">${t('Worth keeping','記住這幾句')}</h2>
       <ul>${tried.map(k=>`<li><small>${esc(names[k])}</small><b>${esc(pick(cases[k].keep,zh))}</b></li>`).join('')}</ul>
       <p>${left?t(`From sample data. ${left} more ${left===1?'product':'products'} to try, one line each.`,`來自示範資料。還有 ${left} 款可以試，每款留一句。`)
-        :`${t('From sample data. All six tried. ','來自示範資料。六款都試過了。')}<a href="find/?lang=${zh?'zh':'en'}">${t('Now with your own product','換成你的產品')} →</a>`}</p></section>`:'')
+        :`${t('From sample data. All seven tried. ','來自示範資料。七款都試過了。')}<a href="find/?lang=${zh?'zh':'en'}">${t('Now with your own product','換成你的產品')} →</a>`}</p></section>`:'')
     +`<button type="button" class="ez-full" data-view="full"><b>${t('Open the standard version','打開標準版')}</b><span>${t('The whole list, every supply term, checks and exports','完整名單、所有供貨條件、查核和匯出')}</span></button>`
   if(host.dataset.html!==html){host.dataset.html=html;host.innerHTML=html}
 }

@@ -9,7 +9,7 @@ for (const [width, lang] of [[1440, "zh"], [390, "en"]]) {
     page.on("pageerror", (e) => errors.push(e.message));
     await page.setViewportSize({ width, height: 900 });
     await page.goto(`/prototype/trade-radar/?guide=0&lang=${lang}`);
-    for (let i = 0; i < 6; i += 1) {
+    for (let i = 0; i < 7; i += 1) {
       await page.locator(`[data-market="${i}"]`).click();
       const box = page.locator(".next-answer:visible");
       await expect(box).toHaveCount(1);

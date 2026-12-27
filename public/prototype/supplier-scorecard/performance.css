@@ -1,0 +1,49 @@
+#history-open{display:flex;width:100%;max-width:1120px;gap:12px;justify-content:space-between;align-items:center;margin:20px auto;padding:18px 24px;border:1px solid #d6c6af;border-radius:18px;background:linear-gradient(115deg,#fffdf6,#f5e7d0);color:#203e34;text-align:left;cursor:pointer;box-shadow:0 6px 22px #183c3210}
+#history-open small,#performance header small{font-size:13px;font-weight:650;letter-spacing:.07em}
+#history-open small{color:#81532d}
+#history-open strong{display:block;font:700 clamp(19px,2vw,25px)/1.4 Georgia,"Songti TC",serif;margin:4px 0}
+#history-open b{font-size:15px;color:white;background:#245143;padding:13px 18px;border-radius:12px}
+.performance-summary{max-width:1120px;margin:14px auto;background:#f7e9d7;color:#673c23;padding:14px 16px;border-radius:12px}
+#performance{width:min(940px,96vw);max-width:96vw;max-height:92dvh;overscroll-behavior:contain;border:0;padding:0;background:#faf7ef;color:#193a35;border-radius:20px;box-shadow:0 25px 95px #051d1e55;font-variant-numeric:tabular-nums;text-align:left}
+#performance::backdrop{background:#09241fd6}
+body:has(#performance[open]){overflow:hidden}
+#performance header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:#153d35;color:white;padding:20px 26px;gap:10px;z-index:1}
+#performance header small{color:#f0ce98}
+#performance h2{margin:5px 0;font:700 clamp(21px,3vw,30px)/1.3 Georgia,"Songti TC",serif}
+#performance h3{margin:0;font-size:20px}
+#performance p{font-size:15px;line-height:1.55;margin:8px 0}
+#performance button{background:#fffdf8;color:#193a35;border:1px solid #b7c2b9;padding:9px 14px;min-height:44px;border-radius:10px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+#performance button:hover,#history-open:hover{border-color:#a56727}
+#performance #history-close{color:white;background:transparent;min-width:44px;font-size:24px;padding:0}
+.history-body{padding:20px 26px}
+.history-switch,.history-body footer{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#performance [aria-pressed=true],#performance #history-apply{color:white;background:#19493f}
+#performance button:disabled{opacity:.5;cursor:default}
+#history-verdict{padding:16px 20px;margin:16px 0 22px;background:#deedde;border-radius:12px}
+#history-verdict[data-hold=true]{background:#f7e3cf;color:#76371d}
+#history-verdict strong{font-size:20px}
+#performance #history-verdict p{margin-bottom:0}
+.history-grid{display:grid;grid-template-columns:1.12fr 1fr;gap:24px}
+#history-inputs{margin:14px 0}
+.batch{display:grid;grid-template-columns:1.25fr repeat(3,1fr);gap:8px;align-items:center;text-align:center;font-size:14px;padding:6px 0}
+.batch b{text-align:left}.batch small{display:block;color:#59635c;font-weight:400}
+.batch input{min-width:0;width:100%;border:1px solid #c9c9bb;border-radius:9px;background:white;font-size:17px;min-height:46px;text-align:center;color:#173930;appearance:textfield}
+.batch input.flagged{border-color:#d09b6a;background:#fff1df;color:#8c3915;font-weight:700}
+.batch input:invalid{border-color:#ab4a24}
+.history-checks{background:white;border:1px solid #e2dacc;border-radius:14px;padding:16px 20px}
+#history-tasks b{display:block;color:#83401b}
+#performance .history-checks>p{font-size:14px;color:#5a615c;border-top:1px solid #ddd9cd;padding-top:12px}
+.history-body footer{border-top:1px solid #dbd3c2;margin-top:18px;padding-top:10px}
+.history-body footer p{flex:1 1 300px}
+#history-error:empty{display:none}
+@media(max-width:760px){
+  #history-open{flex-wrap:wrap;padding:15px}
+  .history-grid{grid-template-columns:1fr;gap:16px}
+  #performance header,.history-body,.history-checks{padding:14px}
+  .history-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  #performance .history-switch button{padding:6px;font-size:13px;min-height:60px;overflow-wrap:anywhere}
+  #history-verdict{padding:12px;margin:12px 0}
+  .batch{gap:4px}
+  .history-body footer button{flex:1 1 auto}
+  #performance .history-grid button{padding:8px;font-size:14px;margin-bottom:4px}
+}

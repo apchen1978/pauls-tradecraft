@@ -1,0 +1,279 @@
+{
+ "schema": "trade-case/1",
+ "id": "au-flask",
+ "title": "Insulated bottles to Australia",
+ "run": {
+  "date": "2026-12-27",
+  "by": "Anonymised public observations. Order, rates, costs and timelines are illustrative."
+ },
+ "product": {
+  "name": "White Horse insulated bottle",
+  "spec": "Black stock lid · 300 units only · excludes spare lids",
+  "unit": "bottles",
+  "image": "../trade-radar/flask-1200.webp",
+  "moq": 250
+ },
+ "market": {
+  "name": "Australia",
+  "port": "Sydney",
+  "currency": "AUD",
+  "radar": "au"
+ },
+ "inputs": {
+  "qty": {
+   "v": 300,
+   "basis": "assumed",
+   "note": "Black lid only. Annual forecast excluded."
+  },
+  "price": {
+   "v": 11,
+   "basis": "yours",
+   "note": "Illustrative USD price including sea freight to Sydney."
+  },
+  "goods": {
+   "v": 6,
+   "basis": "assumed",
+   "note": "One bottle with lid. Factory quote pending."
+  },
+  "packing": {
+   "v": 0.45,
+   "basis": "assumed",
+   "note": "Illustration only. Confirm with the responsible team."
+  },
+  "cbmPerUnit": {
+   "v": 0.0025,
+   "basis": "assumed",
+   "note": "Illustration only. Confirm with the responsible team."
+  },
+  "freightPerCbm": {
+   "v": 150,
+   "basis": "assumed",
+   "note": "Illustration only. Confirm with the responsible team."
+  },
+  "papers": {
+   "v": 100,
+   "basis": "assumed",
+   "note": "Illustration only. Confirm with the responsible team."
+  },
+  "test": {
+   "v": 200,
+   "basis": "assumed",
+   "note": "Reserve only. Ask which reports apply."
+  },
+  "shelf": {
+   "v": 48,
+   "basis": "assumed",
+   "note": "Hypothetical retail comparison, no evidence of demand."
+  },
+  "tax": {
+   "v": 10,
+   "basis": "assumed",
+   "note": "Test input only. Verify with a broker."
+  },
+  "shopShare": {
+   "v": 40,
+   "basis": "assumed",
+   "note": "Illustration only. Confirm with the responsible team."
+  },
+  "importerShare": {
+   "v": 25,
+   "basis": "assumed",
+   "note": "Illustration only. Confirm with the responsible team."
+  },
+  "duty": {
+   "v": 5,
+   "basis": "assumed",
+   "note": "Sensitivity assumption only. Classification and origin unknown."
+  },
+  "fx": {
+   "v": 1.5,
+   "basis": "assumed",
+   "note": "Illustrative AUD per USD. Not a live rate."
+  },
+  "approveDays": {
+   "v": 4,
+   "basis": "assumed",
+   "note": "Illustration only. Confirm with the responsible team."
+  },
+  "seaDays": {
+   "v": 22,
+   "basis": "assumed",
+   "note": "Illustration only. Confirm with the responsible team."
+  }
+ },
+ "companies": [
+  {
+   "name": "Corporate supplier A",
+   "role": "Custom bottles",
+   "buyer": "PARTIAL",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "UNKNOWN",
+   "facts": [
+    {
+     "t": "Offers custom bodies with stock lids. Colour matching the lid requires a separate minimum.",
+     "src": "masked"
+    }
+   ],
+   "ask": "Who can approve overseas factories and black-lid samples?"
+  },
+  {
+   "name": "Distribution partner B",
+   "role": "Split delivery",
+   "buyer": "PARTIAL",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "UNKNOWN",
+   "facts": [
+    {
+     "t": "Lists vacuum bottles and offers storage for bulk orders.",
+     "src": "masked"
+    }
+   ],
+   "ask": "Does the warehouse take ownership?"
+  },
+  {
+   "name": "Merchandise agency C",
+   "role": "Overseas sourcing",
+   "buyer": "PARTIAL",
+   "category": "UNKNOWN",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "UNKNOWN",
+   "facts": [
+    {
+     "t": "Distinguishes stock items from bespoke overseas orders. Bottle range unverified.",
+     "src": "masked"
+    }
+   ],
+   "ask": "Who approves a new bottle model?"
+  }
+ ],
+ "contact": {
+  "say": [
+   "An insulated bottle with a stock black lid.",
+   "The trial covers 300, not the annual forecast.",
+   "Lid changes require approval and a separate quote."
+  ],
+  "ways": [
+   {
+    "id": "site",
+    "name": "Identify the category buyer",
+    "note": "Check who approves the specification."
+   },
+   {
+    "id": "brand",
+    "name": "Confirm the brand team",
+    "note": "Ask who can accept black in place of a colour match."
+   }
+  ]
+ },
+ "sample": {
+  "pack": [
+   "Assembled bottle with black lid",
+   "Body colour chip and lid fit check",
+   "Approval sheet for the exact sample"
+  ],
+  "ways": [
+   {
+    "id": "answer",
+    "name": "Confirm colour first",
+    "note": "Name the person who signs."
+   },
+   {
+    "id": "send",
+    "name": "Send the assembled sample",
+    "note": "Check the budget before sending."
+   }
+  ]
+ },
+ "routes": [
+  {
+   "id": "plain",
+   "name": "Stock model, no logo",
+   "means": "Stock lid only",
+   "setup": 0,
+   "perUnit": 0,
+   "mouldDays": 0,
+   "sampleDays": 5,
+   "makeDays": 18,
+   "note": "Illustration only. Confirm with the responsible team.",
+   "src": "masked"
+  },
+  {
+   "id": "label",
+   "name": "Buyer logo on existing bottle",
+   "means": "Stock lid only",
+   "setup": 90,
+   "perUnit": 0.25,
+   "mouldDays": 0,
+   "sampleDays": 8,
+   "makeDays": 24,
+   "note": "Illustration only. Confirm with the responsible team.",
+   "src": "masked"
+  },
+  {
+   "id": "new",
+   "name": "New body design, same black lid",
+   "means": "Stock lid only",
+   "setup": 1100,
+   "perUnit": 0.75,
+   "mouldDays": 18,
+   "sampleDays": 12,
+   "makeDays": 38,
+   "note": "Illustration only. Confirm with the responsible team.",
+   "src": "masked"
+  }
+ ],
+ "open": [
+  {
+   "id": "terms",
+   "stop": "deal",
+   "t": "Order quantity, payment and cancellation",
+   "who": "Buyer and finance"
+  },
+  {
+   "id": "freight",
+   "stop": "deal",
+   "t": "Sydney freight and transit time",
+   "who": "Forwarder"
+  },
+  {
+   "id": "lid",
+   "stop": "make",
+   "t": "Signed black lid, factory minimum and fit",
+   "who": "Brand and factory"
+  },
+  {
+   "id": "reports",
+   "stop": "ship",
+   "t": "Applicable reports, classification and import terms",
+   "who": "Importer and broker"
+  }
+ ],
+ "ship": {
+  "facts": []
+ },
+ "choices": {
+  "company": null,
+  "contact": null,
+  "sample": null,
+  "route": "label",
+  "closed": [],
+  "approved": false
+ },
+ "sources": [
+  {
+   "id": "masked",
+   "title": "Public company pages, names withheld",
+   "kind": "Anonymised",
+   "url": "https://paulstradecraft.com/prototype/trade-radar/?product=au"
+  }
+ ],
+ "masked": true
+}
