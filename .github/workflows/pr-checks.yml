@@ -113,7 +113,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npx playwright install --with-deps chrome
+      - run: google-chrome --version || npx playwright install chrome
       - name: Reproduce the previous decision and capture the old dialog
         run: |
           mkdir -p before/prototype/supplier-scorecard
