@@ -6,7 +6,7 @@
   "kicker": "Paul Chen · 國際業務 × AI · 曾任國際業務暨行銷總監",
   "title": "把判斷教給 AI，把經驗留給團隊。",
   "positioning": "查核買家 · 開拓市場 · 評估收款風險",
-  "subtitle": "我在中國大陸從零建立在地團隊，帶領一線業務與銷售支援，涵蓋專賣店、批發與工程專案。現在，AI 整理買家線索，主管核對證據，再決定是否寄樣。",
+  "subtitle": "我在中國大陸從零建立在地團隊，帶領一線業務與銷售支援，涵蓋專賣店、批發與工程專案。現在，重複查證交給 AI，談判、證據覆核與是否寄樣由人拍板。",
   "stats": [
     {
       "value": "15年",
@@ -24,7 +24,7 @@
   "servicesTitle": "我如何帶團隊做判斷",
   "services": [
     "國際業務判斷 — 先分清經銷商、製造商和實際採購者，再決定哪家公司值得聯絡。",
-    "把經驗做成工具 — 把起訂量、驗廠要求和供貨能力放在一起，讓同事看懂推薦順序為何改變。",
+    "把經驗做成工具 — 把供貨條件、六站訂單推演與跨區營運框架整理成規則，讓同事看懂推薦順序為何改變。",
     "AI 查證與人工覆核 — 每條說法都要附來源。證據不足就退回重查，名單交由負責人確認。"
   ],
   "deliverablesTitle": "團隊可以接手的三份資料",
@@ -35,7 +35,7 @@
     },
     {
       "title": "市場開發簡報",
-      "body": "列出優先市場、通路和待查線索，附上下一個要問買家的問題。"
+      "body": "匯出一頁主管簡報與談判準則，標明優先通路、待查線索與下一句要問買家的問題。"
     },
     {
       "title": "付款條件比較表",
@@ -69,12 +69,12 @@
     "supplier-scorecard"
   ],
   "works": [
-    "TradeRadar｜海外商機雷達 — 同一只旅行背包，起訂量從 100 件調到 500 件，優先接洽的買家會從新加坡換到阿聯嗎？改一次條件，看原因和第一句該問什麼。",
+    "TradeRadar｜海外商機雷達 — 七款跨產業示範產品，也能換成自己的產品。改一項供貨條件，看優先買家為何重排、匯出一頁主管簡報，並帶準則進 Well Said 演練英文談判。",
     "多 Agent 協作實錄 — 四個 AI 助手尋找阿聯酋工業照明買家。三輪查核分別退回 12、7、0 條說法。8 家通過資料查核，只有 6 家有買方身分的證據。未寄出開發信。",
-    "離港之前 — 客戶晚付 30 天，公司得先墊多少錢？試談付款條件，比較準時和延遲收款的最高墊款，看看哪個方案會超過可用額度。"
+    "離港之前 — 這筆示範訂單帳上賺 US$5,400，出貨時現金卻還差 US$7,200。試談付款條件，比較準時與晚收的最高墊款，確認哪個方案會超過可用額度。"
   ],
   "workLinks": [
-    "https://paulstradecraft.com/prototype/trade-radar/?lang=zh&product=sg",
+    "https://paulstradecraft.com/prototype/trade-radar/?lang=zh",
     "https://paulstradecraft.com/ai-lab/orchestration/?lang=zh#orch-summary-title",
     "https://paulstradecraft.com/prototype/before-sailing/?lang=zh"
   ],
@@ -82,6 +82,6 @@
   "process": "如果明天只能跟進一家買家，你會選誰？帶著產品和供貨條件，一起找出支持這個決定的證據。",
   "disclaimer": "示範案例使用範例資料，成效未驗證。",
   "leadDemo": "試用 TradeRadar",
-  "leadHref": "https://paulstradecraft.com/prototype/trade-radar/?lang=zh&product=sg",
+  "leadHref": "https://paulstradecraft.com/prototype/trade-radar/?lang=zh",
   "reviewLabel": "為何 8 家留 6 家？"
 }

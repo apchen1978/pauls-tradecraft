@@ -98,10 +98,9 @@ for (const [locale, data] of [["ZH", zh], ["EN", en]]) {
   check(data.disclaimer === expected.disclaimer[locale], `${locale} disclaimer is not the single approved line`);
   const links = ["prototype/trade-radar", "ai-lab/orchestration", "prototype/before-sailing"]
     .map(path => `https://paulstradecraft.com/${path}/?lang=${locale.toLowerCase()}`);
-  links[0] += "&product=sg";
   links[1] += "#orch-summary-title";
   check(data.leadDemo === (locale === "ZH" ? "試用 TradeRadar" : "Try TradeRadar") &&
-    data.leadHref === links[0], `${locale} must lead with the backpack demo`);
+    data.leadHref === links[0], `${locale} must lead with TradeRadar`);
   check(data.reviewLabel === (locale === "ZH" ? "為何 8 家留 6 家？" : "Why keep 6 of 8?"), `${locale} missing review shortcut`);
   check(links.every((url, i) => data.workLinks?.[i] === url &&
     data.works?.[i]?.startsWith(expected.proofWorks[locale][i + 1] + " — ")),

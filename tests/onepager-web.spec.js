@@ -17,7 +17,7 @@ for (const lang of ["zh", "en"]) {
   test(`one-pager ${lang}: same first action, evidence, flagship order and contact on mobile and A4`, async ({ page }) => {
     const data = JSON.parse(fs.readFileSync(`content/onepager-${lang}.json`, "utf8"));
     const root = "https://paulstradecraft.com";
-    const radar = `${root}/prototype/trade-radar/?lang=${lang}&product=sg`;
+    const radar = `${root}/prototype/trade-radar/?lang=${lang}`;
     const review = `${root}/ai-lab/orchestration/?lang=${lang}#orch-summary-title`;
     const sailing = `${root}/prototype/before-sailing/?lang=${lang}`;
     const contact = `/?lang=${lang}#contact`;
