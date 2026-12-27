@@ -307,6 +307,10 @@ h2 {
 }
 
 /* Interactive Hub Gate Simulator */
+#simulator {
+  scroll-margin-top: 5rem;
+}
+
 .sim-shell {
   background: var(--card);
   border: 1px solid var(--line-strong);
@@ -603,6 +607,27 @@ h2 {
 
 .boundary p {
   margin: 6px 0;
+}
+
+.references {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.references summary {
+  padding: 10px 0;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--pine);
+}
+
+.references ul {
+  padding-left: 1.3em;
+  margin: 8px 0;
+}
+
+.references li + li {
+  margin-top: 6px;
 }
 
 .footer-bar {
