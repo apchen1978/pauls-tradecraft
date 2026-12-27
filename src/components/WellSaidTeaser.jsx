@@ -7,7 +7,7 @@ const copy = {
   zh: {
     eyebrow: "英文學習 · 生活與工作",
     subtitle: "把英文說得自然、清楚、得體。",
-    intro: "從五座城市的 39 堂生活會話，到商務寫作與談判練習。把英文放回真實情境，按自己的程度練習。",
+    intro: "練習城市生活會話與商務寫作。也能從 TradeRadar 帶一條準則上談判桌，按 Time Out 私下試算、換個說法，再回覆買家。",
     learn: "開始英文學習",
     negotiate: "商務談判實戰室",
     imageAlt: "台北街邊早餐店，兩位女士在櫃檯交談，遠方是台北 101。",
@@ -15,7 +15,7 @@ const copy = {
   en: {
     eyebrow: "ENGLISH FOR LIFE & WORK",
     subtitle: "Speak naturally, clearly and with the right tone.",
-    intro: "Explore 39 everyday conversations across five cities, then practise business writing and negotiation in realistic situations at your own level.",
+    intro: "Practise everyday conversations and business writing. Bring a rule from TradeRadar into a five-round negotiation. Call Time Out to check the numbers and try a different reply in private.",
     learn: "Start learning English",
     negotiate: "Negotiation Studio",
     imageAlt: "Two women chat at a Taipei breakfast stall, with Taipei 101 in the distance.",

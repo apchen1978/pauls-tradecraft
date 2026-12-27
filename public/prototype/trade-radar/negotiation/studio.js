@@ -87,7 +87,7 @@ function capture(){
 const readFields=form=>Object.fromEntries(fields.map(k=>[k,form.elements[k].value.trim()]))
 const inputs=()=>fields.map((k,i)=>`<label>${fieldNames()[i]}<textarea name="${k}" required maxlength="360" rows="2"></textarea></label>`).join('')
 const fill=(form,r)=>fields.forEach(k=>{form.elements[k].value=r[k]})
-const wellSaid='https://apchen1978.github.io/well-said/codex/negotiation.html'
+
 function draw(){
   const l=language()
   document.documentElement.lang=zh?'zh-Hant':'en'
@@ -165,8 +165,7 @@ function draw(){
     <div id="response" role="status"></div>
     <button type="button" id="takeQuestion" hidden>${t('帶著這句追問寫準則','Turn this question into a rule')} ↓</button>
     <p class="fine" id="qNotice" role="status"></p>
-    ${c?`<a class="text-link" href="${wellSaid}" target="_blank" rel="noopener noreferrer">${t('另開 Well Said 練習英文談判','Open Well Said for English practice')} ↗</a>`:
-      `<button type="button" id="miaDraft" aria-haspopup="dialog">${t('用目前草稿與 Mia 談判','Practise with Mia using this draft')} <span>Well Said ↗</span></button>`}
+    <button type="button" id="miaDraft" aria-haspopup="dialog">${t('用目前草稿與'+(c?c.buyer:' Mia')+'談判','Practise with '+(c?c.buyer:'Mia')+' using this draft')} <span>Well Said ↗</span></button>
     <details id="partner"><summary>${t('帶給自己的 AI，換一位對手練習','Practise with your own AI')}</summary>
       <p>${t('指令只含示範資料。複製到常用的 AI 聊天室，再自行貼上想練習的問句。','The prompt contains sample data only. Copy it into your AI chat, then add the question you want to practise.')}</p>
       <textarea id="prompt" readonly rows="6" aria-label="${t('角色練習指令','Role-play prompt')}"></textarea>
@@ -426,7 +425,7 @@ function renderShelf(){
       }
       if(!editing)entry.insertAdjacentHTML('beforeend',deleting===r.id?
         `<div class="row"><b>${t('刪除此條？','Remove this rule?')}</b><button data-remove>${t('確認刪除','Confirm removal')}</button><button data-cancel>${t('取消','Cancel')}</button></div>`:
-        `<div class="row">${r.caseId===undefined?`<button class="primary" data-mia aria-haspopup="dialog">${t('帶這條上談判桌','Practise this rule')} ↗</button>`:''}<button data-replay>${t('重看這次試算','Replay figures')}</button><button data-edit>${t('修改','Edit')}</button><button data-delete>${t('刪除','Delete')}</button></div>`)
+        `<div class="row"><button class="primary" data-mia aria-haspopup="dialog">${t('帶這條上談判桌','Practise this rule')} ↗</button><button data-replay>${t('重看這次試算','Replay figures')}</button><button data-edit>${t('修改','Edit')}</button><button data-delete>${t('刪除','Delete')}</button></div>`)
     }
     $('entries').append(entry)
   })
@@ -501,7 +500,7 @@ $('studio').addEventListener('click',e=>{
   const button=e.target.closest('button')
   if(!button)return
   const {offer,pct,topic,example}=button.dataset
-  if(button.id==='miaDraft'&&!c){openMia(capture());return}
+  if(button.id==='miaDraft'){openMia(capture());return}
   if(c&&(button.dataset.mode!==undefined||button.dataset.val!==undefined||['reset','asWritten'].includes(button.id))){
     if(button.dataset.mode!==undefined)mode=Number(button.dataset.mode)
     else if(button.dataset.val!==undefined)value=Number(button.dataset.val)

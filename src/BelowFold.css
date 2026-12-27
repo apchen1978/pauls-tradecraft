@@ -239,7 +239,7 @@
 }
 #about .about-principles { padding-block: 1.5rem 0; border-top: 1px solid var(--folio-rule); }
 .about-principles > p:first-child { font-family: var(--folio-display); letter-spacing: .04em; color: var(--folio-gold); }
-.about-principles .font-mono { color: #a7cfd1; }
+.about-principles .font-mono { color: var(--folio-gold); }
 #about .about-principles a {
   min-height: 44px;
   color: var(--folio-paper);

@@ -1,3 +1,6 @@
+import {brief as lookup} from './briefs.js?v=auto'
+import {describe} from './scene.js?v=auto'
+import {products} from './terms.js?v=auto'
 import {briefForMia,startMia,reviewForMia} from './mia-bridge.js?v=auto'
 import {compare,usd} from './model.js?v=auto'
 
@@ -5,24 +8,25 @@ export function presentMia({row,sample,t,language,save,afterSave}){
   const dialog=document.getElementById('miaDesk')
   if(dialog.open)return
   const brief=briefForMia(row)
-  const figures=brief&&compare(sample,brief.cut,brief.share)
-  const consistent=figures&&figures.hold===row.holdCents&&figures.net===row.netCents&&figures.exposure===row.exposureCents
-  const name=t('澳洲白馬保溫瓶','Australian bottle case')
+  const other=brief?.caseId&&lookup(brief.caseId,t)
+  const figures=brief&&!other&&compare(sample,brief.cut,brief.share)
+  const consistent=other||figures&&figures.hold===row.holdCents&&figures.net===row.netCents&&figures.exposure===row.exposureCents
+  const name=other?t(...products[brief.caseId]):t('澳洲白馬保溫瓶','Australian bottle case')
   const cancel=t('取消','Cancel')
   const header=`<div class="mia-top">
-    <img src="../lawson-review-480.webp" alt="" width="56" height="56">
-    <div><small>WELL SAID　 /　 MIA LAWSON</small>
+    <img src="../${other?other.face+'-neutral':'lawson-review'}-480.webp" alt="" width="56" height="56">
+    <div><small>WELL SAID　 /　 ${other?other.buyer:'MIA LAWSON'}</small>
     <h2 id="miaTitle">${t('帶這條上談判桌','Take this rule to the table')}</h2></div></div>`
   dialog.innerHTML=header+(consistent?`
     <div class="mia-content">
       <p class="mia-overline">${name} · ${t('合成示範','Simulation')}</p>
-      <p class="mia-ask">${t('Mia 要求首批降價 5%，只答應代存 700 個瓶蓋。','Mia wants 5% off the first lot. She offers storage for 700 lids only.')}</p>
+      <p class="mia-ask">${other?other.hook:t('Mia 要求首批降價 5%，只答應代存 700 個瓶蓋。','Mia wants 5% off the first lot. She offers storage for 700 lids only.')}</p>
       <div class="mia-local">
         <h3>${t('私下備忘 · 只給你的教練','Private notes · Your coach only')}</h3>
-        <p>${t('試談讓價 ','Discount ')}${brief.cut}%　·　${t('假設補償 ','Assumed recovery ')}${brief.share}%　·　${t('試算剩餘 ','Modelled balance ')}${usd(figures.net)}</p>
+        <p>${other?describe(brief,t):`${t('試談讓價 ','Discount ')}${brief.cut}%　·　${t('假設補償 ','Assumed recovery ')}${brief.share}%　·　${t('試算剩餘 ','Modelled balance ')}${usd(figures.net)}`}</p>
         <dl>${[['when',t('遇到','When')],['check',t('先查','Check')],['hold',t('先暫緩','Hold')],['question',t('追問草稿','Draft question')]].map(([key,title])=>`<div><dt>${title}</dt><dd data-mia-field="${key}"></dd></div>`).join('')}</dl>
       </div>
-      <p class="mia-disclosure">${t('確認後，這一條準則、追問與試算條件會交給新分頁 Well Said 的本機教練。Mia 只看到案件來信和你選擇說出口的話。請先移除機密與個資。','Only this rule, draft question and trial settings go to the local coach in a new Well Said tab. Mia sees the case and what you choose to say. Remove confidential and personal details first.')}</p>
+      <p class="mia-disclosure">${t('確認後，這一條準則、追問與試算條件會交給新分頁 Well Said 的本機教練。買方只看到案件來信和你選擇說出口的話。請先移除機密與個資。','Only this rule, draft question and trial settings go to the local coach in a new Well Said tab. The buyer sees the case and what you choose to say. Remove confidential and personal details first.')}</p>
       <form id="miaReview" hidden>
         <p>${t('這是練習後的草稿。確認後另存，保留原始試算和舊筆記。','Check the draft before saving a separate rule. The original figures and notes stay intact.')}</p>
         <label for="miaQuestion">${t('下次我會這樣問','My next question')}</label>
@@ -86,7 +90,7 @@ export function presentMia({row,sample,t,language,save,afterSave}){
       return
     }
     const error=save({...brief,...edit,id:crypto.randomUUID(),lang:row.lang,
-      holdCents:figures.hold,netCents:figures.net,exposureCents:figures.exposure})
+      ...(other?{}:{holdCents:figures.hold,netCents:figures.net,exposureCents:figures.exposure})})
     if(error){status.textContent=error;return}
     dialog.close()
     afterSave()

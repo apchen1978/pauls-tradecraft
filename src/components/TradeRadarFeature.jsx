@@ -9,7 +9,7 @@ export default function TradeRadarFeature() {
     <section id="trade-radar" aria-labelledby="trade-radar-title" className="scroll-mt-24 px-4 py-3 md:px-6 md:py-5">
       <a
         href={`/prototype/trade-radar/?lang=${lang}`}
-        className="group mx-auto grid max-w-[1232px] overflow-hidden rounded-2xl border border-sky-300/25 bg-gradient-to-r from-[#102e42] to-[#111f31] text-bone transition-colors hover:border-sky-300/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:grid-cols-[46%_1fr]"
+        className="group mx-auto grid max-w-[1232px] overflow-hidden rounded-2xl border border-sky-300/25 bg-[var(--folio-panel)] text-bone transition-colors hover:border-sky-300/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:grid-cols-[46%_1fr]"
       >
         <div className="relative h-[clamp(120px,calc(25svh-60px),160px)] overflow-hidden md:h-full">
           <img
@@ -43,7 +43,7 @@ export default function TradeRadarFeature() {
               {en ? "Where could your product sell next? Explore markets, then verify buyers." : "手上的產品，下一步賣往哪裡？先找方向，再查證買家。"}
             </p>
             <p className="text-pretty text-sm leading-relaxed text-ondark lg:text-base">
-              {en ? "From wallpaper to insulated bottles for Australia, check buyer evidence and export a one-page executive brief. In The Counteroffer, practise follow-up questions on seven buyer messages and save your rules in My Trade Playbook." : "從壁紙到澳洲白馬保溫瓶，查核買家線索，匯出一頁主管簡報。走進《談判的第二步》，從七封買方來信練習追問，把自己的談判準則收進 My Trade Playbook。"}
+              {en ? "From wallpaper to insulated bottles for Australia, verify leads and export a one-page executive brief. In The Counteroffer, choose one of seven buyers, negotiate in Well Said and refine your rules in My Trade Playbook." : "從壁紙到澳洲白馬保溫瓶，查證買家、匯出一頁主管簡報。在《談判的第二步》選一位買家，到 Well Said 用英文談五回合，再把修訂的準則收進 My Trade Playbook。"}
             </p>
           </div>
           <ResultStrip
@@ -53,7 +53,7 @@ export default function TradeRadarFeature() {
                 : [["壁紙只供飯店寬幅", "符合 4 → 3 家"], ["第一家要找誰", "經銷網 → 飯店專案"]]
             }
           />
-          <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--folio-gold)] px-4 text-sm font-semibold text-[#0B101B] group-hover:bg-[#ffe0ac]">
+          <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--home-action)] px-4 text-sm font-semibold text-[#0B101B] group-hover:bg-[#ffe0ac]">
             {en ? "Explore Opportunities" : "探索海外商機"} <ArrowRight aria-hidden="true" />
           </span>
         </div>

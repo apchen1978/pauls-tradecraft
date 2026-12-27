@@ -9,7 +9,7 @@ export default function OrchestrationFeature() {
     <section id="multi-agent-run" aria-labelledby="multi-agent-run-title" className="scroll-mt-24 border-b border-line bg-[#0B101B] px-4 py-4 md:px-6 md:pb-6">
       <a
         href={`/ai-lab/orchestration/?lang=${lang}#orch-summary-title`}
-        className="group mx-auto grid max-w-[1232px] overflow-hidden rounded-2xl border border-gold/30 bg-gradient-to-r from-[#1d2a24] to-[#111f1c] text-bone transition-colors hover:border-gold/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:grid-cols-[46%_1fr]"
+        className="group mx-auto grid max-w-[1232px] overflow-hidden rounded-2xl border border-gold/30 bg-[#162928] text-bone transition-colors hover:border-gold/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:grid-cols-[46%_1fr]"
       >
         <div className="relative h-40 overflow-hidden md:h-full">
           <img
@@ -54,7 +54,7 @@ export default function OrchestrationFeature() {
               : "第一輪退回的 12 條說法中，有 10 條把公司列為經銷商，來源卻沒這麼寫。重做兩次後，8 家通過資料查核。負責人再看買方身分的證據，只留下 6 家。"}
           </p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--folio-gold)] px-4 text-sm font-semibold text-[#0B101B] group-hover:bg-[#ffe0ac]">
+            <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--home-action)] px-4 text-sm font-semibold text-[#0B101B] group-hover:bg-[#ffe0ac]">
               {en ? "Review the evidence" : "查看退件與覆核紀錄"} <ArrowRight aria-hidden="true" />
             </span>
             <span className="text-[.8125rem] text-ondark/90">{en ? "Names withheld · No emails sent" : "公司已匿名 · 未寄出信件"}</span>

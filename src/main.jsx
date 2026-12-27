@@ -1,10 +1,13 @@
 import "./index.css";
 import "./components/Nav.css";
 import "./components/Hero.css";
+import "./HomeTheme.css";
 import { currentPage } from "./portfolioPages.js";
 import { homeIntro } from "./homeIntro.js";
 
 const root = document.getElementById("root");
+// Give the pre-React intro and the mounted page the same font metrics.
+root.classList.toggle("portfolio-home", currentPage === "home");
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
 document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
 
