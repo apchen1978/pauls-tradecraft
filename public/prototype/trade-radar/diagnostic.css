@@ -575,6 +575,41 @@ body.diag-active #diagnosticEngine:not([hidden]) {
   border-color: #edb8b8;
   background: #fffafa;
 }
+.diag-buyer-card.is-incomplete {
+  border-color: #e6d1a3;
+  background: #fffdf8;
+}
+.diag-missing-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: #7c4a08;
+  background: #fff8e6;
+  border: 1px solid #eed69c;
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+.diag-missing-chip {
+  background: #fff;
+  border: 1px solid #e3c274;
+  color: #6e4207;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-weight: 620;
+}
+.diag-conflict-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.diag-sched-hint {
+  margin-top: 3px;
+  color: #6e481c;
+  font-weight: 560;
+}
 .diag-buyer-top {
   display: flex;
   flex-wrap: wrap;

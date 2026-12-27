@@ -1,7 +1,26 @@
 // LocalFileProvider: Parses uploaded CSV or JSON files (buyers or historical orders)
-// with strict schema validation and zero silent fallback to MockProvider buyers/orders.
-import { validateBuyerRecord, validateOrderRecord } from './interfaces.js?v=auto'
+// with strict schema validation, shared PO/SKU/date deduplication + conflict quarantine,
+// zero fabricated buyer defaults, and zero silent fallback to MockProvider buyers/orders.
+import {
+  dedupeOrderRecords,
+  validateBuyerRecord,
+  validateOrderRecord,
+} from './interfaces.js?v=auto'
 import { createMockProvider } from './mock-provider.js?v=auto'
+
+const parseOptionalNumber = (raw) => {
+  if (raw === null || raw === undefined) return null
+  const s = String(raw).trim()
+  if (s === '') return null
+  const n = Number(s)
+  return Number.isFinite(n) ? n : NaN
+}
+
+const parseOptionalString = (raw) => {
+  if (raw === null || raw === undefined) return null
+  const s = String(raw).trim()
+  return s === '' ? null : s
+}
 
 /**
  * RFC-4180 compliant minimal CSV parser (handles quoted fields & embedded commas).
@@ -58,10 +77,21 @@ export function parseCsv(text) {
 
 /**
  * Parse and validate imported CSV or JSON payload into buyers or orders.
- * Strict calendar dates and duplicate orderIds are validated explicitly.
+ * - Orders: uses shared `dedupeOrderRecords` (keeps same PO with different SKUs or split shipDates,
+ *   collapses exact duplicates, quarantines conflicting lines for manual review).
+ * - Buyers: NEVER fabricates 0 / 60 / 75 / default enums for blank fields; preserves `null` so
+ *   Buyer Scoring surfaces exact missing fields instead of misleading scores.
+ *
  * @param {string} rawText
  * @param {'orders'|'buyers'|'auto'} kind
- * @returns {{ kind: 'orders'|'buyers', records: any[], errors: string[], duplicateOrderIds: string[] }}
+ * @returns {{
+ *   kind: 'orders'|'buyers',
+ *   records: any[],
+ *   errors: string[],
+ *   exactDuplicates: any[],
+ *   conflicts: import('./interfaces.js').OrderConflictRecord[],
+ *   incompleteBuyerCount: number,
+ * }}
  */
 export function parseLocalImport(rawText, kind = 'auto') {
   const trimmed = String(rawText ?? '').trim()
@@ -70,7 +100,9 @@ export function parseLocalImport(rawText, kind = 'auto') {
       kind: kind === 'buyers' ? 'buyers' : 'orders',
       records: [],
       errors: ['Empty file content'],
-      duplicateOrderIds: [],
+      exactDuplicates: [],
+      conflicts: [],
+      incompleteBuyerCount: 0,
     }
   }
 
@@ -80,7 +112,14 @@ export function parseLocalImport(rawText, kind = 'auto') {
     try {
       parsed = JSON.parse(trimmed)
     } catch (err) {
-      return { kind: 'orders', records: [], errors: [`Invalid JSON: ${err.message}`], duplicateOrderIds: [] }
+      return {
+        kind: 'orders',
+        records: [],
+        errors: [`Invalid JSON: ${err.message}`],
+        exactDuplicates: [],
+        conflicts: [],
+        incompleteBuyerCount: 0,
+      }
     }
     if (Array.isArray(parsed)) rawRows = parsed
     else if (Array.isArray(parsed.orders)) { rawRows = parsed.orders; kind = 'orders' }
@@ -90,7 +129,9 @@ export function parseLocalImport(rawText, kind = 'auto') {
         kind: 'orders',
         records: [],
         errors: ['JSON must be an array or contain an "orders" / "buyers" array'],
-        duplicateOrderIds: [],
+        exactDuplicates: [],
+        conflicts: [],
+        incompleteBuyerCount: 0,
       }
     }
   } else {
@@ -102,7 +143,9 @@ export function parseLocalImport(rawText, kind = 'auto') {
       kind: kind === 'buyers' ? 'buyers' : 'orders',
       records: [],
       errors: ['No data rows found (check headers and delimiters)'],
-      duplicateOrderIds: [],
+      exactDuplicates: [],
+      conflicts: [],
+      incompleteBuyerCount: 0,
     }
   }
 
@@ -114,19 +157,12 @@ export function parseLocalImport(rawText, kind = 'auto') {
         ? 'orders'
         : 'buyers'
 
-  const records = []
   const errors = []
-  const duplicateOrderIds = []
 
   if (detectedKind === 'orders') {
-    const seenIds = new Set()
+    const validRaw = []
     rawRows.forEach((r, idx) => {
       const orderId = String(r.orderId || `IMP-${idx + 1}`).trim()
-      if (seenIds.has(orderId)) {
-        duplicateOrderIds.push(orderId)
-        errors.push(`Row ${idx + 1}: duplicate orderId "${orderId}" skipped`)
-        return
-      }
       const normalized = {
         orderId,
         buyerId: String(r.buyerId ?? '').trim(),
@@ -140,47 +176,74 @@ export function parseLocalImport(rawText, kind = 'auto') {
         specNotes: String(r.specNotes ?? '').trim(),
       }
       const check = validateOrderRecord(normalized)
-      if (check.valid) {
-        seenIds.add(orderId)
-        records.push(normalized)
-      } else {
-        errors.push(`Row ${idx + 1}: ${check.errors.join('; ')}`)
-      }
-    })
-  } else {
-    rawRows.forEach((r, idx) => {
-      const normalized = {
-        buyerId: String(r.buyerId || `imp-b${idx + 1}`).trim(),
-        companyAlias: String(r.companyAlias ?? '').trim(),
-        region: String(r.region || 'US').trim(),
-        regionZh: String(r.regionZh || r.region || '美國').trim(),
-        channelRole: String(r.channelRole || 'regional_wholesaler').trim(),
-        chinaImportSharePct: Number(r.chinaImportSharePct),
-        chinaImportTrend: String(r.chinaImportTrend || 'flat').trim(),
-        estAnnualContainers: Number(r.estAnnualContainers),
-        avgReorderCycleDays: Number(r.avgReorderCycleDays || 60),
-        categoryOverlapPct: Number(r.categoryOverlapPct || 75),
-        priceTolerance: String(r.priceTolerance || 'medium').trim(),
-        skuTags: Array.isArray(r.skuTags)
-          ? r.skuTags
-          : String(r.skuTags ?? '').split('|').map((s) => s.trim()).filter(Boolean),
-        specGroups: Array.isArray(r.specGroups)
-          ? r.specGroups
-          : String(r.specGroups ?? '').split('|').map((s) => s.trim()).filter(Boolean),
-      }
-      const check = validateBuyerRecord(normalized)
-      if (check.valid) records.push(normalized)
+      if (check.valid) validRaw.push(normalized)
       else errors.push(`Row ${idx + 1}: ${check.errors.join('; ')}`)
     })
+
+    const deduped = dedupeOrderRecords(validRaw)
+    for (const c of deduped.conflicts) {
+      errors.push(
+        `Conflict on PO "${c.orderId}" / ${c.skuId} / ${c.shipDate}: ${c.rows.length} rows disagree on quantity, price, or spec (quarantined for manual verification)`
+      )
+    }
+
+    return {
+      kind: 'orders',
+      records: deduped.records,
+      errors,
+      exactDuplicates: deduped.exactDuplicates,
+      conflicts: deduped.conflicts,
+      incompleteBuyerCount: 0,
+    }
   }
 
-  return { kind: detectedKind, records, errors, duplicateOrderIds }
+  // Buyers import: NEVER fill blank numeric/enum fields with 0, 60, 75, or guessed categories.
+  const records = []
+  let incompleteBuyerCount = 0
+  rawRows.forEach((r, idx) => {
+    const region = parseOptionalString(r.region) || ''
+    const regionZh = parseOptionalString(r.regionZh) || region
+    const normalized = {
+      buyerId: String(r.buyerId || `imp-b${idx + 1}`).trim(),
+      companyAlias: String(r.companyAlias ?? '').trim(),
+      region,
+      regionZh,
+      channelRole: parseOptionalString(r.channelRole),
+      chinaImportSharePct: parseOptionalNumber(r.chinaImportSharePct),
+      chinaImportTrend: parseOptionalString(r.chinaImportTrend),
+      estAnnualContainers: parseOptionalNumber(r.estAnnualContainers),
+      avgReorderCycleDays: parseOptionalNumber(r.avgReorderCycleDays),
+      categoryOverlapPct: parseOptionalNumber(r.categoryOverlapPct),
+      priceTolerance: parseOptionalString(r.priceTolerance),
+      skuTags: Array.isArray(r.skuTags)
+        ? r.skuTags
+        : String(r.skuTags ?? '').split('|').map((s) => s.trim()).filter(Boolean),
+      specGroups: Array.isArray(r.specGroups)
+        ? r.specGroups
+        : String(r.specGroups ?? '').split('|').map((s) => s.trim()).filter(Boolean),
+    }
+    const check = validateBuyerRecord(normalized, { allowIncomplete: true })
+    if (check.valid) {
+      if (!check.complete) incompleteBuyerCount++
+      records.push(normalized)
+    } else {
+      errors.push(`Row ${idx + 1}: ${check.errors.join('; ')}`)
+    }
+  })
+
+  return {
+    kind: 'buyers',
+    records,
+    errors,
+    exactDuplicates: [],
+    conflicts: [],
+    incompleteBuyerCount,
+  }
 }
 
 /**
  * Creates a strict LocalFileProvider that NEVER mixes MockProvider buyers or orders
  * into imported datasets. Missing buyer or order datasets return [] with explicit sourceMeta.
- * Product tariff templates remain editable baseline presets unless supplied.
  * @param {{ buyers?: import('./interfaces.js').BuyerDiagnosticRecord[], orders?: import('./interfaces.js').HistoricalOrderRecord[], fileName?: string }} imported
  * @returns {import('./interfaces.js').DataConnectorBundle}
  */
@@ -212,7 +275,11 @@ export function createLocalFileProvider(imported = {}) {
         const list = skuId
           ? customBuyers.filter((b) => !b.skuTags?.length || b.skuTags.includes(skuId))
           : customBuyers
-        return list.map((b) => ({ ...b, skuTags: [...(b.skuTags || [])], specGroups: [...(b.specGroups || [])] }))
+        return list.map((b) => ({
+          ...b,
+          skuTags: [...(b.skuTags || [])],
+          specGroups: [...(b.specGroups || [])],
+        }))
       },
     },
     tariff: base.tariff,

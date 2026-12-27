@@ -21,8 +21,15 @@ import {
   hasSessionApiKey,
 } from '../services/dataConnectors/external-api-provider.js?v=auto'
 import { evaluateTariffMargin } from './tariff-margin-engine.js?v=auto'
-import { pickTopEligibleBuyer, scoreBuyers } from './buyer-scoring-engine.js?v=auto'
-import { analyzeReorders, detectCrossSellOpportunities } from './reorder-radar-engine.js?v=auto'
+import {
+  BUYER_FIELD_LABELS,
+  pickTopEligibleBuyer,
+  scoreBuyers,
+} from './buyer-scoring-engine.js?v=auto'
+import {
+  analyzeReordersWithMeta,
+  detectCrossSellOpportunities,
+} from './reorder-radar-engine.js?v=auto'
 
 const esc = (v) =>
   String(v ?? '')
@@ -88,7 +95,14 @@ export function createDiagnosticDesk(container, host) {
   let activeTab = 'tariff' // 'tariff' | 'buyers' | 'reorder' | 'connectors'
   let connectorMode = 'mock' // 'mock' | 'local-file' | 'external-api'
   let sourceMeta = { products: 'mock', buyers: 'mock', orders: 'mock', fileName: '' }
-  let localImportState = { buyers: null, orders: null, fileName: '', statusMsg: null, errors: [] }
+  let localImportState = {
+    buyers: null,
+    orders: null,
+    fileName: '',
+    statusMsg: null,
+    errors: [],
+    conflicts: [],
+  }
   let apiSettings = loadExternalApiSettings()
   let apiProbeMessage = null
 
@@ -112,6 +126,7 @@ export function createDiagnosticDesk(container, host) {
     if (displayCurrency === 'TWD') return `NT$${fmtInt(usd * fxRate)}`
     return `US$${fmtNum(usd, 2)}`
   }
+  const signedSaving = (usd, fxRate) => (usd > 0 ? `+${money(usd, fxRate)}` : money(0, fxRate))
   const sourceBadgeText = (state) => {
     const pair = SOURCE_LABELS[state] || SOURCE_LABELS.missing
     return t(pair[0], pair[1])
@@ -174,10 +189,19 @@ export function createDiagnosticDesk(container, host) {
       : []
 
     const safeRefDate = isValidIsoCalendarDate(referenceDate) ? referenceDate : todayIsoDate()
-    const reorders = ordersAvailable ? analyzeReorders(orders, thresholds, safeRefDate) : []
+    const reorderMeta = ordersAvailable
+      ? analyzeReordersWithMeta(orders, thresholds, safeRefDate)
+      : { items: [], scheduled: [], conflicts: [], exactDuplicates: [], invalidCount: 0, referenceDate: safeRefDate }
+
+    const mergedConflicts = [
+      ...(connectorMode === 'local-file' ? localImportState.conflicts || [] : []),
+      ...reorderMeta.conflicts,
+    ]
+    const uniqueConflicts = [...new Map(mergedConflicts.map((c) => [c.lineKey, c])).values()]
+
     const crossSell =
       buyersAvailable && ordersAvailable
-        ? detectCrossSellOpportunities(orders, buyers, products, thresholds)
+        ? detectCrossSellOpportunities(orders, buyers, products, thresholds, safeRefDate)
         : []
 
     return {
@@ -186,7 +210,9 @@ export function createDiagnosticDesk(container, host) {
       buyersAvailable,
       ordersAvailable,
       scoredBuyers,
-      reorders,
+      reorders: reorderMeta.items,
+      scheduled: reorderMeta.scheduled,
+      orderConflicts: uniqueConflicts,
       crossSell,
       safeRefDate,
     }
@@ -196,6 +222,32 @@ export function createDiagnosticDesk(container, host) {
     const pair = STATUS_LABELS[status] || STATUS_LABELS.yellow
     const text = customLabel || t(pair[0], pair[1])
     return `<span class="diag-pill diag-pill--${esc(status)}"><i class="diag-dot" aria-hidden="true"></i>${esc(text)}</span>`
+  }
+
+  function renderConflictBanner(conflicts) {
+    if (!conflicts?.length) return ''
+    const items = conflicts
+      .map(
+        (c) =>
+          `<li><strong>PO ${esc(c.orderId)}</strong> · ${esc(c.buyerAlias)} · ${esc(c.skuId)} · ${esc(c.shipDate)} — ${t(
+            `${c.rows.length} conflicting rows (${c.rows.map((r) => `qty ${r.quantity} @ US$${r.unitPriceUsd}`).join(' vs ')})`,
+            `共 ${c.rows.length} 列內容衝突（${c.rows.map((r) => `數量 ${r.quantity}・單價 US$${r.unitPriceUsd}`).join(' vs ')}）`
+          )}</li>`
+      )
+      .join('')
+    return `
+      <div class="diag-alert diag-alert--red" role="alert" data-diag-order-conflicts>
+        <strong>${t(
+          `Manual Review Required: ${conflicts.length} Conflicting Order Line(s) Quarantined`,
+          `須人工核對：發現 ${conflicts.length} 筆同單同品項同日內容衝突（已暫時排除於自動計算）`
+        )}</strong>
+        <p>${t(
+          'Same PO, buyer, SKU, and shipDate appeared with different quantity, unit price, or spec notes. Resolve the source records before counting them in reorder cycles or cross-sell.',
+          '相同 PO、買家、SKU 與出貨日出現不同數量、單價或規格備註，系統不自動覆蓋或猜測，已隔離待人工核對。'
+        )}</p>
+        <ul class="diag-conflict-list">${items}</ul>
+      </div>
+    `
   }
 
   function renderTariffTab(input, res) {
@@ -387,12 +439,12 @@ export function createDiagnosticDesk(container, host) {
                 <tr>
                   <td>${t(`Total Import Duty (${res.effectiveDutyRatePct}%)`, `整批進口關稅總額（${res.effectiveDutyRatePct}%）`)}</td>
                   <td class="diag-num">${money(std.totalDutyUsd, fxRate)}</td>
-                  <td class="diag-num" data-diag-cell="split-total-duty">${money(spl.totalDutyUsd, fxRate)}${spl.totalDutyDeltaUsd > 0 ? ` <em class="diag-save" data-diag-cell="total-duty-delta">-${money(spl.totalDutyDeltaUsd, fxRate)}</em>` : ''}</td>
+                  <td class="diag-num" data-diag-cell="split-total-duty">${money(spl.totalDutyUsd, fxRate)}${spl.totalDutyDeltaUsd > 0 ? ` <em class="diag-save" data-diag-cell="total-duty-delta">${t('Duty', '關稅')} -${money(spl.totalDutyDeltaUsd, fxRate)}</em>` : ''}</td>
                 </tr>
                 <tr>
                   <td>${t(`Seller Duty Share (${sellerSharePct}%)`, `賣方負擔關稅（${sellerSharePct}%）`)}</td>
                   <td class="diag-num">${money(std.sellerDutyUsd, fxRate)}</td>
-                  <td class="diag-num" data-diag-cell="split-seller-duty">${money(spl.sellerDutyUsd, fxRate)} <em class="diag-save diag-save--seller" data-diag-cell="seller-benefit">${t('Seller benefit', '賣方實益')} ${spl.sellerActualBenefitUsd > 0 ? `-${money(spl.sellerActualBenefitUsd, fxRate)}` : money(0, fxRate)}</em></td>
+                  <td class="diag-num" data-diag-cell="split-seller-duty">${money(spl.sellerDutyUsd, fxRate)} <em class="diag-save diag-save--seller" data-diag-cell="seller-benefit">${t('Est. seller saving', '賣方預估節省')} ${signedSaving(spl.sellerActualBenefitUsd, fxRate)}</em></td>
                 </tr>
                 <tr>
                   <td>${t('Estimated Order Contribution', '預估訂單貢獻')}</td>
@@ -452,6 +504,9 @@ export function createDiagnosticDesk(container, host) {
       `
     }
 
+    const incompleteCount = scoredBuyers.filter((b) => b.incomplete).length
+    const overCapCount = scoredBuyers.filter((b) => b.whaleWarning && !b.incomplete).length
+
     const scopeBtns = `
       <div class="diag-scope-bar">
         <div class="diag-chip-row" role="group" aria-label="${t('Buyer filter scope', '買家顯示範圍')}">
@@ -469,63 +524,82 @@ export function createDiagnosticDesk(container, host) {
     const noEligibleBanner =
       scoredBuyers.length > 0 && !topBuyer
         ? `<div class="diag-alert diag-alert--red" role="alert" data-diag-no-eligible>
-            <strong>${t('No Eligible Priority Buyers Under Current SME Cap', '無符合條件的買家（全部超過 SME 量體上限或屬大型連鎖通路）')}</strong>
+            <strong>${t('No Eligible Priority Buyers Available', '無符合條件的優先推薦買家')}</strong>
             <p>${t(
-              `All ${scoredBuyers.length} buyers in this scope exceed your <= ${thresholds.maxAnnualContainers} containers/yr SME cap or carry big-box risk. Over-cap accounts are listed below for watch-only reference and are NOT recommended as priority targets.`,
-              `目前篩選範圍內共 ${scoredBuyers.length} 家買家，全數超過您設定的年量體上限（≤ ${thresholds.maxAnnualContainers} 櫃／年）或屬大型連鎖通路。超限買家不得列為優先推薦，下方僅供觀察參考。`
+              `None of the ${scoredBuyers.length} buyers qualify for priority recommendation (${overCapCount} exceed <= ${thresholds.maxAnnualContainers} containers/yr cap or big-box guardrail; ${incompleteCount} missing required scoring evidence).`,
+              `目前篩選範圍共 ${scoredBuyers.length} 家買家，均不符合優先推薦門檻（${overCapCount} 家超過 SME 年量體上限 ≤ ${thresholds.maxAnnualContainers} 櫃或屬大型連鎖通路；${incompleteCount} 家缺少關鍵證據欄位尚未正式評分）。`
             )}</p>
           </div>`
         : ''
 
     const cards = scoredBuyers
       .map((b) => {
-        const role = ROLE_LABELS[b.channelRole] || [b.channelRole, b.channelRole]
-        const trend = TREND_LABELS[b.chinaImportTrend] || [b.chinaImportTrend, b.chinaImportTrend]
-        const tol = TOLERANCE_LABELS[b.priceTolerance] || [b.priceTolerance, b.priceTolerance]
+        const role = b.channelRole
+          ? ROLE_LABELS[b.channelRole] || [b.channelRole, b.channelRole]
+          : ['Channel role pending', '通路角色待補']
+        const trend = b.chinaImportTrend
+          ? TREND_LABELS[b.chinaImportTrend] || [b.chinaImportTrend, b.chinaImportTrend]
+          : ['Trend pending', '趨勢待補']
+        const tol = b.priceTolerance
+          ? TOLERANCE_LABELS[b.priceTolerance] || [b.priceTolerance, b.priceTolerance]
+          : ['Tolerance pending', '價格容忍度待補']
+
+        const badgeText = b.incomplete
+          ? t('Incomplete — Score Paused', '待補證據・暫不正式評分')
+          : b.whaleWarning
+            ? b.overCapacityCap
+              ? t('Over SME Cap (Excluded)', '超量體上限・不優先推薦')
+              : t('Big-Box Risk (Excluded)', '大型連鎖壓價・不優先推薦')
+            : b.status === 'green'
+              ? t('Priority Target', '優先開發')
+              : b.status === 'yellow'
+                ? t('Secondary', '次要觀察')
+                : t('Low Fit', '暫緩')
+
+        const missingHtml = b.incomplete
+          ? `<div class="diag-missing-box" data-diag-missing-fields="${esc(b.buyerId)}">
+              <strong>${t('Missing required fields:', '待補關鍵欄位：')}</strong>
+              ${b.missingFields
+                .map((f) => `<span class="diag-missing-chip">${esc(zh() ? BUYER_FIELD_LABELS[f]?.zh || f : BUYER_FIELD_LABELS[f]?.en || f)}</span>`)
+                .join('')}
+            </div>`
+          : ''
+
         return `
-          <article class="diag-buyer-card${b.whaleWarning ? ' is-whale' : ''}" data-diag-buyer-id="${esc(b.buyerId)}">
+          <article class="diag-buyer-card${b.whaleWarning ? ' is-whale' : ''}${b.incomplete ? ' is-incomplete' : ''}" data-diag-buyer-id="${esc(b.buyerId)}">
             <div class="diag-buyer-top">
               <div>
                 <h4>${esc(b.companyAlias)}</h4>
-                <small>${esc(zh() ? b.regionZh : b.region)} · ${esc(t(role[0], role[1]))}</small>
+                <small>${esc((zh() ? b.regionZh : b.region) || t('Region pending', '地區待補'))} · ${esc(t(role[0], role[1]))}</small>
               </div>
               <div class="diag-score-box">
-                <span class="diag-score-num" data-diag-buyer-score="${esc(b.buyerId)}">${b.totalScore}</span>
-                ${statusBadge(
-                  b.status,
-                  b.whaleWarning
-                    ? b.overCapacityCap
-                      ? t('Over SME Cap (Excluded)', '超量體上限・不優先推薦')
-                      : t('Big-Box Risk (Excluded)', '大型連鎖壓價・不優先推薦')
-                    : b.status === 'green'
-                      ? t('Priority Target', '優先開發')
-                      : b.status === 'yellow'
-                        ? t('Secondary', '次要觀察')
-                        : t('Low Fit', '暫緩')
-                )}
+                <span class="diag-score-num" data-diag-buyer-score="${esc(b.buyerId)}">${b.totalScore !== null ? b.totalScore : t('Pending', '待補')}</span>
+                ${statusBadge(b.status, badgeText)}
               </div>
             </div>
+
+            ${missingHtml}
 
             <div class="diag-metrics-strip">
               <div>
                 <small>${t('Tariff-Pain Signal (40%)', '關稅痛點訊號（40%）')}</small>
-                <strong>${b.breakdown.tariffPain}/100</strong>
-                <span>${t(`China ${b.chinaImportSharePct}%`, `自中進口 ${b.chinaImportSharePct}%`)} · ${esc(t(trend[0], trend[1]))}</span>
+                <strong>${b.breakdown.tariffPain !== null ? `${b.breakdown.tariffPain}/100` : t('Pending', '待補')}</strong>
+                <span>${b.chinaImportSharePct !== null ? t(`China ${b.chinaImportSharePct}%`, `自中進口 ${b.chinaImportSharePct}%`) : t('China share pending', '自中占比待補')} · ${esc(t(trend[0], trend[1]))}</span>
               </div>
               <div>
                 <small>${t('SME Volume Fit (35%)', '量體適配度（35%）')}</small>
-                <strong>${b.breakdown.volumeFit}/100</strong>
-                <span>${t(`~${b.estAnnualContainers} containers/yr`, `年約 ${b.estAnnualContainers} 櫃`)}${b.whaleWarning ? ` · ${t(`>${thresholds.maxAnnualContainers} cap`, `超上限 ${thresholds.maxAnnualContainers} 櫃`)}` : ''}</span>
+                <strong>${b.breakdown.volumeFit !== null ? `${b.breakdown.volumeFit}/100` : t('Pending', '待補')}</strong>
+                <span>${b.estAnnualContainers !== null ? t(`~${b.estAnnualContainers} containers/yr`, `年約 ${b.estAnnualContainers} 櫃`) : t('Annual volume pending', '年採購量待補')}${b.whaleWarning ? ` · ${t(`>${thresholds.maxAnnualContainers} cap`, `超上限 ${thresholds.maxAnnualContainers} 櫃`)}` : ''}</span>
               </div>
               <div>
                 <small>${t('Reorder & Price Fit (25%)', '返單與價格容忍（25%）')}</small>
-                <strong>${b.breakdown.reorderPriceFit}/100</strong>
-                <span>${t(`Every ${b.avgReorderCycleDays}d`, `每 ${b.avgReorderCycleDays} 天返單`)} · ${esc(t(tol[0], tol[1]))}</span>
+                <strong>${b.breakdown.reorderPriceFit !== null ? `${b.breakdown.reorderPriceFit}/100` : t('Pending', '待補')}</strong>
+                <span>${b.avgReorderCycleDays !== null ? t(`Every ${b.avgReorderCycleDays}d`, `每 ${b.avgReorderCycleDays} 天返單`) : t('Cycle pending', '返單週期待補')} · ${esc(t(tol[0], tol[1]))}</span>
               </div>
             </div>
 
             <p class="diag-pitch-line">
-              <b>${t('Entry Angle:', '開發切入建議：')}</b>
+              <b>${t('Next Step:', '處理建議：')}</b>
               ${esc(zh() ? b.entryRecommendation.zh : b.entryRecommendation.en)}
             </p>
           </article>
@@ -536,9 +610,10 @@ export function createDiagnosticDesk(container, host) {
     return `${scopeBtns}${noEligibleBanner}<div class="diag-buyer-list">${cards || `<p class="diag-empty">${t('No buyers match the active filter.', '目前篩選無符合買家。')}</p>`}</div>`
   }
 
-  function renderReorderTab(ordersAvailable, buyersAvailable, reorders, crossSell, safeRefDate) {
+  function renderReorderTab(ordersAvailable, buyersAvailable, reorders, scheduled, orderConflicts, crossSell, safeRefDate) {
     if (!ordersAvailable) {
       return `
+        ${renderConflictBanner(orderConflicts)}
         <section class="diag-card diag-disabled-state" data-diag-disabled="orders">
           <div class="diag-card-head">
             <h3>${t('Reorder & Cross-Sell Radar Paused — No Order Dataset Imported', '返單與跨客戶雷達已停用 — 尚未匯入歷史出貨資料')}</h3>
@@ -559,9 +634,8 @@ export function createDiagnosticDesk(container, host) {
 
     const rows = reorders
       .map((r) => {
-        const badgeLabel = r.futureDated
-          ? t('Future ship date', '未來出貨日')
-          : r.priority === 'high'
+        const badgeLabel =
+          r.priority === 'high'
             ? t(`Overdue +${r.overdueDays}d`, `高優先・逾期 ${r.overdueDays} 天`)
             : r.priority === 'watch'
               ? t(`Due +${r.overdueDays}d`, `觀察・逾期 ${r.overdueDays} 天`)
@@ -570,17 +644,56 @@ export function createDiagnosticDesk(container, host) {
                   ? t('Same-day only (no cycle yet)', '同日出貨・尚無返單週期')
                   : t('Single date (no cycle yet)', '單次出貨・尚無返單週期')
                 : t('On schedule', '週期正常')
+        const scheduledNote = r.nextScheduledDate
+          ? `<small class="diag-sched-hint">${t(`Scheduled shipment on ${r.nextScheduledDate} (excluded from history)`, `另有排程出貨 ${r.nextScheduledDate}（不影響逾期判斷）`)}</small>`
+          : ''
         return `
           <tr class="diag-reorder-row diag-reorder-row--${esc(r.status)}">
-            <td><strong>${esc(r.buyerAlias)}</strong><small>${esc(r.productName)}</small></td>
-            <td class="diag-num">${esc(r.lastShipDate)}<small>${r.futureDated ? t('After ref date', '晚於基準日') : t(`${r.daysSinceLastShip}d ago`, `距今 ${r.daysSinceLastShip} 天`)}</small></td>
-            <td class="diag-num">${r.avgCycleDays !== null ? t(`${r.avgCycleDays}d`, `${r.avgCycleDays} 天`) : '—'}<small>${t(`${r.orderCount} orders / ${r.distinctShipDateCount} dates`, `共 ${r.orderCount} 筆・${r.distinctShipDateCount} 個出貨日`)}</small></td>
+            <td><strong>${esc(r.buyerAlias)}</strong><small>${esc(r.productName)}</small>${scheduledNote}</td>
+            <td class="diag-num">${esc(r.lastShipDate)}<small>${t(`${r.daysSinceLastShip}d ago`, `距今 ${r.daysSinceLastShip} 天`)}</small></td>
+            <td class="diag-num">${r.avgCycleDays !== null ? t(`${r.avgCycleDays}d`, `${r.avgCycleDays} 天`) : '—'}<small>${t(`${r.orderCount} lines / ${r.distinctShipDateCount} dates`, `共 ${r.orderCount} 筆明細・${r.distinctShipDateCount} 個出貨日`)}</small></td>
             <td class="diag-num">${r.overdueDays > 0 ? `+${r.overdueDays}${t('d', ' 天')}` : '0'}</td>
             <td>${statusBadge(r.status, badgeLabel)}</td>
             <td class="diag-spec-cell">${esc(r.latestSpecNotes || '—')}</td>
           </tr>`
       })
       .join('')
+
+    const scheduledSection = scheduled.length
+      ? `
+        <section class="diag-card diag-mt" data-diag-scheduled>
+          <div class="diag-card-head">
+            <h3>${t(`Scheduled Shipments After ${safeRefDate} (Excluded from History & Cross-Sell)`, `預定／未來出貨排程（晚於 ${safeRefDate}・不計入歷史返單、採購量與交叉銷售）`)}</h3>
+            <span class="diag-tag">${scheduled.length} ${t('scheduled lines', '筆排程明細')}</span>
+          </div>
+          <div class="diag-table-wrap">
+            <table class="diag-data-table">
+              <thead>
+                <tr>
+                  <th>PO</th>
+                  <th>${t('Buyer / SKU', '買家／品項')}</th>
+                  <th>${t('Planned Ship Date', '預定出貨日')}</th>
+                  <th>${t('Qty / Unit Price', '數量／單價')}</th>
+                  <th>${t('Spec Notes', '備註規格')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${scheduled
+                  .map(
+                    (s) => `<tr>
+                    <td class="diag-num">${esc(s.orderId)}</td>
+                    <td><strong>${esc(s.buyerAlias)}</strong><small>${esc(s.productName)}</small></td>
+                    <td class="diag-num">${esc(s.shipDate)}</td>
+                    <td class="diag-num">${fmtInt(s.quantity)} · US$${fmtNum(s.unitPriceUsd, 2)}</td>
+                    <td class="diag-spec-cell">${esc(s.specNotes || '—')}</td>
+                  </tr>`
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>`
+      : ''
 
     const crossSection = !buyersAvailable
       ? `<p class="diag-micro" data-diag-disabled="cross-sell">${t(
@@ -602,13 +715,14 @@ export function createDiagnosticDesk(container, host) {
           </article>`
             )
             .join('') ||
-          `<p class="diag-empty">${t('No cross-sell gaps detected in current dataset.', '目前資料無額外交叉銷售配對。')}</p>`
+          `<p class="diag-empty">${t('No cross-sell gaps detected from verified historical shipments.', '依基準日前歷史實績無額外交叉銷售配對。')}</p>`
         }</div>`
 
     return `
+      ${renderConflictBanner(orderConflicts)}
       <section class="diag-card">
         <div class="diag-card-head">
-          <h3>${t(`Reorder Cadence & Overdue Radar (Alert >= ${thresholds.overdueAlertDays}d overdue)`, `返單週期與逾期預警清單（超過 ${thresholds.overdueAlertDays} 天列高優先）`)}</h3>
+          <h3>${t(`Historical Reorder Cadence & Overdue Radar (<= ${safeRefDate} · Alert >= ${thresholds.overdueAlertDays}d)`, `歷史返單週期與逾期預警（基準日 ${safeRefDate} 前・逾期 ≥ ${thresholds.overdueAlertDays} 天高優先）`)}</h3>
           <div class="diag-ref-wrap">
             <span class="diag-tag">${esc(sourceBadgeText(sourceMeta.orders))}</span>
             <label class="diag-ref-label">
@@ -622,21 +736,23 @@ export function createDiagnosticDesk(container, host) {
             <thead>
               <tr>
                 <th>${t('Buyer / SKU', '買家／品項')}</th>
-                <th>${t('Last Shipment', '最近出貨')}</th>
+                <th>${t('Last Historical Ship', '最後歷史出貨')}</th>
                 <th>${t('Avg Reorder Cycle', '平均返單天數')}</th>
                 <th>${t('Overdue', '逾期天數')}</th>
                 <th>${t('Follow-up Status', '跟進優先度')}</th>
                 <th>${t('Spec Notes', '備註規格')}</th>
               </tr>
             </thead>
-            <tbody>${rows}</tbody>
+            <tbody>${rows || `<tr><td colspan="6" class="diag-empty">${t('No historical shipments on or before reference date.', '基準日（含）以前無歷史出貨紀錄。')}</td></tr>`}</tbody>
           </table>
         </div>
       </section>
 
+      ${scheduledSection}
+
       <section class="diag-card diag-mt">
         <div class="diag-card-head">
-          <h3>${t('Cross-Customer Cross-Sell Radar', '跨客戶交叉銷售（Cross-sell）配對清單')}</h3>
+          <h3>${t('Cross-Customer Cross-Sell Radar (Historical Evidence Only)', '跨客戶交叉銷售配對（僅依基準日前歷史實績）')}</h3>
           <span class="diag-tag">${buyersAvailable ? `${crossSell.length} ${t('matches', '組配對')}` : t('Paused', '待匯入買家')}</span>
         </div>
         ${crossSection}
@@ -644,10 +760,10 @@ export function createDiagnosticDesk(container, host) {
     `
   }
 
-  function renderConnectorsTab() {
+  function renderConnectorsTab(orderConflicts) {
     const modeCards = [
       ['mock', t('MockProvider (Built-in Demo)', 'MockProvider（內建台灣五金銷美範例）'), t('3 hardware SKUs, 6 synthetic US buyers, 17 shipment rows.', '內建套筒組／不鏽鋼螺絲／水龍頭 3 品項、6 家範例買家與 17 筆歷史出貨。')],
-      ['local-file', t('LocalFileProvider (Strict CSV / JSON)', 'LocalFileProvider（嚴格本機匯入 CSV / JSON）'), t('Strict isolation: never falls back to demo buyers or orders when a file is missing.', '嚴格隔離：缺資料時停用對應分析，絕不混入內建範例買家或訂單。')],
+      ['local-file', t('LocalFileProvider (Strict CSV / JSON)', 'LocalFileProvider（嚴格本機匯入 CSV / JSON）'), t('Strict isolation: never mixes demo data, preserves multi-SKU/split PO lines, quarantines conflicts.', '嚴格隔離：不混入範例資料、支援同 PO 多品項與分批出貨，內容衝突隔離待人工核對。')],
       ['external-api', t('ExternalAPIProvider (Adapter)', 'ExternalAPIProvider（外部 API 接口骨架）'), t('Standardized endpoints for Customs B/L, HTS Tariff, FX, and ERP.', '預留海關提單 B/L、關稅、匯率與 ERP／CRM 接入介面。')],
     ]
       .map(
@@ -661,6 +777,8 @@ export function createDiagnosticDesk(container, host) {
 
     return `
       <div class="diag-provider-grid">${modeCards}</div>
+
+      ${renderConflictBanner(orderConflicts)}
 
       <section class="diag-card diag-mt">
         <div class="diag-card-head">
@@ -738,12 +856,15 @@ export function createDiagnosticDesk(container, host) {
       ordersAvailable,
       scoredBuyers,
       reorders,
+      scheduled,
+      orderConflicts,
       crossSell,
       safeRefDate,
     } = computeSnapshot()
     const fxRate = input.fxRateTwdPerUsd
     const topBuyer = buyersAvailable ? pickTopEligibleBuyer(scoredBuyers) : null
-    const whaleCount = scoredBuyers.filter((b) => b.whaleWarning).length
+    const whaleCount = scoredBuyers.filter((b) => b.whaleWarning && !b.incomplete).length
+    const incompleteBuyerCount = scoredBuyers.filter((b) => b.incomplete).length
     const overdueCount = reorders.filter((r) => r.priority === 'high').length
     const driverPair = DRIVER_LABELS[tariffResult.primaryErosionDriver] || DRIVER_LABELS.none
     const activeLabel =
@@ -768,8 +889,8 @@ export function createDiagnosticDesk(container, host) {
     let bodyHtml = ''
     if (activeTab === 'tariff') bodyHtml = renderTariffTab(input, tariffResult)
     else if (activeTab === 'buyers') bodyHtml = renderBuyersTab(input, tariffResult, buyersAvailable, scoredBuyers, topBuyer)
-    else if (activeTab === 'reorder') bodyHtml = renderReorderTab(ordersAvailable, buyersAvailable, reorders, crossSell, safeRefDate)
-    else bodyHtml = renderConnectorsTab()
+    else if (activeTab === 'reorder') bodyHtml = renderReorderTab(ordersAvailable, buyersAvailable, reorders, scheduled, orderConflicts, crossSell, safeRefDate)
+    else bodyHtml = renderConnectorsTab(orderConflicts)
 
     const topBuyerKpiClass = !buyersAvailable ? 'yellow' : topBuyer ? topBuyer.status : 'red'
     const topBuyerKpiVal = !buyersAvailable
@@ -780,16 +901,18 @@ export function createDiagnosticDesk(container, host) {
     const topBuyerKpiFoot = !buyersAvailable
       ? t('Import buyer CSV/JSON to score', '請匯入買家資料（不混用範例）')
       : topBuyer
-        ? `${topBuyer.companyAlias}${whaleCount ? ` · ${t(`${whaleCount} over-cap flagged`, `${whaleCount} 家超限／大鯨魚預警`)}` : ''}`
-        : t(`All ${scoredBuyers.length} exceed <= ${thresholds.maxAnnualContainers} cap`, `目前 ${scoredBuyers.length} 家皆超過 ${thresholds.maxAnnualContainers} 櫃上限`)
+        ? `${topBuyer.companyAlias}${whaleCount ? ` · ${t(`${whaleCount} over-cap flagged`, `${whaleCount} 家超限／大鯨魚預警`)}` : ''}${incompleteBuyerCount ? ` · ${t(`${incompleteBuyerCount} incomplete`, `${incompleteBuyerCount} 家待補`)}` : ''}`
+        : incompleteBuyerCount && !whaleCount
+          ? t(`${incompleteBuyerCount} buyer(s) missing required fields`, `${incompleteBuyerCount} 家買家缺關鍵欄位，暫不正式評分`)
+          : t(`All ${scoredBuyers.length} ineligible (${whaleCount} over cap, ${incompleteBuyerCount} incomplete)`, `目前 ${scoredBuyers.length} 家均不符門檻（${whaleCount} 家超限・${incompleteBuyerCount} 家待補）`)
 
     const overdueKpiClass = !ordersAvailable ? 'yellow' : overdueCount > 0 ? 'red' : 'green'
     const overdueKpiVal = !ordersAvailable ? t('Paused', '待匯入') : String(overdueCount)
     const overdueKpiFoot = !ordersAvailable
       ? t('Import orders CSV/JSON to analyze', '請匯入訂單資料（不混用範例）')
       : t(
-          `>= ${thresholds.overdueAlertDays}d overdue · ${buyersAvailable ? `${crossSell.length} cross-sell pairs` : 'cross-sell paused'}`,
-          `逾期 ≥ ${thresholds.overdueAlertDays} 天 · ${buyersAvailable ? `${crossSell.length} 組交叉銷售` : '交叉銷售待匯入買家'}`
+          `>= ${thresholds.overdueAlertDays}d overdue · ${buyersAvailable ? `${crossSell.length} cross-sell` : 'cross-sell paused'}${scheduled.length ? ` · ${scheduled.length} scheduled` : ''}`,
+          `逾期 ≥ ${thresholds.overdueAlertDays} 天 · ${buyersAvailable ? `${crossSell.length} 組交叉銷售` : '交叉銷售待匯入買家'}${scheduled.length ? ` · ${scheduled.length} 筆未來排程` : ''}`
         )
 
     container.innerHTML = `
@@ -822,7 +945,7 @@ export function createDiagnosticDesk(container, host) {
           <small>${t(`Order Duty (${tariffResult.effectiveDutyRatePct}%)`, `整批關稅總額（${tariffResult.effectiveDutyRatePct}%）`)}</small>
           <strong class="diag-kpi-val" data-diag-kpi="duty">${money(tariffResult.active.totalDutyUsd, fxRate)}</strong>
           <div class="diag-kpi-foot">
-            <span data-diag-kpi="split-delta">${t('Split duty diff (hyp.):', '拆單假設差額：')} <b>${money(tariffResult.splitMode.totalDutyDeltaUsd, fxRate)}</b> · ${t('Seller benefit:', '賣方實益：')} <b>${money(tariffResult.splitMode.sellerActualBenefitUsd, fxRate)}</b></span>
+            <span data-diag-kpi="split-delta">${t('Split duty diff (hyp.):', '拆單假設差額：')} <b>${money(tariffResult.splitMode.totalDutyDeltaUsd, fxRate)}</b> · ${t('Est. seller saving:', '賣方預估節省：')} <b>${signedSaving(tariffResult.splitMode.sellerActualBenefitUsd, fxRate)}</b></span>
           </div>
         </article>
 
@@ -900,22 +1023,42 @@ export function createDiagnosticDesk(container, host) {
 
   async function handleImportText(rawText, fileName = '') {
     const parsed = parseLocalImport(rawText, 'auto')
-    if (parsed.records.length === 0) {
+    if (parsed.records.length === 0 && parsed.conflicts.length === 0) {
       localImportState = {
         ...localImportState,
         statusMsg: null,
         errors: parsed.errors.length ? parsed.errors : [t('No valid records found.', '找不到有效資料列。')],
+        conflicts: [],
       }
       render()
       return
     }
-    if (parsed.kind === 'orders') localImportState.orders = parsed.records
-    else localImportState.buyers = parsed.records
+    if (parsed.kind === 'orders') {
+      localImportState.orders = parsed.records
+      localImportState.conflicts = parsed.conflicts
+    } else {
+      localImportState.buyers = parsed.records
+    }
     localImportState.fileName = fileName || 'pasted-data'
     localImportState.errors = parsed.errors
+
+    const partsZh = [`已載入 ${parsed.records.length} 筆${parsed.kind === 'orders' ? '有效出貨明細' : '買家資料'}`]
+    const partsEn = [`Loaded ${parsed.records.length} valid ${parsed.kind === 'orders' ? 'order line(s)' : 'buyer record(s)'}`]
+    if (parsed.exactDuplicates?.length) {
+      partsZh.push(`略過 ${parsed.exactDuplicates.length} 列完全重複`)
+      partsEn.push(`${parsed.exactDuplicates.length} exact duplicate(s) collapsed`)
+    }
+    if (parsed.conflicts?.length) {
+      partsZh.push(`隔離 ${parsed.conflicts.length} 筆內容衝突待人工核對`)
+      partsEn.push(`${parsed.conflicts.length} conflicting line(s) quarantined for manual review`)
+    }
+    if (parsed.incompleteBuyerCount) {
+      partsZh.push(`${parsed.incompleteBuyerCount} 家缺少關鍵欄位暫不正式評分`)
+      partsEn.push(`${parsed.incompleteBuyerCount} buyer(s) missing key fields (score paused)`)
+    }
     localImportState.statusMsg = t(
-      `Loaded ${parsed.records.length} ${parsed.kind} records${parsed.errors.length ? ` (${parsed.errors.length} rows skipped)` : ''}. Unimported datasets remain paused (no demo fallback).`,
-      `已載入 ${parsed.records.length} 筆${parsed.kind === 'orders' ? '歷史出貨紀錄' : '買家資料'}${parsed.errors.length ? `（略過 ${parsed.errors.length} 列異常）` : ''}；未匯入的模組維持停用，不混入內建範例。`
+      `${partsEn.join(' · ')}. Unimported datasets remain paused.`,
+      `${partsZh.join('；')}；未匯入模組維持停用，不混入內建範例。`
     )
     await loadFromConnector('local-file')
     render()
@@ -999,7 +1142,7 @@ export function createDiagnosticDesk(container, host) {
       return
     }
     if (btn.hasAttribute('data-diag-reset-mock')) {
-      localImportState = { buyers: null, orders: null, fileName: '', statusMsg: null, errors: [] }
+      localImportState = { buyers: null, orders: null, fileName: '', statusMsg: null, errors: [], conflicts: [] }
       await loadFromConnector('mock')
       render()
       return

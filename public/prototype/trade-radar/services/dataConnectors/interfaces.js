@@ -1,4 +1,4 @@
-// Data Connector Contracts & Runtime Validators for TradeRadar Diagnostic Engine.
+// Data Connector Contracts, Strict Validators & Shared Order Deduplication
 // Zero-dependency ES module using JSDoc @typedefs aligned with schemas/diagnostic.schema.json.
 
 /**
@@ -39,13 +39,13 @@
  * @property {string} companyAlias
  * @property {string} region
  * @property {string} [regionZh]
- * @property {'regional_wholesaler'|'pro_contractor_supply'|'national_big_box'|'hardware_distributor'} channelRole
- * @property {number} chinaImportSharePct
- * @property {'declining'|'flat'|'rising'} chinaImportTrend
- * @property {number} estAnnualContainers
- * @property {number} avgReorderCycleDays
- * @property {number} categoryOverlapPct
- * @property {'high'|'medium'|'low'} priceTolerance
+ * @property {'regional_wholesaler'|'pro_contractor_supply'|'national_big_box'|'hardware_distributor'|null} channelRole
+ * @property {number|null} chinaImportSharePct
+ * @property {'declining'|'flat'|'rising'|null} chinaImportTrend
+ * @property {number|null} estAnnualContainers
+ * @property {number|null} avgReorderCycleDays
+ * @property {number|null} categoryOverlapPct
+ * @property {'high'|'medium'|'low'|null} priceTolerance
  * @property {string[]} skuTags
  * @property {string[]} [specGroups]
  */
@@ -62,6 +62,18 @@
  * @property {number} quantity
  * @property {number} unitPriceUsd
  * @property {string} [specNotes]
+ */
+
+/**
+ * @typedef {Object} OrderConflictRecord
+ * @property {string} lineKey
+ * @property {string} orderId
+ * @property {string} buyerId
+ * @property {string} buyerAlias
+ * @property {string} skuId
+ * @property {string} shipDate
+ * @property {HistoricalOrderRecord[]} rows
+ * @property {string} reason
  */
 
 /**
@@ -124,8 +136,19 @@ export const VALID_CHANNEL_ROLES = Object.freeze([
 export const VALID_TRENDS = Object.freeze(['declining', 'flat', 'rising'])
 export const VALID_PRICE_TOLERANCES = Object.freeze(['high', 'medium', 'low'])
 
+export const BUYER_KEY_FIELDS = Object.freeze([
+  'channelRole',
+  'chinaImportSharePct',
+  'chinaImportTrend',
+  'estAnnualContainers',
+  'avgReorderCycleDays',
+  'categoryOverlapPct',
+  'priceTolerance',
+])
+
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const isFiniteNum = (v) => typeof v === 'number' && Number.isFinite(v)
+const isMissingVal = (v) => v === null || v === undefined || (typeof v === 'string' && v.trim() === '')
 
 /**
  * Strictly validates an ISO YYYY-MM-DD calendar date (rejects e.g. 2026-02-30 or 2026-04-31).
@@ -219,23 +242,55 @@ export function validateTariffInput(item) {
 }
 
 /**
+ * Inspects a BuyerDiagnosticRecord without silently fabricating missing values.
+ * Separates hard format/range `errors` from `missingFields` (evidence gaps that pause scoring).
  * @param {BuyerDiagnosticRecord} row
- * @returns {{ valid: boolean, errors: string[] }}
+ * @param {{ allowIncomplete?: boolean }} [options]
+ * @returns {{ valid: boolean, complete: boolean, missingFields: string[], errors: string[] }}
  */
-export function validateBuyerRecord(row) {
+export function validateBuyerRecord(row, options = {}) {
   const errors = []
-  if (!row || typeof row !== 'object') return { valid: false, errors: ['Buyer must be an object'] }
+  const missingFields = []
+  if (!row || typeof row !== 'object') {
+    return { valid: false, complete: false, missingFields: [...BUYER_KEY_FIELDS], errors: ['Buyer must be an object'] }
+  }
   if (!String(row.buyerId ?? '').trim()) errors.push('buyerId is required')
   if (!String(row.companyAlias ?? '').trim()) errors.push('companyAlias is required')
-  if (!VALID_CHANNEL_ROLES.includes(row.channelRole)) errors.push(`channelRole invalid: ${row.channelRole}`)
-  if (!isFiniteNum(row.chinaImportSharePct) || row.chinaImportSharePct < 0 || row.chinaImportSharePct > 100) errors.push('chinaImportSharePct must be 0..100')
-  if (!VALID_TRENDS.includes(row.chinaImportTrend)) errors.push(`chinaImportTrend invalid: ${row.chinaImportTrend}`)
-  if (!isFiniteNum(row.estAnnualContainers) || row.estAnnualContainers < 0) errors.push('estAnnualContainers must be >= 0')
-  if (!isFiniteNum(row.avgReorderCycleDays) || row.avgReorderCycleDays < 1) errors.push('avgReorderCycleDays must be >= 1')
-  if (!isFiniteNum(row.categoryOverlapPct) || row.categoryOverlapPct < 0 || row.categoryOverlapPct > 100) errors.push('categoryOverlapPct must be 0..100')
-  if (!VALID_PRICE_TOLERANCES.includes(row.priceTolerance)) errors.push(`priceTolerance invalid: ${row.priceTolerance}`)
+
+  if (isMissingVal(row.channelRole)) missingFields.push('channelRole')
+  else if (!VALID_CHANNEL_ROLES.includes(row.channelRole)) errors.push(`channelRole invalid: ${row.channelRole}`)
+
+  if (isMissingVal(row.chinaImportSharePct)) missingFields.push('chinaImportSharePct')
+  else if (!isFiniteNum(row.chinaImportSharePct) || row.chinaImportSharePct < 0 || row.chinaImportSharePct > 100) {
+    errors.push('chinaImportSharePct must be 0..100')
+  }
+
+  if (isMissingVal(row.chinaImportTrend)) missingFields.push('chinaImportTrend')
+  else if (!VALID_TRENDS.includes(row.chinaImportTrend)) errors.push(`chinaImportTrend invalid: ${row.chinaImportTrend}`)
+
+  if (isMissingVal(row.estAnnualContainers)) missingFields.push('estAnnualContainers')
+  else if (!isFiniteNum(row.estAnnualContainers) || row.estAnnualContainers < 0) {
+    errors.push('estAnnualContainers must be >= 0')
+  }
+
+  if (isMissingVal(row.avgReorderCycleDays)) missingFields.push('avgReorderCycleDays')
+  else if (!isFiniteNum(row.avgReorderCycleDays) || row.avgReorderCycleDays < 1) {
+    errors.push('avgReorderCycleDays must be >= 1')
+  }
+
+  if (isMissingVal(row.categoryOverlapPct)) missingFields.push('categoryOverlapPct')
+  else if (!isFiniteNum(row.categoryOverlapPct) || row.categoryOverlapPct < 0 || row.categoryOverlapPct > 100) {
+    errors.push('categoryOverlapPct must be 0..100')
+  }
+
+  if (isMissingVal(row.priceTolerance)) missingFields.push('priceTolerance')
+  else if (!VALID_PRICE_TOLERANCES.includes(row.priceTolerance)) errors.push(`priceTolerance invalid: ${row.priceTolerance}`)
+
   if (!Array.isArray(row.skuTags)) errors.push('skuTags must be an array')
-  return { valid: errors.length === 0, errors }
+
+  const complete = missingFields.length === 0
+  const valid = errors.length === 0 && (options.allowIncomplete ? true : complete)
+  return { valid, complete, missingFields, errors }
 }
 
 /**
@@ -254,6 +309,93 @@ export function validateOrderRecord(row) {
   if (!isFiniteNum(row.quantity) || row.quantity <= 0) errors.push('quantity must be > 0')
   if (!isFiniteNum(row.unitPriceUsd) || row.unitPriceUsd <= 0) errors.push('unitPriceUsd must be > 0')
   return { valid: errors.length === 0, errors }
+}
+
+/**
+ * Unified order-line deduplication shared by LocalFileProvider, Reorder Engine, and Cross-Sell Engine.
+ *
+ * Rules:
+ * - Identity key is `(orderId, buyerId, skuId, shipDate)`:
+ *   - Same PO with DIFFERENT SKUs => distinct order lines (BOTH kept).
+ *   - Same PO + same SKU with DIFFERENT shipDates (split shipments) => distinct lines (BOTH kept).
+ * - Identical identity key + identical payload `(quantity, unitPriceUsd, specGroup, specNotes)` => exact duplicate (collapsed to 1).
+ * - Identical identity key + DIFFERENT payload => CONTENT CONFLICT (quarantined in `conflicts[]` for manual review; excluded from automated calculations).
+ *
+ * @param {HistoricalOrderRecord[]} orders
+ * @returns {{
+ *   records: HistoricalOrderRecord[],
+ *   exactDuplicates: HistoricalOrderRecord[],
+ *   conflicts: OrderConflictRecord[],
+ *   invalidCount: number,
+ * }}
+ */
+export function dedupeOrderRecords(orders) {
+  const byKey = new Map()
+  const exactDuplicates = []
+  const conflictMap = new Map()
+  let invalidCount = 0
+
+  const normKeyPart = (v) => String(v ?? '').trim().toLowerCase()
+  const payloadSignature = (o) =>
+    [
+      Number(o.quantity),
+      Number(o.unitPriceUsd),
+      String(o.specGroup ?? '').trim(),
+      String(o.specNotes ?? '').trim(),
+    ].join('|')
+
+  for (const order of orders || []) {
+    if (!validateOrderRecord(order).valid) {
+      invalidCount++
+      continue
+    }
+    const orderId = String(order.orderId ?? '').trim()
+    const lineKey = [
+      normKeyPart(orderId),
+      normKeyPart(order.buyerId),
+      normKeyPart(order.skuId),
+      String(order.shipDate).trim(),
+    ].join('::')
+
+    const sig = payloadSignature(order)
+
+    if (conflictMap.has(lineKey)) {
+      const entry = conflictMap.get(lineKey)
+      if (!entry.sigs.has(sig)) {
+        entry.sigs.add(sig)
+        entry.rows.push(order)
+      }
+      continue
+    }
+
+    if (!byKey.has(lineKey)) {
+      byKey.set(lineKey, { order, sig })
+      continue
+    }
+
+    const existing = byKey.get(lineKey)
+    if (existing.sig === sig) {
+      exactDuplicates.push(order)
+    } else {
+      // Content conflict on the same (PO, buyer, SKU, shipDate): quarantine BOTH rows for manual review.
+      byKey.delete(lineKey)
+      conflictMap.set(lineKey, {
+        lineKey,
+        orderId,
+        buyerId: order.buyerId,
+        buyerAlias: order.buyerAlias || existing.order.buyerAlias || order.buyerId,
+        skuId: order.skuId,
+        shipDate: order.shipDate,
+        rows: [existing.order, order],
+        sigs: new Set([existing.sig, sig]),
+        reason: 'Same PO, buyer, SKU, and shipDate with conflicting quantity, price, or spec details',
+      })
+    }
+  }
+
+  const records = [...byKey.values()].map((v) => v.order)
+  const conflicts = [...conflictMap.values()].map(({ sigs: _sigs, ...rest }) => rest)
+  return { records, exactDuplicates, conflicts, invalidCount }
 }
 
 /**

@@ -1,7 +1,8 @@
 // Module 2: Buyer Scoring & Tariff-Pain Engine
-// Quantifies 0-100 buyer fit across Tariff-Pain Signal, SME Volume Fit, and Reorder & Price Fit.
-// Dynamically responds to live tariff rate, seller duty share, hypothetical split mode, and contribution redline.
-// Hard guardrail: buyers exceeding SME annual container cap (or national big-box) are NEVER eligible for priority recommendation.
+// - Quantifies 0-100 buyer fit across Tariff-Pain Signal, SME Volume Fit, and Reorder & Price Fit.
+// - Never fabricates missing evidence: buyers missing any key field receive `incomplete: true`,
+//   `totalScore: null`, `eligibleForPriority: false`, and an explicit `missingFields` checklist.
+// - Hard guardrail: buyers exceeding SME annual container cap (or national big-box) are NEVER eligible for priority recommendation.
 
 import { normalizeThresholds, validateBuyerRecord } from '../services/dataConnectors/interfaces.js?v=auto'
 
@@ -9,6 +10,16 @@ export const DEFAULT_SCORING_WEIGHTS = Object.freeze({
   tariffPain: 40,
   volumeFit: 35,
   reorderPriceFit: 25,
+})
+
+export const BUYER_FIELD_LABELS = Object.freeze({
+  channelRole: { zh: '通路角色', en: 'Channel role' },
+  chinaImportSharePct: { zh: '自中進口占比（%）', en: 'China import share (%)' },
+  chinaImportTrend: { zh: '自中進口趨勢', en: 'China import trend' },
+  estAnnualContainers: { zh: '預估年採購貨櫃數', en: 'Est. annual containers' },
+  avgReorderCycleDays: { zh: '平均返單週期（天）', en: 'Avg reorder cycle (days)' },
+  categoryOverlapPct: { zh: '品類重疊度（%）', en: 'Category overlap (%)' },
+  priceTolerance: { zh: '價格容忍度', en: 'Price tolerance' },
 })
 
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n))
@@ -154,16 +165,21 @@ function buildEntryRecommendation(buyer, { tariffPain, whaleWarning, overCapacit
 
 /**
  * Returns the highest-ranked buyer strictly eligible for SME priority recommendation,
- * or null if every buyer exceeds capacity cap / big-box guardrails.
- * @param {Array<{ eligibleForPriority?: boolean, whaleWarning?: boolean }>} scoredBuyers
+ * or null if every buyer is incomplete, exceeds capacity cap, or carries big-box risk.
+ * @param {Array<{ eligibleForPriority?: boolean, whaleWarning?: boolean, incomplete?: boolean, totalScore?: number|null }>} scoredBuyers
  */
 export function pickTopEligibleBuyer(scoredBuyers) {
   if (!Array.isArray(scoredBuyers) || !scoredBuyers.length) return null
-  return scoredBuyers.find((b) => b.eligibleForPriority && !b.whaleWarning) || null
+  return (
+    scoredBuyers.find(
+      (b) => b.eligibleForPriority && !b.whaleWarning && !b.incomplete && b.totalScore !== null
+    ) || null
+  )
 }
 
 /**
  * Score and rank buyers against decision-maker thresholds and active Tariff & Contribution context.
+ * Incomplete buyers (missing key scoring fields) are NEVER auto-filled or assigned an official score.
  * @param {import('../services/dataConnectors/interfaces.js').BuyerDiagnosticRecord[]} buyers
  * @param {{
  *   thresholds?: Partial<import('../services/dataConnectors/interfaces.js').OwnerThresholds>,
@@ -181,10 +197,51 @@ export function scoreBuyers(buyers, options = {}) {
 
   return (buyers || [])
     .map((buyer) => {
-      const check = validateBuyerRecord(buyer)
+      const check = validateBuyerRecord(buyer, { allowIncomplete: true })
       if (!check.valid) {
         throw new Error(`Invalid BuyerDiagnosticRecord (${buyer?.buyerId}): ${check.errors.join('; ')}`)
       }
+
+      if (!check.complete) {
+        const missingZh = check.missingFields.map((f) => BUYER_FIELD_LABELS[f]?.zh || f).join('、')
+        const missingEn = check.missingFields.map((f) => BUYER_FIELD_LABELS[f]?.en || f).join(', ')
+        const knownOverCap =
+          typeof buyer.estAnnualContainers === 'number' &&
+          buyer.estAnnualContainers > thresholds.maxAnnualContainers
+        const knownWhale = knownOverCap || buyer.channelRole === 'national_big_box'
+
+        return {
+          buyerId: buyer.buyerId,
+          companyAlias: buyer.companyAlias,
+          region: buyer.region || '',
+          regionZh: buyer.regionZh || buyer.region || '',
+          channelRole: buyer.channelRole,
+          chinaImportSharePct: buyer.chinaImportSharePct,
+          chinaImportTrend: buyer.chinaImportTrend,
+          estAnnualContainers: buyer.estAnnualContainers,
+          avgReorderCycleDays: buyer.avgReorderCycleDays,
+          categoryOverlapPct: buyer.categoryOverlapPct,
+          priceTolerance: buyer.priceTolerance,
+          skuTags: buyer.skuTags,
+          totalScore: null,
+          status: 'yellow',
+          incomplete: true,
+          missingFields: check.missingFields,
+          overCapacityCap: knownOverCap,
+          whaleWarning: knownWhale,
+          eligibleForPriority: false,
+          breakdown: {
+            tariffPain: null,
+            volumeFit: null,
+            reorderPriceFit: null,
+          },
+          entryRecommendation: {
+            zh: `關鍵證據不足，暫不產生正式評分。請先補齊：${missingZh}。`,
+            en: `Key evidence missing — official score paused. Complete before scoring: ${missingEn}.`,
+          },
+        }
+      }
+
       const tariffPain = scoreTariffPain(buyer, tariffContext)
       const vol = scoreVolumeFit(buyer, thresholds)
       const reorderPriceFit = scoreReorderPriceFit(buyer, tariffContext, thresholds)
@@ -212,6 +269,8 @@ export function scoreBuyers(buyers, options = {}) {
         skuTags: buyer.skuTags,
         totalScore,
         status,
+        incomplete: false,
+        missingFields: [],
         overCapacityCap: vol.overCapacityCap,
         whaleWarning: vol.whaleWarning,
         eligibleForPriority,
@@ -228,5 +287,8 @@ export function scoreBuyers(buyers, options = {}) {
         ),
       }
     })
-    .sort((a, b) => Number(a.whaleWarning) - Number(b.whaleWarning) || b.totalScore - a.totalScore)
+    .sort((a, b) => {
+      const rank = (x) => (x.eligibleForPriority ? 0 : x.incomplete ? 1 : 2)
+      return rank(a) - rank(b) || (b.totalScore ?? -1) - (a.totalScore ?? -1)
+    })
 }

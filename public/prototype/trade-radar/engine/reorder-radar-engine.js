@@ -1,14 +1,17 @@
 // Module 3: Reorder Cycle & Cross-Customer Demand Radar
-// - Strictly validates calendar dates (rejects nonexistent dates such as 2026-02-30).
-// - Deduplicates duplicate orderIds before cycle analysis.
+// - Uses unified `dedupeOrderRecords` shared across import, reorder, and cross-sell:
+//   - Preserves multi-SKU lines on the same PO and split shipments on different dates.
+//   - Collapses exact duplicates and quarantines conflicting rows for manual review.
+// - Strictly isolates shipments AFTER `referenceDate` into `scheduled[]` so future/planned
+//   shipments NEVER contaminate historical reorder cadence, lastShipDate, totalQuantity,
+//   cross-sell proof, or mask an existing overdue alert.
 // - Consolidates multiple shipments on the same shipDate so same-day orders NEVER fabricate a 1-day cycle.
-// - Defaults referenceDate dynamically to current date (todayIsoDate) when not explicitly specified.
 
 import {
+  dedupeOrderRecords,
   isValidIsoCalendarDate,
   normalizeThresholds,
   todayIsoDate,
-  validateOrderRecord,
 } from '../services/dataConnectors/interfaces.js?v=auto'
 
 const MS_PER_DAY = 86_400_000
@@ -23,34 +26,50 @@ function diffDays(earlierIso, laterIso) {
 }
 
 /**
- * Analyze historical shipments to compute average reorder cadence & overdue risk per (buyer, SKU).
+ * Full reorder analysis with strict separation of historical shipments (<= referenceDate),
+ * scheduled future shipments (> referenceDate), exact duplicates, and manual-review conflicts.
  * @param {import('../services/dataConnectors/interfaces.js').HistoricalOrderRecord[]} orders
  * @param {Partial<import('../services/dataConnectors/interfaces.js').OwnerThresholds>} [rawThresholds]
  * @param {string} [referenceDate] - Strict ISO YYYY-MM-DD; defaults dynamically to todayIsoDate()
  */
-export function analyzeReorders(orders, rawThresholds = {}, referenceDate = todayIsoDate()) {
+export function analyzeReordersWithMeta(orders, rawThresholds = {}, referenceDate = todayIsoDate()) {
   if (!isValidIsoCalendarDate(referenceDate)) {
     throw new RangeError(`Invalid referenceDate: "${referenceDate}"`)
   }
   const thresholds = normalizeThresholds(rawThresholds)
-  const groups = new Map()
-  const seenOrderIds = new Set()
+  const { records, exactDuplicates, conflicts, invalidCount } = dedupeOrderRecords(orders)
 
-  for (const order of orders || []) {
-    const check = validateOrderRecord(order)
-    if (!check.valid) continue
-    const idKey = String(order.orderId ?? '').trim()
-    if (idKey) {
-      if (seenOrderIds.has(idKey)) continue // Deduplicate duplicate orderIds
-      seenOrderIds.add(idKey)
+  const refMs = parseUtcDate(referenceDate)
+  const historical = []
+  const scheduled = []
+
+  for (const order of records) {
+    if (parseUtcDate(order.shipDate) > refMs) {
+      scheduled.push(order)
+    } else {
+      historical.push(order)
     }
+  }
+
+  scheduled.sort((a, b) => parseUtcDate(a.shipDate) - parseUtcDate(b.shipDate))
+
+  // Index scheduled shipments purely as informational context (NEVER alters overdue or history metrics)
+  const scheduledByPair = new Map()
+  for (const s of scheduled) {
+    const key = `${s.buyerId}::${s.skuId}`
+    if (!scheduledByPair.has(key)) scheduledByPair.set(key, [])
+    scheduledByPair.get(key).push(s)
+  }
+
+  const groups = new Map()
+  for (const order of historical) {
     const key = `${order.buyerId}::${order.skuId}`
     if (!groups.has(key)) groups.set(key, [])
     groups.get(key).push(order)
   }
 
-  const results = []
-  for (const [, list] of groups) {
+  const items = []
+  for (const [key, list] of groups) {
     list.sort((a, b) => parseUtcDate(a.shipDate) - parseUtcDate(b.shipDate))
     const latest = list[list.length - 1]
     const totalQty = list.reduce((sum, o) => sum + o.quantity, 0)
@@ -75,15 +94,13 @@ export function analyzeReorders(orders, rawThresholds = {}, referenceDate = toda
       avgCycleDays = Math.round(gapSum / (distinctDates.length - 1))
     }
 
-    const rawElapsed = diffDays(latest.shipDate, referenceDate)
-    const futureDated = rawElapsed < 0
-    const daysSinceLastShip = Math.max(0, rawElapsed)
+    const daysSinceLastShip = Math.max(0, diffDays(latest.shipDate, referenceDate))
     const overdueDays =
-      avgCycleDays === null || futureDated ? 0 : Math.max(0, daysSinceLastShip - avgCycleDays)
+      avgCycleDays === null ? 0 : Math.max(0, daysSinceLastShip - avgCycleDays)
 
     let status = 'green'
     let priority = 'normal'
-    if (avgCycleDays === null || futureDated) {
+    if (avgCycleDays === null) {
       status = 'yellow'
       priority = 'baseline'
     } else if (overdueDays >= thresholds.overdueAlertDays) {
@@ -94,7 +111,9 @@ export function analyzeReorders(orders, rawThresholds = {}, referenceDate = toda
       priority = 'watch'
     }
 
-    results.push({
+    const upcoming = scheduledByPair.get(key) || []
+
+    items.push({
       buyerId: latest.buyerId,
       buyerAlias: latest.buyerAlias,
       skuId: latest.skuId,
@@ -109,7 +128,8 @@ export function analyzeReorders(orders, rawThresholds = {}, referenceDate = toda
       avgCycleDays,
       daysSinceLastShip,
       overdueDays,
-      futureDated,
+      scheduledCount: upcoming.length,
+      nextScheduledDate: upcoming[0]?.shipDate || null,
       status,
       priority,
       latestSpecNotes: latest.specNotes || '',
@@ -117,41 +137,68 @@ export function analyzeReorders(orders, rawThresholds = {}, referenceDate = toda
   }
 
   const rankWeight = { high: 0, watch: 1, baseline: 2, normal: 3 }
-  return results.sort(
+  items.sort(
     (a, b) =>
       rankWeight[a.priority] - rankWeight[b.priority] ||
       b.overdueDays - a.overdueDays ||
       b.daysSinceLastShip - a.daysSinceLastShip
   )
+
+  return {
+    items,
+    scheduled,
+    conflicts,
+    exactDuplicates,
+    invalidCount,
+    referenceDate,
+  }
 }
 
 /**
- * Detect cross-customer cross-sell pairs:
- * Finds SME-eligible buyers whose catalog/channel aligns with a SKU actively purchased by peer buyers
- * (via shared specGroups or overlapping SKU tags) that the buyer has not yet ordered.
+ * Convenience wrapper returning historical reorder items array.
+ * @param {import('../services/dataConnectors/interfaces.js').HistoricalOrderRecord[]} orders
+ * @param {Partial<import('../services/dataConnectors/interfaces.js').OwnerThresholds>} [rawThresholds]
+ * @param {string} [referenceDate]
+ */
+export function analyzeReorders(orders, rawThresholds = {}, referenceDate = todayIsoDate()) {
+  return analyzeReordersWithMeta(orders, rawThresholds, referenceDate).items
+}
+
+/**
+ * Detect cross-customer cross-sell pairs using ONLY verified historical shipments (<= referenceDate)
+ * after unified PO/SKU/date deduplication & conflict quarantine.
  * Respects strict data isolation: returns [] if either orders or buyers is empty.
  * @param {import('../services/dataConnectors/interfaces.js').HistoricalOrderRecord[]} orders
  * @param {import('../services/dataConnectors/interfaces.js').BuyerDiagnosticRecord[]} buyers
  * @param {import('../services/dataConnectors/interfaces.js').TariffMarginInput[]} products
  * @param {Partial<import('../services/dataConnectors/interfaces.js').OwnerThresholds>} [rawThresholds]
+ * @param {string} [referenceDate]
  */
-export function detectCrossSellOpportunities(orders, buyers, products, rawThresholds = {}) {
+export function detectCrossSellOpportunities(
+  orders,
+  buyers,
+  products,
+  rawThresholds = {},
+  referenceDate = todayIsoDate()
+) {
   if (!Array.isArray(orders) || !orders.length || !Array.isArray(buyers) || !buyers.length) {
     return []
   }
+  if (!isValidIsoCalendarDate(referenceDate)) {
+    throw new RangeError(`Invalid referenceDate: "${referenceDate}"`)
+  }
   const thresholds = normalizeThresholds(rawThresholds)
+  const { records } = dedupeOrderRecords(orders)
+  const refMs = parseUtcDate(referenceDate)
+  // Exclude future/scheduled shipments from historical cross-sell evidence
+  const historicalRecords = records.filter((o) => parseUtcDate(o.shipDate) <= refMs)
+  if (!historicalRecords.length) return []
+
   const productMap = new Map((products || []).map((p) => [p.skuId, p]))
   const buyerPurchasedSkus = new Map()
   const skuPeers = new Map()
-  const seenOrderIds = new Set()
 
-  for (const order of orders) {
-    if (!validateOrderRecord(order).valid) continue
-    const idKey = String(order.orderId ?? '').trim()
-    if (idKey) {
-      if (seenOrderIds.has(idKey)) continue
-      seenOrderIds.add(idKey)
-    }
+  for (const order of historicalRecords) {
     if (!buyerPurchasedSkus.has(order.buyerId)) buyerPurchasedSkus.set(order.buyerId, new Set())
     buyerPurchasedSkus.get(order.buyerId).add(order.skuId)
 
@@ -166,8 +213,13 @@ export function detectCrossSellOpportunities(orders, buyers, products, rawThresh
   const opportunities = []
 
   for (const buyer of buyers) {
-    // Exclude big-box or over-SME-cap buyers from priority cross-sell queue
-    if (buyer.channelRole === 'national_big_box' || buyer.estAnnualContainers > thresholds.maxAnnualContainers) {
+    // Exclude big-box, over-SME-cap, or incomplete buyers (unknown volume) from priority cross-sell queue
+    if (
+      buyer.channelRole === 'national_big_box' ||
+      buyer.estAnnualContainers === null ||
+      buyer.estAnnualContainers === undefined ||
+      buyer.estAnnualContainers > thresholds.maxAnnualContainers
+    ) {
       continue
     }
     const owned = buyerPurchasedSkus.get(buyer.buyerId) || new Set()
