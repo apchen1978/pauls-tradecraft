@@ -81,6 +81,14 @@ const scenes = [
   ["ws-room-maison-craft","巴黎","Paris",756,504,"靠近織紋","A Closer Weave","木梭旁，人字紋一路延伸到短流蘇。","A wooden shuttle rests beside a herringbone weave edged in short fringe."],
   ["ws-room-maison-home","巴黎","Paris",756,504,"巴黎窗邊","A Chair by the Window","窗外天色漸暗，一條羊毛毯順著單椅扶手垂下。","As dusk settles over Paris, a wool throw falls over the arm of a chair."],
   ["ws-room-maison-retail","巴黎","Paris",756,504,"打開禮盒","Under the Ribbon","掀開深藍色盒蓋，薄紙間露出熟悉的白線。","A familiar ivory stripe peeks through the tissue in a navy gift box."],
+  ["ws-nyc","紐約","New York",960,640,"晨光過橋","Across the Bridge","晨光穿過鋼纜，兩個人帶著一杯咖啡走向曼哈頓。","Two friends walk toward Manhattan as morning light slips between the cables."],
+  ["ws-deli","紐約","New York",504,332,"趁熱帶走","Breakfast to Go","起司在圓麵包裡慢慢融化，窗外一輛黃色計程車駛過。","Cheese melts into a breakfast roll as a yellow cab passes the deli."],
+  ["ws-soho","紐約","New York",504,332,"退後一步的藍","Room for Blue","街對面的樓房映在玻璃上。銅燈下，藍椅和窗框之間留了一段木地板。","The opposite façade reflects in the glass. A strip of oak floor separates the blue chair from the window."],
+  ["ws-hudson","紐約","New York",504,332,"電梯裡的三十秒","Thirty Seconds in the Lift","窗外的曼哈頓染上金色，買家低頭看錶，布樣才剛拿出來。","Manhattan turns gold as the buyer checks her watch and the swatches come out."],
+  ["ws-room-hudson","紐約","New York",756,504,"還有幾層樓","A Glance at the Time","她的眉心微微收緊，目光停在腕錶上。","Her brow tightens as she checks the time."],
+  ["ws-room-hudson-touch","紐約","New York",756,504,"指尖的停頓","Between Her Fingers","她低頭翻看三塊布樣，手指停在織紋上。","Her fingertips pause on the weave as she studies the three swatches."],
+  ["ws-room-hudson-stock","紐約","New York",756,504,"一張名片","A Card Changes Hands","她抬起目光，微笑著把名片遞向畫外。","She looks up with a smile and extends a card beyond the frame."],
+  ["ws-room-hudson-needs","紐約","New York",756,504,"到了這一層","This Is My Floor","電梯門開了，她在走廊入口回頭道別。","The doors open and she turns for a last goodbye."],
 ];
 
 export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titleEn, sceneZh, sceneEn]) => {
@@ -96,7 +104,10 @@ export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titl
     title: {zh:titleZh, en:titleEn},
     alt: {zh:zh+"，"+sceneZh, en:en+". "+sceneEn},
     caption: {zh:sceneZh, en:sceneEn},
-    made: id.startsWith("ws-room-maison") ? {
+    made: id.startsWith("ws-room-hudson") ? {
+      zh:"Well Said 紐約會話中的買家。AI 以同一角色畫出看錶、端詳布樣、遞名片和道別四個瞬間。",
+      en:"Four AI illustrations follow one buyer through the opening and three possible turns in a Well Said conversation.",
+    } : id.startsWith("ws-room-maison") ? {
       zh:"Well Said 巴黎系列。AI 以同一條酒紅色蓋毯為主角，改變觀看距離、使用情境與包裝。",
       en:"For Well Said in Paris, AI illustrated the same burgundy throw in close-up, at home and as a gift.",
     } : study ? {
