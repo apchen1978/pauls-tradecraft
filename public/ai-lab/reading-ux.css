@@ -561,3 +561,19 @@ html[data-theme="paper"] .share-btn { color: #8c5c16; border-color: #8c5c16; bac
   .top .lang button { min-width: 33px; padding-left: 6px; padding-right: 6px; }
   .back-pill { padding: 0 10px; }
 }
+
+/* Keep the wide-screen left chapter rail anchored below the sticky topbar + 3-part dock so chapters 00-01 are never occluded */
+@media (min-width: 1400px) {
+  .rail {
+    top: calc(var(--top-h, 57px) + 60px);
+    bottom: 14px;
+    transform: none;
+    z-index: 3;
+    gap: 4px;
+    align-content: start;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail-dot .mono { height: 20px; }
+}
