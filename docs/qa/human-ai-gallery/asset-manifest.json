@@ -4225,5 +4225,159 @@
         "sha256": "36b86553edddc029945ee3ddf9152f475ee1171a1bf23d757b774324c720d108"
       }
     ]
+  },
+  {
+    "id": "ws-nyc",
+    "source": "well-said/codex/images/life-nyc-bridge.webp",
+    "sourceSha256": "5379ac3a03e18e704de0b90b4c927bd7cd86fa8edf78dba7a779fba5fdaf3300",
+    "derivatives": [
+      {
+        "file": "ws-nyc.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 111740,
+        "sha256": "5379ac3a03e18e704de0b90b4c927bd7cd86fa8edf78dba7a779fba5fdaf3300"
+      },
+      {
+        "file": "ws-nyc-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 107792,
+        "sha256": "a1b42b4e63031c62ad00eddc475c66da228eac4ea613c91493d5e07d7ade1aba"
+      },
+      {
+        "file": "ws-nyc-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 62370,
+        "sha256": "f9062ac4dde5b62a23a09e2d68d6f67c483ed8e25a84ed33f75787cf03f7cb22"
+      }
+    ]
+  },
+  {
+    "id": "ws-deli",
+    "source": "well-said/codex/images/city-deli.webp",
+    "sourceSha256": "18d84dadf29ddb1624e5058bc5b2fa109171b97579a3e3d03a999ec5b1b24061",
+    "derivatives": [
+      {
+        "file": "ws-deli.webp",
+        "width": 504,
+        "height": 332,
+        "bytes": 61904,
+        "sha256": "18d84dadf29ddb1624e5058bc5b2fa109171b97579a3e3d03a999ec5b1b24061"
+      }
+    ]
+  },
+  {
+    "id": "ws-soho",
+    "source": "well-said/codex/images/city-soho.webp",
+    "sourceSha256": "c3541bb0df6a8e83dd7a7623994a6fef9a7b75d57e04c7fe90c356fc1b14d0b3",
+    "derivatives": [
+      {
+        "file": "ws-soho.webp",
+        "width": 504,
+        "height": 332,
+        "bytes": 72330,
+        "sha256": "c3541bb0df6a8e83dd7a7623994a6fef9a7b75d57e04c7fe90c356fc1b14d0b3"
+      }
+    ]
+  },
+  {
+    "id": "ws-hudson",
+    "source": "well-said/codex/images/city-hudson.webp",
+    "sourceSha256": "9af0103b305dedf7e2864f87d14225fff7b9b98e781d89f3e5584b0cae740a16",
+    "derivatives": [
+      {
+        "file": "ws-hudson.webp",
+        "width": 504,
+        "height": 332,
+        "bytes": 56914,
+        "sha256": "9af0103b305dedf7e2864f87d14225fff7b9b98e781d89f3e5584b0cae740a16"
+      }
+    ]
+  },
+  {
+    "id": "ws-room-hudson",
+    "source": "well-said/codex/images/room-hudson.webp",
+    "sourceSha256": "cf577692b2fb47f8f97b7258caa30c8c4af02a1c67fe00490c1f52a11622c9f6",
+    "derivatives": [
+      {
+        "file": "ws-room-hudson.webp",
+        "width": 756,
+        "height": 504,
+        "bytes": 87546,
+        "sha256": "cf577692b2fb47f8f97b7258caa30c8c4af02a1c67fe00490c1f52a11622c9f6"
+      },
+      {
+        "file": "ws-room-hudson-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 44884,
+        "sha256": "a1ae5e2758f742dd9bf37694760319e0f2e684faefda09b8096f174ba1273b98"
+      }
+    ]
+  },
+  {
+    "id": "ws-room-hudson-touch",
+    "source": "well-said/codex/images/room-hudson-touch.webp",
+    "sourceSha256": "5832988a7f70151b5a24954ded961c5ff8b8c48e4564f29789801a0dfe5865ae",
+    "derivatives": [
+      {
+        "file": "ws-room-hudson-touch.webp",
+        "width": 756,
+        "height": 504,
+        "bytes": 82742,
+        "sha256": "5832988a7f70151b5a24954ded961c5ff8b8c48e4564f29789801a0dfe5865ae"
+      },
+      {
+        "file": "ws-room-hudson-touch-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 47136,
+        "sha256": "bd9a322a66c7f6f7b457fcc35472342da9b97d9485c1e7c0337dab733b1b10b1"
+      }
+    ]
+  },
+  {
+    "id": "ws-room-hudson-stock",
+    "source": "well-said/codex/images/room-hudson-stock.webp",
+    "sourceSha256": "59d0f311486f28313488ee28b4bdbf6c69191735df28610a4745da0301118b4c",
+    "derivatives": [
+      {
+        "file": "ws-room-hudson-stock.webp",
+        "width": 756,
+        "height": 504,
+        "bytes": 83472,
+        "sha256": "59d0f311486f28313488ee28b4bdbf6c69191735df28610a4745da0301118b4c"
+      },
+      {
+        "file": "ws-room-hudson-stock-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 43230,
+        "sha256": "2d5bbf5e929066587fa693d7925debca17aed73a0c181623d13bffad4df31d04"
+      }
+    ]
+  },
+  {
+    "id": "ws-room-hudson-needs",
+    "source": "well-said/codex/images/room-hudson-needs.webp",
+    "sourceSha256": "003c6f7db15a90df152c40921fa24874899f2e7068aeeba4c50a2f195f1a592f",
+    "derivatives": [
+      {
+        "file": "ws-room-hudson-needs.webp",
+        "width": 756,
+        "height": 504,
+        "bytes": 91518,
+        "sha256": "003c6f7db15a90df152c40921fa24874899f2e7068aeeba4c50a2f195f1a592f"
+      },
+      {
+        "file": "ws-room-hudson-needs-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 41574,
+        "sha256": "44fb55e89f91e0d7265eca7a33a65d30750a5a4c8023f690bcd59d1c9f944a92"
+      }
+    ]
   }
 ]
