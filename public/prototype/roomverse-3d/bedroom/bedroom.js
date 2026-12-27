@@ -2921,7 +2921,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const detailMesh = new THREE.Mesh(built.detail, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .36, metalness: .45 })); detailMesh.name = "room02-robot-detail"; detailMesh.castShadow = detailMesh.receiveShadow = true; rb.add(detailMesh);
     const glowMesh = new THREE.Mesh(built.glow, eyeMat); glowMesh.name = "room02-robot-glow"; rb.add(glowMesh);
     rb.traverse((m) => { if (m.isMesh && m.geometry.attributes.color && m !== detailMesh) m.material = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .4, clearcoat: .55, clearcoatRoughness: .3 }); });
-    rb.position.set(-.22, 0, 1.58); rb.rotation.y = Math.PI; root.add(rb); tapTargets.robot = rb; redraw();
+    rb.position.set(-.18, 0, 1.58); rb.rotation.y = Math.PI; root.add(rb); tapTargets.robot = rb; redraw();
   }).catch(() => {});
   // roller blind: a slim cassette above the window with the oat fabric pulled down 18 cm
   add(box(WINDOW.w + .12, .07, .08), frameMat, "blind-cassette", WINDOW.x, wTop + .085, -HD + .07, { shadow: false });
