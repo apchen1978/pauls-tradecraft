@@ -3,8 +3,16 @@ export const guide = {
   open:['New here? Read this page in 30 seconds','第一次來？30 秒看懂這頁'],
   kicker:['Quick guide','使用導覽'],
   title:['Read this page in 30 seconds','30 秒看懂這頁'],
-  answer:['Your factory wants its first overseas order, but the market is full of companies you have never heard of. TradeRadar ranks which ones to research first and what to ask them.',
-    '你的工廠想拿到第一張海外訂單，但海外有一大堆沒聽過的公司。TradeRadar 幫你排出先研究哪幾家，以及第一句該問什麼。'],
+  answer:['Looking for your first overseas order? TradeRadar shows you which buyer to check first and what to ask.',
+    '第一張海外訂單，先找誰？雷達幫你挑出值得先查的買家，還會告訴你第一句怎麼問。'],
+  trialTitle:['Try it in 5 minutes','花 5 分鐘，帶走一張商機卡'],
+  trial:[
+    ['Pick a product. Change one detail.','選一款商品，改個條件，例如數量。'],
+    ['See who to check first, why and what to ask.','看先查誰、為什麼、第一句問什麼。'],
+    ['Tap “View card” to save, copy or print.','點「看商機卡」，存圖、複製或列印。'],
+  ],
+  trialPick:['Pick a product','選商品試試'],
+  trialStory:['Play a story instead →','也可以從故事開始 →'],
   productsTitle:['Six products to try','六大產品範本'],
   stepsTitle:['How to use it','怎麼用'],
   steps:[

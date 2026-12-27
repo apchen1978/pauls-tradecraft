@@ -16,6 +16,13 @@ dialog.guide::backdrop{background:#10273ecc}
 .guide-steps{margin:0;padding-inline-start:1.5em;font-size:14px;line-height:1.6}
 .guide-steps li{padding-inline-start:4px}
 .guide-steps li+li{margin-top:8px}
+.guide-trial ol{padding-left:1.5em;font-size:15px;line-height:1.5;margin:6px 0}
+.guide-trial li+li{margin-top:6px}
+.guide-trial li::marker{color:var(--green);font-weight:700}
+.trial-links{display:flex;align-items:center;flex-wrap:wrap;gap:2px 14px;padding-top:6px}
+.trial-links button{background:var(--green);color:white;border:0;min-height:44px;font-weight:700}
+.trial-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--green);text-underline-offset:3px;font-size:14px;font-weight:650}
+.trial-links :focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .guide-tiers{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:13.5px}
 .guide-tiers li{display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:center}
 .guide-tiers .score{font-size:15px;justify-self:start;min-width:40px;padding:2px 6px;text-align:center}
