@@ -103,9 +103,11 @@ for (const lang of ['zh','en']) for (const width of [390,1440]) {
     for (const text of ['300','US$19.48','US$5,844.00','US$5,880.00','58','US$36.00','−US$306.00','US$19.60']) {
       await expect(overview).toContainText(text)
     }
-    await at('.sg-overview summary').click()
+    await at('#sg-tools summary').click()
+    await expect(at('#sg-tools details p')).toBeVisible()
+    await at('.sg-overview > details > summary').click()
     await expect(at('.sg-overview li')).toHaveCount(6)
-    await expect(at('.sg-overview details')).toContainText('200')
+    await expect(at('.sg-overview > details')).toContainText('200')
     await at('.sg-next button').press('Enter')
     await expect(at('article[data-at=deal] h2')).toBeFocused()
     const price=at('[data-in=price]')
