@@ -1,0 +1,36 @@
+#deliveryReview{margin:18px auto 26px;color:var(--ink);background:var(--chalk);border-radius:16px;overflow-wrap:anywhere}
+#deliveryReview summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 24px;list-style:none}
+#deliveryReview summary::-webkit-details-marker{display:none}
+#deliveryReview small{color:#795422;font-weight:650;letter-spacing:.07em}
+#deliveryReview summary strong{display:block;font:700 clamp(20px,2vw,28px)/1.35 var(--serif);margin-top:4px}
+#deliveryReview summary b{color:var(--pine);border-bottom:2px solid var(--gold);padding-block:6px}
+#deliveryReview summary b::after{content:" ＋"}
+#deliveryReview details[open] summary b::after{content:" −"}
+.delivery-body{padding:0 24px 20px;border-top:1px solid var(--line)}
+.delivery-body p{margin:12px 0;font-size:15px;line-height:1.55;color:#44554f}
+.delivery-picks,.delivery-actions{display:flex;gap:8px;flex-wrap:wrap}
+.delivery-body button{min-height:46px;padding:10px 17px;color:#17463c;border:1px solid #b3bfb6;border-radius:10px;font:600 15px var(--sans);background:#fffef9;cursor:pointer}
+.delivery-body button:hover{border-color:var(--pine)}
+.delivery-picks button::before{content:"＋ ";font-size:16px}
+.delivery-picks button[aria-pressed=true]::before{content:"✓ "}
+.delivery-body [aria-pressed=true],.delivery-body [data-apply]{background:var(--pine);color:white}
+.delivery-body button:disabled{opacity:.55;cursor:default}
+#deliveryReview :focus-visible{outline:3px solid #b17b33;outline-offset:3px}
+#deliveryReview summary:focus-visible{outline-offset:-4px}
+.delivery-body ol{list-style:none;padding:0;margin:16px 0;display:grid;gap:12px}
+.delivery-body li{display:grid;grid-template-columns:1fr 1.25fr;border-radius:12px;overflow:hidden;background:#fffdf8;border:1px solid var(--line)}
+.delivery-body li div{padding:18px 22px}
+.delivery-body li div+div{background:#153c34;color:var(--gold-soft)}
+.delivery-body li strong{font:700 19px/1.4 var(--serif)}
+.delivery-body li p{margin:6px 0 0}
+.delivery-body li div+div p{color:white}
+.delivery-body [role=status]:empty{display:none}
+.delivery-title{font-size:18px;margin:24px 0 10px;color:var(--pine)}
+@media(max-width:740px){
+  #deliveryReview summary{padding:15px}
+  .delivery-body{padding:0 14px 14px}
+  .delivery-body li{grid-template-columns:1fr}
+  .delivery-body li div{padding:14px}
+  .delivery-body button{flex:auto;padding:9px}
+  .delivery-body li strong{font-size:17px}
+}
