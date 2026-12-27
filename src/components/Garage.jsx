@@ -24,6 +24,7 @@ const CREATIVE_IMAGES = [
   ["wastetime", "/images/creative-waste-time.webp?v=2"],
   ["/prototype/code-words/", "/images/creative-code-words.webp?v=3", 600],
   ["one-listen", "/images/creative-one-listen.webp?v=3", 600],
+  ["/prototype/four-decisions/", "/images/creative-four-decisions.webp?v=1", 600],
   ["/prototype/rfq-90-seconds/", "/images/creative-rfq-90s.webp?v=3", 600],
   ["/prototype/launch-plan/", "/images/creative-launch-plan.webp?v=3", 600],
   ["/prototype/read-the-numbers/", "/images/creative-read-numbers.webp?v=3", 600],

@@ -39,7 +39,7 @@ test("every Garage card, including the ones under the toggle, has its own hand-m
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/?lang=en#garage");
   await page.locator("#garage-more > summary").click();
-  await expect(page.locator("#garage article")).toHaveCount(31);
+  await expect(page.locator("#garage article")).toHaveCount(32);
   const pair = page.locator("#garage-branch-light-tech #more-featured-pair article");
   await expect(pair).toHaveCount(2);
   await expect(pair.nth(0).locator("#mg-spotlight")).toHaveAttribute("href", "/mg-mini-demo/?lang=en");
@@ -57,7 +57,7 @@ test("every Garage card, including the ones under the toggle, has its own hand-m
     const slants = new Set(strokes.map((image) => (image.match(/(\d+)deg/) || [])[1]).filter(Boolean));
     return { cards: cards.length, marked: strokes.filter(image => image.includes("linear-gradient")).length, distinct: new Set(strokes.filter(Boolean)).size, slants: slants.size, borders: cards.map((card) => parseFloat(getComputedStyle(card).borderTopWidth)) };
   });
-  expect(info.cards).toBe(29);
+  expect(info.cards).toBe(30);
   expect(info.marked).toBe(info.cards); // every card, wide card included
   expect(info.distinct).toBeGreaterThanOrEqual(5); // six marker styles in use
   expect(info.slants).toBeGreaterThanOrEqual(4); // and several different angles

@@ -857,6 +857,17 @@ const dict = {
           href: "https://apchen1978.github.io/signal-rift-typing-demo/jumpverse.html",
         },
         {
+          title: "四個決定 · Four Decisions",
+          tag: "互動小遊戲 · 虛構情境 · 中文",
+          spark: "樣本寄給誰、讓到哪裡、話怎麼傳、大單接不接？",
+          note: "四個貿易現場的小遊戲，每件 2 到 4 分鐘。做完決定，就看到一週後、半年後發生了什麼。",
+          cta: "換我決定",
+          boundary: "人物、公司與數字都是虛構的，判斷方式來自個人經驗，不是通則。",
+          href: "/prototype/four-decisions/",
+          featured: true,
+          latest: true,
+        },
+        {
           title: "90 秒看懂 · 這張海外訂單，現在該不該報價？",
           tag: "示範情境 · 範例資料 · 雙語原型",
           spark: "資料還不齊的詢價：判斷了什麼、為什麼先不報價、交給誰。",
@@ -864,7 +875,6 @@ const dict = {
           cta: "90 秒讀完",
           boundary: "範例資料與簡化情境，不是真實客戶或訂單，沒有成效數字。",
           href: "/prototype/rfq-90-seconds/",
-          latest: true,
         },
         {
           title: "Ninety Days · 90 天，先開哪個管道",
@@ -2014,6 +2024,17 @@ const dict = {
           href: "https://apchen1978.github.io/signal-rift-typing-demo/jumpverse.html",
         },
         {
+          title: "Four Decisions",
+          tag: "Interactive · fictional scenarios · Chinese only for now",
+          spark: "Who gets the samples, how far to bend, how to pass it on, whether to take the big order?",
+          note: "Four short games from the trade floor, two to four minutes each. Decide, then see what happens a week or half a year later.",
+          cta: "Open the set (in Chinese)",
+          boundary: "People, companies and figures are fictional. The judgments come from personal experience and are not rules.",
+          href: "/prototype/four-decisions/",
+          featured: true,
+          latest: true,
+        },
+        {
           title: "90-Second Read",
           tag: "Illustrative · example data · bilingual prototype",
           spark: "An inquiry with missing facts: what was judged, why no quote yet, who picks it up.",
@@ -2021,7 +2042,6 @@ const dict = {
           cta: "Read it in 90 seconds",
           boundary: "Example data and a simplified scenario, not a real customer or order, and no results figures.",
           href: "/prototype/rfq-90-seconds/",
-          latest: true,
         },
         {
           title: "Ninety Days",
