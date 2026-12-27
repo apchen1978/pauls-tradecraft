@@ -21,6 +21,9 @@ for (const width of [1440, 390]) {
       expect(p.seatGapMm).toBeLessThanOrEqual(1);
       expect(p.backGapMm, "gentle contact with the actual backrest").toBeGreaterThanOrEqual(-5);
       expect(p.backGapMm).toBeLessThanOrEqual(2);
+      // At least half the 26 hem samples must bear within 3 mm, spanning half the narrowest pillow.
+      expect(p.resting, "distributed contact across the two sewn faces").toBeGreaterThanOrEqual(13);
+      expect(p.spanMm, "no balancing on just one corner").toBeGreaterThanOrEqual(150);
     }
     const geometry = await page.evaluate(() => window.__room.geometryMetrics());
     expect(geometry.vertices).toBeLessThanOrEqual(CAPS.vertices);
