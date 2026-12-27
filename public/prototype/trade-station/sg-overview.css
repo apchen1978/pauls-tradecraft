@@ -1,0 +1,45 @@
+.sg-overview{margin:14px 0 0;background:#fffdf7;color:#183c37;border:1px solid #d4dace;border-radius:18px;overflow:hidden;scroll-margin-top:10px;font-variant-numeric:tabular-nums}
+.sg-cover{display:grid;grid-template-columns:minmax(0,57%) 1fr;position:relative;background:linear-gradient(115deg,#0a302d,#20574c);color:#faf6eb}
+.sg-cover img{height:100%;object-fit:cover;position:absolute;inset:0 0 0 auto;width:43%}
+.sg-return{margin:12px 0;color:#175a4c;border-color:#a7bdb2;min-height:44px}
+.sg-summary{padding:clamp(22px,3vw,38px);overflow-wrap:anywhere}
+.sg-meta{font-weight:600;font-size:14px;color:#efc989;letter-spacing:.06em}
+.sg-cover h1{margin:7px 0;font:700 clamp(26px,3vw,39px)/1.2 Georgia,"Songti TC",serif;text-wrap:balance}
+.sg-summary p{color:#d6e4dc;font-size:15px}
+.sg-price{margin-top:18px;padding-top:14px;border-top:1px solid #ffffff36;font-size:19px}
+.sg-price span{display:inline-block;font-size:14px;color:#f4d496;margin-left:6px}
+.sg-balance{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin:6px 0}
+.sg-balance strong{font:700 clamp(30px,3vw,44px)/1.18 Georgia,serif;color:#f5cf8a}
+.sg-balance[data-loss=true] strong{color:#ffb699}
+.sg-next{padding:20px 28px;display:flex;gap:16px;align-items:center;justify-content:space-between;background:#f7e9cb}
+.sg-next strong{font-size:21px}
+.sg-next p{font-size:15px;margin-top:4px}
+.sg-next button{background:#133f38;border-color:#133f38;color:white;font-weight:650;flex:none}
+.sg-next button:hover{background:#245f50}
+.sg-overview dl{display:grid;grid-template-columns:repeat(3,1fr);padding:18px 28px;gap:12px}
+.sg-overview dt{font-size:14px;color:#51665e}
+.sg-overview dd{font:600 23px/1.5 Georgia,serif;overflow-wrap:anywhere}
+.sg-overview details{border-top:1px solid #e0ddd3;padding:0 28px;margin:0}
+.sg-overview summary{font-weight:650;cursor:pointer;padding:14px 0}
+.sg-overview details p{margin:7px 0;font-size:15px}
+.sg-overview ul{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0;list-style:none;margin:14px 0}
+.sg-overview li button{display:grid;text-align:left;width:100%;height:100%;background:#f6f7f1;border-color:#d7ded2}
+.sg-overview li span{color:#50665e;font-size:14px}
+@media(max-width:780px){
+ .sg-cover{display:block}
+ .sg-summary{padding:18px}
+ .sg-cover img{width:84px;height:94px;top:14px;right:14px;border-radius:10px;object-position:50% 49%}
+ .sg-cover h1,.sg-meta,.sg-summary p:first-of-type{margin-right:90px}
+ .sg-meta{font-size:12px;letter-spacing:0}
+ .sg-cover h1{font-size:23px}
+ .sg-price{margin-top:14px;font-size:17px}
+ .sg-price span{margin:0;display:block}
+ .sg-summary p,.sg-next p{font-size:14px}
+ .sg-next{display:grid;padding:15px 18px;gap:10px}
+ .sg-next strong{font-size:18px}
+ .sg-overview dl{padding:14px 16px;grid-template-columns:1fr 1fr;gap:8px}
+ .sg-overview dd{font-size:18px}
+ .sg-overview dl div:last-child{grid-column:1/-1;display:flex;gap:10px;align-items:center}
+ .sg-overview details{padding:0 16px}
+ .sg-overview ul{grid-template-columns:1fr}
+}
