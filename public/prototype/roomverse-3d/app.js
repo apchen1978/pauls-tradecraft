@@ -1905,7 +1905,10 @@ let lanternMat = null;
         const dx = v.x - SX, zr = v.z - back;
         // between the cushions: down to the seat/backrest profile. Over the arms: the cushions' tips rise above the arm top (0.785 m measured), so cap them there.
         const w = span(dx), arm = smooth(.74, .8, Math.abs(dx)) * (1 - smooth(1, 1.04, Math.abs(dx))) * smooth(.38, .46, zr) * (1 - smooth(.85, .95, zr));
-        const target = w >= arm ? heightAt(zr) : ARM_TOP, k = Math.max(w, arm);
+        // The old pillow tips must end just inside the arm. Flattening both to
+        // the same height leaves a thin overlapping flap across the crown.
+        const tuck = .027 * smooth(ARM_TOP - .005, ARM_TOP + .055, v.y);
+        const target = w >= arm ? heightAt(zr) : ARM_TOP - tuck, k = Math.max(w, arm);
         // between the cushions only half of the old puff is pressed out, so the seat and backrest stay plump; over the arms the tips are still capped in full
         // Paul 2026-11-11: the part of each old cushion that LEANS on the backrest (depth .28-.75 m) stayed 65 percent puffed and showed from the side as a white
         // fold hanging off the backrest. It is pressed almost flat (BACK_PRESS) while the seat part (deeper than .75 m) keeps the plump 35 percent.
@@ -1917,19 +1920,32 @@ let lanternMat = null;
       if (idx) {
         nb = Array.from({ length: pos.count }, () => new Set());
         for (let i = 0; i < idx.length; i += 3) { const p = idx[i], q = idx[i + 1], r = idx[i + 2]; nb[p].add(q).add(r); nb[q].add(p).add(r); nb[r].add(p).add(q); }
-        const zone = [], zw = [];
+        const zone = [], shoulders = [];
         for (let i = 0; i < pos.count; i++) {
           v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
           const z = smooth(.26, .32, v.z - back) * (1 - smooth(.95, 1.02, v.z - back)) * (1 - smooth(.98, 1.04, Math.abs(v.x - SX))) * smooth(.5, .58, v.y);
-          if (z > 0) { zone.push(i); zw.push(z); touched[i] = 1; }
+          if (!z) continue;
+          zone.push([i, z]); touched[i] = 1;
+          const x = Math.abs(v.x - SX);
+          const weight = z * smooth(.744, .79, x) * (1 - smooth(.89, .962, x)) * smooth(.65, .75, v.y);
+          if (weight > 0) shoulders.push([i, weight]);
         }
-        for (let pass = 0; pass < 4; pass++) {
-          const next = zone.map((i) => { let x = 0, y = 0, z = 0; const n = nb[i].size || 1; for (const j of nb[i]) { x += pos.getX(j); y += pos.getY(j); z += pos.getZ(j); } return [x / n, y / n, z / n]; });
-          zone.forEach((i, t) => {
-            const k = .6 * zw[t], s = next[t];
-            pos.setXYZ(i, pos.getX(i) + (s[0] - pos.getX(i)) * k, pos.getY(i) + (s[1] - pos.getY(i)) * k, pos.getZ(i) + (s[2] - pos.getZ(i)) * k);
+        // Relax only the two narrow joins further. Leave the baked pillow
+        // supports, piping at the front and the outer arm silhouette alone.
+        const next = new Float32Array(zone.length * 3);
+        const relax = (vertices) => {
+          vertices.forEach(([i, weight], t) => {
+            let x = 0, y = 0, z = 0;
+            for (const j of nb[i]) { x += pos.getX(j); y += pos.getY(j); z += pos.getZ(j); }
+            const n = nb[i].size || 1, k = .6 * weight;
+            next[3 * t] = THREE.MathUtils.lerp(pos.getX(i), x / n, k);
+            next[3 * t + 1] = THREE.MathUtils.lerp(pos.getY(i), y / n, k);
+            next[3 * t + 2] = THREE.MathUtils.lerp(pos.getZ(i), z / n, k);
           });
-        }
+          vertices.forEach(([i], t) => pos.setXYZ(i, next[3 * t], next[3 * t + 1], next[3 * t + 2]));
+        };
+        for (let pass = 0; pass < 4; pass++) relax(zone);
+        for (let pass = 0; pass < 12; pass++) relax(shoulders);
       }
       // the old cushions' baked colours (dark green/orange undersides) are still on the vertices they were pressed into, and show as smudges around the new cushions:
       // repaint those vertices from their clean neighbours, a ring at a time, so the sofa fabric runs on under and beside the scatter cushions
