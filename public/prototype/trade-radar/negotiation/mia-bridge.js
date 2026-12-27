@@ -1,0 +1,74 @@
+import {validTerms} from './model.js?v=auto'
+
+const textField=(s,required=true)=>typeof s==='string'&&s.length<=360&&(!required||!!s.trim())
+
+// Only this subset of an Australian rule may leave Radar. Legacy AU rows have no caseId.
+export function briefForMia(row){
+  if(!row||row.caseId!==undefined||!validTerms(row.cut,row.share))return null
+  const {when,check,hold,question,cut,share}=row
+  if(![when,check,hold].every(s=>textField(s))||!textField(question,false))return null
+  return {when,check,hold,question,cut,share}
+}
+
+export function reviewForMia(data){
+  if(data?.type!=='mia:review'||data.v!==1||!textField(data.hold)||!textField(data.question,false))return null
+  return {hold:data.hold.trim(),question:data.question.trim()}
+}
+
+export function startMia(row,language,onState){
+  const brief=briefForMia(row)
+  if(!brief){onState('invalid');return}
+  const origin=location.origin==='http://127.0.0.1:49731'?'http://127.0.0.1:49732':'https://apchen1978.github.io'
+  const url=origin+(origin.startsWith('https:')?'/well-said':'')+'/codex/mia.html?lang='+(language==='en'?'en':'zh')
+  let popup,port,deadline,monitor,done=false
+  const stop=()=>{
+    if(done)return
+    done=true
+    window.removeEventListener('message',ready)
+    window.removeEventListener('pagehide',cancel)
+    clearTimeout(deadline)
+    clearInterval(monitor)
+    port?.close()
+  }
+  const cancel=()=>{
+    if(done)return
+    port?.postMessage({type:'mia:cancel',v:1})
+    stop()
+    onState('cancel')
+  }
+  const finish=(state,data)=>{
+    if(done)return
+    stop()
+    onState(state,data)
+  }
+  function ready(e){
+    if(done||port||!popup||e.origin!==origin||e.source!==popup||e.data?.type!=='mia:ready'||e.data.v!==1)return
+    window.removeEventListener('message',ready)
+    clearTimeout(deadline)
+    try{
+      const channel=new MessageChannel()
+      port=channel.port1
+      port.onmessage=({data})=>{
+        if(done)return
+        if(data?.type==='mia:cancel'&&data.v===1){finish('cancel');return}
+        const review=reviewForMia(data)
+        if(!review)return
+        port.postMessage({type:'mia:received',v:1})
+        finish('review',review)
+      }
+      popup.postMessage({type:'mia:start',v:1,brief},origin,[channel.port2])
+      onState('connected')
+    }catch{finish('timeout')}
+  }
+  try{
+    // The popup needs an opener for this single handshake. The page uses no-referrer.
+    popup=window.open(url,'_blank')
+    if(!popup){finish('blocked');return}
+    window.addEventListener('message',ready)
+    window.addEventListener('pagehide',cancel)
+    deadline=setTimeout(()=>finish('timeout'),18000)
+    monitor=setInterval(()=>{if(popup.closed)finish('cancel')},1200)
+    onState('waiting')
+    return cancel
+  }catch{finish('blocked')}
+}

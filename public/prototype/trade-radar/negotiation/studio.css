@@ -218,3 +218,40 @@ body:has(dialog[open]){overflow:hidden}
   .scenario .outcome{display:block}
   .scenario .outcome div+div{max-width:none;text-align:left;margin-top:7px}
 }
+
+#miaDraft{margin-top:14px;display:flex;gap:8px 16px;flex-wrap:wrap;width:100%;justify-content:space-between;background:var(--pine);color:white;padding:12px 16px}
+#miaDraft span{font:italic 18px Georgia,serif;color:#f1cf95}
+#miaDraft:hover{background:#17584e}
+#miaDesk{width:min(620px,95vw);max-height:94dvh;border:0;border-radius:16px;color:var(--ink);padding:0;background:var(--paper);overscroll-behavior:contain;overflow-wrap:anywhere;scroll-padding-bottom:112px}
+#miaDesk::backdrop{background:#051b1dc7}
+.mia-top{display:flex;align-items:center;gap:15px;padding:20px 26px;background:linear-gradient(115deg,#0e3031,#184d46);color:white}
+.mia-top img{border-radius:50%;border:1px solid #eece97}
+.mia-top small{color:#efcf9d}
+.mia-top h2{font-size:clamp(22px,4vw,28px);margin-top:4px}
+.mia-content{padding:20px 26px 0}
+.mia-overline{color:var(--gold);font-size:13px;font-weight:650}
+.mia-ask{font:500 20px/1.45 var(--serif);margin:5px 0 16px}
+.mia-local{border-radius:10px;background:#ecf1ea;padding:14px 18px}
+.mia-local h3{color:var(--pine);margin:0;font-size:16px}
+.mia-local p,.mia-disclosure,#miaReview p{font-size:14px;line-height:1.55;color:#475c54}
+.mia-local p{margin:4px 0 8px;font-variant-numeric:tabular-nums}
+.mia-local dl div{display:grid;grid-template-columns:100px 1fr;gap:8px;padding:7px 0;border-top:1px solid #d1ddd3;font-size:15px}
+.mia-local dt{font-size:14px;color:var(--pine)}
+.mia-local dd{white-space:pre-wrap}
+.mia-disclosure,#miaReview{margin-top:14px}
+#miaReview label{display:block;margin-top:10px}
+.mia-actions{position:sticky;bottom:0;z-index:1;background:var(--paper);padding:14px 26px 18px;border-top:1px solid var(--rule);margin-top:16px}
+.mia-actions .row{justify-content:flex-end}
+#miaDesk #miaStatus{margin:0 0 10px}
+@media(max-width:520px){
+  .mia-top,.mia-content,.mia-actions{padding-inline:16px}
+  .mia-top{padding-block:14px;gap:10px}
+  .mia-top small{font-size:10px}
+  .mia-top img{width:46px;height:46px}
+  .mia-local{padding:12px}
+  .mia-local dl div{grid-template-columns:74px 1fr;font-size:14px}
+  .mia-local dt{font-size:13px}
+  .mia-actions .row button{padding-inline:9px;font-size:13px}
+  .mia-actions .primary{flex:1}
+  .mia-actions{padding-block:12px}
+}
