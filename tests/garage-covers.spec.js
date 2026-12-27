@@ -5,7 +5,7 @@ for (const width of [390, 1440]) for (const lang of ["zh", "en"]) {
     await page.setViewportSize({width, height: width===390 ? 844 : 960});
     await page.goto("/?lang="+lang+"&view=more");
     const cards=page.locator("#garage article img");
-    await expect(cards).toHaveCount(31);
+    await expect(cards).toHaveCount(32);
     const pair = page.locator("#garage-branch-light-tech #more-featured-pair article");
     await expect(pair).toHaveCount(2);
     const suffix = lang === "en" ? "?lang=en" : "";
@@ -37,9 +37,9 @@ for (const width of [390, 1440]) for (const lang of ["zh", "en"]) {
       }
       return loaded;
     });
-    expect(sources).toHaveLength(31);
-    expect(new Set(sources.map(img => img.path)).size).toBe(31);
-    expect(new Set(sources.map(img => img.file)).size).toBe(31);
+    expect(sources).toHaveLength(32);
+    expect(new Set(sources.map(img => img.path)).size).toBe(32);
+    expect(new Set(sources.map(img => img.file)).size).toBe(32);
     expect(sources.map(img=>img.path)).toEqual(expect.arrayContaining([
       "/images/creative-waste-time.webp?v=2", "/images/creative-wordforge.webp?v=2",
       "/images/creative-jumpverse.webp?v=2"
