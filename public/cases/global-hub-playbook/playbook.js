@@ -13,7 +13,7 @@ const COPY = {
     ctaHome: "回到作品集首頁",
     simEyebrow: "04　試單與經營決策",
     simH2: "同一筆訂單，主管怎麼做決定？",
-    simSub: "選一個情境，先看建議，再展開分工和處理步驟。",
+    simSub: "同一筆訂單的四個時間點。先看建議，再展開分工和交接。",
     labelRisk: "容易漏掉的事",
     labelPlay: "建議處理順序",
     labelHandover: "交給下一位同事",
@@ -42,7 +42,8 @@ const COPY = {
             "先安排核價代理人。若其他買家也反覆等人到場，再算派駐能多賺或省下多少錢。",
             "區域負責人每月追蹤。第 90 天交總經理決定是否試派一人，租辦公室另案評估。"
           ]
-        }
+        },
+        stage: "籌備期 · 收到詢價"
       },
       {
         id: "sourcing",
@@ -67,7 +68,8 @@ const COPY = {
             "先查兩廠的量產檔期和送倉總成本。甲廠運費未明，不能只憑低單價當備案。",
             "今天下午 3 點前（台北時間）由採購主管核准。只請通過檢查的工廠打樣，每家 80 美元。量產和交期另核。"
           ]
-        }
+        },
+        stage: "看樣前 · 選廠"
       },
       {
         id: "commercial",
@@ -86,13 +88,14 @@ const COPY = {
           { label: "檢查第一批訂單", href: "/prototype/trade-station/" }
         ],
         brief: {
-          title: "先談訂金，暫緩答應延後付款",
+          title: "先談訂金和分批收款，暫緩賒帳",
           points: [
             "工廠要訂金，買方要求驗收後 30 天付款。同期還有另一批貨要付尾款。",
             "財務按日期列出每筆收支，模擬晚驗收時最多要墊多少，並查剩餘信用額度。",
-            "報價前由授信主管核准。若資金不足，改談分批收款。未核准前只約下次回覆時間。"
+            "業務整理方案，財務核對資金。報價前由授信主管核准，未核准前只約下次回覆時間。"
           ]
-        }
+        },
+        stage: "接單前 · 談付款"
       },
       {
         id: "afterSales",
@@ -117,7 +120,8 @@ const COPY = {
             "品保比對簽樣、批號與照片，確認影響範圍。業務今天先約定下次回覆時間。",
             "主管依權限核准補救方案。下一批投產前，品保和買方要確認首件印標位置及複驗方式。"
           ]
-        }
+        },
+        stage: "交貨後 · 處理客訴"
       }
     ],
     boundaryEyebrow: "方法與適用範圍",
@@ -128,7 +132,7 @@ const COPY = {
     footerMethod: "延伸閱讀｜品牌行銷與市場進入策略",
     refsTitle: "參考資料與採用方式",
     refsNote: "以下指引用來檢查通路選擇、供應商評估、付款風險和履約分工。公共採購的做法僅供企業設計流程時參考。",
-    ctaPlan: "看前 90 天",
+    ctaMarket: "選市場 ↓",
     ctaReport: "看營運月報",
     marketLabel: "01　市場開發",
     marketTitle: "第一張訂單，從哪裡找？",
@@ -257,13 +261,13 @@ const COPY = {
     ],
     reportLabel: "05　營運月報 · 合成示範",
     reportTitle: "月會只追需要處理的事",
-    reportLead: "本月先處理核價延誤，增員留到下次檢討。展開每一列，看原因、負責人和回報時間。",
+    reportLead: "交貨當月回顧。這筆試單已到倉，驗收和收款仍在追蹤。先改善核價速度，再檢討是否增員。",
     reportAction: "回看設點決定 ↑",
     report: [
       [
         "市場開發",
-        "4 個有效商機，1 筆試單",
-        "另 3 案還沒約到看樣。業務週五前確認下單人與日期，月底回報是否有續單。"
+        "1 筆試單，3 條線索待確認",
+        "另外 3 條線索還缺採購人或看樣日。業務週五前核實需求、下單人和時程，確認後才列為有效商機。"
       ],
       [
         "業務成果",
@@ -287,10 +291,107 @@ const COPY = {
       ],
       [
         "據點費用",
-        "試行費用 820 美元，預算 1,000 美元",
-        "本月尚餘 180 美元。區域負責人月底分列差旅和看樣費，再與派駐成本比較。"
+        "可用 60 美元，另有 120 美元待付",
+        "本月預算 1,000 美元，已付 820 美元。帳面剩餘 180 美元，扣除已承諾未付的 120 美元差旅費，可再用 60 美元。區域負責人月底核對帳單。"
       ]
-    ]
+    ],
+    market: {
+      title: "三個市場，只能先選一個",
+      intro: "這週只夠安排一次看樣。選一個市場，看看這趟值不值得去。以下都是模擬買家。",
+      options: [
+        {
+          label: "新加坡",
+          clue: "採購已約看樣",
+          verdict: "優先安排這一站",
+          reason: "買方確認了數量和看樣日期，現有款式也合用。出發前再確認誰能簽樣、誰能下單。若只有展示需求，就改成線上介紹。"
+        },
+        {
+          label: "阿聯",
+          clue: "詢量大，付款未定",
+          verdict: "先談條件，保留差旅預算",
+          reason: "數量大，但買方要求賒帳，信用資料還沒齊。請業務先談小額試單和訂金。若付款獲准、買方能定下看樣日，再比較兩案的毛利和服務成本。"
+        },
+        {
+          label: "印尼",
+          clue: "有經銷商，尚無買家",
+          verdict: "先請夥伴安排引薦",
+          reason: "經銷商願意介紹，還沒有具體採購案。先請對方約到使用單位和採購人。等用途、規格與時程明確，再決定要不要跑這一趟。"
+        }
+      ]
+    },
+    coach: {
+      title: "新人兩個月沒接到訂單，怎麼帶？",
+      intro: "先看跟單紀錄。選一個你看到的情況，再決定下週陪他做什麼。",
+      options: [
+        {
+          label: "拜訪很多",
+          clue: "需求很少",
+          verdict: "一起重選客戶",
+          reason: "挑最近三次拜訪，請他說明對方為何需要這項產品。一起換一批更合適的對象，週五檢查有幾位買家說得出用途和採購時間。"
+        },
+        {
+          label: "客戶有興趣",
+          clue: "沒有詢價",
+          verdict: "陪他問出需求",
+          reason: "下一次訪談由新人主談，主管示範怎麼追問數量、到貨日和決策人。當天一起看筆記，下週讓他獨立取得可報價的需求。"
+        },
+        {
+          label: "詢價很多",
+          clue: "沒有成交",
+          verdict: "先查輸在哪一步",
+          reason: "請他選兩筆沒成交的報價，向買方確認原因。下週找採購和物流一起比送倉價、規格與交期。若問題出在供貨，就由主管協調改善。"
+        },
+        {
+          label: "案件有進展",
+          clue: "紀錄接不上",
+          verdict: "讓同事試接一案",
+          reason: "今天一起寫清楚已承諾事項、待確認條件和下次回覆日。週五換同事照表接手，檢查能否準時回覆、避免重複承諾。"
+        }
+      ],
+      note: "兩週後再看同一項紀錄。若提供支援後仍無改善，和本人確認困難，再評估訓練或職務調整。"
+    },
+    pay: {
+      title: "這一單，怎麼兼顧業績和收款？",
+      intro: "業務想留住客戶，總經理希望本季接單。財務缺信用資料，工廠要收到訂金才留產能。選一個方案，看誰要先同意。",
+      options: [
+        {
+          label: "照原條件",
+          clue: "驗收後 30 天付",
+          verdict: "暫不承諾全額賒帳",
+          reason: "有機會保留整筆訂單，但公司要先墊款。先確認驗收期限與爭議處理，財務試算最晚收款時的資金缺口。信用及資金都過關，再送授信主管核准。"
+        },
+        {
+          label: "縮小首單",
+          clue: "訂金加分批收款",
+          verdict: "優先談這個方案",
+          reason: "保留合作機會，代價是要重談數量、分批運費與到貨日。業務先問買方能否分批，採購確認工廠條件，財務重算毛利和墊款。若活動必須一次到齊，就改談整批預付訂金。"
+        },
+        {
+          label: "暫緩接單",
+          clue: "等信用資料",
+          verdict: "給買方明確的回覆日",
+          reason: "可以減少墊款風險，也可能錯過產能。財務今天列出缺件，業務明天回報進度。若來不及核准，就請工廠重估檔期，不能沿用原到貨日。"
+        }
+      ],
+      note: "三個方案都要按授權核准付款條件。採購另查訂金和產能，交期另行確認。"
+    },
+    hire: {
+      title: "多聘一名業務，划算嗎？",
+      intro: "獨立試算，金額均為美元。只算新人每月多帶來的訂單，現有訂單不列入。",
+      volume: "每月多接幾單",
+      cost: "每月人事與駐地費",
+      unit: "每單扣除變動成本後剩下",
+      more: "每月新增貢獻",
+      threshold: "打平需要",
+      orders: " 單／月",
+      loss: "還沒打平，先確認有多少訂單能持續。",
+      even: "剛好打平。少一單就會出現缺口。",
+      gain: "能負擔這筆月費。再試試少一單，並確認墊款夠不夠。",
+      math: "新增訂單數 × 每單剩餘金額 − 新增月費。這裡未計一次性招募費用和收款時間。",
+      reset: "重設試算"
+    },
+    badge: "試一試 · 合成情境",
+    hireJump: "試算增員成本 ↓"
   },
   en: {
     docTitle: "Running a Regional Sales Hub · From First Order to Local Team | Paul’s Tradecraft",
@@ -306,7 +407,7 @@ const COPY = {
     ctaHome: "Back to Portfolio",
     simEyebrow: "04　Trial order and business decisions",
     simH2: "One order, four decisions",
-    simSub: "Choose a situation for the recommendation. Expand the steps to see how the team follows through.",
+    simSub: "Four moments in one order. Read the recommendation, then open the team handover.",
     labelRisk: "What can go wrong",
     labelPlay: "How I would handle it",
     labelHandover: "What to hand over",
@@ -333,9 +434,10 @@ const COPY = {
           points: [
             "The partner can attend sample reviews. This quote was delayed by price approval at HQ.",
             "Assign a backup approver. If several buyers still wait for visits, estimate the extra profit and savings from hiring locally.",
-            "The regional lead reviews monthly. On day 90 the general manager decides on a trial posting. Office space needs separate approval."
+            "The regional lead reviews monthly. On day 90 the GM decides on a trial posting. Office space needs separate approval."
           ]
-        }
+        },
+        stage: "Planning · Inquiry"
       },
       {
         id: "sourcing",
@@ -360,7 +462,8 @@ const COPY = {
             "Check production slots and delivered costs at both factories. A’s freight is unknown, so its lower unit price alone cannot qualify it as a backup.",
             "By 3 pm Taipei time today, the sourcing manager may approve US$80 per qualified factory. Production and delivery commitments need separate approval."
           ]
-        }
+        },
+        stage: "Before sampling · Suppliers"
       },
       {
         id: "commercial",
@@ -379,13 +482,14 @@ const COPY = {
           { label: "Check a first order", href: "/prototype/trade-station/" }
         ],
         brief: {
-          title: "Seek a deposit before offering credit",
+          title: "Seek a deposit and staged payments before offering credit",
           points: [
             "The factory needs a deposit. The buyer wants 30 days after acceptance. Another shipment’s balance is due in the same period.",
             "Finance maps payment dates, checks available credit and estimates peak funding needs if acceptance slips.",
-            "Get credit approval before quoting. Negotiate staged payments if cash falls short. Until then, commit only to the next update."
+            "Sales proposes terms and finance checks funding. Get credit approval before quoting. Until then, commit only to an update."
           ]
-        }
+        },
+        stage: "Before acceptance · Terms"
       },
       {
         id: "afterSales",
@@ -410,7 +514,8 @@ const COPY = {
             "Quality checks the signed sample, lot numbers and photos. Sales agrees on the next update with the buyer today.",
             "A manager approves the remedy within their authority. Quality and the buyer agree on first-piece logo placement and reinspection before the next production run."
           ]
-        }
+        },
+        stage: "After delivery · Complaint"
       }
     ],
     boundaryEyebrow: "Scope and references",
@@ -421,7 +526,7 @@ const COPY = {
     footerMethod: "Related reading · Brand and go-to-market strategy",
     refsTitle: "Sources and how they apply",
     refsNote: "These guides inform channel selection, supplier evaluation, payment risk and contract management. Public procurement guidance is included as a process reference for businesses.",
-    ctaPlan: "First 90 days",
+    ctaMarket: "Pick a market ↓",
     ctaReport: "Monthly review",
     marketLabel: "01　Sales development",
     marketTitle: "Where could the first order come from?",
@@ -550,13 +655,13 @@ const COPY = {
     ],
     reportLabel: "05　Monthly review · Illustrative data",
     reportTitle: "What needs attention this month?",
-    reportLead: "Fix pricing delays first. Revisit staffing at the next review. Open a row for the cause, owner and deadline.",
+    reportLead: "Delivery month. The trial shipment has arrived. Acceptance and payment are pending. Fix pricing delays before reviewing staffing.",
     reportAction: "Review the staffing decision ↑",
     report: [
       [
         "Sales pipeline",
-        "4 qualified leads, 1 trial order",
-        "Three reviews are unscheduled. Sales confirms buyers and dates by Friday and checks for repeat business at month-end."
+        "1 trial order, 3 unconfirmed leads",
+        "Three leads lack a purchasing contact or a sample review date. Sales checks demand, ordering authority and timing by Friday before qualifying them."
       ],
       [
         "Sales results",
@@ -580,10 +685,107 @@ const COPY = {
       ],
       [
         "Local costs",
-        "US$820 spent of US$1,000",
-        "US$180 remains. At month-end the regional lead separates travel and sample review expenses for comparison with posting a representative."
+        "US$60 available, US$120 committed",
+        "Of the US$1,000 budget, US$820 has been paid. The US$180 balance includes US$120 in unpaid travel commitments, leaving US$60 available. The regional lead checks invoices at month-end."
       ]
-    ]
+    ],
+    market: {
+      title: "Three markets, one visit",
+      intro: "You have time for one sample review this week. Pick a market to see whether to make the trip. All buyers are illustrative.",
+      options: [
+        {
+          label: "Singapore",
+          clue: "Review booked",
+          verdict: "Prioritize this visit",
+          reason: "The buyer confirmed quantity and a date. The current design fits. Before travel, confirm who approves samples and who orders. If they only want a demonstration, offer a video call."
+        },
+        {
+          label: "UAE",
+          clue: "Large inquiry, terms open",
+          verdict: "Discuss terms before spending on travel",
+          reason: "The buyer wants credit and the file is incomplete. Propose a small trial with a deposit. Once terms are approved and a visit is possible, compare gross profit and service costs across both opportunities."
+        },
+        {
+          label: "Indonesia",
+          clue: "Partner, no buyer yet",
+          verdict: "Ask for an introduction",
+          reason: "The distributor offers contacts but has no specific order. Ask for a meeting with the user and the purchasing contact. Reconsider travel when use, specifications and timing are clear."
+        }
+      ]
+    },
+    coach: {
+      title: "Two months in, no orders. How do you coach?",
+      intro: "Choose what you see in the sales log to plan next week’s coaching.",
+      options: [
+        {
+          label: "Many visits",
+          clue: "Little need",
+          verdict: "Revisit targeting together",
+          reason: "Review three recent visits. Ask why each buyer needs the product. Pick better prospects together. On Friday, check how many can describe a use and buying date."
+        },
+        {
+          label: "Buyer interest",
+          clue: "No requests for quotes",
+          verdict: "Join a buyer meeting",
+          reason: "Let the new hire lead. Model how to ask about quantities, delivery and decision-making. Review notes that day. Next week have them gather enough detail for a quote independently."
+        },
+        {
+          label: "Many quotes",
+          clue: "No wins",
+          verdict: "Find out where deals stall",
+          reason: "Pick two lost quotes and ask buyers why. Next week compare delivered prices, specs and timing with sourcing and logistics. The manager coordinates any supply fixes."
+        },
+        {
+          label: "Active deals",
+          clue: "Missing records",
+          verdict: "Test a handover",
+          reason: "Record commitments, outstanding questions and the next reply date today. On Friday have a colleague take over. Can they reply on time without duplicating promises?"
+        }
+      ],
+      note: "Check the same evidence in two weeks. If progress stalls despite support, discuss the obstacles and review training or role fit."
+    },
+    pay: {
+      title: "How can we protect both sales and cash?",
+      intro: "Sales wants the customer. The GM wants the order this quarter. Finance lacks credit details. The factory needs a deposit to hold capacity. Pick a proposal.",
+      options: [
+        {
+          label: "Original terms",
+          clue: "30 days after acceptance",
+          verdict: "Hold off on full credit",
+          reason: "This may keep the full order but requires funding. Agree on acceptance deadlines and disputes. Finance models the gap under late payment. Seek credit approval once both funding and credit checks pass."
+        },
+        {
+          label: "Smaller trial",
+          clue: "Deposit and staged payments",
+          verdict: "Negotiate this first",
+          reason: "Keep the opportunity while renegotiating quantity, freight and timing. Sales checks whether split deliveries work. Sourcing checks factory terms. Finance recalculates margin and funding. If the event needs one delivery, seek a deposit on the full order."
+        },
+        {
+          label: "Pause",
+          clue: "Wait for credit details",
+          verdict: "Set the next update",
+          reason: "Less cash is at risk, but capacity might lapse. Finance lists missing documents today. Sales updates the buyer tomorrow. If approval slips, ask the factory for a new schedule before promising arrival."
+        }
+      ],
+      note: "All options require approval of payment terms. Sourcing checks deposits and capacity. Confirm delivery separately."
+    },
+    hire: {
+      title: "Can an extra salesperson cover their cost?",
+      intro: "Separate example in US dollars. Count only monthly orders added by this hire. Exclude existing business.",
+      volume: "Extra orders per month",
+      cost: "Monthly staff and local costs",
+      unit: "Per order after variable costs",
+      more: "Extra monthly contribution",
+      threshold: "Break-even volume",
+      orders: " orders/month",
+      loss: "Below break-even. Check how many orders can recur.",
+      even: "Exactly break-even. One fewer order creates a shortfall.",
+      gain: "The monthly cost is covered. Try one fewer order and check available cash.",
+      math: "Extra orders × contribution per order − added monthly costs. Excludes one-time recruiting costs and payment timing.",
+      reset: "Reset"
+    },
+    badge: "Try it · Illustrative case",
+    hireJump: "Check hiring costs ↓"
   }
 };
 
@@ -631,11 +833,111 @@ function element(tag, text) {
   return node;
 }
 
+// Keep the visitor's choices when switching languages or revisiting payment terms.
+const selections = { market: 0, coach: 0, pay: 1 };
+const defaults = { volume: 3, unit: 600, cost: 2400 };
+const hiring = { ...defaults };
+
+function exerciseHeader(t, exercise) {
+  const badge = element("span", t.badge);
+  badge.className = "eyebrow";
+  return [badge, element("h3", exercise.title), element("p", exercise.intro)];
+}
+
+function renderChoice(t, id) {
+  const host = document.getElementById(id);
+  const exercise = t[id];
+  const actions = element("div");
+  actions.className = "choices";
+  actions.setAttribute("role", "group");
+  actions.setAttribute("aria-label", exercise.title);
+  const answer = element("div");
+  answer.className = "answer";
+  answer.setAttribute("role", "status");
+
+  function choose(index) {
+    selections[id] = index;
+    [...actions.children].forEach((button, i) => {
+      button.setAttribute("aria-pressed", String(index === i));
+    });
+    const { verdict, reason } = exercise.options[index];
+    answer.replaceChildren(element("strong", verdict), element("p", reason));
+  }
+
+  exercise.options.forEach(({ label, clue }, index) => {
+    const button = element("button");
+    button.type = "button";
+    button.append(element("strong", label), element("span", clue));
+    button.addEventListener("click", () => choose(index));
+    actions.appendChild(button);
+  });
+  choose(selections[id]);
+  host.replaceChildren(...exerciseHeader(t, exercise), actions, answer);
+  if (exercise.note) host.appendChild(element("p", exercise.note));
+}
+
+function renderHiring(t) {
+  const host = document.getElementById("hire");
+  const labels = t.hire;
+  const fields = element("div");
+  fields.className = "hire-fields";
+  const output = element("div");
+  output.className = "answer";
+  output.setAttribute("role", "status");
+  const money = n => (n < 0 ? "−" : "") + "US$" + Math.abs(n).toLocaleString("en-US");
+
+  function update() {
+    const { volume, unit, cost } = hiring;
+    const net = volume * unit - cost;
+    const minimum = Math.ceil(cost / unit);
+    const line = element("div");
+    line.className = "hire-results";
+    for (const [name, value] of [[labels.more, money(net)], [labels.threshold, minimum + labels.orders]]) {
+      const metric = element("div");
+      metric.append(element("span", name), element("strong", value));
+      line.appendChild(metric);
+    }
+    const equation = volume + " × " + money(unit) + " − " + money(cost) + " = " + money(net);
+    output.replaceChildren(line, element("p", equation), element("p", net < 0 ? labels.loss : net === 0 ? labels.even : labels.gain));
+  }
+
+  const choices = { volume: Array.from({ length: 13 }, (_, i) => i), unit: [300, 500, 600, 800], cost: [1800, 2400, 3000, 3600] };
+  for (const [key, values] of Object.entries(choices)) {
+    const label = element("label", labels[key]);
+    const select = element("select");
+    select.name = key;
+    for (const value of values) {
+      select.add(new Option(key === "volume" ? String(value) : money(value), String(value)));
+    }
+    select.value = hiring[key];
+    select.addEventListener("change", () => {
+      hiring[key] = Number(select.value);
+      update();
+    });
+    label.appendChild(select);
+    fields.appendChild(label);
+  }
+
+  const reset = element("button", labels.reset);
+  reset.type = "button";
+  reset.className = "btn btn-secondary";
+  reset.addEventListener("click", () => {
+    Object.assign(hiring, defaults);
+    for (const field of fields.querySelectorAll("select")) field.value = hiring[field.name];
+    update();
+  });
+  update();
+  host.replaceChildren(...exerciseHeader(t, labels), fields, output, element("p", labels.math), reset);
+}
+
 function renderOperations(t) {
+  for (const id of ["market", "coach", "pay"]) renderChoice(t, id);
+  renderHiring(t);
+  document.getElementById("hireJump").textContent = t.hireJump;
   for (const id of [
-    "ctaPlan", "ctaReport", "marketLabel", "marketTitle", "marketLead", "marketMore", "radarLink",
+    "ctaMarket", "ctaReport", "marketLabel", "marketTitle", "marketLead", "marketMore", "radarLink",
     "planLabel", "planTitle", "teamLabel", "teamTitle", "teamLead", "rolesMore", "roleNote",
-    "stepsLabel", "briefLabel", "investmentMore", "reportLabel", "reportTitle", "reportLead", "reportAction",
+    "stepsLabel", "investmentMore", "reportLabel", "reportTitle", "reportLead", "reportAction",
   ]) document.getElementById(id).textContent = t[id];
 
   document.getElementById("radarLink").href = inLang("/prototype/trade-radar/");
@@ -678,6 +980,9 @@ function renderScenarioPanel(t) {
   const panel = document.getElementById("scenario-panel");
   panel.setAttribute("aria-labelledby", "tab-" + s.id);
   document.getElementById("investment-options").hidden = s.id !== "launch";
+  document.getElementById("briefLabel").textContent = t.briefLabel + " · " + s.stage;
+  document.getElementById("pay").hidden = s.id !== "commercial";
+  document.getElementById("hireJump").hidden = s.id !== "launch";
   renderBrief(t, s.brief);
   document.getElementById("sim-context").textContent = s.context;
   document.getElementById("label-risk").textContent = t.labelRisk;
