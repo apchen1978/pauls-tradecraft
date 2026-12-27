@@ -37,3 +37,19 @@ export function own({ cash, monthly, order, cost, deposit, payWeek }) {
   for (let pct = 0; pct <= 100; pct += 5) if (lowest(balance(list(pct), cash)).amount >= 0) { need = pct; break; }
   return { levels, ...lowest(levels), need };
 }
+
+// The story of the eight weeks, one step per week: what comes in, what goes out, where the water stands.
+// A caption stays for as long as it takes to read: about eight Chinese characters a second, plus a second to take it in.
+export const dwell = text => Math.max(2600, 1000 + Math.round(text.length / 8 * 1000));
+const wan = n => `${n < 0 ? "−" : "＋"}${Math.abs(Math.round(n * 10) / 10)} 萬`;
+export function playScript(list, levels, note = "") {
+  const low = lowest(levels);
+  const steps = levels.map((level, i) => {
+    const week = i + 1, rows = list.filter(e => e[0] === week);
+    const text = rows.length ? rows.map(([, label, amount]) => `${label} ${wan(amount)}`).join("，") : "這一週沒有進出";
+    return { week, level, text, dwell: dwell(`${text} 水位剩 ${level} 萬`) };
+  });
+  const closing = low.amount < 0 ? `水位在第 ${low.week} 週見底，缺 ${-low.amount} 萬。` : `最低的一週是第 ${low.week} 週，水位還剩 ${low.amount} 萬。`;
+  const full = note ? `${closing}${note}` : closing;
+  return { steps, low, closing: full, closingDwell: dwell(full) + 1500 };
+}
