@@ -51,7 +51,7 @@ const MOODS = {
     why: { zh: "白天的光柔和又均勻，用淺木色、亞麻和一點深色收邊，房間就安靜下來，週日下午什麼都不用趕。", en: "Soft, even daylight with pale wood, linen and one dark accent keeps the room calm, so a Sunday afternoon has nowhere to hurry to." },
     hemi: 1.6, win: 2.2, winCol: "#f4f6f8", lamp: .5, fill: 1.8, out: "#f7f8f6", exposure: 1.08, floor: 0, glow: .04 },
   golden: { zh: "傍晚金色時光", en: "Golden hour",
-    why: { zh: "低角度的夕陽把窗影拉長，剛亮起的暖燈讓傍晚更有回家的感覺。", en: "Low golden sunlight stretches the window shadows while newly lit lamps make the evening feel like home." }, hemi: 1.3, win: 8, winCol: "#ffc477", lamp: 2.5, fill: 1.8, out: "#fff0df", exposure: 1.2, floor: 0, glow: .22, sunY: 1.5, shadowRadius: 4 },
+    why: { zh: "低角度的夕陽把窗影拉長，剛亮起的暖燈讓傍晚更有回家的感覺。", en: "Low golden sunlight stretches the window shadows while newly lit lamps make the evening feel like home." }, hemi: 1.44, win: 4.55, winCol: "#ffcf93", lamp: 1.76, fill: 1.54, out: "#fff9f2", exposure: 1.12, floor: .68, glow: .16, sunY: 1.5, shadowRadius: 4 },
   tv: { zh: "追劇夜", en: "Series night",
     why: { zh: "週五晚上，關掉主燈，只留燈帶和一盞暖燈，沙發就是整個世界。", en: "Friday night: ceiling light off, just the warm strips and one lamp; the sofa is the whole world." }, hemi: .72, win: .7, winCol: "#56647f", lamp: 2.5, fill: .68, out: "#c6cad6", exposure: .98, floor: .55, glow: .48 },
 };
@@ -111,7 +111,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   // window pose. Wider aspects, including desktop, already clear it at the base fov.
   function plaqueWindowFov() {
     if (!(camera.aspect > 0)) return 0;
-    const radius = camera.aspect < .8 ? 1.82 : 1.9;
+    const radius = camera.aspect < .8 ? 1.82 : 1.95;
     // Depth along the view axis, not the flat distance to the wall: above 0.8 the eye stands DESKTOP_EYE_RISE over the plaque and looks down at the orbit centre, so the flat distance was
     // about 1.4% too long and the edge landed at 0.973 instead of 0.96 (four phone sizes failed the 0.97 framing test). Below 0.8 the pose is level and this equals the old value.
     const phi = Math.acos((camera.aspect < .8 ? PHONE_EYE_RISE : DESKTOP_EYE_RISE) / radius), eye = cameraAt(0, radius, phi), axis = orbitCenter.clone().sub(eye).normalize();
@@ -154,7 +154,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     const w = stage.clientWidth, h = stage.clientHeight;
     renderer.setSize(w, h);
     camera.aspect = w / h;
-    orbitRadius = camera.aspect < .8 ? 1.82 : 1.9;
+    orbitRadius = camera.aspect < .8 ? 1.82 : 1.95;
     // Desktop stages sit a little above the level pose (eye about 1.5 m, looking slightly down) so the low chair and the robot by the rug land
     // inside the frame instead of being cut by its bottom edge. Phones stand a little lower than that (PHONE_EYE_RISE).
     orbitPhi = Math.acos((camera.aspect < .8 ? PHONE_EYE_RISE : DESKTOP_EYE_RISE) / orbitRadius);
@@ -307,7 +307,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
       g.push(geo.translate(x, H - hgt / 2, z)); };
     for (const [hgt, proj] of [[.032, .016], [.016, .034]]) { band(W, hgt, proj, 0); band(W, hgt, proj, 1); band(D - 2 * proj, hgt, proj, 2); band(D - 2 * proj, hgt, proj, 3); }
     const crown = new THREE.Mesh(mergeGeometries(g, false), cm); crown.name = "ceiling-crown"; crown.castShadow = false; crown.receiveShadow = true; scene.add(crown); }
-  const wood = new THREE.MeshStandardMaterial({ color: "#8a5a36", roughness: .6 });
+  const wood = new THREE.MeshStandardMaterial({ color: "#624738", roughness: .48 });
   const skirting = new THREE.MeshStandardMaterial({ color: "#f3efe6", roughness: .7 });
   add(new THREE.BoxGeometry(W, .09, .02), skirting, 0, .045, BACK + .01, false);
   add(new THREE.BoxGeometry(W, .09, .02), skirting, 0, .045, FRONT - .015, false).name = "front-skirting";
@@ -315,10 +315,12 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   const skirtCap = add(new THREE.BoxGeometry(W, .014, .03), skirting, 0, .097, BACK + .015, false); skirtCap.name = "skirting-cap";
   const contactTex = canvasTex(8, 128, (ctx, w, h) => { const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "rgba(40,28,20,.55)"); g.addColorStop(1, "rgba(40,28,20,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); });
   const contactMat = new THREE.MeshBasicMaterial({ map: contactTex, transparent: true, opacity: .5, depthWrite: false });
-  const contactFloor = (len, x, z, rotY) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(len, .16), contactMat); m.rotation.set(-Math.PI / 2, 0, rotY); m.position.set(x, .004, z); m.renderOrder = 1; m.name = "wall-floor-contact"; scene.add(m); return m; };
-  contactFloor(W, 0, BACK + .105, 0);
-  contactFloor(D, -W / 2 + .105, BACK + D / 2, Math.PI / 2);
-  contactFloor(D, W / 2 - .105, BACK + D / 2, -Math.PI / 2);
+  const contactFloor = (len, x, z, rotY) => new THREE.PlaneGeometry(len, .16).rotateZ(rotY).rotateX(-Math.PI / 2).translate(x, .004, z);
+  const wallContact = new THREE.Mesh(mergeGeometries([
+    contactFloor(W, 0, BACK + .105, 0), contactFloor(D, -W / 2 + .105, BACK + D / 2, Math.PI / 2),
+    contactFloor(D, W / 2 - .105, BACK + D / 2, -Math.PI / 2),
+  ]), contactMat);
+  wallContact.renderOrder = 1; wallContact.name = "wall-floor-contact"; scene.add(wallContact);
   const cornerTex = canvasTex(128, 8, (ctx, w, h) => { const g = ctx.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "rgba(40,28,20,.4)"); g.addColorStop(1, "rgba(40,28,20,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); });
   const cornerMat = new THREE.MeshBasicMaterial({ map: cornerTex, transparent: true, opacity: .45, depthWrite: false });
   const cornerShade = (x, flip) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(.22, H - .1), cornerMat); m.position.set(x + (flip ? -.11 : .11), (H + .1) / 2, BACK + .003); if (flip) m.scale.x = -1; m.renderOrder = 1; m.name = "wall-corner-shade"; scene.add(m); return m; };
@@ -561,7 +563,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   tvSurfaceSpecs.set(tvOakMat, { name: "tv-oak-v1", tile: .8 }); tvSurfaceSpecs.set(tvCabinetMat, { name: "tv-oak-v1", tile: .8 });
   tvSurfaceSpecs.set(tvDoorMat, { name: "tv-door-v1", panel: true }); // one illustrated door face, including its quiet rounded edge line
   tvSurfaceSpecs.set(tvFrameMat, { name: "tv-frame-v1", tile: .5 });
-  const tvTrimMat = new THREE.MeshStandardMaterial({ color: "#d7bd91", roughness: .55, metalness: .2 });
+  const tvTrimMat = new THREE.MeshStandardMaterial({ color: "#c2a16a", roughness: .39, metalness: .48 });
   const tvScreenMat = new THREE.MeshBasicMaterial({ color: "#141b1e" }); // quiet powered-off face; no point-light specular hotspot
   let tvScreenArtLoaded = false;
   const tvStripMat = new THREE.MeshStandardMaterial({ color: "#ffe1a4", emissive: "#ffc477", emissiveIntensity: .18, roughness: .9 });
@@ -687,7 +689,8 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
         const map = sources.get(spec.name).clone();
         map.repeat.set(repeat.repeat[0], repeat.repeat[1]);
         obj.material.map = map;
-        obj.material.color.set("#ffffff");
+        // Smoked oak on the joinery, mineral green on the inset behind the TV.
+        obj.material.color.set(spec.name === "tv-backing-v1" ? "#cbd5c7" : "#dfd5cc");
         obj.material.needsUpdate = true;
       });
       // Compile while idle so opening the TV view does not pay the shader setup cost.
@@ -1405,8 +1408,10 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   // the view outside changes with the feeling: Codex's paintings of the same street in rain, afternoon sun and night
   // (window/, 1024 x 1536). The window is wider than 2:3, so the picture fills the width and is cropped a little top and bottom.
   const viewLoader = new THREE.TextureLoader();
-  const VIEW_FILES = { rain: "rain", family: "family", tech: "tech", chic: "chic", slow: "family", golden: "golden", tv: "tech" }; // slow and series night reuse existing paintings; golden hour has its own dusk painting of the same street, sun low on the left like the room's sun (Codex, 2026-11-12)
-  const viewReady = {};
+  // One Da’an street, four skies. Reuse the daytime and night images
+  // across moods while retaining the room-specific lighting and wet glass.
+  const VIEW_FILES = { rain: "rain", family: "day", tech: "night", chic: "day", slow: "day", golden: "golden", tv: "night" };
+  const streetViews = {};
   // Rainy day: the painting already shows a grey sky and a wet street, but no rain was falling and the glass was dry. Falling rain (short strokes leaning one way; these are what read from across the room and on a phone), a few runs down the pane and some beads are drawn once onto the picture when it
   // loads (the picture plane sits 4 cm behind the frame, where the pane is), so the room gains no mesh, no draw call and no animation loop. Beads and
   // runs are about three times life size: at true size (3-8 mm) they would be smaller than one screen pixel. Same drops every visit (fixed seed).
@@ -1442,20 +1447,41 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     for (let i = 0; i < 70; i++) { const r = 6 + rnd() * rnd() * 14; bead(rnd() * w, rnd() * h, r); }
     return canvas;
   };
-  const VIEWS = Object.fromEntries(Object.entries(VIEW_FILES).map(([m, f]) => [m, () => {
-    let settle;
-    viewReady[m] = new Promise((resolve) => { settle = resolve; });
-    const t = viewLoader.load(new URL(`./window/window-${f}-v1.webp`, import.meta.url).href, () => { if (m === "rain") { t.userData.file = `window-${f}-v1.webp`; t.image = rainOnGlass(t.image); t.needsUpdate = true; } settle(true); render(); }, undefined, () => settle(false));
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.repeat.set(1, .87); t.offset.set(0, m === "golden" ? .015 : .05); // keep the trees and houses (lower middle) in view; the dusk painting sits 3.5% higher so its low sun clears the horizontal glazing bar instead of hiding behind it
-    return t;
-  }]));
-  const outMat = new THREE.MeshBasicMaterial();
+  const streetView = (mood) => {
+    const f = VIEW_FILES[mood];
+    if (!streetViews[f]) {
+      let settle;
+      const ready = new Promise(resolve => { settle = resolve; });
+      const file = `taipei-${f}-v1.webp`;
+      const texture = viewLoader.load(new URL("./window/" + file, import.meta.url).href, () => {
+        if (f === "rain") {
+          texture.userData.file = file;
+          texture.image = rainOnGlass(texture.image);
+          texture.needsUpdate = true;
+        }
+        settle(true);
+        render();
+      }, undefined, () => {
+        delete streetViews[f]; // A later mood change or film replay can retry this file.
+        settle(false);
+      });
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.repeat.set(1, .87);
+      texture.offset.set(0, .095);
+      streetViews[f] = { texture, ready };
+    }
+    return streetViews[f];
+  };
+  const outMat = new THREE.MeshBasicMaterial({ toneMapped: false });
   const wx = (win.x0 + win.x1) / 2, wy = (win.y0 + win.y1) / 2, ww = win.x1 - win.x0, wh = win.y1 - win.y0;
   add(new THREE.PlaneGeometry(ww, wh), outMat, wx, wy, BACK - .06, false);
-  const frame = (x, y, w, h) => { const part = add(new THREE.BoxGeometry(w, h, .08), wood, x, y, BACK - .02); windowFrameParts.push(part); return part; };
-  frame(wx, win.y0, ww + .1, .06); frame(wx, win.y1, ww + .1, .06); frame(win.x0, wy, .06, wh); frame(win.x1, wy, .06, wh); frame(wx, wy, .04, wh); frame(wx, wy + .2, ww, .04);
-  const curtainRod = add(new THREE.CylinderGeometry(.015, .015, ww + .9, 12), wood, wx, win.y1 + .2, BACK + .12); curtainRod.rotation.z = Math.PI / 2; windowFrameParts.push(curtainRod);
+  // The six frame members and the rail are fixed and share one finish.
+  const joinery = [];
+  const frame = (x, y, w, h) => joinery.push(new THREE.BoxGeometry(w, h, .08).translate(x, y, BACK - .02));
+  frame(wx, win.y0, ww + .1, .06); frame(wx, win.y1, ww + .1, .06); frame(win.x0, wy, .06, wh); frame(win.x1, wy, .06, wh); frame(wx, wy, .04, wh); frame(wx, wy - .13, ww, .026);
+  joinery.push(new THREE.CylinderGeometry(.015, .015, ww + .9, 12).rotateZ(Math.PI / 2).translate(wx, win.y1 + .2, BACK + .12));
+  windowFrameParts.push(add(mergeGeometries(joinery), wood, 0, 0, 0));
+  joinery.forEach(g => g.dispose());
   // curtains: opaque linen, two sewn layers (1.2 cm thick) with side and hem edges in ONE mesh per panel, so draw calls stay at 2.
   // The folds run uninterrupted from the gathered heading to the looser hem.
   // Keep the inner edges clear of the sill and reuse the original two meshes.
@@ -1561,11 +1587,11 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     return prints[name];
   }
   const AX = .35, AY = 1.795, AW = 1.36, AH = .95; // Paul 2026-12-22: the choice above the sofa looked small beside the train by the door, so it grew from 1.07 x .76 to 1.36 x .95; its bottom edge stays where it was (1.29 m), above the LED strip
-  add(new THREE.BoxGeometry(AW + .06, AH + .06, .035), new THREE.MeshStandardMaterial({ color: "#896347", roughness: .76 }), AX, AY, BACK + .02);
+  add(new THREE.BoxGeometry(AW + .06, AH + .06, .035), new THREE.MeshStandardMaterial({ color: "#66432d", roughness: .67 }), AX, AY, BACK + .02);
   add(new THREE.BoxGeometry(AW, AH, .006), new THREE.MeshStandardMaterial({ color: "#eee6d6", roughness: .96 }), AX, AY, BACK + .038, false);
   const PW = AW - .08, PH = PW / 1.5; // the painting fills more of the frame: about 4 cm of cream mat at the sides and 5 cm above and below, down from 7 cm all round (Paul, 2026-11-26: a little less white edge); it stays 3:2
   const sofaPrint = add(new THREE.PlaneGeometry(PW, PH), printMat, AX, AY, BACK + .042, false);
-  const rugMat = new THREE.MeshStandardMaterial({ roughness: 1 });
+  const rugMat = new THREE.MeshStandardMaterial({ color: "#f9f7ed", roughness: .97 });
   const rug = add(new THREE.BoxGeometry(2.6, .012, 1.65), rugMat, SX, .006, SZ + .95, false);
   rug.name = "living-room-rug"; rug.rotation.y = .0873; rug.position.z -= .08;
   // a wooden plaque on the back wall above the side table and lamp: "Christ is the Head of this House" (Paul 2026-10-16;
@@ -1617,7 +1643,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   dustTexture.wrapS = dustTexture.wrapT = THREE.ClampToEdgeWrapping;
   const dustGeometry = new THREE.BufferGeometry();
   dustGeometry.setAttribute("position", new THREE.BufferAttribute(dustPositions, 3)); dustGeometry.setAttribute("color", new THREE.BufferAttribute(dustColors, 4));
-  const dustPoints = new THREE.Points(dustGeometry, new THREE.PointsMaterial({ map: dustTexture, size: .05, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true }));
+  const dustPoints = new THREE.Points(dustGeometry, new THREE.PointsMaterial({ map: dustTexture, size: .031, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true }));
   dustPoints.name = "dust-motes"; dustPoints.renderOrder = 3; dustPoints.frustumCulled = false; dustPoints.visible = false; dustRig.add(dustPoints);
   let dustTime = 0;
   const stepDust = (dt) => {
@@ -1641,48 +1667,69 @@ let lanternMat = null;
     const length = 3.0, lying = new THREE.PlaneGeometry(1.05, length).rotateX(-Math.PI / 2).translate(0, 0, length / 2), standing = new THREE.PlaneGeometry(1.4, length).rotateX(-Math.PI / 2).rotateZ(Math.PI / 2).translate(0, 0, length / 2);
     const mesh = new THREE.Mesh(mergeGeometries([lying, standing]), sunBeamMaterial); mesh.name = "sun-beam"; mesh.renderOrder = 2; mesh.visible = false; mesh.frustumCulled = false; mesh.raycast = () => {}; dustRig.add(mesh); return mesh;
   })();
-  // The living room's main light (Paul, 2026-11-16: the ceiling had light but no fixture). A round washi-paper lantern on a short cord, after Codex's card 69 drawing (A2): a paper globe with a warm
-  // glow, thin bamboo rings and a round canopy. It is built here (no model file): about 600 vertices, three meshes. Its glow follows the room's main light: bright in the day moods, dim at night
-  // ("skip the ceiling light"). The light itself is still the room's soft fill; the lantern is the thing that light comes from.
-  const LANTERN = { x: .05, z: -1.4, radius: .153, bottom: 2.19 }; // raised 12.5 cm (2026-12-22) so it clears the top of the larger painting over the sofa
-  { const R = LANTERN.radius, cy = LANTERN.bottom + R, ceilingY = H;
-    const paper = canvasTex(256, 256, (ctx, w, h) => {
-      const tone = ctx.createLinearGradient(0, 0, 0, h);
-      tone.addColorStop(0, "#d5ab76");
-      tone.addColorStop(.48, "#ffedcc");
-      tone.addColorStop(1, "#d9ae72");
-      ctx.fillStyle = tone;
-      ctx.fillRect(0, 0, w, h);
+  // Suspended silk pendant. The lower diffuser, rolled rim and upper
+  // shell share an axis with the room's existing fill light.
+  const LANTERN = { x: .05, z: -1.49, y: 2.323 };
+  {
+    const { x, y, z } = LANTERN;
+    const silk = canvasTex(512, 256, (ctx, w, h) => {
+      const wash = ctx.createLinearGradient(0, 0, 0, h);
+      for (const [stop, colour] of [[0,"#c09964"], [.19,"#f2d4a9"], [.45,"#fff6da"], [.77,"#ffe9c2"], [1,"#c7a376"]]) wash.addColorStop(stop, colour);
+      ctx.fillStyle = wash; ctx.fillRect(0, 0, w, h);
       let seed = 77;
-      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      for (let n = 0; n < 700; n++) {
-        const x = rnd() * w, y = rnd() * h;
-        const dx = (rnd() - .5) * 13, dy = 2 + rnd() * 9;
-        ctx.strokeStyle = `rgba(134,103,64,${.06 + rnd() * .1})`;
-        ctx.lineWidth = .45 + rnd() * .5;
-        // Wrap fibers across the UV seam so the globe has no vertical break.
-        ctx.beginPath();
-        for (const offset of [-w, 0, w]) {
-          ctx.moveTo(x + offset, y);
-          ctx.lineTo(x + offset + dx, y + dy);
-        }
-        ctx.stroke();
+      const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+      for (let n = 0; n < 1900; n++) {
+        const u = random() * w, v = random() * h;
+        ctx.fillStyle = n % 3 ? "#80441612" : "#fffdf349";
+        ctx.fillRect(u, v, .55, random() * 13);
+      }
+      for (let i = 0; i < w; i += 8) {
+        ctx.fillStyle = "#74391834"; ctx.fillRect(i, 0, 1.3, h);
+        ctx.fillStyle = "#fffbee66"; ctx.fillRect(i + 2, 0, 1, h);
       }
     });
-    lanternMat = new THREE.MeshStandardMaterial({ map: paper, emissive: "#ffaf48", emissiveMap: paper, emissiveIntensity: .8, roughness: .95 });
-    const globe = add(new THREE.SphereGeometry(R, 28, 18), lanternMat, LANTERN.x, cy, LANTERN.z, false); globe.name = "living-room-lantern";
-    const rings = [];
-    for (const lat of [-.8, -.55, -.28, 0, .28, .55, .8]) { const ring = new THREE.TorusGeometry(R * Math.cos(lat) * 1.006, .0025, 5, 28); ring.rotateX(Math.PI / 2); ring.translate(0, R * Math.sin(lat), 0); rings.push(ring); }
-    for (const yaw of [0, Math.PI / 2]) { const rib = new THREE.TorusGeometry(R * 1.006, .0025, 5, 36); rib.rotateY(yaw); rings.push(rib); }
-    const bamboo = add(mergeGeometries(rings), new THREE.MeshStandardMaterial({ color: "#dcc59b", roughness: .78 }), LANTERN.x, cy, LANTERN.z, false); bamboo.name = "living-room-lantern-rings";
-    const cordLength = ceilingY - .025 - (cy + R);
-    const fittings = mergeGeometries([
-      new THREE.CylinderGeometry(.07, .07, .025, 24).translate(0, ceilingY - .0125 - cy, 0), // the round canopy on the ceiling
-      new THREE.CylinderGeometry(.006, .006, cordLength, 8).translate(0, R + cordLength / 2, 0), // the cord
-      new THREE.CylinderGeometry(.02, .028, .03, 16).translate(0, R + .006, 0), // the cap on top of the globe
-    ]);
-    const fixture = add(fittings, new THREE.MeshStandardMaterial({ color: "#efe6d6", roughness: .7 }), LANTERN.x, cy, LANTERN.z, false); fixture.name = "living-room-lantern-fittings";
-    fill.position.set(LANTERN.x, cy, LANTERN.z); /* Paul, 2026-11-16: the light must come from the fixture: the room's soft fill light now sits at the lantern's centre, not in the middle of the room */ }
+    lanternMat = new THREE.MeshStandardMaterial({ map: silk, vertexColors: true,
+      emissive: "#ffcd8b", emissiveMap: silk, emissiveIntensity: .9, roughness: .88 });
+    // The silk is pinched at both hoops. Each fold dies away towards the
+    // neck so the fabric sits flush inside the machined brass collars.
+    const shade = (section, pleated) => {
+      const g = new THREE.LatheGeometry(section.map(([r, h]) => new THREE.Vector2(r, h)), pleated ? 192 : 48);
+      const { position: p, uv } = g.attributes, tint = [];
+      for (let i = 0; i < p.count; i++) {
+        const t = uv.getY(i), phase = Math.cos(uv.getX(i) * 128 * Math.PI);
+        const fold = pleated ? phase * Math.sin(t * Math.PI) : 0;
+        const radius = 1 - .012 * fold;
+        p.setXYZ(i, p.getX(i) * radius, p.getY(i), p.getZ(i) * radius);
+        if (!pleated) uv.setXY(i, .46, .48 + .16 * p.getZ(i));
+        const depth = 1 - .12 * fold;
+        tint.push(depth, depth, depth);
+      }
+      g.setAttribute("color", new THREE.Float32BufferAttribute(tint, 3));
+      g.computeVertexNormals();
+      return g;
+    };
+    const shell = shade([[.113,-.062],[.158,-.058],[.198,-.046],[.232,-.027],[.250,-.007],
+      [.252,.005],[.245,.023],[.218,.044],[.171,.061],[.110,.075],[.049,.08],[.032,.081]], true);
+    const diffuser = shade([[0,-.098],[.040,-.098],[.075,-.093],[.102,-.081],[.115,-.066],[.116,-.057]], false);
+    const globe = add(mergeGeometries([shell, diffuser]), lanternMat, x, y, z, false);
+    globe.name = "living-room-lantern";
+    const turned = section => new THREE.LatheGeometry(section.map(([r, h]) => new THREE.Vector2(r, h)), 40);
+    const brass = new THREE.MeshStandardMaterial({ color: "#b98a48", metalness: .62, roughness: .32 });
+    const trim = add(mergeGeometries([
+      turned([[.111,-.057],[.112,-.066],[.116,-.067],[.12,-.063],[.119,-.058]]),
+      turned([[0,-.103],[.018,-.103],[.022,-.1],[.022,-.097]]),
+      turned([[.033,.078],[.038,.084],[.033,.09],[.016,.091],[.015,.106],[0,.106]]),
+    ]), brass, x, y, z, false);
+    trim.name = "living-room-lantern-rings";
+    const top = H - y, start = .102, end = top - .025;
+    const fixture = add(mergeGeometries([
+      turned([[0,end-.004],[.026,end-.004],[.028,end],[.055,end],[.060,end+.005],[.060,top],[0,top]]),
+      new THREE.CylinderGeometry(.0038, .0038, end - start, 10).translate(0, (end + start) / 2, 0),
+    ]), new THREE.MeshStandardMaterial({color: "#584332", metalness: .4, roughness: .43}), x, y, z, false);
+    fixture.name = "living-room-lantern-fittings";
+    fill.position.set(x, y, z);
+  }
+
 
   // Paul 2026-11-19: four recessed ceiling downlights over the living area (cream trim, warm lens, the same model as Room 02's desk downlight), in a rectangle
   // near the room's corners, clear of the paper lantern and 65 cm or more from the walls. They really light the room: one shared, shadowless SpotLight from their centre throws a wide
@@ -1692,32 +1739,74 @@ let lanternMat = null;
   const DOWNLIGHT_LEVEL = { rain: .8, family: .35, tech: 0, chic: .45, slow: .7, golden: .3, tv: .25 }; // series night: on but dim (about 30 % of the rainy-day level), Paul 2026-11-19
   // Paul 2026-11-20 (the light atmosphere, as in Room 04; Room 04 was done and he asked for Room 01's light to feel better): a soft halo round the paper lantern, a glow on each of the four
   // recessed downlights (one Points draw) so they read as lit and not as white discs, a warm pool under the standing lamp, and a vignette in the dim moods (CSS, see index.html).
-  const lanternHalo = halo(LANTERN.x, LANTERN.bottom + LANTERN.radius, LANTERN.z, 1.5); lanternHalo.material.opacity = 0;
+  const lanternHalo = halo(LANTERN.x, LANTERN.y, LANTERN.z, 1.5); lanternHalo.material.opacity = 0;
   const downHaloMat = new THREE.PointsMaterial({ map: haloTex, size: .6, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(1.6, 1.6, 1.6), toneMapped: false });
   const downHalos = new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(DOWNLIGHTS.flatMap(([x, z]) => [x, H - .035, z]), 3)), downHaloMat);
   downHalos.frustumCulled = false; downHalos.raycast = () => {}; downHalos.visible = false; scene.add(downHalos);
-  // Paul 2026-11-21 (a wall light he loved in a Taiwanese interior photo): a globe sconce on the left wall above the plant, between the whiteboard and the window corner: a small matte-black half-dome
-  // mount holds a frosted blush-white glass sphere that glows warm from inside. No real light (the room's light count stays), only the glow of the glass and a soft halo of light on the wall, both following the mood
-  // like the paper lantern's halo: faint by day, warm in the evening.
-  // Paul 2026-11-21 (second pass: a bare globe looked lonely; raise it above the pictures; give it a shade with art): a pleated linen half-shade, the kind of folded-paper wall light that is
-  // popular in Taiwan and the US now. A matte-black round wall plate, a short brass arm, and a half-cylinder shade of 16 soft pleats (open towards the wall side, glowing from inside) closed top and bottom
-  // with brass half-discs; the light is thrown up and down the wall as two soft fans (halo sprites). No real light is added. It hangs at 2.05 m, above the pictures beside it.
+  // A folded bronze picture light. The opal lens sits behind the rising
+  // edge of the reflector, leaving an uninterrupted wash below both prints.
   const movingBoxHolder = {};
-  const SCONCE = { x: -W / 2, y: 2.05, z: -1.4, r: .07, h: .24 };
-  const sconceMat = new THREE.MeshStandardMaterial({ color: "#f1e2c8", roughness: .85, metalness: 0, emissive: "#ffc27a", emissiveIntensity: .3, side: THREE.DoubleSide });
-  const sconceGroup = new THREE.Group(); sconceGroup.name = "wall-sconce"; scene.add(sconceGroup);
-  { const black = new THREE.MeshStandardMaterial({ color: "#16171a", roughness: .5, metalness: .25 }), brass = new THREE.MeshStandardMaterial({ color: "#c2a15a", roughness: .35, metalness: .75, side: THREE.DoubleSide });
-    const cx = SCONCE.x + .062 + SCONCE.r, pleats = 16, brassParts = [];
-    const plate = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .014, 32).rotateZ(Math.PI / 2).translate(SCONCE.x + .007, SCONCE.y, SCONCE.z), black); plate.name = "wall-sconce-plate"; sconceGroup.add(plate);
-    brassParts.push(new THREE.CylinderGeometry(.007, .007, .05, 14).rotateZ(Math.PI / 2).translate(SCONCE.x + .037, SCONCE.y, SCONCE.z));
-    const shadeGeo = new THREE.CylinderGeometry(SCONCE.r, SCONCE.r, SCONCE.h, 96, 1, true, 0, Math.PI), sp = shadeGeo.attributes.position; // a half cylinder: its convex side faces the room (+x), the open side the wall
-    for (let i = 0; i < sp.count; i++) { const x = sp.getX(i), z = sp.getZ(i), a = Math.atan2(x, z), f = 1 + .09 * Math.cos(pleats * a); sp.setX(i, x * f); sp.setZ(i, z * f); }
-    shadeGeo.computeVertexNormals();
-    const shade = new THREE.Mesh(shadeGeo.translate(cx, SCONCE.y, SCONCE.z), sconceMat); shade.name = "wall-sconce-shade"; shade.castShadow = false; sconceGroup.add(shade);
-    for (const dy of [-1, 1]) { brassParts.push(new THREE.CircleGeometry(SCONCE.r * 1.04, 40, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).translate(cx, SCONCE.y + dy * SCONCE.h / 2, SCONCE.z));
-      brassParts.push(new THREE.TorusGeometry(SCONCE.r * 1.02, .0035, 6, 40, Math.PI).rotateZ(-Math.PI / 2).rotateX(Math.PI / 2).translate(cx, SCONCE.y + dy * SCONCE.h / 2, SCONCE.z)); }
-    const brassMesh = new THREE.Mesh(mergeGeometries(brassParts.map((g) => { const q = g.index ? g.toNonIndexed() : g; q.deleteAttribute("uv"); return q; }), false), brass); brassMesh.name = "wall-sconce-brass"; sconceGroup.add(brassMesh);
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(.026, 20, 12), new THREE.MeshBasicMaterial({ color: "#ffe3b0" })); bulb.position.set(cx - .012, SCONCE.y, SCONCE.z); bulb.name = "wall-sconce-bulb"; sconceGroup.add(bulb); SCONCE.globeX = cx; }
+  const SCONCE = { x: -W / 2, y: 2.05, z: -1.4 };
+  const sconceMat = new THREE.MeshStandardMaterial({
+    color: "#fff1d7", roughness: .42, emissive: "#ffd096", emissiveIntensity: .3,
+  });
+  const sconceGroup = new THREE.Group();
+  sconceGroup.name = "wall-sconce";
+  sconceGroup.position.set(SCONCE.x, SCONCE.y, SCONCE.z);
+  scene.add(sconceGroup);
+  {
+    const mount = new THREE.Mesh(mergeGeometries([
+      new THREE.CylinderGeometry(.043, .043, .016, 40).rotateZ(Math.PI / 2).scale(1, .48, 1).translate(.008, .002, .068),
+      new THREE.CylinderGeometry(.009, .009, .05, 20).rotateZ(Math.PI / 2).translate(.041, -.009, .068),
+    ]), new THREE.MeshStandardMaterial({ color: "#463832", roughness: .38, metalness: .53 }));
+    mount.name = "wall-sconce-plate"; sconceGroup.add(mount);
+
+    // Both rolled edges and the recessed diffuser follow the same camber.
+    const sweep = (profile, span) => {
+      const positions = [], indices = [], colors = [];
+      const n = 48, count = profile.length;
+      for (let i = 0; i <= n; i++) {
+        const t = (2 * i / n - 1) * span;
+        const lift = .072 * t * t - .027 * t - .018;
+        const taper = 1 - .93 * t * t;
+        profile.forEach(([x, y, tint], j) => {
+          positions.push(.1 + x * taper, lift + y * taper, .302 * t);
+          if (tint) colors.push(...new THREE.Color(tint).toArray());
+          if (!i) return;
+          const a = i * count + j, b = i * count + (j + 1) % count;
+          indices.push(a - count, b - count, a, a, b - count, b);
+        });
+      }
+      for (let k = 2; k < count; k++) {
+        const end = n * count;
+        indices.push(0, k, k - 1, end, end + k - 1, end + k);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      if (colors.length) geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    };
+    const fold = sweep([
+      [-.043,-.009,"#845538"], [.031,-.013,"#bb874e"], [.039,-.01,"#ffe2a0"],
+      [.041,-.006,"#b88248"], [.041,-.004,"#51382c"], [.04,.009,"#392f2a"],
+      [.038,.021,"#635042"], [.035,.023,"#d1a260"], [.029,.021,"#926c47"],
+      [-.043,.008,"#4d3a31"],
+    ], 1);
+    const metal = new THREE.Mesh(fold, new THREE.MeshStandardMaterial({
+      vertexColors: true, metalness: .4, roughness: .36,
+    }));
+    metal.name = "wall-sconce-brass"; sconceGroup.add(metal);
+
+    const strip = sweep([[-.03,-.012], [-.022,-.023], [.012,-.024], [.024,-.012], [.02,-.008], [-.03,-.008]], .91);
+    const opal = new THREE.SphereGeometry(1, 36, 22)
+      .scale(.04, .064, .081).translate(.087, .043, .103);
+    opal.deleteAttribute("uv");
+    const glass = new THREE.Mesh(mergeGeometries([strip, opal]), sconceMat);
+    glass.name = "wall-sconce-shade"; sconceGroup.add(glass);
+  }
+
   // Paul 2026-11-21: "the room feels just moved into". A corrugated moving box stands against the left wall under the sconce, in front of the plant with the Post-it, half unpacked: flaps open, a rolled
   // cream blanket and books peek out, a strip of tape, kraft board with a fine corrugated grain, and in black marker "# ROOM 01 / LIVING ROOM" on the side facing the room. 46 cm wide
   // (along the wall), 30 cm deep, 36 cm tall, on the floor 3 cm off the wall. Four meshes (kraft board, contents, tape and holes, label) so it costs four draw calls.
@@ -1759,7 +1848,7 @@ let lanternMat = null;
       const falloff = Math.exp(-(((dy - .32) / .33) ** 2)) * (1 - THREE.MathUtils.smoothstep(dy, .72, 1));
       for (let x = 0; x < w; x++) {
         const dx = Math.abs((x + .5) / w - .5) * 2;
-        const a = falloff * Math.exp(-((dx / (.19 + .38 * dy)) ** 2)) * (1 - THREE.MathUtils.smoothstep(dx, .8, 1));
+        const a = falloff * Math.exp(-((dx / (.38 + .17 * dy)) ** 2)) * (1 - THREE.MathUtils.smoothstep(dx, .8, 1));
         const i = 4 * (y * w + x);
         pixels.data[i] = 255; pixels.data[i + 1] = 169 + 38 * a; pixels.data[i + 2] = 72 + 46 * a; pixels.data[i + 3] = 255 * a;
       }
@@ -1767,7 +1856,7 @@ let lanternMat = null;
     ctx.putImageData(pixels, 0, 0);
   });
   const sconceCoreTex = canvasTex(128, 128, (ctx, w, h) => { const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,224,170,.9)"); g.addColorStop(.3, "rgba(255,206,140,.4)"); g.addColorStop(1, "rgba(255,190,120,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); });
-  const sconceHalo = sconceWallGlow(sconceFanTex, 1.28, 1.48, SCONCE.y), sconceHaloLow = sconceWallGlow(sconceCoreTex, .5, .5, SCONCE.y); sconceHalo.material.opacity = 0; sconceHaloLow.material.opacity = 0;
+  const sconceHalo = sconceWallGlow(sconceFanTex, 1.28, 1.48, SCONCE.y), sconceHaloLow = sconceWallGlow(sconceCoreTex, .91, .34, SCONCE.y); sconceHalo.material.opacity = 0; sconceHaloLow.material.opacity = 0;
   const downTrim = add(mergeGeometries(DOWNLIGHTS.map(([x, z]) => new THREE.CylinderGeometry(.05, .05, .012, 24).translate(x, H - .006, z))), new THREE.MeshStandardMaterial({ color: "#f2efe8", roughness: .5 }), 0, 0, 0, false);
   downTrim.name = "ceiling-downlight-trims";
   const downLensMat = new THREE.MeshStandardMaterial({ color: "#fff6e6", emissive: "#ffe3bd", emissiveIntensity: 0 });
@@ -2426,7 +2515,7 @@ let lanternMat = null;
   const coffeeWidth = 1.06;
   coffee.scene.scale.multiply(new THREE.Vector3(coffeeWidth, 1, coffeeWidth));
   const coffeeObj = place(coffee, { width: coffeeWidth, x: SX, z: SZ + 1.05 });
-  const coffeeWoodMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62 });
+  const coffeeWoodMat = new THREE.MeshStandardMaterial({ color: "#e3d0b9", vertexColors: true, roughness: .52 });
   coffeeWoodMat.onBeforeCompile = (sh) => {
     sh.uniforms.grain = { value: grain };
     sh.vertexShader = "varying vec3 vCoffeeWP; varying vec3 vCoffeeWN;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvCoffeeWP = (modelMatrix * vec4(transformed, 1.)).xyz; vCoffeeWN = normalize(mat3(modelMatrix) * objectNormal);");
@@ -2442,12 +2531,12 @@ let lanternMat = null;
   const screenReflection = add(new THREE.PlaneGeometry(.42, .25), screenReflectionMat,
     coffeeBounds.getCenter(new THREE.Vector3()).x, coffeeBounds.max.y + .004, coffeeBounds.getCenter(new THREE.Vector3()).z - .08, false);
   screenReflection.rotation.x = -Math.PI / 2; screenReflection.name = "tv-screen-reflection";
-  // a small low chair (built by code from the side profile of a drawing, so it works without an image-to-3D quota), turned toward the coffee table
+  // The curved lounge chair faces the coffee table. All four feet rest on the rug.
   lowChair.scene.rotation.y = Math.PI / 2; // the chair faces +z; turn it to face +x (toward the table)
-  const chairObj = place(lowChair, { height: .5, x: SX - 1.0, z: SZ + .75 });
+  const chairObj = place(lowChair, { height: .52, x: SX - 1.0, z: SZ + .75, baseY: rug.position.y + .006 });
   // Keep the chair's orange colour, but use the sofa's existing fine weave so the rounded shell reads as upholstered fabric.
   // Paul 2026-12-14 (the chair looked like a toy up close): the chair gets its own cloth instead of the sofa's. A finer weave with shorter slubs (the sofa's long slubs read as brush strokes on the chair's
-  // steep faces), a slow tonal drift so no two panels are quite the same, a soft dark where the base meets the floor, and a thin welt line round the seat edge. The shape is unchanged.
+  // steep faces), a slow tonal drift so no two panels are quite the same, a soft dark where the base meets the floor, and a thin welt line round the seat edge.
   const chairBox = new THREE.Box3().setFromObject(chairObj);
   let seatY = chairBox.min.y + (chairBox.max.y - chairBox.min.y) * .45; // the seat is the upward-facing surface below 70% of the chair's height: take its median height
   { const ys = [], v = new THREE.Vector3(), nn = new THREE.Vector3(), limit = chairBox.min.y + (chairBox.max.y - chairBox.min.y) * .7;
@@ -2461,12 +2550,12 @@ let lanternMat = null;
     sh.vertexShader = "varying vec3 vWP; varying vec3 vWN;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);");
     sh.fragmentShader = "uniform sampler2D weave; uniform float seatY; uniform float floorY; varying vec3 vWP; varying vec3 vWN;\n" + sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
       vec3 cn = normalize(vWN); vec3 bw = pow(abs(cn), vec3(4.)); bw /= bw.x + bw.y + bw.z;
-      float s = 5.0; // a tile is about 20 cm: a thread about 0.8 mm, a slub 0.8 to 4 cm
+      float s = 5.0; // a thread about 0.8 mm
       float wv = texture2D(weave, vWP.zy * s).r * bw.x + texture2D(weave, vWP.xz * s).r * bw.y + texture2D(weave, vWP.xy * s).r * bw.z;
       diffuseColor.rgb *= .78 + .44 * wv;
       // designer grade: the painted orange is pulled toward a muted clay, less saturated and a touch deeper, so the one colour accent sits calmly beside the oat sofa
       float lum = dot(diffuseColor.rgb, vec3(.299, .587, .114));
-      diffuseColor.rgb = mix(vec3(lum), diffuseColor.rgb, .66) * vec3(.95, .92, .9);
+      diffuseColor.rgb = mix(vec3(lum), diffuseColor.rgb, .9) * vec3(.97, .92, .87);
       float drift = sin(vWP.x * 9. + vWP.y * 5.) * .5 + sin(vWP.z * 7. - vWP.y * 11.) * .5;
       diffuseColor.rgb *= 1. + .05 * drift;
       diffuseColor.rgb *= mix(.74, 1., smoothstep(floorY, floorY + .1, vWP.y));
@@ -3138,23 +3227,10 @@ let lanternMat = null;
   })();
   prepare(plantObj, vcol({ roughness: .75 }));
   // On portrait phones, step in from the left crop, leaving the plant note and low chair clear.
-  const robotObj = place(robot, { height: .46, x: phoneViewport.matches ? -1.05 : -1.45, z: SZ + 1.05 });
-  // Vertex colours cannot hold a crisp screen or small eyes (edges can only fall on vertices: jagged, and the dark
-  // screen spilled down the head; DSH review 2026-10-16). So: the dark projected colour becomes body cream, and the
-  // face uses a separate rounded screen with its own lit pixels. Greens from the drawing stay.
-  const cream = new THREE.Color("#ece6dc");
-  // projected greens came out blotchy too, so the body is re-coloured by height: cream, with the sage belt from the drawing
-  const sage = new THREE.Color("#8fa083"), rb0 = new THREE.Box3().setFromObject(robotObj), rv = new THREE.Vector3();
-  robotObj.traverse((m) => {
-    const c = m.isMesh && m.geometry.attributes.color; if (!c) return;
-    const pos = m.geometry.attributes.position;
-    for (let i = 0; i < c.count; i++) {
-      rv.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld); const t = (rv.y - rb0.min.y) / (rb0.max.y - rb0.min.y);
-      const col = cream; c.setXYZ(i, col.r, col.g, col.b); // the sage belt is a real band now (below), not a faded vertex colour
-    }
-    c.needsUpdate = true;
-  });
-  prepare(robotObj, vcol({ roughness: .5 }));
+  const robotObj = place(robot, { height: .46, x: phoneViewport.matches ? -1.085 : -1.45, z: SZ + 1.05 });
+  // The porcelain, smoked brass joints and sole inserts share a vertex-coloured shell.
+  const sage = new THREE.Color("#819080");
+  prepare(robotObj, vcol({ roughness: .4 }));
   // measure the front of the head (the model faces +z) to fit the screen on it
   const rbb = new THREE.Box3().setFromObject(robotObj), rH = rbb.max.y - rbb.min.y, rW = rbb.max.x - rbb.min.x, rcx = (rbb.min.x + rbb.max.x) / 2;
   const fy = rbb.max.y - rH * .29, frontZ = (x, y) => {
@@ -3325,10 +3401,6 @@ let lanternMat = null;
   const terracotta = new THREE.Color("#c4704c");
   guidePivot.traverse((m) => {
     if (m.isMesh && m.name === "robot-belt") { m.material = m.material.clone(); m.material.color.copy(terracotta); return; }
-    if (!m.isMesh || !m.geometry.attributes.color) return;
-    m.geometry = m.geometry.clone(); const gc = m.geometry.attributes.color;
-    for (let i = 0; i < gc.count; i++) if (Math.hypot(gc.getX(i) - sage.r, gc.getY(i) - sage.g, gc.getZ(i) - sage.b) < .02) gc.setXYZ(i, terracotta.r, terracotta.g, terracotta.b); // the belt is the only sage on the model
-    gc.needsUpdate = true;
   });
   guidePivot.position.set(1.40, 0, 1.43); guidePivot.rotation.y = -2.0; scene.add(guidePivot);
   // The door guide keeps its own friendly, steady face when the DJ reacts.
@@ -3935,7 +4007,7 @@ let lanternMat = null;
   })();
 
   // ---------- state + panel ----------
-  const state = { mood: "golden", wall: "botanical", rug: "stripe", curtain: "linen", print: "alishan-forest-train", floor: "oak", lang }; let musicSync = null; // set once the music is built: it keeps the music in step with the mood
+  const state = { mood: "golden", wall: "sagewash", rug: "stripe", curtain: "linen", print: "alishan-tea-mist", floor: "oak", lang }; let musicSync = null; // set once the music is built: it keeps the music in step with the mood
   robotBubble = document.getElementById("robotBubble");
   let robotSleeping = false, robotIdleTimer = 0, robotBubbleTimer = 0, robotTurnTimer = 0, robotTurnFrame = 0, robotCustomLine = null;
   let directorStillOpen = false;
@@ -3953,7 +4025,7 @@ let lanternMat = null;
   // warm back wall. These moods now carry their own sky tint and side-wall paint; every other mood keeps the original cool values.
   const COOL_ROOM_TINT = { hemiSky: "#dfe8f0", sideWall: "#dce3e8", entryWall: "#d0deea" };
   const MOOD_ROOM_TINT = {
-    golden: { hemiSky: "#ffe6c8", sideWall: "#eadfcf", entryWall: "#ddd9d0" },
+    golden: { hemiSky: "#fff2e1", sideWall: "#e7e4d9", entryWall: "#d6ded4" },
     // 2026-12-14 Paul: series night looked a bit dark and grey on desktop. Its side walls and sky fill were the cool blue-grey of the day moods;
     // a warmer, slightly lighter tint lifts the grey left wall without touching the lamp pools. Only series night reads this entry.
     tv: { hemiSky: "#e9e2d8", sideWall: "#e6dfd6", entryWall: "#ddd8d0" },
@@ -3982,8 +4054,8 @@ let lanternMat = null;
     hemi.intensity = v.hemi; windowLight.intensity = v.win; windowLight.color.copy(v.winCol); windowLight.position.y = v.sunY; windowLight.shadow.radius = v.shadowRadius;
     downSpot.intensity = v.down * DOWNLIGHT_CANDELA; downLensMat.emissiveIntensity = v.down * 1.6; lampLight.intensity = v.lamp; fill.intensity = v.fill; outMat.color.copy(v.out); hemi.color.copy(v.hemiSky); sideMat.color.copy(v.sideWall); entrySideMat.color.copy(v.entryWall);
     floorLight.intensity = v.floor; floorHalo.material.opacity = v.floorHalo; tableHalo.material.opacity = v.tableHalo; lanternHalo.material.opacity = v.lanternHalo; sconceHalo.material.opacity = Math.min(.64, .075 + v.lanternHalo * .96); sconceHaloLow.material.opacity = Math.min(.46, .04 + v.lanternHalo * .68); sconceMat.emissiveIntensity = .34 + v.lanternHalo * 1.3; downHalos.visible = v.down > .02; downHaloMat.opacity = v.down * .85; floorPool.visible = v.floorHalo > .02; floorPool.material.opacity = v.floorHalo * .55;
-    dustPoints.material.opacity = dustAmount(v.win); dustPoints.visible = dustPoints.material.opacity > .02; sunBeamMaterial.opacity = dustAmount(v.win) * .85; sunBeam.visible = sunBeamMaterial.opacity > .01;
-    shadeGlow.value = v.shade; if (lanternMat) lanternMat.emissiveIntensity = Math.min(1.55, .35 + v.fill * .73); /* follows the main light: bright by day, dim at night */ tableGlow.value = v.table; renderer.toneMappingExposure = v.exposure; ledGlow.intensity = v.led;
+    dustPoints.material.opacity = dustAmount(v.win); dustPoints.visible = dustPoints.material.opacity > .02; sunBeamMaterial.opacity = dustAmount(v.win) * .38; sunBeam.visible = sunBeamMaterial.opacity > .01;
+    shadeGlow.value = v.shade; if (lanternMat) lanternMat.emissiveIntensity = Math.min(1.12, .13 + v.fill * .60); /* follows the main light: bright by day, dim at night */ tableGlow.value = v.table; renderer.toneMappingExposure = v.exposure; ledGlow.intensity = v.led;
     tvStripMat.emissiveIntensity = v.tvWall; tvWashMat.opacity = v.tvWall * .45; tvWallWashMat.opacity = v.wallWarmth; screenReflectionMat.opacity = v.screenReflection;
     if (tvScreenArtLoaded) tvScreenMat.color.setScalar(v.screenLevel);
     tvGlassMat.opacity = v.tvGlass; wallPoolsMat.opacity = .05 + v.down * .30;
@@ -4015,13 +4087,13 @@ let lanternMat = null;
   const CHOICES = { mood: MOODS, wall: WALLS, rug: RUGS, curtain: CURTAINS, print: PRINTS, floor: FLOORS };
   // Each feeling starts with a matching existing finish; an explicit URL or visitor pick wins.
   // Soft neutral walls pair with the mist-blue side walls in golden and chic moods.
-  const DEFAULT_WALL_BY_MOOD = { rain: "grasscloth", family: "olive", tech: "mist", chic: "blush", slow: "sand", golden: "botanical", tv: "wine" }; // golden hour opens with the soft leaf wallpaper behind the sofa (Paul, 2026-11-17: a plain wall looked pale in long sunlight)
+  const DEFAULT_WALL_BY_MOOD = { rain: "grasscloth", family: "olive", tech: "mist", chic: "blush", slow: "sand", golden: "sagewash", tv: "wine" };
   let sideStripe = null; // the two side walls take the fine vertical-stripe paper when the leaf wallpaper is on the back wall, except in golden hour, which keeps the plain painted side walls (Paul, 2026-11-17: the stripes did not suit it): the sun sweeping across stripes gives the room a vertical rhythm
   const sideWallPaper = () => { if (!sideStripe) { sideStripe = WALLS.stripe.tex(); sideStripe.repeat.set(D / WALLS.stripe.size, (H + .3) / WALLS.stripe.size); } return sideStripe; }; // its own texture object: the repeat is set per use
   const fromUrl = new URLSearchParams(location.search);
   // The painting follows the mood once the visitor changes the feeling (the first view always shows the main painting); a picked or addressed painting wins.
-  // Direct and home visits share the same golden-hour opening with the Alishan train. Valid URL choices take precedence.
-  const DEFAULT_PRINT_BY_MOOD = { rain: "rain", family: "paper", tech: "moon", chic: "ridge", slow: "paper", golden: "taipei-xiangshan", tv: "alishan-forest-train" };
+  // Direct and home visits share the same golden-hour opening with Tea Above the Clouds. Valid URL choices take precedence.
+  const DEFAULT_PRINT_BY_MOOD = { rain: "rain", family: "paper", tech: "moon", chic: "ridge", slow: "paper", golden: "alishan-tea-mist", tv: "alishan-forest-train" };
   let printWasChosen = Object.hasOwn(PRINTS, fromUrl.get("print") ?? "");
   let wallWasChosen = Object.hasOwn(WALLS, fromUrl.get("wall") ?? "");
   for (const k in CHOICES) { const v = fromUrl.get(k); if (v && Object.hasOwn(CHOICES[k], v)) state[k] = v; }
@@ -4136,7 +4208,7 @@ let lanternMat = null;
   function apply() {
     const m = MOODS[state.mood];
     if (announced !== state.mood) { if (announced) live.textContent = MOODS[state.mood][state.lang] + ". " + MOODS[state.mood].why[state.lang]; announced = state.mood; }
-    outMat.map = cache["view-" + state.mood] ||= VIEWS[state.mood](); outMat.needsUpdate = true;
+    outMat.map = streetView(state.mood).texture; outMat.needsUpdate = true;
     led.visible = !!m.led;
     printMat.map = printFor(state.print); printMat.needsUpdate = true;
     sofaPrint.scale.x = state.print === "amber-fig" ? PH * .8 / PW : 1;
@@ -4152,7 +4224,7 @@ let lanternMat = null;
     floorMat.map = cache["floor-" + state.floor] ||= floorFinish.tex();
     floorMat.map.repeat.set(...floorFinish.repeat);
     floorMat.bumpMap = state.floor === "oak" ? floorMat.map : null;
-    floorMat.color.set("#ffffff");
+    floorMat.color.set(state.floor === "oak" ? "#e3d8cb" : "#ffffff");
     floorMat.roughness = state.floor === "oak" ? (({ tv: .47, tech: .47, rain: .47, golden: .5 })[state.mood] ?? .55) : floorFinish.roughness;
     floorMat.metalness = floorFinish.metalness;
     floorMat.needsUpdate = true;
@@ -4449,7 +4521,7 @@ let lanternMat = null;
     return out;
   }
   function tourView(mood) {
-    const map = cache["view-" + mood] ||= VIEWS[mood]();
+    const map = streetView(mood).texture;
     if (director) director.view = mood;
     if (outMat.map !== map) { outMat.map = map; outMat.needsUpdate = true; }
     led.visible = !!MOODS[mood].led;
@@ -4498,13 +4570,11 @@ let lanternMat = null;
     live.textContent = TEXT[state.lang].preparing;
     drawPanel();
     const moods = ["rain", "family", "tech"];
-    for (const mood of moods) cache["view-" + mood] ||= VIEWS[mood]();
-    const ready = await Promise.all(moods.map((mood) => viewReady[mood]));
+    const ready = await Promise.all(moods.map((mood) => streetView(mood).ready));
     if (token !== directorPrepareToken) return;
     directorPreparing = false;
     showDirectorStop();
     if (ready.some((ok) => !ok)) {
-      moods.forEach((mood, i) => { if (!ready[i]) { delete cache["view-" + mood]; delete viewReady[mood]; } });
       live.textContent = TEXT[state.lang].unavailable;
       drawPanel();
       return;
@@ -5625,80 +5695,119 @@ let lanternMat = null;
     };
   }
 
-  // A restrained autumn arrangement beside the harbour wall, with no new lights.
-  function buildAutumnPlant() {
-    const group = new THREE.Group(); group.name = "red-leaf-plant";
-    // Paul 2026-12-27: placed cleanly beside the round side table holding the red coffee mug (TX = 1.70, TZ = -1.75), well clear of the rug slippers and framing the corner between the sofa and entry banquette; trimmed slightly in X/Z so it nestles naturally.
-    group.position.set(2.26, 0, -1.74); group.scale.set(0.88, 0.85, 0.88);
-    const addPlantPart = (geometry, material, name) => {
-      const mesh = new THREE.Mesh(geometry, material); mesh.name = name;
-      mesh.castShadow = true; mesh.receiveShadow = true; group.add(mesh); return mesh;
-    };
-    // Paul 2026-12-23 (the pot showed flat facets and a bumpy edge): the belly is one smooth curve now and the lathe has 72 sides; the rim keeps its rounded lip.
-    const belly = new THREE.SplineCurve([[.085,0],[.108,.018],[.13,.075],[.135,.14],[.119,.21],[.084,.265]].map(([x,y]) => new THREE.Vector2(x,y))).getPoints(22);
-    const points = [new THREE.Vector2(0,0), ...belly, ...[[.0835,.272],[.0822,.278],[.0795,.281],[.0762,.281],[.0735,.278],[.0725,.265]].map(([x,y]) => new THREE.Vector2(x,y))];
-    const potGeo = new THREE.LatheGeometry(points, 72);
-    const pos = potGeo.attributes.position;
-    // Soft olive glaze over a warm unglazed clay foot, with quiet tonal variation.
-    const potColors=new Float32Array(pos.count*3);
-    for(let i=0;i<pos.count;i++){const y=pos.getY(i), c=new THREE.Color(y<.028?0xb18c6b:y>.242?0x798771:0x879780);c.multiplyScalar(.96+.035*Math.sin(y*75+pos.getX(i)*11));c.toArray(potColors,i*3);}
-    potGeo.setAttribute('color',new THREE.BufferAttribute(potColors,3));
-    const pot=addPlantPart(potGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.72}),"autumn-plant-pot");
-    // Merge the dark soil with the stems: one material and one draw call.
-    const tintGeometry=(geometry,hex)=>{const c=new THREE.Color(hex),n=geometry.attributes.position.count,colors=new Float32Array(n*3);for(let i=0;i<n;i++)c.toArray(colors,i*3);geometry.setAttribute("color",new THREE.BufferAttribute(colors,3));return geometry;};
-    // Recess the soil inside the thick rim; a dark narrow contact ring suggests ambient occlusion, topped with a clean bed of white river pebbles (Paul 2026-12-27).
-    const soilGeo=tintGeometry(new THREE.CircleGeometry(.0725,32).toNonIndexed().rotateX(-Math.PI/2).translate(0,.270,0),0x463321);
-    const rimShadow=tintGeometry(new THREE.RingGeometry(.061,.073,32).toNonIndexed().rotateX(-Math.PI/2).translate(0,.2708,0),0x231a13);
-    const branches=[soilGeo,rimShadow];
-    {
-      const tones=[0xfaf8f3,0xf0ece3,0xffffff,0xe7e3db,0xf4f0e8];
-      let pSeed=19; const pRnd=()=>((pSeed=(pSeed*16807)%2147483647)/2147483647);
-      for(let i=0;i<28;i++){
-        const a=i*2.399963, rad=0.059*Math.sqrt((i+0.5)/28), pr=0.0075+pRnd()*0.0035;
-        const stone=new THREE.SphereGeometry(pr,6,4).toNonIndexed().scale(1.18,0.48,0.92).rotateY(pRnd()*Math.PI).translate(Math.cos(a)*rad,0.270+pr*0.36,Math.sin(a)*rad);
-        branches.push(tintGeometry(stone,tones[i%tones.length]));
+  // Ochre stoneware and branches, modelled to match the Taipei cover.
+  function buildFlowerVase() {
+    const group = new THREE.Group();
+    group.name = "taipei-flower-vase";
+    group.position.set(2.31, 0, -1.74);
+    group.scale.set(.95, .88, .95);
+    scene.add(group);
+    // A turned foot, full shoulder, short neck and a rolled lip with a dark return.
+    const neck = .044, mouthY = .465;
+    const curve = new THREE.SplineCurve([[.082, .012], [.102, .055], [.127, .16], [.14, .29],
+      [.131, .355], [.109, .392], [.063, .416], [.05, .435]].map(p => new THREE.Vector2(...p)));
+    const profile = [[0, .006], [.07, .006], [.072, 0], [.079, 0]].map(p => new THREE.Vector2(...p));
+    profile.push(...curve.getPoints(24), ...[[.05, .451], [.054, .46], [.053, mouthY], [.046, mouthY],
+      [neck, .46], [neck, .426], [.066, .401], [.078, .38], [0, .38]].map(p => new THREE.Vector2(...p)));
+    const clay = new THREE.LatheGeometry(profile, 48), colours = [];
+    const glaze = canvasTex(384, 256, (ctx, w, h) => {
+      let seed = 297;
+      const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+      const pixels = ctx.createImageData(w, h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const u = x * 2 * Math.PI / w, v = y / h;
+        const run = Math.sin(11 * u + 17 * v + Math.sin(u * 5 - v * 21)) * Math.cos(7 * u - v * 33);
+        const grain = rand() < .032 ? -rand() * 96 : 28 * (rand() - .5);
+        const n = 24 * run + 7 * Math.sin(y * 2 + .7 * Math.cos(3 * u)) + grain;
+        pixels.data.set([232 + n, 209 + 1.25 * n, 169 + 1.55 * n, 255], (y * w + x) * 4);
       }
+      ctx.putImageData(pixels, 0, 0);
+    });
+    for (let i = 0; i < clay.attributes.position.count; i++) {
+      const j = i % profile.length, y = profile[j].y;
+      const colour = j > profile.length - 6 ? 0x52301c : y > .45 ? 0xd19444 : y < .014 ? 0x946038 : 0xffdc9b;
+      new THREE.Color(colour).multiplyScalar(.76 + y * .51).toArray(colours, i * 3);
     }
-    const tips=[]; const base=new THREE.Vector3(0,.265,0);
-    for(let i=0;i<6;i++) {
-      const a=i*Math.PI*2/6+.18, r=.095+(i%3)*.014;
-      const tip=new THREE.Vector3(Math.cos(a)*r,0.79+i*.063,Math.sin(a)*r); tips.push(tip);
-      const stem=new THREE.CylinderGeometry(.003,.006,base.distanceTo(tip),7,1).toNonIndexed();
-      stem.rotateZ(Math.PI/2); // local X axis for the transform below
-      const mid=base.clone().add(tip).multiplyScalar(.5), dir=tip.clone().sub(base).normalize();
-      stem.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(-1,0,0),dir));stem.translate(mid.x,mid.y,mid.z);branches.push(tintGeometry(stem,0x695137));
+    clay.setAttribute("color", new THREE.Float32BufferAttribute(colours, 3));
+    const pot = new THREE.Mesh(clay, new THREE.MeshPhysicalMaterial({ vertexColors: true, map: glaze,
+      bumpMap: glaze, bumpScale: .12, roughness: .44, metalness: .16, clearcoat: .28, clearcoatRoughness: .38 }));
+    pot.name = "gold-stoneware"; pot.castShadow = pot.receiveShadow = true; group.add(pot);
+
+    // All branch junctions and petal origins come from the stem paths. Keep
+    // the sprays uneven, with more open space above the side-table lamp.
+    const stems = [], tips = [], leafSites = [];
+    const twig = (points, radius, steps) => {
+      const path = new THREE.CatmullRomCurve3(points);
+      stems.push(new THREE.TubeGeometry(path, steps, radius, 5, false));
+      return path;
+    };
+    const shoots = [[-.16, .884, .055], [.045, 1.115, -.095], [.171, .945, .063], [-.082, 1.037, -.062], [.102, .814, .159]];
+    let neckClearance = Infinity;
+    shoots.forEach(([x, y, z], i) => {
+      const stem = twig([new THREE.Vector3(x * .07, .374, z * .07), new THREE.Vector3(x * .10, mouthY, z * .10),
+        new THREE.Vector3(x * .43, .49 + .38 * (y - .49), z * .40), new THREE.Vector3(x, y, z)], .0034, 14);
+      const p = stems.at(-1).attributes.position;
+      for (let j = 0; j < p.count; j++) if (p.getY(j) < mouthY + .035) {
+        neckClearance = Math.min(neckClearance, neck - Math.hypot(p.getX(j), p.getZ(j)));
+      }
+      tips.push(stem.getPoint(1));
+      for (let j = 0; j < 6; j++) {
+        const a = i * 2.4 + j * 2.25, start = stem.getPoint(.48 + .084 * j);
+        const end = start.clone().add(new THREE.Vector3(.083 * Math.cos(a), .046 + .009 * (j % 3), .069 * Math.sin(a)));
+        const branch = twig([start, start.clone().lerp(end, .6).add(new THREE.Vector3(0, -.009, 0)), end], .00185, 4);
+        tips.push(end);
+        for (const t of [.37, .71]) leafSites.push({ origin: branch.getPoint(t), angle: a + (t > .5 ? 1 : -1) });
+      }
+    });
+    const wood = new THREE.Mesh(mergeGeometries(stems), new THREE.MeshStandardMaterial({ color: 0x69452d, roughness: .85 }));
+    wood.name = "vase-branches"; wood.castShadow = true; group.add(wood); stems.forEach(g => g.dispose());
+    // A cupped petal with a luminous edge and a slight midrib. Its origin
+    // is the stem end. Scaled, folded blades and blooms share one instance draw.
+    const petal = new THREE.PlaneGeometry(1, 1, 4, 6), p = petal.attributes.position, tint = [];
+    for (let i = 0; i < p.count; i++) {
+      const u = p.getX(i) * 2, t = p.getY(i) + .5;
+      const width = .013 * Math.sin(t ** 1.35 * Math.PI) ** .64;
+      p.setXYZ(i, width * u, .034 * t, .009 * t * t + width * (.26 * u * u + .08 * Math.sin(t * 6)));
+      const f = .56 + t * .53 + .08 * u * u;
+      tint.push(f, f, f);
     }
-    addPlantPart(softMerge(branches),new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}),"autumn-plant-branches");
-    // One pointed leaf shared by every instance (2026-12-23, finer): five points across, folded a little along the midrib, the tip arching over, a gentle wave on the edge, and a pale midrib and darker
-    // base painted in vertex colours that the per-leaf colour multiplies.
-    const leaf=new THREE.BufferGeometry(), vs=[], cs=[], inds=[]; const steps=12, across=[-1,-.5,0,.5,1];
-    for(let j=0;j<=steps;j++){const t=j/steps,w=.0245*Math.pow(Math.sin(Math.PI*Math.pow(t,.82)),.9);
-      for(const s of across){const fold=.32*Math.abs(s)*w, arch=-.020*t*t, wave=.0016*Math.sin(t*15)*s*s;
-        vs.push(s*w,t*.088-.006*t*t*t,fold+arch+wave); const rib=s===0?1.22:1, v=(.74+.26*Math.min(1,t*2.2))*rib; cs.push(v,v*(s===0?1.04:1),v*.98);}}
-    for(let j=0;j<steps;j++)for(let i=0;i<4;i++){const k=j*5+i;inds.push(k,k+1,k+5,k+1,k+6,k+5);}
-    leaf.setAttribute('position',new THREE.Float32BufferAttribute(vs,3));leaf.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));leaf.setIndex(inds);leaf.computeVertexNormals();
-    const count=6*32, leaves=new THREE.InstancedMesh(leaf,new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.55,side:THREE.DoubleSide}),count);
-    leaves.name='autumn-plant-leaves'; const dummy=new THREE.Object3D();let index=0;
-    const green=new THREE.Color('#7f9a45'),orange=new THREE.Color('#c66d2b'),red=new THREE.Color('#922920');
-    tips.forEach((tip,i)=>{const a=i*Math.PI*2/6+.18; for(let j=0;j<32;j++){
-      const upper=j<12, theta=(j%12)*Math.PI/6+a+.12*i;
-      const origin=upper?tip.clone():base.clone().lerp(tip,.20+(j-12)*.038);
-      if(!upper){origin.x+=.012*Math.cos(theta);origin.z+=.012*Math.sin(theta);}
-      const direction=new THREE.Vector3(Math.cos(theta)*.88,upper?.45:.5,Math.sin(theta)*.88).normalize();
-      dummy.position.copy(origin);dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction);
-      dummy.rotateY((i*7+j)*.31);const size=.88+((i*11+j*7)%9)*.04;dummy.scale.set(size,size,size);dummy.updateMatrix();leaves.setMatrixAt(index,dummy.matrix);
-      const c=(upper?(j%3===0?orange:red):(j%3===0?orange:green)).clone();c.multiplyScalar(.86+((i*13+j*5)%7)*.025);leaves.setColorAt(index,c);index++;
-    }});
-    leaves.computeBoundingBox();leaves.computeBoundingSphere();group.add(leaves);
-    // Three quiet cream-gold buds at the centres of separate leaf rosettes.
-    const buds=new THREE.InstancedMesh(new THREE.SphereGeometry(.008,10,7),new THREE.MeshStandardMaterial({color:0xd6b77d,roughness:.73}),3);
-    buds.name="autumn-plant-buds";
-    [0,2,4].forEach((tipIndex,i)=>{const tip=tips[tipIndex];dummy.position.set(tip.x,tip.y+.022,tip.z);dummy.quaternion.identity();dummy.scale.set(1,1.15,1);dummy.updateMatrix();buds.setMatrixAt(i,dummy.matrix);});
-    buds.computeBoundingBox();buds.computeBoundingSphere();group.add(buds);
-    const shadowTex=canvasTex(128,128,(ctx,w,h)=>{const g=ctx.createRadialGradient(w/2,h/2,w*.08,w/2,h/2,w*.49);g.addColorStop(0,'rgba(30,22,14,.30)');g.addColorStop(1,'rgba(30,22,14,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);});
-    const shade=addPlantPart(new THREE.PlaneGeometry(.36,.36),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}),"autumn-plant-contact");shade.rotation.x=-Math.PI/2;shade.position.y=.002;shade.castShadow=false;
-    scene.add(group);return {group,pot,leaves,buds};
+    petal.setAttribute("color", new THREE.Float32BufferAttribute(tint, 3)); petal.computeVertexNormals();
+    const blooms = new THREE.InstancedMesh(petal, new THREE.MeshStandardMaterial({
+      vertexColors: true, side: THREE.DoubleSide, roughness: .77 }), leafSites.length + tips.length * 6);
+    const pose = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0);
+    let index = 0;
+    const blade = (origin, angle, pitch, scale, colour) => {
+      pose.position.copy(origin);
+      pose.quaternion.setFromUnitVectors(up, new THREE.Vector3(Math.cos(angle), pitch, Math.sin(angle)).normalize());
+      pose.rotateY(-angle + .45); pose.scale.set(scale, scale, scale);
+      pose.updateMatrix(); blooms.setMatrixAt(index, pose.matrix);
+      blooms.setColorAt(index++, new THREE.Color(colour));
+    };
+    leafSites.forEach(({origin, angle}, i) => blade(origin, angle, .33, 1.35, [0xb45923, 0xb7832f, 0x92512c][i % 3]));
+    tips.forEach((tip, i) => {
+      const size = .66 + .13 * (i % 4);
+      for (let j = 0; j < 6; j++) blade(tip, i * 2.4 + j * Math.PI / 3, .52 + .21 * (j % 3), size,
+        [0xe56627, 0xf2983b, 0xb8371e, 0xe45420, 0xfeae4c][(i + j) % 5]);
+    });
+    blooms.name = "tangerine-sprays"; blooms.castShadow = true;
+    blooms.computeBoundingBox(); blooms.computeBoundingSphere(); group.add(blooms);
+    const shadow = canvasTex(96, 96, (ctx, w) => {
+      const grad = ctx.createRadialGradient(w/2, w/2, 12, w/2, w/2, w/2);
+      grad.addColorStop(0, "#30190599"); grad.addColorStop(1, "#30190500"); ctx.fillStyle = grad; ctx.fillRect(0, 0, w, w);
+    });
+    // One draw for the pot, the window companion and the four oak feet.
+    const patch = (x, y, z, w, d) => new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate(x, y, z);
+    const contacts = [patch(group.position.x, .002, group.position.z, .36, .36),
+      patch(robotPivot.position.x, .002, robotPivot.position.z, .43, .33)];
+    for (const dx of [-.115, .115]) for (const dz of [-.101, .101]) {
+      contacts.push(patch(chairObj.position.x + dx, .013, chairObj.position.z + dz, .092, .092));
+    }
+    const contact = new THREE.Mesh(mergeGeometries(contacts), new THREE.MeshBasicMaterial({ map: shadow, transparent: true, depthWrite: false }));
+    contact.name = "taipei-floor-contacts"; scene.add(contact);
+
+    return { group, pot, fit: { flowers: tips.length, leaves: leafSites.length, neckClearanceMm: neckClearance * group.scale.x * 1000 } };
   }
+
   // Compact umbrella stand by the entrance: a ceramic vessel and one folded umbrella.
   const umbrellaStand = new THREE.Group(); umbrellaStand.name='entry-umbrella-stand'; umbrellaStand.position.set(W / 2 - .105, .006, 2.30); /* 2026-12-20: in the corner, beside the new shoe cabinet, on the tile */
   // Original hand-painted botanical ornament: cobalt, leaf green and warm ochre on ivory.
@@ -6117,7 +6226,7 @@ let lanternMat = null;
   }
 
   const entryBanquette = buildEntryBanquette();
-  const autumnPlant = buildAutumnPlant();
+  const autumnPlant = buildFlowerVase();
   // Reuse the original Room 02 procedural backpack; optional loading must not block the room.
   let casualBackpack = null, casualBackpackError = null;
   loader.loadAsync(new URL("./bedroom/models/campus-backpack-v2.glb", import.meta.url).href).then((asset) => {
@@ -6290,7 +6399,14 @@ let lanternMat = null;
     musicState: () => roomMusic.state(), musicNext: () => roomMusic.next(), playMusicTrack: (n) => roomMusic.start(n, musicOptions), /* QA: start a given record */ musicTracks: () => roomMusic.tracks(), tapRecordPlayer: () => { recordFound = true; recordRing.hidden = true; return toggleMusic(true); }, recordRingInfo: () => { placeRecordRing(); return { visible: !recordRing.hidden, found: recordFound, w: recordRing.offsetWidth }; }, recordCard: () => ({ shown: !robotBubble.hidden && bubbleTarget === sideboard.recordPlayer.group, text: robotBubble.querySelector("[data-bubble-copy]").textContent, cover: robotBubble.querySelector("[data-cover]")?.hidden === false ? robotBubble.querySelector("[data-cover]").src : null }), playMusic: () => toggleMusic(), stopMusic: () => { roomMusic.stop(); clearTimeout(musicTimer); },
     speakerScreen() { const g = scene.getObjectByName("tv-wall-speakers"); if (!g) return null; scene.updateMatrixWorld(true); camera.updateMatrixWorld(); const r = renderer.domElement.getBoundingClientRect(), c = g.localToWorld(g.userData.unitBoxes[0].getCenter(new THREE.Vector3())).project(camera); return { x: r.left + ((c.x + 1) / 2) * r.width, y: r.top + ((1 - c.y) / 2) * r.height, front: c.z < 1 }; }, // QA: where the left speaker is on screen
     freezeAmbient(on = true) { ambientFrozen = on; },
-    lanternInfo: () => { const globe = scene.getObjectByName("living-room-lantern"); return { fill: fill.position.toArray(), globe: globe ? globe.position.toArray() : null }; }, // QA: the room's fill light must sit at the lantern's centre
+    lanternInfo() {
+      const globe = scene.getObjectByName("living-room-lantern");
+      const frame = scene.getObjectByName("living-room-lantern-fittings");
+      const box = new THREE.Box3().setFromObject(globe, true);
+      const ceilingGap = H - new THREE.Box3().setFromObject(frame, true).max.y;
+      return { fill: fill.position.toArray(), globe: globe.position.toArray(),
+        diameterMm: (box.max.x - box.min.x) * 1000, headroom: box.min.y, ceilingGapMm: ceilingGap * 1000 };
+    },
     robotPoint() { robotObj.updateWorldMatrix(true, true); camera.updateMatrixWorld(); const r = renderer.domElement.getBoundingClientRect(), c = new THREE.Box3().setFromObject(robotObj).getCenter(new THREE.Vector3()).project(camera); return { x: r.left + ((c.x + 1) / 2) * r.width, y: r.top + ((1 - c.y) / 2) * r.height, front: c.z < 1 }; }, // QA: the window-side robot on screen
     tvScreenPoint() { scene.updateMatrixWorld(true); camera.updateMatrixWorld(); const r = renderer.domElement.getBoundingClientRect(), c = new THREE.Box3().setFromObject(tvScreen).getCenter(new THREE.Vector3()).project(camera); return { x: r.left + ((c.x + 1) / 2) * r.width, y: r.top + ((1 - c.y) / 2) * r.height, front: c.z < 1 }; }, // QA: the TV screen on screen
     wallInfo: () => ({ wall: state.wall, backRepeat: wallMat.map ? wallMat.map.repeat.x : null, backMap: Boolean(wallMat.map && wallMat.map !== plaster.back), sideMap: Boolean(sideMat.map && sideMat.map !== plaster.side), entrySideMap: Boolean(entrySideMat.map && entrySideMat.map !== plaster.side), plaster: Boolean(plaster.side) }),
@@ -6414,7 +6530,7 @@ let lanternMat = null;
     coffeeStoolFit() { if (!scene.getObjectByName('room01-wall-backpack')) return null; const bx = (o) => new THREE.Box3().setFromObject(o), mm = (v) => Math.round(v * 1000), s = bx(PROPS.coffeeStool).union(bx(PROPS.coffeeStoolPouf)), bag = bx(scene.getObjectByName('room01-wall-backpack')), oak = bx(sideboard.oak), info = PROPS.coffeeStoolInfo; const gapZ = (a, b) => Math.max(a.min.z - b.max.z, b.min.z - a.max.z); return { floorMm: mm(s.min.y), topM: +s.max.y.toFixed(3), wallGapMm: mm(s.min.x - (-W / 2)), toSideboardMm: mm(gapZ(s, oak)), toBagMm: mm(gapZ(s, bag)), info }; },
     nightInfo: () => ({ popcorn: PROPS.popcorn.visible, night: PROPS.night.visible, popcornReady: !!PROPS.popcorn.userData.ready }),
     phoneFit() { const b = new THREE.Box3().setFromObject(PROPS.phone), m = (v) => Math.round(v * 1000), side = new THREE.Box3().setFromObject(tableObj), others = { lamp: tableLampObj, mug: PROPS.mug, notebook: PROPS.notebook, coaster: PROPS.sideTable.coaster }, gaps = {}; for (const [k, o] of Object.entries(others)) { const ob = new THREE.Box3().setFromObject(o); if (k === 'lamp') { /* the shade overhangs the table, the phone lies under it: judge by the lamp's foot (111 mm radius) */ const lc = ob.getCenter(new THREE.Vector3()), dx = Math.max(b.min.x - lc.x, 0, lc.x - b.max.x), dz = Math.max(b.min.z - lc.z, 0, lc.z - b.max.z); gaps[k] = m(Math.hypot(dx, dz) - .111); continue; } gaps[k] = ob.intersectsBox(b) ? -1 : m(Math.max(ob.min.x - b.max.x, b.min.x - ob.max.x, ob.min.z - b.max.z, b.min.z - ob.max.z)); } const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2; return { seatMm: m(b.min.y - sideTop), radialMm: m(Math.max(Math.hypot(b.min.x - TX, b.min.z - TZ), Math.hypot(b.max.x - TX, b.max.z - TZ), Math.hypot(b.min.x - TX, b.max.z - TZ), Math.hypot(b.max.x - TX, b.min.z - TZ))), tableRadiusMm: 330, gaps, at: [+cx.toFixed(3), +cz.toFixed(3)] }; },
-    sconceInfo: () => ({ x: SCONCE.x, y: SCONCE.y, z: SCONCE.z, globeX: SCONCE.globeX, glow: +sconceMat.emissiveIntensity.toFixed(2), halo: +sconceHalo.material.opacity.toFixed(2) }),
+    sconceInfo: () => ({ wallGapMm: (new THREE.Box3().setFromObject(sconceGroup, true).min.x - SCONCE.x) * 1000, x: SCONCE.x, y: SCONCE.y, z: SCONCE.z, globeX: new THREE.Box3().setFromObject(sconceGroup.getObjectByName("wall-sconce-shade"), true).max.x, glow: +sconceMat.emissiveIntensity.toFixed(2), halo: +sconceHalo.material.opacity.toFixed(2) }),
     wallItems() { scene.updateMatrixWorld(true); const out = []; scene.children.forEach((o) => { const b = new THREE.Box3().setFromObject(o); if (b.isEmpty()) return; const c = b.getCenter(new THREE.Vector3()); if (c.y > .2 && c.y < 2.6 && b.min.x < -2.3 && b.max.x < -2.0) out.push([o.name || o.type, b.min.toArray().map((v) => +v.toFixed(2)), b.max.toArray().map((v) => +v.toFixed(2))]); }); return out; },
     movingBoxFit() { if (!movingBoxHolder.group) return null; const b = new THREE.Box3().setFromObject(movingBoxHolder.group), m = (v) => Math.round(v * 1000), soilObj = scene.getObjectByName('room01-plant-soil'), bagObj = scene.getObjectByName('room01-wall-backpack'); if (!soilObj || !bagObj) return null; /* both load a little after the room */ const plant = new THREE.Box3().setFromObject(soilObj), bag = new THREE.Box3().setFromObject(bagObj), gz = (a, c) => Math.max(a.min.z - c.max.z, c.min.z - a.max.z); return { floorMm: m(b.min.y), wallGapMm: m(b.min.x - (-W / 2)), heightMm: m(b.max.y - b.min.y), toPlantMm: m(gz(b, plant)), toBagMm: m(gz(b, bag)), z: [+b.min.z.toFixed(2), +b.max.z.toFixed(2)], x: [+b.min.x.toFixed(3), +b.max.x.toFixed(3)] }; },
     entryShoes: () => PROPS.shoesInfo || null,
@@ -6733,6 +6849,39 @@ let lanternMat = null;
       let vertices=0;casualBackpack.traverse(o=>{if(o.isMesh)vertices+=o.geometry.attributes.position.count});
       return {ready:true,bounds:{min:bag.min.toArray(),max:bag.max.toArray()},floorGapMm:bag.min.y*1000,suitcaseHit:bag.intersectsBox(suit),plantHit:bag.intersectsBox(plant),doorHits,vertices};
     },
+    taipeiFit() {
+      scene.updateMatrixWorld(true);
+      const box = o => new THREE.Box3().setFromObject(o, true);
+      const vessel = box(autumnPlant.pot), table = box(tableObj);
+      const clear = p => {
+        const v = rug.worldToLocal(p.clone());
+        return Math.min(1.30 - Math.abs(v.x), .825 - Math.abs(v.z)) * 1000;
+      };
+      const contacts = new Map(), point = new THREE.Vector3();
+      const rugTop = box(rug).max.y, centre = box(chairObj).getCenter(new THREE.Vector3());
+      chairObj.traverse(m => {
+        if (!m.isMesh) return;
+        const p = m.geometry.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+          point.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld);
+          if (point.y > .04) continue;
+          const key = Math.sign(point.x - centre.x) + "/" + Math.sign(point.z - centre.z);
+          const sole = contacts.get(key) ?? { marginMm: Infinity, gapMm: Infinity };
+          sole.gapMm = Math.min(sole.gapMm, (point.y - rugTop) * 1000);
+          sole.marginMm = Math.min(sole.marginMm, clear(point)); contacts.set(key, sole);
+        }
+      });
+      let robotRugMm = Infinity;
+      robotObj.traverse(m => {
+        if (!m.isMesh) return;
+        const p = m.geometry.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+          point.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld);
+          if (point.y <= rugTop) robotRugMm = Math.min(robotRugMm, -clear(point));
+        }
+      });
+      return { contacts: [...contacts.values()], robotRugMm, vaseTableMm: (vessel.min.x - table.max.x) * 1000, vaseSeatMm: (box(entryBanquette).min.z - vessel.max.z) * 1000 };
+    },
     autumnPlantInfo() {
       scene.updateMatrixWorld(true);const box=o=>new THREE.Box3().setFromObject(o);const b=box(autumnPlant.group), p=box(autumnPlant.pot);
       const frame=rightWallArtGroup?.getObjectByName('right-wall-frame-0-horizontal');
@@ -6740,7 +6889,7 @@ let lanternMat = null;
       const checks={suitcase:soft.suitcaseGroup,sideTable:tableObj,doorRobot:guidePivot,sideboard:sideboard.oak,slippers:PROPS.slippers,entryBanquette};
       const collisions=Object.entries(checks).filter(([,o])=>box(o).intersectsBox(b)).map(([n])=>n);
       const saved=doorSwing.rotation.y;let doorHits=0,suitcaseDoorHits=0;for(let i=0;i<=40;i++){doorSwing.rotation.y=-DOOR_OPEN*i/40;scene.updateMatrixWorld(true);const door=box(doorSwing);if(door.intersectsBox(b))doorHits++;if(door.intersectsBox(box(soft.suitcaseGroup)))suitcaseDoorHits++;}doorSwing.rotation.y=saved;scene.updateMatrixWorld(true);
-      return {bounds:{min:b.min.toArray(),max:b.max.toArray()},potBottomMm:p.min.y*1000,heightMm:(b.max.y-p.min.y)*1000,leaves:autumnPlant.leaves.count,buds:autumnPlant.buds.count,collisions,doorHits,suitcaseDoorHits,frameBottomClearMm:frameGroup?(frameGroup.min.y-b.max.y)*1000:null,robotHitsTv:box(guidePivot).intersectsBox(box(scene.getObjectByName("tv-console"))),frameLoaded:!!frame};
+      return {bounds:{min:b.min.toArray(),max:b.max.toArray()},potBottomMm:p.min.y*1000,heightMm:(b.max.y-p.min.y)*1000,...autumnPlant.fit,collisions,doorHits,suitcaseDoorHits,frameBottomClearMm:frameGroup?(frameGroup.min.y-b.max.y)*1000:null,robotHitsTv:box(guidePivot).intersectsBox(box(scene.getObjectByName("tv-console"))),frameLoaded:!!frame};
     },
     softDetails() { // local QA only: the coffee-table props' support and the flat suitcase's floor contact
       scene.updateMatrixWorld(true);

@@ -859,8 +859,8 @@ test.describe("Room 03 Bay Area Kitchen", () => {
     expect(living.plant.footFloorGapMm).toBeGreaterThanOrEqual(0);
     expect(living.plant.footFloorGapMm).toBeLessThanOrEqual(1);
     for (const [name, clearance] of Object.entries(living.plant.clearancesMm)) expect(clearance, `lemon tree to ${name} clearance in mm`).toBeGreaterThanOrEqual(300);
-    expect(info.contactShadow.totalPatchCount).toBe(40); // 2026-11-05: 34 -> 40 (entry nook bench and corner pieces, #664); old 30 -> 34: three side-table feet plus the tree-pot contact patch, merged into the existing mesh.
-    expect(info.contactShadow.vertices).toBe(160); // 2026-11-05: 136 -> 160 (six more patches); old 120 -> 136: four added decals × four vertices; draw calls remain unchanged.
+    expect(info.contactShadow.totalPatchCount).toBe(41);
+    expect(info.contactShadow.vertices).toBe(164);
     expect(info.vertices).toBeLessThanOrEqual(ROOM_VERTEX_CAP);
     expect(info.vertices).toBeLessThanOrEqual(CAPS.vertices);
     expect(info.drawCallsLastFrame).toBeLessThanOrEqual(130);

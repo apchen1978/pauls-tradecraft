@@ -11,10 +11,10 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled (everything loaded), desktop 1440 px; the phone shares the same geometry.
-  scene: Object.freeze({ vertices: 101788, meshes: 349 }),
+  scene: Object.freeze({ vertices: 102588, meshes: 349 }),
   // The bedside pocket set (glasses case, cable, charge puck) is checked on its own in the bedroom spec; the rest of the room is the difference.
   pocket: Object.freeze({ vertices: 653, meshes: 2 }),
-  sceneWithoutPocket: Object.freeze({ vertices: 101135, meshes: 347 }),
+  sceneWithoutPocket: Object.freeze({ vertices: 101935, meshes: 347 }),
   // Draw calls of the last rendered frame after settling, default (focus) mood: desktop 1440 px and phone 390 px.
   openingDrawCalls: Object.freeze({ desktop: 175, phone: 172 }),
   // Draw calls after switching to each mood.
@@ -51,6 +51,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-23", change: "the sage throw and the lumbar are knife-edge cushions now: drawn-out corners, sides pulled in, a soft chop and creases from the corners, self-coloured piping; the sage is greyer and the camel lumbar wider and softer. +5,160 vertices, no new mesh or draw.", vertices: 93624, meshes: 343, desktopCalls: 168, phoneCalls: 165 },
     { date: "2026-12-23", change: "the books and the small plant left of the TV, finer: two cloth hardbacks with overhanging boards, page blocks, rounded spines, gilt and a ribbon; a snake plant with folded, banded blades in a stoneware pot with a saucer and pebbles. The same two meshes, +4,688 vertices, no new draw.", vertices: 98312, meshes: 343, desktopCalls: 168, phoneCalls: 165 },
     { date: "2026-12-23", change: "window-sill story cluster: a terracotta succulent with saucer, a linen notebook and leaning postcard, and a half-full glass of water whose glint follows the mood. +3,476 vertices, +6 meshes, opening draws +7 desktop and +7 phone. Headroom unchanged.", vertices: 101788, meshes: 349, desktopCalls: 175, phoneCalls: 172 },
+    { date: "2026-12-27", change: "Reshaped companion with coloured shell and articulated cuffs. Same mesh and draw count.", vertices: 102588, meshes: 349, desktopCalls: 175, phoneCalls: 172 },
   ]),
 });
 

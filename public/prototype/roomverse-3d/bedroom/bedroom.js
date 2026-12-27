@@ -2903,18 +2903,12 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     render();
   }).catch(() => {});
   // Room 01's little robot has a cousin here: the same model, a soft blue belt, standing on the open floor in the middle of the lounge, where the coffee table was, turned towards the corner camera. (It first stood between the desk and the foot of the
-  // bed, turned towards the corner camera. As in Room 01 the body is re-coloured by height (cream, one belt) and the face is its own dark
+  // bed, turned towards the corner camera. As in Room 01 the shell is vertex-coloured and the face is its own dark
   // screen with two warm eyes, because vertex colours cannot hold a crisp face.
   loadModel("robot", { height: .46, roughness: .5 }).then((rb) => {
     rb.name = "room02-robot";
-    const cream = new THREE.Color("#ece6dc"), belt = new THREE.Color("#7a8cc4"), v = new THREE.Vector3();
+    const belt = new THREE.Color("#7a8cc4");
     const b0 = new THREE.Box3().setFromObject(rb);
-    rb.traverse((m) => {
-      const c = m.isMesh && m.geometry.attributes.color; if (!c) return;
-      m.geometry = m.geometry.clone(); const cc = m.geometry.attributes.color, pos = m.geometry.attributes.position; m.updateWorldMatrix(true, false);
-      for (let i = 0; i < cc.count; i++) cc.setXYZ(i, cream.r, cream.g, cream.b); // the belt is a real band now (below), not a faded vertex colour
-      cc.needsUpdate = true;
-    });
     // Paul 2026-12-14: the same finer little robot as Room 01 (see robot-detail.js): the face screen is fitted to the head's curve, with a graphite bezel and a lit edge, two ear modules, a small antenna, a clean belt
     // band (this room's dusk blue) and a glossy coat. The room moved the robot AFTER building, so everything is made in the model's own space while it still stands at the origin.
     rb.updateMatrixWorld(true);
