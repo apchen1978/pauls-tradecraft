@@ -411,7 +411,7 @@ dialog button:hover { background: #463b30; }
 
 /* Well Said: one city at a time. The frames keep each illustration uncropped. */
 #city-picker {display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
-#city-picker button {flex:1 0 calc(100% / 7 - 8px);background:transparent;border:1px solid var(--line);border-radius:5px;min-height:44px;padding:6px;font:500 16px/1.35 var(--serif)}
+#city-picker button {flex:1 0 calc(100% / 5 - 8px);background:transparent;border:1px solid var(--line);border-radius:5px;min-height:44px;padding:6px;font:500 16px/1.35 var(--serif)}
 #city-picker button:hover {border-color:var(--gold)}
 #city-picker [aria-pressed=true] {background:var(--gold);color:var(--wall);border-color:var(--gold)}
 #city-status {color:var(--gold);margin:24px 0 14px;font-size:15px}

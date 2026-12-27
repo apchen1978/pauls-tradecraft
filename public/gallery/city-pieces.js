@@ -65,6 +65,14 @@ const scenes = [
   ["ws-mercadao","聖保羅","São Paulo",504,332,"一份，兩個人","One Sandwich for Two","彩繪玻璃透進光來，麵包裡的莫塔德拉香腸片層層摺起。","Light filters through stained glass onto folds of mortadella in a crisp roll."],
   ["ws-ibirapuera","聖保羅","São Paulo",504,332,"湖邊的慢步","A Slower Lap","紅色步道沿湖轉彎，一隻白鷺停在岸邊。","A white egret stands at the water’s edge as the red path curves around the lake."],
   ["ws-vila","聖保羅","São Paulo",504,332,"只剩一格櫥窗","One Display Left","馬達萊納村的店主抱著葉紋靠墊，窗外的壁畫也有相似的綠。","A shopkeeper holds a leaf-print cushion against the greens of a Vila Madalena mural."],
+  ["ws-capetown","開普敦","Cape Town",960,640,"桌山鋪上了雲","A Tablecloth of Cloud","海風吹起圍巾，桌山的雲也正從山頂往下流。","A scarf lifts in the harbour breeze as cloud spills over Table Mountain."],
+  ["ws-waterfront","開普敦","Cape Town",504,332,"鐘樓下的午餐","Lunch by the Clock Tower","紅色鐘樓映著海港的藍，一隻海鷗盯著剛上桌的烤魚。","A gull eyes a plate of grilled fish against the blue harbour and red clock tower."],
+  ["ws-zeitz","開普敦","Cape Town",504,332,"穀倉裡的天光","Light in the Silos","天光沿著切開的混凝土曲面落下，參觀者的身影顯得格外小。","Visitors appear tiny beneath the curved concrete openings of the former grain silos."],
+  ["ws-watershed","開普敦","Cape Town",504,332,"掌心裡的織紋","A Weave in Hand","織品設計師展開一角綠色蓋毯，採購伸手去摸織紋。","At the Watershed, a buyer feels the weave as the designer unfolds a green throw."],
+  ["ws-room-watershed","開普敦","Cape Town",756,504,"海景房的早晨","Before the First Guest","一朵粉色帝王花立在床頭，落地窗外是海灣和山稜。","A pink protea stands beside white linen, with the bay and mountains beyond the glass."],
+  ["ws-room-watershed-weave","開普敦","Cape Town",756,504,"鼠尾草綠的流蘇","Sage and Fringe","寬條紋沿床面展開，手織毯的流蘇在邊緣垂落。","Wide stripes of sage and cream end in a fringe draped over the bed."],
+  ["ws-room-watershed-pattern","開普敦","Cape Town",756,504,"把海岸織進房間","Colours of the Cape","海水的藍和岩岸的赭黃，化成床尾的幾何色塊。","Indigo and ochre echo the coast in bold curves across the bed."],
+  ["ws-room-watershed-runner","開普敦","Cape Town",756,504,"一抹陶土色","A Line of Terracotta","在大片白色之間，一條窄床尾巾把視線帶回木質床頭。","A slim terracotta runner draws the eye from crisp white linen to warm timber."],
 ];
 
 export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titleEn, sceneZh, sceneEn]) => {

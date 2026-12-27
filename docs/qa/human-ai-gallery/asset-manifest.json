@@ -3917,5 +3917,159 @@
         "sha256": "e9383223393a5c566402e1da27e4ae016dfb975e607eadbf21a8de1c07de6d40"
       }
     ]
+  },
+  {
+    "id": "ws-capetown",
+    "source": "well-said/codex/images/life-capetown-harbour.webp",
+    "sourceSha256": "0224c382ef4300cdaa41edff34c0fa5fef9d52009db209691475c7110cecc7cf",
+    "derivatives": [
+      {
+        "file": "ws-capetown.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 114210,
+        "sha256": "0224c382ef4300cdaa41edff34c0fa5fef9d52009db209691475c7110cecc7cf"
+      },
+      {
+        "file": "ws-capetown-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 127286,
+        "sha256": "f78ac28a418e8564010bf83c4ef3c9c840d6a7303606ef7b9677ad1a711fa61d"
+      },
+      {
+        "file": "ws-capetown-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 70986,
+        "sha256": "8abdc8e77f081a843e8ada8eb5de26c9da7bcfb84810b52e09a5a71a78f29a68"
+      }
+    ]
+  },
+  {
+    "id": "ws-waterfront",
+    "source": "well-said/codex/images/city-waterfront.webp",
+    "sourceSha256": "44d64f6b449b058eee96040a06ada09934684af6fccb17610defb769dd57374b",
+    "derivatives": [
+      {
+        "file": "ws-waterfront.webp",
+        "width": 504,
+        "height": 332,
+        "bytes": 82996,
+        "sha256": "44d64f6b449b058eee96040a06ada09934684af6fccb17610defb769dd57374b"
+      }
+    ]
+  },
+  {
+    "id": "ws-zeitz",
+    "source": "well-said/codex/images/city-zeitz.webp",
+    "sourceSha256": "8f4e0a21c662bbc6f1a48fd0d26ebaecc80b941dd4cc734ad41a94a5a234981f",
+    "derivatives": [
+      {
+        "file": "ws-zeitz.webp",
+        "width": 504,
+        "height": 332,
+        "bytes": 64170,
+        "sha256": "8f4e0a21c662bbc6f1a48fd0d26ebaecc80b941dd4cc734ad41a94a5a234981f"
+      }
+    ]
+  },
+  {
+    "id": "ws-watershed",
+    "source": "well-said/codex/images/city-watershed.webp",
+    "sourceSha256": "15fcb1b49ef0969582df418b00e9fdf6f8a83e4d1edb7cc3ab04965b80f85450",
+    "derivatives": [
+      {
+        "file": "ws-watershed.webp",
+        "width": 504,
+        "height": 332,
+        "bytes": 84594,
+        "sha256": "15fcb1b49ef0969582df418b00e9fdf6f8a83e4d1edb7cc3ab04965b80f85450"
+      }
+    ]
+  },
+  {
+    "id": "ws-room-watershed",
+    "source": "well-said/codex/images/room-watershed.webp",
+    "sourceSha256": "77d341ea8403749ea7e4fb7b63a7f5ef70b3e82c225a8d16374d48e2ae513dcf",
+    "derivatives": [
+      {
+        "file": "ws-room-watershed.webp",
+        "width": 756,
+        "height": 504,
+        "bytes": 90930,
+        "sha256": "77d341ea8403749ea7e4fb7b63a7f5ef70b3e82c225a8d16374d48e2ae513dcf"
+      },
+      {
+        "file": "ws-room-watershed-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 38420,
+        "sha256": "a34e757d2fabad140e6b080a66f2cba3443d522c316464d35ffa4f07498e14f2"
+      }
+    ]
+  },
+  {
+    "id": "ws-room-watershed-weave",
+    "source": "well-said/codex/images/room-watershed-weave.webp",
+    "sourceSha256": "e5eab97b14338cb673dd6b6acd58b8578e858f63b43b611dd4cda004670c352a",
+    "derivatives": [
+      {
+        "file": "ws-room-watershed-weave.webp",
+        "width": 756,
+        "height": 504,
+        "bytes": 81528,
+        "sha256": "e5eab97b14338cb673dd6b6acd58b8578e858f63b43b611dd4cda004670c352a"
+      },
+      {
+        "file": "ws-room-watershed-weave-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 49078,
+        "sha256": "5f15ec1d9a078e79da62d116abd4d8df69eae1edc8f0d86d1b0a55ab96a6954f"
+      }
+    ]
+  },
+  {
+    "id": "ws-room-watershed-pattern",
+    "source": "well-said/codex/images/room-watershed-pattern.webp",
+    "sourceSha256": "8d58c21dedb70825c8869301b9af04f5bd1bc7d39639d08afa649fa1f5afc4af",
+    "derivatives": [
+      {
+        "file": "ws-room-watershed-pattern.webp",
+        "width": 756,
+        "height": 504,
+        "bytes": 84144,
+        "sha256": "8d58c21dedb70825c8869301b9af04f5bd1bc7d39639d08afa649fa1f5afc4af"
+      },
+      {
+        "file": "ws-room-watershed-pattern-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 47650,
+        "sha256": "aa957ec3b69281b02953c7aa1de313648a44cffae65aa9bcbe9e237a30154976"
+      }
+    ]
+  },
+  {
+    "id": "ws-room-watershed-runner",
+    "source": "well-said/codex/images/room-watershed-runner.webp",
+    "sourceSha256": "e2faf1971a8321f9ec341523653db51ab6be290c6d7b678706d3bc0918bb9864",
+    "derivatives": [
+      {
+        "file": "ws-room-watershed-runner.webp",
+        "width": 756,
+        "height": 504,
+        "bytes": 82184,
+        "sha256": "e2faf1971a8321f9ec341523653db51ab6be290c6d7b678706d3bc0918bb9864"
+      },
+      {
+        "file": "ws-room-watershed-runner-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 39786,
+        "sha256": "a3f65ba713a16032ef4131920992934e12e6078950074f679a401843a752a2ee"
+      }
+    ]
   }
 ]
