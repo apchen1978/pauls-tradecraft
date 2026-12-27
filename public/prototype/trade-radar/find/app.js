@@ -1,5 +1,6 @@
 import { FOLLOW, instruction } from './prompt.js?v=2'
 import { $, esc, lessonDesk } from '../lesson/desk.js?v=1'
+import { RUN, TALLY } from './tea-run.js?v=auto'
 import { load, save, isCurrent, changesDeal, replaceDeal } from '../lesson/deal.js?v=1'
 
 const params=new URLSearchParams(location.search)
@@ -15,11 +16,6 @@ const SHOW={
   profit:l=>['../../after-rate-decision/?lang='+l,['成本、匯率、關稅變了，利潤還剩多少','Costs, exchange rates and tariffs move. What profit is left?'],['一碼之後','After the Rate Decision']]}
 const deal=load(),form={product:deal.product||PRODUCTS[0][zh?0:1],market:deal.market||MARKETS[0][zh?0:1],special:deal.special}
 const going=()=>`${form.product.trim()||'…'} → ${form.market.trim()||'…'}`
-// A real run on 2026-12-24. We opened the pages it cited; what each page really says is written here in our own words.
-const RUN=[
-  {name:'Tealife',href:'https://japanesetea.sg/to-suppliers/',what:['官網寫著歡迎日本茶的供應商來談，不過茶一定要是日本產的。','Its site welcomes suppliers of Japanese tea, but the tea must come from Japan.'],ask:['第一次最少要進多少？','What is the smallest first order?']},
-  {name:'A.muse Projects',href:'https://amuseprojects.com/pages/wholesale-tea',what:['自己進口、自己調配，再批發給飯店和咖啡店。','Imports and blends tea, then sells it wholesale to hotels and cafés.'],ask:['會不會買別人做好的茶，還是只買原料？','Do you buy finished tea, or only leaf for your own blends?']},
-  {name:'Winter Honey',href:'https://www.winterhoney.com/tea',what:['一個網站賣好幾個牌子的茶。','One shop selling several brands of tea.'],ask:['要不要進新牌子，由誰決定？','Who decides whether to take on a new brand?']}]
 const SIFT=[
   [1,['官網對得上，先問它。','The website matches. Ask first.'],['','']],
   [1,['有賣背包，但看起來是零售網店。','Sells backpacks, but looks like a retail shop.'],['要問有沒有批發或進貨。',' Ask if they buy in or sell wholesale.']],
@@ -27,7 +23,6 @@ const SIFT=[
   [1,['今年 1 月才登記，沒有官網。','Registered only this January, with no website.'],['先不要談放帳。',' Do not offer credit yet.']],
   [1,['只有一個非官方的商場介紹頁。','Only an unofficial shopping-mall page.'],['要自己打電話確認。',' You would have to call and check.']],
   [3,['我們沒有查到，或網頁打不開。','We could not check, or the page would not open.'],['不能算對，也不能算錯。',' Neither right nor wrong.']]]
-const TALLY=[['8',['找到的公司','companies found']],['8',['打開它引用的主要網頁，內容對得上','match the main pages it cited, which we opened']],['1',['公開寫著歡迎新供應商','says in public that it welcomes suppliers']],['0',['確定會買，這要你自己去問','known to be buying. That is for you to ask']]]
 
 const chips=(k,l)=>`<div class="chips" role="group" aria-label="${t('換一個試試','Try another')}">${l.map(x=>`<button type="button" data-${k}="${x[zh?0:1]}" aria-pressed="${form[k]===x[zh?0:1]}">${x[zh?0:1]}</button>`).join('')}</div>`
 // The visitor's own words are marked, so the change is seen inside the text.
@@ -48,9 +43,9 @@ function draw(){
       <p class="paste"><b>3</b><span>${t('打開 ChatGPT、Gemini、DeepSeek、豆包，或你平常用的 AI，貼上，送出。','Open ChatGPT, Gemini, DeepSeek or the AI you use. Paste it and send.')}</span></p>
     </form><pre id="text" tabindex="0" aria-label="${t('要貼給 AI 的話','The text for your AI')}">${marked()}</pre></section>
   ${desk.own()}
-  <section class="run"><h2>${t('真的試過：茶葉，賣到新加坡','A real try: tea to Singapore')}</h2>
+  <section class="run" id="tea-run"><h2>${t('真的試過：茶葉，賣到新加坡','A real try: tea to Singapore')}</h2>
     <p>${t('2026 年 12 月 24 日，我們選了「茶葉、新加坡」，複製這段話，貼給 DeepSeek。這是其中三家：','On 24 December 2026 we chose tea and Singapore, copied the text and pasted it into DeepSeek. Three of the companies it found:')}</p>
-    <ol>${RUN.map(r=>`<li><h3>${r.name}</h3><p>${r.what[zh?0:1]} <a href="${r.href}" target="_blank" rel="noopener noreferrer">${t('看原網頁','See the page')} ↗</a></p><p class="q">${t('先問：','Ask first: ')}<strong>${r.ask[zh?0:1]}</strong></p></li>`).join('')}</ol>
+    <ol>${RUN.map(r=>`<li><h3>${r.name}</h3><p>${r.what[zh?0:1]} <a href="${r.href}" target="_blank" rel="noopener noreferrer">${t('看原網頁','See the page')} ↗</a></p><p class="q">${t('先問：','Ask first: ')}<strong>${r.ask[zh?0:1]}</strong></p>${r.hold?`<p class="hold">${r.hold[zh?0:1]}</p>`:''}</li>`).join('')}</ol>
     <h3 class="checkh">${t('AI 說的，我們也打開網頁查過','We opened the pages it cited')}</h3>
     <ul class="tally">${TALLY.map(([n,x],i)=>`<li class="n${i}"><b>${n}</b><span>${x[zh?0:1]}</span></li>`).join('')}</ul>
     <p class="note">${t('有賣茶，不代表會跟你買。這些公司和我們沒有合作，也沒有人聯絡過他們。「先問」那一句是我們改寫的。另有一個備用的名錄網頁打不開，沒有查到。試完以後，上面那段話又改過幾句。','Selling tea does not mean they will buy from you. We have no ties with these companies and nobody has contacted them. The “ask first” lines are in our words. One extra directory page would not open, so we could not check it. The text above has been improved since this run.')}</p></section>
@@ -91,3 +86,4 @@ document.addEventListener('click',e=>{
 })
 draw()
 if(params.get('ask')) $('#follow')?.scrollIntoView({block:'center'})
+else if(location.hash==='#tea-run') $('#tea-run').scrollIntoView()

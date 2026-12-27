@@ -1,0 +1,54 @@
+/* What it is for, the two ways in, the verdict on each company, and one real search. Easy view only. */
+html:not(.is-easy) #pitch,#realRun[hidden]{display:none}
+#pitch{display:flex;align-items:center;justify-content:space-between;gap:10px 28px;margin:4px 2px 12px}
+#pitch h2{margin:0;font:700 clamp(23px,2.1vw,30px)/1.3 Georgia,"Noto Serif TC","Songti TC",serif;color:var(--forest);text-wrap:balance}
+#pitch p{margin:3px 0 0;font-size:16px;line-height:1.55;color:#40514b}
+.fl-ways{display:flex;flex-wrap:wrap;gap:8px}
+.fl-ways>*{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 18px;border:1px solid var(--forest);border-radius:10px;background:#fff;color:var(--forest);font-size:15.5px;font-weight:650;text-decoration:none;white-space:nowrap}
+#pitch .fl-ways a,.fl-ways .rr-go{background:var(--forest);color:#ffe3b0}
+.fl-ways>:hover{filter:brightness(1.08);text-decoration:underline;text-underline-offset:3px}
+.ans-tags .ans-sample{background:none;border:1px dashed #ffffff66}
+.steps.has-dial dl>.ans-verdict{grid-column:1/-1;margin-top:12px;padding:11px 0 0;border:0;border-top:1px solid #ffffff2e}
+.ans-verdict p{margin:7px 0 0;font-size:14px;line-height:1.55;font-weight:400;color:#cfe2db}
+.ans-verdict ul{margin:8px 0 0;padding:0;list-style:none}
+.steps .ans-verdict li:before,.steps .ans-verdict li:after{content:none}
+.fl-fits{display:flex;flex-wrap:wrap;gap:6px}
+.steps .fl-fits li{display:block;flex:none;padding:3px 11px 3px 4px;border-radius:999px;background:#a9e2c626;color:#dff5ea;font-size:13.5px;line-height:1.6}
+.steps .fl-fits li:not(:has(i)){padding-left:11px}
+.fl-fits em{margin-left:3px;color:#ffe0a6;font-style:normal;font-weight:650}
+.steps .ans-verdict li i{display:inline-block;width:auto;height:auto;border:0;font-weight:600;line-height:1.6;vertical-align:baseline;min-width:27px;margin-right:6px;padding:0 4px;border-radius:999px;background:#ffffff24;font-style:normal;font-size:11.5px;text-align:center}
+.fl-held{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:4px 28px}
+.steps .fl-held li{display:flex;flex:none;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding-left:4px;font-size:14px;line-height:1.5}
+.fl-held b{display:inline;color:#fff;font-weight:600}
+.fl-held span{color:#ffc09f}
+.ans-verdict .fl-back{color:#ffe0a6}
+.ans-verdict .fl-key{font-size:13px;color:#b7cfc6}
+#realRun{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px 40px;margin-top:16px;padding:28px 32px;border:1px solid #e0d3b4;border-radius:16px;background:linear-gradient(120deg,#fbf5e6,#fffdf8 60%);color:#1d2a33}
+#realRun small{font-size:13px;line-height:1.55;color:#5d6a72}
+#realRun .rr-lead small{font-weight:700;letter-spacing:.08em;color:#7a4e08}
+#realRun h2{margin:7px 0 8px;font:700 clamp(24px,2.5vw,36px)/1.32 Georgia,"Noto Serif TC","Songti TC",serif;color:var(--forest);text-wrap:balance}
+#realRun p{margin:0;font-size:16px;line-height:1.65}
+.rr-tally{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0;padding:0;list-style:none;align-self:center}
+.rr-tally li{padding-left:12px;border-left:2px solid #d8a245}
+.rr-tally b{display:block;font:700 42px/1.1 Georgia,serif;color:var(--forest)}
+.rr-tally span{display:block;margin-top:5px;font-size:13.5px;line-height:1.45;color:#40514b}
+.rr-turn{grid-column:1/-1;display:grid;gap:9px;padding-top:16px;border-top:1px solid #e0d3b4}
+#realRun .rr-src{font-size:14.5px;color:#40514b}
+.rr-src a{display:inline-flex;align-items:center;min-height:44px;margin-right:16px;color:#1f5a53;font-weight:600}
+/* The answer takes the whole width; the next step sits under it, not beside a tall column. */
+@media(min-width:1280px){.is-easy .steps.has-dial{grid-template-columns:minmax(0,1fr)}.is-easy .steps.has-dial .ans-do{display:flex;align-items:center;justify-content:flex-start;gap:6px 18px;text-align:left}.is-easy .steps.has-dial .ans-do button{flex:none;white-space:nowrap}.is-easy .steps.has-dial .ans-do small{max-width:none}}
+@media(max-width:760px){
+  #pitch{display:block;margin:4px 4px 10px}
+  #pitch h2{font-size:22px}
+  #pitch p{font-size:15px}
+  #pitch .fl-ways{margin-top:9px;flex-wrap:nowrap}
+  #pitch .fl-ways>*{flex:1 1 0;padding:6px 8px;font-size:14.5px;white-space:normal;text-align:center;line-height:1.3}
+  #steps{scroll-margin-top:6px}
+  .steps.has-dial dl>.ans-verdict{margin-top:9px;padding-top:7px}
+  .ans-verdict p{margin-top:5px;font-size:13.5px;line-height:1.5}
+  .ans-verdict ul{margin-top:6px}
+  #realRun{display:block;padding:20px 18px}
+  .rr-tally{grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+  .rr-tally b{font-size:36px}
+}
+@media print{#pitch,#realRun{display:none}}
