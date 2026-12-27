@@ -8,7 +8,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 287486, meshes: 153 }),
+  scene: Object.freeze({ vertices: 289889, meshes: 153 }),
   // Draw calls in the opening view (entry, golden hour), with the deferred gallery loaded.
   openingDrawCalls: Object.freeze({ desktop: 77, phone: 65 }),
   // Card 54 opening draw-call caps; keep a separate regression guard for scene size.
@@ -170,5 +170,6 @@ export const LEDGER = Object.freeze({
   { date: "2026-12-27", change: "Room 04 sofa-side planters white river pebbles (Paul): dress both the Lounge corner floor plant (44 white/ivory pebbles) and the near-end red-leaf plant (24 white/ivory pebbles) over their pot soil (+3,474 vertices, same batches, meshes 151 and opening draw calls unchanged at 77 / 65)", vertices: 284986, meshes: 151, desktopCalls: 77, phoneCalls: 65 },
   { date: "2026-12-27", change: "Room 04 takeaway kraft paper bag & cups polish (Paul): rebuild takeaway bag as a hollow tapered V-gusset kraft paper bag with inner cavity, thin rim, slender twisted handles and printed Paul's SLOW CAFE serif logo (+1 mesh), and reposition the bag and two takeaway cups cleanly right of the WiFi card, payment scanner pad and counter note (-205 vertices, +1 mesh, opening draw calls unchanged at 77 / 65)", vertices: 284781, meshes: 152, desktopCalls: 77, phoneCalls: 65 },
   { date: "2026-12-27", change: "Chesterfield: align covered buttons with the diamond lattice, turn arm scrolls and integral seat welts, fit a kilim square and a striped lumbar in one cloth batch (+2,705 vertices and one mesh, no new opening draw)", vertices: 287486, meshes: 153, desktopCalls: 77, phoneCalls: 65 },
+  { date: "2026-12-27", change: "Room 04 window bistro & Lounge tabletop craft pass (Paul, free rein): add an antique-brass bevel rim around the 74 cm oak window bistro table and a plated golden butter croissant with brass pastry fork beside the red cup; add matching brass edge inlay and fluted-column collar rings plus a brass-footed amber votive candle to the Lounge marble table; add antique-brass foot ferrules and a plated caramelized canelé & berry tartlet with brass fork to the smoked-sage Lounge table; and add brass edge inlay and pedestal base collar to the Lounge oak side table (+2,403 vertices, same material batches, meshes 153 and opening draw calls unchanged at 77 / 65)", vertices: 289889, meshes: 153, desktopCalls: 77, phoneCalls: 65 },
 ]),
 });
