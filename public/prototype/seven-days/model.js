@@ -83,3 +83,23 @@ export function summary(plan) {
   const title = deals >= 5 ? "五筆試單的機會，都留住了" : deals >= 3 ? `${deals} 筆試單在談，還有漏掉的` : deals ? `只有 ${deals} 筆往前走` : count("next") >= 4 ? "問清楚了，可是樣本還沒出門" : "大家都客氣，沒有人往前走";
   return { rows, deals, next: count("next"), silent: count("none") + count("shelf"), spent: spent(plan), quiet, title };
 }
+
+// The visitor's own cards. Four things the good cards in the game had in common, and one warning.
+// It counts what is known; it does not say who will buy.
+export const CLUES = [
+  ["use", "知道用在哪裡、賣給誰", "Where will it be used, or who do you sell to?", "先問用途"],
+  ["date", "說得出時間", "When do you need it?", "先問時間"],
+  ["amount", "說得出數量或門市數", "How many would you need for a first order?", "先問數量"],
+  ["pays", "願意出樣品運費", "The samples are free. Could you share your courier account?", "先問快遞帳號"],
+];
+export const WARN = ["how", "只問怎麼做、誰做的", "Which market do you sell to, and through which channel?", "先弄清楚他是誰"];
+export const MOST = 8;
+export function rank(cards) {
+  return cards.map((card, at) => {
+    const known = CLUES.filter(([k]) => card.has.includes(k)).length, gap = CLUES.find(([k]) => !card.has.includes(k));
+    const how = card.has.includes(WARN[0]);
+    const [, , ask, next] = how ? WARN : gap ?? ["", "", "Shall we prepare a quotation for a trial order?", "寄樣品，直接談試單"];
+    return { ...card, at, known, how, next, ask };
+  }).sort((a, b) => a.how - b.how || b.known - a.known || b.has.includes("date") - a.has.includes("date") || a.at - b.at);
+}
+export const asText = rows => rows.map((r, i) => `${i + 1}. ${r.name || `第 ${r.at + 1} 張`}：${r.next}\n   ${r.ask}`).join("\n");
