@@ -7179,7 +7179,16 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     if (now) { render(); return; }
     if (!centerQueued) { centerQueued = true; requestAnimationFrame(() => { centerQueued = false; render(); }); }
   };
-  function centerLook(dYaw, dPitch) { look.yaw += dYaw; look.pitch = Math.min(0.6, Math.max(-0.6, look.pitch + dPitch)); applyLook(); }
+  const BARISTA_YAW_LIMIT = 35 * Math.PI / 180; // Keep the behind-the-bar view from turning back into the espresso machine body.
+  function centerLook(dYaw, dPitch) {
+    let yaw = look.yaw + dYaw;
+    if (viewName === "barista") {
+      const base = STATIONS.barista.yaw;
+      const offset = ((yaw - base + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+      yaw = base + Math.min(BARISTA_YAW_LIMIT, Math.max(-BARISTA_YAW_LIMIT, offset));
+    }
+    look.yaw = yaw; look.pitch = Math.min(0.6, Math.max(-0.6, look.pitch + dPitch)); applyLook();
+  }
   function setView(name, instant = false) {
     const to = STATIONS[name]; if (!to) return false;
     const run = ++viewRun, from = { position: look.position.clone(), yaw: look.yaw, pitch: look.pitch, fov: look.fov }; glideRun++;
