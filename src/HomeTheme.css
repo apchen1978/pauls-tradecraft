@@ -1,0 +1,121 @@
+/* Night harbor. Keep these tokens on the homepage, outside the collection themes. */
+.portfolio-home {
+  --home-night: #0a1929;
+  --home-deep: #071320;
+  --home-accent: #e7bd80;
+  --home-action: #efc994;
+  --home-muted: #b7cbd6;
+  --home-harbor: #122a3c;
+}
+.portfolio-home #main,
+.portfolio-home .portfolio-hero {
+  --folio-ink: var(--home-night);
+  --folio-deep: var(--home-deep);
+  --folio-panel: #132639;
+  --folio-gold: var(--home-accent);
+  --folio-paper: #fff8eb;
+  --folio-secondary: var(--home-muted);
+  --folio-rule: #364655;
+}
+.portfolio-home .portfolio-header,
+.portfolio-home .portfolio-hero { background-color: var(--home-night); }
+.portfolio-home .portfolio-hero {
+  --brass: var(--folio-gold);
+  --vellum: var(--folio-paper);
+  --muted: var(--home-muted);
+}
+.portfolio-home .portfolio-lang span.is-current { background: var(--home-action); }
+.portfolio-home .portfolio-brand small,
+.portfolio-home .hero-native,
+.portfolio-home .hero-experience,
+.portfolio-home .hero-proof { color: var(--home-muted); }
+.portfolio-home .hero-experience strong,
+.portfolio-home .portfolio-intro + p { color: var(--folio-paper); }
+.portfolio-home .hero-start:not(:hover),
+.portfolio-home .sail-story .work-action:not(:hover),
+.portfolio-home #contact a:first-child:not(:hover) { background: var(--home-action); }
+.portfolio-home #selected-works,
+.portfolio-home #multi-agent-run,
+.portfolio-home #main + footer { background-color: var(--home-deep); }
+.portfolio-home #contact,
+.portfolio-home .home-immersive { background: var(--home-harbor); }
+
+/* Let one result per comparison carry the gold accent. */
+#business-stories :is(dt, .sail-story p:first-child),
+#four-decisions :is(.home-result, .home-row-title span, svg),
+#explore-work .home-row svg { color: var(--folio-secondary); }
+#business-stories :is(#trade-radar, #multi-agent-run) .text-xs { color: #9eb4c5; }
+#business-stories dl { border-color: var(--folio-rule); }
+#trade-radar dl > div:last-child dd,
+#multi-agent-run dl > div:first-child dd,
+#before-sailing dl > div:first-child dd { color: var(--folio-paper); }
+#four-decisions .home-result span:last-child { color: var(--folio-gold); }
+#four-decisions .home-result span { display: inline; }
+#business-stories dd,
+#four-decisions .home-result { font-variant-numeric: tabular-nums; }
+
+/* Paper and bronze belong only to About. Preserve the white photo credit. */
+.portfolio-home #about {
+  --folio-paper: #10283a;
+  --folio-gold: #805226;
+  --folio-secondary: #394f5a;
+  --folio-rule: #d2c7b5;
+  --color-bone: var(--folio-paper);
+  --color-ondark: var(--folio-secondary);
+  --color-cyan: var(--folio-gold);
+  background: #f5f0e6;
+  color: var(--folio-paper);
+  border-color: #e2d6c2;
+}
+#about .about-record { border-color: #b5905d; }
+#about .about-record a, #about summary { color: var(--folio-paper); }
+#about .about-record + p, #about .about-copy,
+#about .about-principles > p:nth-child(2) { color: var(--folio-secondary); }
+.portfolio-home #about .about-principles,
+#about .about-principles > div { border-color: var(--folio-rule); }
+.portfolio-home #about .about-principles a {
+  border-color: #aa9a80;
+  background: transparent;
+}
+.portfolio-home #about .about-principles a:hover { border-color: var(--folio-gold); }
+#about a { text-decoration-color: #b5905d; }
+#about a:hover { text-decoration-color: currentColor; }
+#about :focus-visible { outline: 2px solid var(--folio-gold); outline-offset: 3px; }
+
+/* Use installed Traditional Chinese faces. No extra font requests. */
+.portfolio-home:lang(zh) {
+  --font-serif: "Noto Serif TC", "Noto Serif CJK TC", "Songti TC", "PMingLiU", Georgia, serif;
+  --font-sans: "Geist Variable", "Noto Sans TC", "Noto Sans CJK TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  font-family: var(--font-sans);
+}
+.portfolio-home:lang(zh) .portfolio-hero h1.headline-metallic {
+  font-size: clamp(2.6rem, 4.55vw, 4rem);
+  line-height: 1.23;
+  letter-spacing: .025em;
+}
+.portfolio-home:lang(zh) :is(#before-sailing h2, #home-immersive-heading, #about .about-record p:first-child) {
+  font-family: var(--font-serif);
+  font-weight: 600;
+}
+#about:lang(zh) .about-record p:first-child { line-height: 1.52; }
+.portfolio-home:lang(zh) .hero-native { letter-spacing: .085em; }
+.portfolio-home:lang(zh) :is(.portfolio-intro, #trade-radar .text-pretty, #multi-agent-run p.text-ondark,
+    .sail-story .decision-result, .about-copy p, #explore-work .home-row span.block, #contact p) {
+  line-height: 1.72;
+  letter-spacing: .012em;
+  text-wrap: pretty;
+}
+@media (max-width: 767px) {
+  .portfolio-home:lang(zh) .portfolio-hero h1.headline-metallic { font-size: clamp(26px, 8.6vw, 40px); }
+  .portfolio-home:lang(zh) .portfolio-brand small { font-size: 11px; }
+  .portfolio-home:lang(zh) .portfolio-hero .hero-brief a { font-size: 14px; }
+  .portfolio-home:lang(zh) :is(#trade-radar .text-pretty, #multi-agent-run p.text-ondark,
+      .sail-story .decision-result, #four-decisions .home-row-title + span, #explore-work .home-row span.block) { font-size: 15px; }
+  #four-decisions:lang(zh) .home-row-title { font-size: 17px; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .portfolio-home:lang(zh) .hero-brief { column-gap: 12px; }
+  .portfolio-home:lang(zh) .hero-proof { font-size: 14px; }
+  .portfolio-home:lang(zh) .hero-start { padding-inline: 14px; font-size: 15px; }
+  #trade-radar:lang(zh) dd { font-size: 19px; }
+}

@@ -9,7 +9,7 @@ export default function TradeRadarFeature() {
     <section id="trade-radar" aria-labelledby="trade-radar-title" className="scroll-mt-24 px-4 py-3 md:px-6 md:py-5">
       <a
         href={`/prototype/trade-radar/?lang=${lang}`}
-        className="group mx-auto grid max-w-[1232px] overflow-hidden rounded-2xl border border-sky-300/25 bg-gradient-to-r from-[#102e42] to-[#111f31] text-bone transition-colors hover:border-sky-300/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:grid-cols-[46%_1fr]"
+        className="group mx-auto grid max-w-[1232px] overflow-hidden rounded-2xl border border-sky-300/25 bg-[var(--folio-panel)] text-bone transition-colors hover:border-sky-300/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:grid-cols-[46%_1fr]"
       >
         <div className="relative h-[clamp(120px,calc(25svh-60px),160px)] overflow-hidden md:h-full">
           <img
@@ -53,7 +53,7 @@ export default function TradeRadarFeature() {
                 : [["壁紙只供飯店寬幅", "符合 4 → 3 家"], ["第一家要找誰", "經銷網 → 飯店專案"]]
             }
           />
-          <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--folio-gold)] px-4 text-sm font-semibold text-[#0B101B] group-hover:bg-[#ffe0ac]">
+          <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--home-action)] px-4 text-sm font-semibold text-[#0B101B] group-hover:bg-[#ffe0ac]">
             {en ? "Explore Opportunities" : "探索海外商機"} <ArrowRight aria-hidden="true" />
           </span>
         </div>
