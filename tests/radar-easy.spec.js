@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 const R = "/prototype/trade-radar/";
-const CASES = { ae: ["both", "53", "106"], de: ["both", "fabric", "finished"], us: ["with", "request", "none"], sg: ["100", "300", "500"], jp: ["100", "300"], uk: ["stock", "made", "unsure"] };
+const CASES = { ae: ["both", "53", "106"], de: ["both", "fabric", "finished"], us: ["with", "request", "none"], sg: ["100", "300", "500"], jp: ["100", "300"], uk: ["stock", "made", "unsure"], au: ["bottle", "lids", "stock"] };
 const url = (id, lang) => `${R}?lang=${lang}${id === "ae" ? "" : `&product=${id}`}`;
 const easy = (page) => page.evaluate(() => document.documentElement.classList.contains("is-easy"));
 const first = (page) => page.locator("#steps .ans-who strong").innerText();
@@ -73,7 +73,10 @@ test("each line worth keeping is true of the sample data", async ({ page }) => {
       seen[id][v] = { who: await first(page), where: await page.locator("#steps .ans-where").innerText(), role: await page.locator("#steps .ans-tags span").nth(1).innerText(), fit: id === "uk" ? null : await fits(page) };
     }
   }
-  const { ae, de, us, sg, jp, uk } = seen;
+  const { ae, de, us, sg, jp, uk, au } = seen;
+  expect(au.bottle.who).toBe("Harbourline Merch");
+  expect(au.lids.who).toBe("Wattle Dispatch");
+  expect(au.stock.who).toBe("Cove Imprint");
   expect(ae["53"].fit).toBeLessThan(ae.both.fit); expect(ae["106"].fit).toBeLessThan(ae.both.fit);
   expect(de.fabric.who).not.toBe(de.finished.who);
   expect(us.request.fit).toBeLessThan(us.with.fit); expect(us.none.fit).toBeLessThan(us.request.fit);
@@ -82,7 +85,7 @@ test("each line worth keeping is true of the sample data", async ({ page }) => {
   expect(new Set(Object.values(uk).map((x) => x.who)).size).toBe(1);
 });
 
-test("the notes grow with each product, and six lead to the visitor's own", async ({ page }) => {
+test("the notes grow with each product, and seven lead to the visitor's own", async ({ page }) => {
   await page.goto(url("ae", "zh"));
   await expect(page.locator(".ez-notes")).toHaveCount(0);
   let n = 0;

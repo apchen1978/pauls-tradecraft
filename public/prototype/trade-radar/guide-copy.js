@@ -13,7 +13,7 @@ export const guide = {
   ],
   trialPick:['Pick a product','選商品試試'],
   trialStory:['Play a story instead →','也可以從故事開始 →'],
-  productsTitle:['Six products to try','六大產品範本'],
+  productsTitle:['Seven products to try','七大產品範本'],
   stepsTitle:['How to use it','怎麼用'],
   steps:[
     ['Choose a product. The answer card says who to look for and what to ask first.','選一個產品，最上面的卡片會說先找誰、第一句問什麼。'],
@@ -40,6 +40,10 @@ export const guide = {
       ['The same factory can sell curtain fabric or finished curtains. The first buyer to look for is not the same.','同一家工廠，可以賣窗簾布，也可以賣做好的窗簾，先找的買家不一樣。'],
       ['If you supply both, start with Linden Fold, a fabric dealer. Sell finished curtains only and Birken Haus, a shop, comes first.','兩種都供，先找布料經銷商 Linden Fold。只供成品簾，第一家會換成零售店 Birken Haus。'],
       ['Ask the first question on the card, then practise with Jens from Havel Day.','問卡片上的第一句，再和 Havel Day 的 Jens 練習。']],
+    au:[
+      ['An annual forecast is not an order. Check the first 300 bottles separately.','年預估不是訂單，先看首批 300 支。'],
+      ['Complete sets lead to Harbourline Merch. Keeping only spare lids moves Wattle Dispatch up.','整瓶同色先查 Harbourline Merch，只多做蓋改查 Wattle Dispatch。'],
+      ['Ask Mia who pays if the brand colour changes.','問 Mia，品牌換色誰付餘貨的錢。']],
     us:[
       ['After a suitcase is sold, a wheel may break. Who takes care of it decides which buyer to look for.','行李箱賣出去以後，輪子可能會壞。誰來負責，決定先找哪種買家。'],
       ['Tested and shipped with spare parts, start with Juniper Route. Without spare parts, Mesa Roam, a travel-kit supplier, comes first.','有測試又附備品，先找經銷商 Juniper Route。不附備品，第一家會換成做商旅套組的 Mesa Roam。'],

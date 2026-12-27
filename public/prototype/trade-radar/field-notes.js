@@ -85,6 +85,12 @@ function fieldTrial(id,t){
       first:type==='finished'?1:0
     }
   }
+  if(id==='au'){
+    const route=choice('flaskRoute'),firm=choice('flaskFirm')
+    return {first:['bottle','lids','stock'].indexOf(route),
+      trial:get('flaskRoute').selectedOptions[0].textContent+t(' · firm ',' · 承購 ')+firm,
+      follow:t('Verify who signs for undrawn stock. A forecast alone does not cover it.','查誰簽收未提餘貨，年預估不能抵庫存。')}
+  }
   if(id==='us'){
     const spares=choice('luggageSpares')
     return {
@@ -239,7 +245,7 @@ export function showFieldNotes(steps,{id,zh,easy,openLab}){
     routes:bowlRoutes(t)
   }:fieldCases(id,t)
   if(!field){launch?.remove();return}
-  field.art={ae:'wallpaper',de:'curtain',us:'carryon',sg:'backpack',jp:'bowl',uk:'umbrella'}[id]
+  field.art={ae:'wallpaper',de:'curtain',us:'carryon',sg:'backpack',jp:'bowl',uk:'umbrella',au:'flask'}[id]
   if(!launch){
     launch=document.createElement('button')
     launch.type='button'

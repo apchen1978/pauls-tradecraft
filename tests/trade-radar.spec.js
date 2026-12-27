@@ -42,7 +42,7 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     await expect(at('#mode')).toContainText(lang==='zh'?'示範':'Demo')
     await expect(at('.lead')).toHaveCount(9)
     await fit()
-    await expect(at('#markets button')).toHaveCount(6)
+    await expect(at('#markets button')).toHaveCount(7)
     await at('[data-market="3"]').click()
     await expect(at('.lead')).toHaveCount(9)
     await expect(at('#list')).toContainText('Quay Trail')
@@ -356,7 +356,7 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     page.on('pageerror',e=>errors.push(e.message))
     await page.setViewportSize({width,height:900})
     await page.goto('/prototype/trade-radar/?guide=0&lang='+lang)
-    await expect(page.locator('#markets button')).toHaveCount(6)
+    await expect(page.locator('#markets button')).toHaveCount(7)
     await page.locator('[data-market="4"]').click()
     const outcome=page.locator('#petOutcome')
     await expect(page.locator('#list .lead')).toHaveCount(9)
@@ -442,20 +442,20 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
 }
 
 for (const width of [1440,390]) for (const lang of ['zh','en']) {
-  test(`Guide opens any of the six product presets · ${width} ${lang}`,async({page})=>{
+  test(`Guide opens any of the seven product presets · ${width} ${lang}`,async({page})=>{
     await page.setViewportSize({width,height:844})
     await page.goto('/prototype/trade-radar/?lang='+lang)
     const guide=page.locator('#guide')
     const cards=guide.locator('[data-guide-preset]')
     await page.locator('#guideOpen').click()
     await expect(guide).toBeVisible()
-    await expect(cards).toHaveCount(6)
-    await expect(guide).toContainText(lang==='zh'?'六大產品範本':'Six products to try')
+    await expect(cards).toHaveCount(7)
+    await expect(guide).toContainText(lang==='zh'?'七大產品範本':'Seven products to try')
     await expect(cards.nth(4)).toContainText(lang==='zh'?'寵物摺疊水碗':'Collapsible pet bowls')
-    await expect(guide.locator('.guide-products .who')).toHaveCount(6)
+    await expect(guide.locator('.guide-products .who')).toHaveCount(7)
     await expect(cards.nth(2)).toContainText(lang==='zh'?'誰會買：':'Who buys: ')
     expect(await guide.evaluate(d=>d.scrollWidth)).toBeLessThanOrEqual(await guide.evaluate(d=>d.clientWidth))
-    for (const i of [0,1,2,3,5,4]) {
+    for (const i of [0,1,2,3,5,6,4]) {
       if(i) await page.locator('#guideOpen').click()
       await cards.nth(i).click()
       await expect(guide).toBeHidden()
@@ -563,7 +563,7 @@ test('Synthetic buyer responses change the decision without changing commercial 
   await page.locator('.fo-breakdown summary').click()
   await expect(page.locator('.fo-breakdown')).toContainText('100/100')
   await page.locator('[data-case=desk]').click()
-  await expect(page.locator('#markets button')).toHaveCount(6)
+  await expect(page.locator('#markets button')).toHaveCount(7)
 })
 
 test('A manager can challenge the profile, adjust cash and capacity, then reuse the rules',async({page})=>{
@@ -614,7 +614,7 @@ for(const [width,lang] of [[390,'zh'],[1440,'en']]){
     await pane.locator('[data-case=replay]').click()
     await expect(pane.locator('h1')).toContainText('100')
     await pane.locator('[data-case=desk]').click()
-    await expect(page.locator('#markets button')).toHaveCount(6)
+    await expect(page.locator('#markets button')).toHaveCount(7)
     await page.locator('#teachCase').click()
     await pick('channel')
     await pick('agent')
@@ -677,7 +677,7 @@ for(const [width,lang] of [[390,'zh'],[1440,'en'],[390,'en'],[1440,'zh']]){
     await panel.locator('[data-co=start]').click()
     await expect(panel.locator('.co-board')).toBeVisible()
     await panel.locator('[data-case=desk]').click()
-    await expect(page.locator('#markets button')).toHaveCount(6)
+    await expect(page.locator('#markets button')).toHaveCount(7)
     await page.locator('#dayCase').click()
     await expect(panel.locator('h1')).toContainText('AI')
     expect(errors).toEqual([])
@@ -685,11 +685,11 @@ for(const [width,lang] of [[390,'zh'],[1440,'en'],[390,'en'],[1440,'zh']]){
 }
 
 for(const width of [390,1440]){
-  test('Six lead lists, matching brief and AI Lab return paths '+width,async({page})=>{
+  test('Seven lead lists, matching brief and AI Lab return paths '+width,async({page})=>{
     await page.setViewportSize({width,height:844})
     await page.goto('/prototype/trade-radar/?lang=zh')
     await page.evaluate(()=>window.print=()=>{})
-    for(let i=0;i<6;i++){
+    for(let i=0;i<7;i++){
       await page.locator('[data-market="'+i+'"]').click()
       const rows=page.locator('#list .lead')
       await expect(rows.first()).toBeVisible()
@@ -1943,7 +1943,7 @@ test('Shortlist of six: the list keeps all, the visitor picks four, print matche
 })
 
 for(const width of [1440,390]) for(const lang of ['zh','en']) {
-  test(`Four steps: a first visitor always has one thing to do next, for all six products · ${width} ${lang}`,async({page})=>{
+  test(`Four steps: a first visitor always has one thing to do next, for all seven products · ${width} ${lang}`,async({page})=>{
     const errors=[], zh=lang==='zh', phone=width===390
     page.on('pageerror',e=>errors.push(e.message))
     page.on('console',m=>{ if(m.type()==='error') errors.push(m.text()) })
@@ -1951,8 +1951,8 @@ for(const width of [1440,390]) for(const lang of ['zh','en']) {
     await page.goto('/prototype/trade-radar/?lang='+lang)
     const rail=page.locator('#steps'), now=rail.locator('[data-step-do]'), at=n=>expect(rail.locator('[aria-current=step]')).toHaveAttribute('data-step',String(n))
     const first=page.locator('#list [data-open]').first()
-    const story={ae:['ae0','ae1'],de:['de0','de3'],us:['us0','us1'],sg:['sg0','pack-ae0'],jp:['pet0','pet1'],uk:['uk0','uk0']}
-    for(const id of ['ae','de','us','sg','jp','uk']){
+    const story={ae:['ae0','ae1'],de:['de0','de3'],us:['us0','us1'],sg:['sg0','pack-ae0'],jp:['pet0','pet1'],uk:['uk0','uk0'],au:['au2','au0']}
+    for(const id of ['ae','de','us','sg','jp','uk','au']){
       await at(2)
       await expect(now).toBeInViewport()
       await expect(first).toHaveAttribute('data-open',story[id][0])
@@ -1999,12 +1999,12 @@ for(const width of [1440,390]) for(const lang of ['zh','en']) {
   })
 }
 
-for(const lang of ['zh','en']) test(`Answer first, for all six products: region, first question, one place to edit, guide matches · ${lang}`,async({page})=>{
+for(const lang of ['zh','en']) test(`Answer first, for all seven products: region, first question, one place to edit, guide matches · ${lang}`,async({page})=>{
   await page.setViewportSize({width:1440,height:900})
   await page.goto('/prototype/trade-radar/?guide=0&lang='+lang)
   const answer=page.locator('#steps'), zh=lang==='zh'
-  const where=zh?['阿拉伯聯合大公國','德國','美國','新加坡','日本','英國']:['United Arab Emirates','Germany','United States','Singapore','Japan','United Kingdom']
-  for(let i=0;i<6;i++){
+  const where=zh?['阿拉伯聯合大公國','德國','美國','新加坡','日本','英國','澳洲']:['United Arab Emirates','Germany','United States','Singapore','Japan','United Kingdom','Australia']
+  for(let i=0;i<7;i++){
     await page.locator(`[data-market="${i}"]`).click()
     const first=page.locator('#list [data-open]').first(), name=await first.getAttribute('aria-label')
     await expect(answer.locator('.ans-who strong')).toHaveText(name)
@@ -2040,9 +2040,9 @@ for(const lang of ['zh','en']) test(`Phone: the products say they scroll, and an
   await page.setViewportSize({width:390,height:844})
   await page.goto('/prototype/trade-radar/?guide=0&lang='+lang)
   await expect(page.locator('#marketsHint')).toBeInViewport()
-  await expect(page.locator('#marketsHint')).toContainText(zh?'左右滑動 · 6 款產品':'Swipe · 6 products')
+  await expect(page.locator('#marketsHint')).toContainText(zh?'左右滑動 · 7 款產品':'Swipe · 7 products')
   expect((await page.locator('#list .lead').first().boundingBox()).y).toBeLessThan(844)
-  for(let i=0;i<6;i++){
+  for(let i=0;i<7;i++){
     await page.locator(`[data-market="${i}"]`).click()
     await page.locator('#list [data-open]').first().click()
     const next=page.locator('#drawer [data-next-talk]')
@@ -2071,11 +2071,11 @@ for(const lang of ['zh','en']) test(`Phone: the products say they scroll, and an
   expect(errors).toEqual([])
 })
 
-for(const width of [1440,390]) test(`All six trial desks share one layout: large picture, buyer, result, no overlap while scrolling · ${width}`,async({page})=>{
-  const desks=['#wallDesk','#curtainDesk','#luggageDesk','#supplyDesk','#petDesk','#umbrellaDesk']
+for(const width of [1440,390]) test(`All seven trial desks share one layout: large picture, buyer, result, no overlap while scrolling · ${width}`,async({page})=>{
+  const desks=['#wallDesk','#curtainDesk','#luggageDesk','#supplyDesk','#petDesk','#umbrellaDesk','#flaskDesk']
   await page.setViewportSize({width,height:900})
   await page.goto('/prototype/trade-radar/?guide=0&lang=zh')
-  for(let i=0;i<6;i++){
+  for(let i=0;i<7;i++){
     await page.locator(`[data-market="${i}"]`).click()
     const desk=page.locator(desks[i]), art=desk.locator('img[class$="-art"]')
     await expect(art).toBeVisible()
@@ -2113,8 +2113,8 @@ for(const [width,lang] of [[1440,'zh'],[390,'en']]) test(`After the talk each bu
   page.on('console',m=>{ if(m.type()==='error') errors.push(m.text()) })
   await page.setViewportSize({width,height:900})
   await page.goto('/prototype/trade-radar/?guide=0&lang='+lang)
-  const goes=['supplier-scorecard','commercial-pack','trade-profit-navigator','commercial-decision-desk','before-sailing','case=sample']
-  for(let i=0;i<6;i++){
+  const goes=['supplier-scorecard','commercial-pack','trade-profit-navigator','commercial-decision-desk','before-sailing','case=sample','research=au']
+  for(let i=0;i<7;i++){
     await page.locator(`[data-market="${i}"]`).click()
     if(i===4){ await openTerms(page); await page.locator('#petMoq').fill('300') }
     const talk=page.locator('.buyer-rehearsal:visible'), door=talk.locator('.rh-door')
@@ -2156,7 +2156,7 @@ for(const [width,lang] of [[1440,'zh'],[390,'en']]) test(`My list answers first,
   page.on('console',m=>{ if(m.type()==='error') errors.push(m.text()) })
   await page.setViewportSize({width,height:900})
   await page.goto('/prototype/trade-radar/?guide=0&lang='+lang)
-  for(let i=0;i<6;i++){
+  for(let i=0;i<7;i++){
     await page.locator(`[data-market="${i}"]`).click()
     await expect(page.locator('#ownListOpen')).toBeVisible()
   }
