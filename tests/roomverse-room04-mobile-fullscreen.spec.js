@@ -14,8 +14,9 @@ async function fillsViewport(page) {
   await expect(page.locator("#immersiveExit")).toBeVisible();
 }
 
+test.use({ ...devices["Pixel 7"], channel: "chrome", viewport: { width: 390, height: 844 } });
+
 test.describe("Room 04 genuine touch-sized immersive layout", () => {
-  test.use({ ...devices["Pixel 7"], channel: "chrome", viewport: { width: 390, height: 844 } });
 
   for (const lang of ["zh", "en"]) {
     test(`full window, rotation, controls and exit (${lang})`, async ({ page }) => {
