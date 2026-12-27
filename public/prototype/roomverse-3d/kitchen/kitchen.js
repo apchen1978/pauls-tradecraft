@@ -9803,10 +9803,10 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
     mergeGeometries,
     scene,
     renderer,
-    x: 2.58,
+    x: 2.52,
     topY: 0.815,
-    z: -0.11,
-    yaw: -Math.PI / 2 + 0.56,
+    z: -0.02,
+    yaw: -Math.PI / 2 + 0.48,
     width: 0.275,
     height: 0.123,
     namePrefix: "room03-shepherd-plaque",
@@ -9815,6 +9815,132 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
     onReady: () => render(),
   });
   const outlets = buildRoom03Outlets(scene); // a counter GFCI and the floor lamp's outlet with its cord (Paul, 2026-11-19)
+  // Paul 2026-12-27: Room 03 Bay Area Kitchen story & cute craft pass (keeps the intentional reading water bottle on the floor untouched).
+  // One merged vertex-coloured mesh (`room03-story-props`) for minimal draw-call overhead:
+  //   1) Butter-cream vintage 2-slot toaster with popped golden toast slices & pair of ceramic pear salt/pepper shakers beside the coffee maker
+  //   2) Shallow terracotta citrus bowl with California Meyer lemons, sweet oranges & leaf sprig between mustard jar and apple board
+  //   3) Cork coaster + chilled amber iced-tea glass (lemon slice + straw) + tiny brass-footed amber votive candle on the window-side lounge table
+  //   4) Terracotta pot with trailing pothos vines softening the upper-left green cabinet ledge beside the cookbooks
+  {
+    const storyParts = [];
+    const addSP = (geo, hex) => {
+      const q = geo.index ? geo.toNonIndexed() : geo;
+      if (q.attributes.uv) q.deleteAttribute("uv");
+      const col = new THREE.Color(hex), n = q.attributes.position.count, arr = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { arr[i * 3] = col.r; arr[i * 3 + 1] = col.g; arr[i * 3 + 2] = col.b; }
+      q.setAttribute("color", new THREE.BufferAttribute(arr, 3));
+      storyParts.push(q);
+    };
+    const cy = 0.958; // measured green counter top Y
+
+    // 1) Butter-cream retro 2-slot toaster with 2 popped golden toast slices + ceramic pear shakers (x = -0.02..+0.20, z = -1.97)
+    {
+      const tx = 0.04, tz = -1.99, tyaw = -0.14;
+      const tAt = (g) => g.rotateY(tyaw).translate(tx, cy, tz);
+      // Four tiny chrome feet
+      for (const fx of [-0.095, 0.095]) for (const fz of [-0.056, 0.056]) {
+        addSP(tAt(new THREE.CylinderGeometry(0.011, 0.013, 0.012, 10).translate(fx, 0.006, fz)), "#2c2e32");
+      }
+      // Rounded retro butter-cream enameled body + brushed-chrome top deck
+      addSP(tAt(roundedBoxGeometry([0.235, 0.145, 0.148], 0.026).translate(0, 0.082, 0)), "#f0d48a");
+      addSP(tAt(roundedBoxGeometry([0.218, 0.014, 0.132], 0.006).translate(0, 0.155, 0)), "#d2d5d8");
+      // Two dark toast slots & popped golden sourdough toast slices
+      for (const sz of [-0.028, 0.028]) {
+        addSP(tAt(new THREE.BoxGeometry(0.155, 0.008, 0.028).translate(0, 0.160, sz)), "#1e1a18");
+        addSP(tAt(roundedBoxGeometry([0.118, 0.052, 0.015], 0.005).translate(0, 0.178, sz)), "#d89c4e"); // golden crust
+        addSP(tAt(roundedBoxGeometry([0.104, 0.042, 0.016], 0.003).translate(0, 0.176, sz)), "#e8be72"); // warm toasted face
+      }
+      // Chrome lever, browning dial & indicator button on the front end
+      addSP(tAt(new THREE.BoxGeometry(0.010, 0.008, 0.026).translate(0.123, 0.118, 0.000)), "#cfd3d6");
+      addSP(tAt(new THREE.CylinderGeometry(0.012, 0.014, 0.016, 12).rotateZ(Math.PI / 2).translate(0.121, 0.052, -0.028)), "#cfd3d6");
+      addSP(tAt(new THREE.CylinderGeometry(0.006, 0.006, 0.008, 10).rotateZ(Math.PI / 2).translate(0.120, 0.052, 0.028)), "#c45238");
+
+      // Pair of cute ceramic pear-shaped salt & pepper shakers (right beside toaster)
+      for (const [sx, sz, hex, stemHex] of [[0.23, -1.94, "#f4eee2", "#7c5c3e"], [0.285, -1.97, "#9bb08c", "#6c5239"]]) {
+        const pearPts = [[0, 0], [0.016, 0], [0.022, 0.012], [0.020, 0.028], [0.013, 0.044], [0.010, 0.056], [0.004, 0.060], [0, 0.060]].map(([r, y]) => new THREE.Vector2(r, y));
+        addSP(new THREE.LatheGeometry(pearPts, 14).translate(sx, cy, sz), hex);
+        addSP(new THREE.CylinderGeometry(0.0018, 0.0014, 0.012, 6).rotateZ(0.22).translate(sx + 0.002, cy + 0.064, sz), stemHex);
+      }
+    }
+
+    // 2) Shallow terracotta citrus bowl with California Meyer lemons, sweet oranges & green leaf sprig (clear left of ketchup bottle at x = 1.545)
+    {
+      const bx = 1.36, bz = -1.95;
+      const bowlPts = [[0, 0], [0.046, 0], [0.056, 0.006], [0.088, 0.024], [0.106, 0.044], [0.109, 0.050], [0.103, 0.052], [0.095, 0.042], [0.068, 0.020], [0.040, 0.012], [0, 0.012]].map(([r, y]) => new THREE.Vector2(r, y));
+      addSP(new THREE.LatheGeometry(bowlPts, 20).translate(bx, cy, bz), "#c4714a"); // warm terracotta exterior
+      addSP(new THREE.CylinderGeometry(0.092, 0.044, 0.003, 18).translate(bx, cy + 0.013, bz), "#e8d6bc"); // glazed cream rim highlight
+      // 3 California oranges + 3 bright Meyer lemons nestled cleanly inside
+      for (const [dx, dy, dz, r, hex, sx, sy, sz] of [
+        [-0.036, 0.040, -0.016, 0.032, "#e88424", 1.04, 0.96, 1.0],
+        [0.038, 0.038, -0.010, 0.030, "#ee952b", 1.0, 0.95, 1.02],
+        [0.002, 0.040, 0.038, 0.029, "#e27820", 1.02, 0.95, 1.0],
+        [-0.018, 0.066, 0.012, 0.026, "#f4ce36", 1.24, 0.92, 0.92],
+        [0.028, 0.064, 0.016, 0.024, "#efc02a", 1.18, 0.90, 0.94],
+        [0.006, 0.068, -0.022, 0.025, "#f6d544", 1.22, 0.92, 0.92],
+      ]) {
+        addSP(new THREE.SphereGeometry(r, 12, 9).scale(sx, sy, sz).translate(bx + dx, cy + dy, bz + dz), hex);
+      }
+      // Two crisp green citrus leaves peeking from the top
+      for (const [dx, dz, ry, rz] of [[0.016, 0.004, 0.5, -0.45], [-0.012, -0.014, -0.8, 0.42]]) {
+        addSP(new THREE.SphereGeometry(0.016, 7, 5).scale(1.5, 0.22, 0.65).rotateZ(rz).rotateY(ry).translate(bx + dx, cy + 0.090, bz + dz), "#557d44");
+      }
+    }
+
+    // 3) Window-side lounge oak round table (`x = -2.20, z = -1.25, top = 0.52`):
+    //    cork coaster + chilled amber iced tea glass (lemon wheel + straw) + tiny brass-footed amber votive candle
+    {
+      const sy = 0.52, ix = -2.20 + 0.095, iz = -1.25 + 0.088;
+      // Cork coaster & iced-tea glass with amber tea, ice cubes, lemon wheel & coral-striped straw
+      addSP(new THREE.CylinderGeometry(0.038, 0.039, 0.004, 16).translate(ix, sy + 0.002, iz), "#b88a5a");
+      addSP(new THREE.CylinderGeometry(0.029, 0.024, 0.088, 16).translate(ix, sy + 0.048, iz), "#d4e2e6"); // glass shell
+      addSP(new THREE.CylinderGeometry(0.026, 0.022, 0.068, 14).translate(ix, sy + 0.042, iz), "#c97428"); // chilled amber iced tea
+      addSP(new THREE.CylinderGeometry(0.019, 0.019, 0.004, 12).rotateZ(0.45).rotateY(0.4).translate(ix + 0.006, sy + 0.078, iz - 0.004), "#f4cf3e"); // lemon wheel
+      addSP(new THREE.CylinderGeometry(0.0024, 0.0024, 0.125, 6).rotateZ(0.14).translate(ix - 0.010, sy + 0.082, iz + 0.004), "#e8d8c0"); // sipping straw
+      // Tiny brass-footed amber votive candle opposite the cup
+      const vx = -2.20 - 0.092, vz = -1.25 - 0.086;
+      addSP(new THREE.CylinderGeometry(0.024, 0.026, 0.006, 14).translate(vx, sy + 0.003, vz), "#d6b064");
+      addSP(new THREE.CylinderGeometry(0.021, 0.018, 0.040, 14).translate(vx, sy + 0.026, vz), "#c4742a");
+      addSP(new THREE.CylinderGeometry(0.017, 0.017, 0.004, 12).translate(vx, sy + 0.046, vz), "#f7ebd4");
+      addSP(new THREE.TorusGeometry(0.021, 0.0014, 5, 14).rotateX(Math.PI / 2).translate(vx, sy + 0.046, vz), "#d6b064");
+    }
+
+    // 4) Upper-left green cabinet top ledge (`y = 2.11`): terracotta pot with trailing pothos vines draping softly down the cabinet front
+    {
+      const px = -1.04, py = 2.11, pz = -2.01;
+      const potPts = [[0, 0], [0.056, 0], [0.070, 0.095], [0.076, 0.106], [0.076, 0.122], [0.064, 0.122], [0.062, 0.106], [0, 0.102]].map(([r, y]) => new THREE.Vector2(r, y));
+      addSP(new THREE.LatheGeometry(potPts, 16).translate(px, py, pz), "#be6e48");
+      addSP(new THREE.CircleGeometry(0.062, 14).rotateX(-Math.PI / 2).translate(px, py + 0.108, pz), "#3f2e22");
+      // Lush crown leaves around the pot rim
+      for (let i = 0; i < 10; i++) {
+        const a = i * Math.PI * 2 / 10 + 0.2, r = 0.048 + (i % 2) * 0.018;
+        addSP(new THREE.SphereGeometry(0.028, 7, 5).scale(1.25, 0.26, 0.85).rotateX(0.35).rotateY(a).translate(px + Math.cos(a) * r, py + 0.132 + (i % 3) * 0.014, pz + Math.sin(a) * r), i % 3 === 0 ? "#6b9652" : "#4f7c42");
+      }
+      // Three cascading pothos vines draping forward over the cabinet front edge (z = -1.91)
+      for (const [vxOff, vLen, vDrop] of [[-0.048, 0.22, 0.36], [0.008, 0.26, 0.44], [0.056, 0.18, 0.29]]) {
+        const pts = [
+          new THREE.Vector3(px + vxOff, py + 0.118, pz + 0.04),
+          new THREE.Vector3(px + vxOff * 1.15, py + 0.088, -1.905),
+          new THREE.Vector3(px + vxOff * 1.25, py - vDrop * 0.42, -1.895),
+          new THREE.Vector3(px + vxOff * 1.05, py - vDrop, -1.900),
+        ];
+        const curve = new THREE.CatmullRomCurve3(pts);
+        addSP(new THREE.TubeGeometry(curve, 12, 0.0032, 5, false), "#486e39");
+        for (let k = 1; k <= 6; k++) {
+          const p = curve.getPointAt(k / 6.3);
+          const s = 0.022 + (k % 2) * 0.006;
+          addSP(new THREE.SphereGeometry(s, 6, 4).scale(1.15, 0.25, 0.92).rotateX(0.85).rotateZ((k % 2 ? 1 : -1) * 0.35).translate(p.x + (k % 2 ? 0.012 : -0.012), p.y, p.z + 0.012), k % 3 === 0 ? "#7aa45e" : "#538243");
+        }
+      }
+    }
+
+    const storyMesh = new THREE.Mesh(mergeGeometries(storyParts, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.56 }));
+    storyMesh.name = "room03-story-props";
+    storyMesh.userData.category = "household-props";
+    storyMesh.castShadow = true;
+    storyMesh.receiveShadow = true;
+    scene.add(storyMesh);
+    storyParts.forEach((g) => g.dispose());
+  }
   syncRecordMotion = () => recordPlayer.setPlaying(recordSide >= 0, render);
   // Paul 2026-11-18, a desktop-only easter egg: the mist-blue "Shanghai Slowly Cafe" cup by the record player is a way to Room 04. With a mouse (fine pointer that can hover),
   // the cup glows softly and shows a pointer and a small tip under the cursor; a click (not a drag) goes to the cafe. The ray is tested against the cup's own box only, so
