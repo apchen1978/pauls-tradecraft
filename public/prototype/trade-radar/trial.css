@@ -1,0 +1,105 @@
+/* Seven independent market presets. */
+#markets {grid-template-columns:repeat(7,minmax(0,1fr))}
+#markets button img[src*=flask] {object-position:50% 4%;filter:none}
+#cardLaunch .lot-link {margin-left:auto;min-height:44px;flex:none;font-size:14px;text-decoration:none}
+#cardLaunch .lot-link:hover {text-decoration:underline}
+@media(min-width:1081px) and (max-width:1550px) {
+  html[lang=en] #markets button:nth-child(n+5) .compact-label {display:block!important}
+  html[lang=en] #markets button:nth-child(n+5) .long-label {display:none!important}
+}
+@media(max-width:760px) {
+  #cardLaunch .lot-link {margin:0}
+}
+
+#lotTrial {
+  --pine:#113e3b;--brass:#956025;--rule:#d8dfd8;
+  width:min(1000px,96vw);max-width:96vw;max-height:94dvh;padding:0;border:0;
+  color:#183733;background:#fffcf5;box-shadow:0 22px 84px #00121566;overflow:auto;overscroll-behavior:contain;
+  font:15px/1.52 Geist,system-ui,"Microsoft JhengHei",sans-serif;scroll-padding-top:70px;border-radius:16px
+}
+#lotTrial::backdrop {background:#031e22bd}
+#lotTrial :is(button,summary,a) {min-height:44px;cursor:pointer}
+#lotTrial button {padding:6px 14px;border-radius:7px;border:1px solid #c9d7cf;background:#fff;color:var(--pine);font-size:14px}
+#lotTrial button:hover {border-color:var(--brass);background:#f9efda}
+#lotTrial .lt-bar {position:sticky;top:0;z-index:2;display:flex;align-items:center;background:#103531;color:white;padding:5px 22px;gap:4px}
+#lotTrial .lt-bar b {margin-right:auto;letter-spacing:.1em;font-size:13px}
+#lotTrial .lt-bar span {color:#f0c888}
+#lotTrial .lt-bar button {border:0;color:white;background:none;padding:0 12px;min-width:44px}
+#lotTrial .lt-bar button:hover {background:#ffffff18}
+#lotTrial .lt-bar [data-lt=close] {font:26px/1 system-ui}
+#lotTrial .lt-bar :focus-visible {outline-color:#fad38f;outline-offset:-2px}
+.lt-main {display:grid;grid-template-columns:37% minmax(0,1fr);background:#fff}
+.lt-scene {position:relative;isolation:isolate;display:flex;align-items:flex-end;background:#0c232c;color:white}
+.lt-scene img {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:-1;object-position:center top}
+.lt-scene div {padding:16px 24px;background:linear-gradient(0deg,#0c232c 60%,transparent);width:100%}
+#lotTrial .lt-scene small {color:#ffd792}
+.lt-scene b {font:500 24px/1.3 Georgia,"PMingLiU",serif}
+.lt-brief {padding:24px 30px}
+#lotTrial h2 {font:600 clamp(25px,2.3vw,32px)/1.24 Georgia,"PMingLiU",serif;letter-spacing:.01em;text-wrap:balance;margin:5px 0 8px;color:#123c39}
+#lotTrial :is(.lt-tag,small) {color:var(--brass);font-size:12px;line-height:1.5;font-weight:650;letter-spacing:.08em}
+#lotTrial fieldset {border:0;padding:0;margin:16px 0;min-width:0}
+#lotTrial legend {width:100%;padding:0;margin-bottom:6px;font-weight:680;font-size:14px}
+#lotTrial legend small {float:right;font-weight:500;letter-spacing:0}
+.lt-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#lotTrial .lt-options button {display:block;min-width:0;line-height:1.35;padding:8px 4px;text-wrap:balance}
+#lotTrial .lt-options button[aria-pressed=true] {background:var(--pine);color:#fff;border-color:var(--pine)}
+.lt-options button strong {display:block;font-size:17px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums;color:var(--brass)}
+.lt-options [aria-pressed=true] strong {color:#f9d492}
+.lt-result {background:#f5f0e5;padding:14px 18px;color:#513b25;border-left:3px solid #c18e48}
+.lt-result>div {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lt-result strong {font:500 clamp(20px,2vw,29px)/1.35 Georgia,"PMingLiU",serif;color:#143e39}
+.lt-result p {font-size:14px;margin-top:5px;text-wrap:pretty}
+.lt-next {display:grid;grid-template-columns:37% 1fr;border-block:1px solid var(--rule)}
+.lt-next>div {padding:16px 28px}
+.lt-next>div+div {border-left:1px solid var(--rule)}
+#lotTrial h3 {margin:4px 0;font:600 21px/1.38 Georgia,"PMingLiU",serif;text-wrap:balance}
+.lt-next b {color:#277363;font-size:13px}
+.lt-next p {margin:5px 0 0;font-size:14px}
+.lt-next .lt-warning {color:var(--brass);font-weight:600;margin-top:10px}
+#lotTrial details {padding:0 28px;margin:0;border:0;border-bottom:1px solid var(--rule);background:transparent}
+#lotTrial summary {padding:6px 0;font-size:15px;color:var(--pine);justify-content:space-between}
+#lotTrial summary::after {content:"+";font-size:20px}
+#lotTrial details[open] summary::after {content:"−"}
+#lotTrial details p {font-size:14px;line-height:1.7;margin:0 0 10px}
+#lotTrial textarea {box-sizing:border-box;width:100%;padding:12px;border:1px solid #9dafa7;background:white;color:var(--pine);font:inherit;line-height:1.6;resize:vertical}
+.lt-actions,.lt-foot {display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;padding:10px 0;font-size:14px}
+#lotTrial .lt-actions button {background:var(--pine);color:white}
+.lt-foot {justify-content:space-between;padding:9px 28px;color:#516760;font-size:13px}
+#lotTrial .lt-foot [data-lt=apply] {background:var(--pine);color:white}
+#lotTrial .lt-foot:has([data-lt=apply]) {position:sticky;bottom:0;background:#fffcf5;border-top:1px solid var(--rule);padding-block:6px}
+#lotTrial {scroll-padding-bottom:84px}
+#lotTrial .lt-foot:has([data-lt=apply]) span {flex:1;min-width:120px}
+@media(max-width:720px){#lotTrial .lt-foot:has([data-lt=apply]) {font-size:12px;gap:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}}
+
+.lt-manual {padding:30px 8%}
+.lt-fields {display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+#lotTrial .lt-fields input {width:100%;min-height:44px;font-size:16px;margin-top:4px;border:1px solid #9cafab;border-radius:6px;padding:8px}
+.lt-manual .lt-result {margin-bottom:16px}
+@media(max-width:720px){
+  #lotTrial {max-width:100vw;width:100vw;max-height:96dvh;margin:auto 0 0;border-radius:16px 16px 0 0;font-size:14px;padding-bottom:env(safe-area-inset-bottom)}
+  #lotTrial .lt-bar {padding:4px 6px 4px 14px;gap:0}
+  #lotTrial .lt-bar b {font-size:11px;letter-spacing:.04em}
+  #lotTrial .lt-bar button {padding:0 8px;font-size:13px}
+  .lt-main {display:block;position:relative}
+  .lt-scene {position:absolute;top:16px;left:15px;width:clamp(84px,24vw,110px);aspect-ratio:1;border-radius:9px;overflow:hidden}
+  .lt-scene div {display:none}
+  .lt-brief,.lt-manual {padding:16px 15px}
+  .lt-brief .lt-tag,.lt-brief h2 {margin-left:calc(clamp(84px,24vw,110px) + 12px)!important}
+  #lotTrial .lt-brief h2 {font-size:clamp(21px,5.8vw,25px);min-height:calc(clamp(84px,24vw,110px) - 18px)}
+  #lotTrial .lt-tag {font-size:11px;letter-spacing:.02em}
+  #lotTrial .lt-options button {font-size:13px}
+  .lt-options {gap:5px}
+  .lt-options button strong {font-size:15px}
+  .lt-result {padding:10px 12px}
+  #lotTrial fieldset {margin:12px 0}
+  .lt-next {display:block}
+  .lt-next>div {padding:14px 16px}
+  .lt-next>div+div {border-left:0;border-top:1px solid var(--rule)}
+  #lotTrial h3 {font-size:19px}
+  #lotTrial details,.lt-foot {padding-inline:16px}
+  .lt-fields {gap:10px}
+}
+@media(max-width:370px){
+  #lotTrial legend small {float:none;display:block}
+  .lt-fields {grid-template-columns:1fr}
+}

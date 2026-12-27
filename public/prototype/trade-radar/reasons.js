@@ -3,6 +3,7 @@
 // route: one row of a product's comparison, with its gaps. offer: the terms as they stand.
 const count=n=>Number(n).toLocaleString('en-US')
 const pairs={
+  lid:r=>[[{stock:'uses stock lids',lids:'holds loose lids',bottle:'buys complete sets'}[r.method],{stock:'配現貨蓋',lids:'只代管備蓋',bottle:'收整批同色瓶'}[r.method]],['you chose a different production method','選了另一種做法']],
   width:(r,o)=>{const w=r.widths.filter(x=>x!=='both');return [[`needs ${w.join(' or ')} cm`,`要 ${w.join(' 或 ')} 公分`],[`you supply only ${o.width} cm`,`現在只供 ${o.width} 公分`]]},
   moq:(r,o)=>{const [cap,moq,en,zh]=r.kind?[r.cap,o[r.kind],...(r.kind==='fabric'?['m','直米']:['pcs','片'])]:[r.qty,o.moq,...(r.widths?['rolls','卷']:['pcs','件'])]
     return [[`takes at most ${count(cap)} ${en} at first`,`首批最多收 ${count(cap)} ${zh}`],[`your minimum is ${count(moq)}`,`的起訂量是 ${count(moq)} ${zh}`]]},

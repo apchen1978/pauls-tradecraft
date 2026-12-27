@@ -80,3 +80,24 @@ test('pre-sample gate transitions cleanly from hold to digital pack to ready', (
   // Unknown keys are ignored
   assert.equal(evaluatePackGate(['fake-key'], 'en').done, 0);
 });
+
+import { deliveryGate, selectedChecks } from '../public/commercial-pack/delivery.js';
+
+test('delivery lessons deduplicate, ignore foreign keys and require fresh checks', () => {
+  const checks = selectedChecks(['missing','missing','late','change','entity']);
+  assert.deepEqual(checks.map(item => item.id), ['missing','late','change']);
+  for (const lang of ['zh','en']) {
+    for (let i=0;i<=4;i++) {
+      const base = evaluatePackGate(GATE_ITEMS.slice(0,i).map(item=>item.id), lang);
+      assert.deepEqual(deliveryGate(base, [], [], lang), base);
+      for (let j=0;j<=3;j++) {
+        const done = checks.slice(0,j).map(item=>item.id);
+        const result = deliveryGate(base, checks, [...done,...done,'extra'], lang);
+        assert.equal(result.total, 7);
+        assert.equal(result.done, i+j);
+        assert.equal(result.level === 'ready', i===4 && j===3);
+        assert.deepEqual(result.valid,base.valid);
+      }
+    }
+  }
+});

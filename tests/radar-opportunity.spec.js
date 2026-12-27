@@ -71,11 +71,11 @@ test('First client code on a carried case and protected second client',async({pa
 })
 
 for(const lang of ['zh','en']){
-  test('All 17 choices keep the opening question on the export card · '+lang,async({page})=>{
+  test('All 20 choices keep the opening question on the export card · '+lang,async({page})=>{
     await page.setViewportSize({width:390,height:844})
     await page.goto(radar+'?lang='+lang+'&view=easy')
     let count=0
-    for(let i=0;i<6;i++){
+    for(let i=0;i<7;i++){
       await page.locator('[data-market="'+i+'"]').click()
       for(const choice of await page.locator('[data-ez]').all()){
         await choice.click()
@@ -93,7 +93,7 @@ for(const lang of ['zh','en']){
         count++
       }
     }
-    expect(count).toBe(17)
+    expect(count).toBe(20)
   })
   test('Story hands off to company evidence instead of a repeat choice · '+lang,async({page})=>{
     for(const [width,query] of [[390,'us&story=zhe&spares=none'],[1440,'de&story=xiu&supply=finished&pieces=80&wash=1'],[390,'uk&story=qing&supply=made']]){

@@ -1,4 +1,4 @@
-import { COLLECTION, LYRICS_COVERS, PIECES, validatePieces } from "./pieces.js?v=businesscovers1";
+import { COLLECTION, LYRICS_COVERS, PIECES, validatePieces } from "./pieces.js?v=citywalks3";
 
 validatePieces(PIECES);
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
@@ -9,7 +9,7 @@ const roomCollectionIds = new Set(["room02-la-coast-collection", "room01-corner-
 const $ = (id) => document.getElementById(id);
 document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
 document.title = `${copy.title} · Paul’s Tradecraft`;
-for (const [id, key] of Object.entries({ "sound-title": "soundTitle", "sound-note": "soundNote", "lyrics-title": "lyricsTitle", "lyrics-note": "lyricsNote", title: "title", subtitle: "subtitle", skip: "skip", hint: "hint", "pair-title": "pairTitle", "pair-note": "pairNote", "doors-title": "doorsTitle", "doors-note": "doorsNote", "sh-pair-title": "shPairTitle", "tp-pair-title": "tpPairTitle", "bay-pair-title": "bayPairTitle", "roomverse-title": "roomverseTitle", "roomverse-note": "roomverseNote", "room-collection-title": "roomCollectionTitle", "bay-title": "bayTitle", "bay-note": "bayNote", "more-title": "moreTitle", "more-note": "moreNote", "move-title": "moveTitle", "move-note": "moveNote", "sh-title": "shTitle", "sh-note": "shNote", "tv-title": "tvTitle", "tv-note": "tvNote", back: "back", close: "close", previous: "previous", next: "next", "made-label": "made" })) $(id).textContent = copy[key];
+for (const [id, key] of Object.entries({ "sound-title": "soundTitle", "sound-note": "soundNote", "lyrics-title": "lyricsTitle", "lyrics-note": "lyricsNote", title: "title", subtitle: "subtitle", "about-note": "aboutNote", skip: "skip", hint: "hint", "pair-title": "pairTitle", "pair-note": "pairNote", "doors-title": "doorsTitle", "doors-note": "doorsNote", "sh-pair-title": "shPairTitle", "tp-pair-title": "tpPairTitle", "bay-pair-title": "bayPairTitle", "roomverse-title": "roomverseTitle", "roomverse-note": "roomverseNote", "room-collection-title": "roomCollectionTitle", "bay-title": "bayTitle", "bay-note": "bayNote", "more-title": "moreTitle", "more-note": "moreNote", "move-title": "moveTitle", "move-note": "moveNote", "sh-title": "shTitle", "sh-note": "shNote", "tv-title": "tvTitle", "tv-note": "tvNote", back: "back", close: "close", previous: "previous", next: "next", "made-label": "made" })) $(id).textContent = copy[key];
 $("home").href = `/?lang=${lang}`;
 $("home").ariaLabel = copy.home;
 $("back").href = `/ai-lab/?lang=${lang}#gallery-front`;
@@ -143,9 +143,12 @@ $("zoom-close").textContent = copy.zoomClose;
 $("zoom-hint").textContent = copy.zoomHint;
 let selected = 0;
 let trigger;
+let focusBeforeViewer;
 function showPainting(index) {
   selected = (index + PIECES.length) % PIECES.length;
   const piece = PIECES[selected];
+  $("catalog-position").textContent = (english ? "Gallery " : "全館 ") + String(selected + 1).padStart(2, "0") + " / " + PIECES.length;
+  dialog.scrollTop = 0;
   const exhibit = exhibitByPiece.get(piece.id);
   const track = $("viewer-track");
   track.hidden = !exhibit && !piece.track;
@@ -183,6 +186,7 @@ function showPainting(index) {
 }
 function openPainting(index, button) {
   trigger = button;
+  focusBeforeViewer = document.activeElement;
   showPainting(index);
   dialog.showModal();
   document.body.classList.add("viewing");
@@ -260,7 +264,45 @@ function makePainting(piece, index) {
   }
   return article;
 }
+// Group by city, keeping one catalogue index and the existing lightbox order.
+const cityGroups = new Map();
+const cityWorks = PIECES.filter(p => p.city);
+$("city-title").textContent = english ? "Fourteen cities in watercolor" : "十四城，水彩漫步";
+$("city-note").textContent = english
+  ? "From a London café to a street musician in São Paulo. Choose a city to see its Well Said scenes."
+  : "從倫敦的咖啡館到聖保羅的街頭吉他聲。選一座城，看看 Well Said 會話裡的風景。";
+function selectCity(name) {
+  for (const [city, {wall, button}] of cityGroups) {
+    wall.hidden = city !== name;
+    button.setAttribute("aria-pressed", String(city === name));
+  }
+  const wall = cityGroups.get(name).wall;
+  const label = wall.getAttribute("aria-label");
+  $("city-status").textContent = english
+    ? label + " · " + wall.childElementCount + " of " + cityWorks.length + " works"
+    : label + " · " + wall.childElementCount + " 幅／系列共 " + cityWorks.length + " 幅";
+}
+function addCityPainting(piece, index) {
+  const name = piece.city.en;
+  if (!cityGroups.has(name)) {
+    const button = document.createElement("button");
+    const wall = document.createElement("div");
+    wall.id = "walk-" + piece.id;
+    wall.setAttribute("role", "group");
+    wall.setAttribute("aria-label", piece.city[lang]);
+    button.type = "button";
+    button.textContent = piece.city[lang];
+    button.setAttribute("aria-controls", wall.id);
+    button.addEventListener("click", () => selectCity(name));
+    $("city-picker").append(button);
+    $("city-wall").append(wall);
+    cityGroups.set(name, {wall, button});
+  }
+  cityGroups.get(name).wall.append(makePainting(piece,index));
+}
+
 PIECES.forEach((piece, index) => {
+  if (piece.city) return addCityPainting(piece, index);
   if (piece.id.startsWith("lyrics-")) return;
   if (piece.id.startsWith("business-cover-")) {
     $("business-cover-wall").append(makePainting(piece, index));
@@ -273,16 +315,88 @@ PIECES.forEach((piece, index) => {
   const slot = piece.id.startsWith("sleeve-") ? "sleeves" : ["harbor-dusk", "starry-departure"].includes(piece.id) ? "solo" : ["ai-lab-digital-room", "ai-lab-open-horizon"].includes(piece.id) ? "doors" : roomCollectionIds.has(piece.id) ? "room-collection" : piece.id.startsWith("room02-sports-") ? "move" : piece.id.startsWith("room04-shanghai-") ? "shanghai" : piece.id.startsWith("roomtv-") ? "tv" : roomPair(piece) ? roomPair(piece) + "-pair" : piece.id.startsWith("roomverse-") ? "roomverse" : piece.id.startsWith("bayarea-") ? "bayarea" : ["imagined-harbor", "modern-harbor"].includes(piece.id) ? "harbours" : "collection";
   $(slot).append(makePainting(piece, index));
 });
+selectCity("São Paulo");
+
 // Curated 27-cover Lyrics Generator 3.0 wall (reuses 14 existing PIECES without duplicating asset files).
-LYRICS_COVERS.forEach((id) => {
+// Only the 13 new covers show here; the other 14 already hang in the sections above (Paul 2026-12-25 review).
+LYRICS_COVERS.filter((id) => id.startsWith("lyrics-")).forEach((id) => {
   const index = PIECES.findIndex((p) => p.id === id);
   if (index >= 0) $("lyrics").append(makePainting(PIECES[index], index));
 });
 $("solo-section").hidden = false;
 
+// Use the existing section headings in both languages. The index never duplicates paintings.
+const directory = $("directory");
+const indexLinks = $("index-links");
+$("index-label").textContent = english ? "Index" : "展覽目錄";
+const sections = new Map();
+for (const heading of document.querySelectorAll(".exhibition h2")) {
+  const section = heading.closest(".exhibition");
+  if (!section.id) section.id = heading.id.replace(/-title$/, "-gallery");
+  section.tabIndex = -1;
+  sections.set(section.id, section);
+  const link = document.createElement("a");
+  link.href = "#" + section.id;
+  link.textContent = heading.textContent;
+  link.addEventListener("click", () => {
+    directory.open = false;
+    section.focus({ preventScroll: true });
+  });
+  indexLinks.append(link);
+}
+directory.addEventListener("keydown", event => {
+  if (event.key === "Escape" && directory.open) {
+    directory.open = false;
+    directory.querySelector("summary").focus();
+  }
+});
+document.addEventListener("click", event => {
+  if (!directory.contains(event.target)) directory.open = false;
+});
+directory.addEventListener("focusout", event => {
+  if (event.relatedTarget && !directory.contains(event.relatedTarget)) directory.open = false;
+});
+
+// Native swipe remains available. Buttons step by the measured distance between cards.
+for (const row of document.querySelectorAll(".art-grid:not(.solo-grid,.harbours)")) {
+  const items = row.children;
+  if (items.length < 2) continue;
+  const controls = document.createElement("div");
+  controls.className = "rail-controls";
+  const count = document.createElement("span");
+  const step = () => items[1].offsetLeft - items[0].offsetLeft;
+  const current = () => Math.max(0, Math.min(items.length - 1, Math.round(row.scrollLeft / (step() || 1))));
+  function arrow(direction, label) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-controls", row.id);
+    button.setAttribute("aria-label", label);
+    button.textContent = direction === 1 ? "→" : "←";
+    button.addEventListener("click", () => row.scrollTo({ left: (current() + direction) * step() }));
+    return button;
+  }
+  const prev = arrow(-1, english ? "Scroll left" : "向左看");
+  const next = arrow(1, english ? "Scroll right" : "向右看");
+  function update() {
+    if (!controls.offsetWidth) return;
+    const index = current();
+    count.textContent = (index + 1) + " / " + items.length;
+    prev.disabled = index === 0;
+    next.disabled = index === items.length - 1;
+  }
+  controls.append(prev, count, next);
+  row.after(controls);
+  row.addEventListener("scroll", update, { passive: true });
+  if ("ResizeObserver" in window) new ResizeObserver(update).observe(row);
+  else {
+    update();
+    window.addEventListener("resize", update);
+  }
+}
+
 // The exhibition uses the existing catalogue entry and its zoom viewer.
 function linkedPaintingIndex(slug) {
-  return PIECES.findIndex(piece => piece.id === slug && (piece.id.startsWith("business-cover-") || piece.market || piece.track || ["mg-harbour", "room01-taipei-xiangshan", "starry-departure", "harbor-dusk", "modern-harbor", "imagined-harbor"].includes(piece.id)));
+  return PIECES.findIndex(piece => piece.id === slug && (piece.city || piece.id.startsWith("business-cover-") || piece.market || piece.track || ["mg-harbour", "room01-taipei-xiangshan", "starry-departure", "harbor-dusk", "modern-harbor", "imagined-harbor"].includes(piece.id)));
 }
 
 const roomFilms = {
@@ -302,18 +416,17 @@ function showExhibition() {
     if (link.hash === location.hash) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
   }
-  document.querySelectorAll(".languages a").forEach(link => { link.hash = exhibit || paintingIndex >= 0 || slug === "trade-stills" || slug === "business-covers" || slug === "record-sleeves" ? location.hash : ""; });
+  document.querySelectorAll(".languages a").forEach(link => { link.hash = exhibit || paintingIndex >= 0 || sections.has(slug) ? location.hash : ""; });
   if (paintingIndex >= 0) {
+    if (PIECES[paintingIndex].city) selectCity(PIECES[paintingIndex].city.en);
     const button = document.querySelector('[data-piece="' + slug + '"] button');
     button.scrollIntoView({ block: "center", inline: "center" });
     openPainting(paintingIndex, button);
     return;
   }
   if (!exhibit) {
-    if (slug === "trade-stills") $("trade-stills").scrollIntoView();
-    if (slug === "business-covers") $("business-covers").scrollIntoView();
+    sections.get(slug)?.scrollIntoView();
     if (slug === "journey") journey.scrollIntoView();
-    if (slug === "record-sleeves") $("record-sleeves").scrollIntoView();
     return;
   }
   const art = $("shanghai-art");
@@ -517,6 +630,7 @@ dialog.addEventListener("keydown", (event) => {
   }
 });
 dialog.addEventListener("close", () => {
+  if (dialog.open) return;
   clearTimeout(idleTimer);
   if (!zoom.hidden) { zoom.hidden = true; zoomImage.removeAttribute("src"); }
   document.body.classList.remove("viewing");
@@ -524,7 +638,10 @@ dialog.addEventListener("close", () => {
     history.replaceState(null, "", location.pathname + location.search + (trigger.closest("#sleeves") ? "#record-sleeves" : ""));
     document.querySelectorAll(".languages a").forEach(link => { link.hash = location.hash; });
   }
-  trigger?.focus({ preventScroll: true });
+  // The close event is queued. A visitor may already have focused the index or another link.
+  if (document.activeElement === document.body || document.activeElement === focusBeforeViewer) {
+    trigger?.focus({ preventScroll: true });
+  }
 });
 dialog.addEventListener("click", (event) => {
   if (event.target !== dialog) return;

@@ -23,7 +23,7 @@ const MISS={buyer:['會不會自己下單','places its own orders'],category:['�
 const LEG={mould:['開模','Mould'],sample:['打樣','Sample'],approve:['買方核准','Approval'],make:['生產','Production'],sea:['海運','Sea']}
 const BASIS={found:['查到','Found'],assumed:['先估','Guess'],yours:['你定的','Yours']}
 const PIC={find:'/images/cover-biz-lead-800.webp',contact:'/images/cover-biz-decision-800.webp',sample:'/images/interlude-sample.webp',deal:'/images/cover-biz-profit-800.webp',make:'/images/cover-biz-supplier-800.webp',ship:'/prototype/before-sailing/harbor-800.webp'}
-const caseArt=['bowl','curtain','wallpaper','carryon','backpack','umbrella']
+const caseArt=['bowl','curtain','wallpaper','carryon','backpack','umbrella','flask']
 const CASES=samples.map(([id,...name],i)=>[id,caseArt[i],name])
 const MORE={
   find:l=>[[`/prototype/trade-radar/?lang=${l}${c.market.radar?'&product='+c.market.radar:''}`,'TradeRadar',t('改供貨條件，看先找誰；再和模擬買家練習','Change your supply terms, see who comes first, then practise with a simulated buyer')]],

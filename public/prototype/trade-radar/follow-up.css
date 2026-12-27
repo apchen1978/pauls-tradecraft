@@ -1,0 +1,54 @@
+#followUp{margin:16px auto;max-width:1120px;font-variant-numeric:tabular-nums}
+.fu-panel,.fu-saved{background:#fffcf5;border:1px solid #dcd4c1;border-radius:16px;box-shadow:0 8px 25px #102e2808;color:#173836}
+#followUp .fu-panel summary{height:auto;min-height:66px;line-height:1.4;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:18px 22px;gap:10px;flex-wrap:wrap}
+.fu-panel summary strong,.fu-result strong{display:block;font:700 clamp(21px,2vw,28px)/1.45 Georgia,"Songti TC",serif}
+.fu-panel summary small{color:#79521e}
+.fu-open{font-weight:650;color:#155c4b;border-bottom:2px solid #c5944c}
+.fu-open::after{content:" ＋"}.fu-panel[open] .fu-open::after{content:" −"}
+.fu-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;padding:0 22px}
+.fu-edit,.fu-result{min-width:0}
+.fu-edit label{font-weight:600}
+#followUp select,#followUp button{border:1px solid #b2c4ba;font:inherit;color:#173836;background:white;min-height:44px;border-radius:10px;cursor:pointer;padding:8px 12px}
+#followUp select{display:block;width:100%;margin-top:6px;font-size:16px}
+.fu-stages{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#followUp button:hover{border-color:#92611a}
+#followUp [aria-pressed=true],#followUp [data-apply]{color:white;background:#155544}
+#followUp [data-apply]:disabled{opacity:.6}
+.fu-result{background:linear-gradient(115deg,#123b36,#205947);padding:18px 22px;border-radius:12px;color:white}
+.fu-result small{color:#f6ce8a}
+#followUp p{margin:7px 0;font-size:15px;line-height:1.55}
+.fu-result div{border-top:1px solid #ffffff40;margin-top:14px;padding-top:10px;font-size:14px;color:#e0efe6}
+.fu-footer{display:flex;align-items:center;gap:8px;padding:12px 22px;flex-wrap:wrap}
+#followUp .fu-footer p{flex:1 1 330px;font-size:14px;color:#52665e}
+#followUp [data-notice]:not(:empty){padding:0 22px 15px;font-weight:600}
+#followUp [data-notice]:empty{display:none}
+.fu-saved{padding:18px;margin-top:10px;background:#e9f2eb}
+#followUp [data-revisit]{display:flex;align-items:center;gap:14px;width:100%;margin-top:8px;text-align:left}
+.fu-saved button b{color:#875620;flex:none}
+.fu-saved button span:first-of-type{flex:1;overflow-wrap:anywhere}
+.fu-saved button strong{display:block}
+@media(max-width:780px){
+ .fu-grid{grid-template-columns:minmax(0,1fr);padding:0 14px;gap:8px}
+ .fu-panel summary,.fu-footer,.fu-result,.fu-saved{padding:14px}
+ #followUp .fu-stages button{font-size:14px;padding:6px 9px;flex:auto}
+ #followUp .fu-footer button{flex:auto}
+ #followUp [data-revisit]{flex-wrap:wrap;gap:8px}
+}
+@media print{#followUp{display:none}}
+
+#followUp [hidden]{display:none!important}
+#followUp .fu-panel summary::after{display:none}
+#followUp .fu-panel summary>span:first-child{min-width:0}
+#followUp .fu-panel[open] summary{margin-bottom:12px}
+#followUp .fu-saved small{display:block;font-weight:400;color:#53695e;margin:4px 0}
+#followUp .fu-panel summary{border-bottom:0}
+@media(max-width:780px){
+  #followUp .fu-panel summary{padding:14px}
+  #followUp .fu-panel summary strong{font-size:20px}
+}
+
+#followUp [data-prospect]{display:flex;align-items:center;gap:14px;text-align:left;width:100%;margin-bottom:16px;background:#173f37;color:white;padding:14px}
+#followUp [data-prospect] b{color:#fad18b}
+#followUp [data-prospect] small{color:#cce4d6}
+#followUp [data-prospect] span:first-of-type{flex:1;min-width:0;overflow-wrap:anywhere}
+#followUp{scroll-margin-top:12px}

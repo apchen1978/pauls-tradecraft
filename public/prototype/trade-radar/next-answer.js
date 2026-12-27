@@ -11,6 +11,10 @@ export const clearNext=id=>{delete memory[id]}
 
 // say: the next question for the client. do: something to work out first. off: offer to put this company aside.
 export const QUESTIONS={
+  flask:{ask:c=>c.ask,replies:()=>[
+    {id:'yes',name:['We approve it','由我們核准'],do:['Check the written scope and who signs.','查書面授權範圍與簽署人。'],say:['Can you confirm who pays for the balance if the programme ends?','若專案停止，可否確認餘貨由誰付款？']},
+    {id:'other',name:['Only the client can','只有終端客戶能核准'],do:['Find the approver before booking a production run.','先找到核准人，暫緩排產。'],off:true},
+    {id:'unknown',do:['Keep the forecast separate from confirmed orders.','把預估和確認訂單分開列示。']}]},
   // A hotel-project route only takes 106 cm, so it gets a question about its own projects, not a choice of widths.
   wall:{ask:c=>c.hotel?['Do your hotel projects use the 106 cm width?','你們飯店工程用的是 106 公分寬嗎？']:['Do you mostly restock 53 cm or 106 cm rolls?','你們主力補貨是 53 公分，還是 106 公分寬？'],
     replies:c=>c.hotel?[

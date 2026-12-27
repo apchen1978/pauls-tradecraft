@@ -190,3 +190,61 @@ for (const lang of ['zh', 'en']) {
     await expect(page.locator('#packLoading')).toHaveCount(0);
   });
 }
+
+for (const width of [390, 1440]) for (const lang of ['zh', 'en']) {
+  test(`delivery review feeds the next checklist · ${lang} ${width}`, async ({page}) => {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+    const at = selector => page.locator(selector);
+    await page.setViewportSize({width,height:width===390?844:900});
+    await page.goto('/commercial-pack/?lang='+lang);
+    const summary = at('#deliveryReview summary');
+    const release = at('#checkRelease');
+    await release.click();
+    await at('[data-gate=entity]').check();
+    await summary.press('Enter');
+    await expect(at('[data-scope]')).toHaveText(lang === 'zh'
+      ? '商務訂製筆電背包 · 品牌專賣與展間'
+      : 'Structured Corporate Laptop Backpack · Brand Retail & Showroom');
+    await at('[data-incident=late]').click();
+    await at('[data-incident=change]').click();
+    await expect(at('[data-preview] li')).toHaveCount(3);
+    await expect(release).toContainText('1/4');
+    await at('[data-apply]').click();
+    await expect(at('[data-tab=gate]')).toBeFocused();
+    await expect(release).toContainText('0/7');
+    const basic = at('[data-gate]');
+    for (let i=0; i<4; i++) await basic.nth(i).check();
+    await expect(at('.cp-gate-banner')).not.toHaveClass(/is-ready/);
+    await expect(at('#releaseStatus')).toContainText(lang==='zh'?'補查':'delivery checks');
+    const extra = at('[data-delivery]');
+    for (let i=0; i<3; i++) await extra.nth(i).check();
+    await expect(release).toContainText('7/7');
+    await expect(at('.cp-gate-banner')).toHaveClass(/is-ready/);
+    await page.evaluate(()=>{ window.print = () => {}; });
+    await at('#printPack').click();
+    await expect(at('#cpPrintReport')).toContainText(lang==='zh'?'最晚收樣日':'sample deadline');
+    await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
+    await at('[data-lang='+(lang==='zh'?'en':'zh')+']').click();
+    await expect(release).toContainText('7/7');
+    await at('#inBrand').fill('Example');
+    await expect(release).toContainText('0/7');
+    await at('[data-channel=distributor]').click();
+    await expect(release).toContainText('0/4');
+    await at('[data-channel=showroom]').click();
+    await expect(release).toContainText('0/7');
+    await extra.first().check();
+    await page.reload();
+    await expect(release).toContainText('0/7');
+    await at('[data-product=curtain]').click();
+    await expect(release).toContainText('0/4');
+    await at('[data-product=backpack]').click();
+    await summary.click();
+    await at('[data-clear]').click();
+    await expect(release).toContainText('0/4');
+    await expect(extra).toHaveCount(0);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    expect(errors).toEqual([]);
+  });
+}

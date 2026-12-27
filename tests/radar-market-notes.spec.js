@@ -5,17 +5,18 @@ const cases=[
   ['de','finished',/成品簾|Finished only/,'Eigenmarke'],
   ['us','request',/需要時寄送|Parts on request/,'repair'],
   ['sg','500','500','Singapore'],
-  ['uk','made',/整把新做|New build/,'UK']
+  ['uk','made',/整把新做|New build/,'UK'],
+  ['au','lids',/只多做蓋|Bank spare lids/,'Australia']
 ]
 for(const [width,lang] of [[390,'zh'],[1440,'zh'],[390,'en'],[1440,'en'],[320,'en']]){
-  test(`Market notes • five desks • ${lang} ${width}`,async({page})=>{
+  test(`Market notes • six desks • ${lang} ${width}`,async({page})=>{
     await page.setViewportSize({width,height:width===1440?900:844})
     const err=[]
     page.on('pageerror',e=>err.push(e.message))
     await page.goto('/prototype/trade-radar/?lang='+lang+'&view=easy')
     const dialog=page.locator('#marketField')
     for(const [i,[market,term,answer,query]] of cases.entries()){
-      if(i)await page.locator('#markets [data-market="'+(market==='uk'?5:i)+'"]').click()
+      if(i)await page.locator('#markets [data-market="'+(market==='au'?6:market==='uk'?5:i)+'"]').click()
       await page.locator('[data-ez="'+term+'"]').click()
       const name=await page.locator('.ans-who strong').innerText()
       await page.locator('#marketLaunch').press('Enter')
@@ -38,7 +39,7 @@ for(const [width,lang] of [[390,'zh'],[1440,'zh'],[390,'en'],[1440,'en'],[320,'e
         await expect(dialog.locator('.bf-proof ol li').first()).toBeVisible()
         expect(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth)).toBe(true)
       }
-      await dialog.locator('[data-path="'+({ae:1,de:2,us:1,sg:0,uk:0}[market])+'"]').click()
+      await dialog.locator('[data-path="'+({ae:1,de:2,us:1,sg:0,uk:0,au:1}[market])+'"]').click()
       await expect(dialog.locator('.bf-query span')).toContainText(query)
       await dialog.locator('[data-research]').click()
       await expect(page.locator('#rd-task')).toContainText(answer)

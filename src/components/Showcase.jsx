@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, PaintBrush } from "@phosphor-icons/react";
+import { ArrowDown, ArrowUpRight, PaintBrush } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { withDemoLang } from "../demoLinks.js";
 
@@ -182,15 +182,18 @@ export default function Showcase() {
   const s = t.showcase;
   const items = s.items.map((item) => ({ ...item, href: withDemoLang(item.href, lang) }));
   const collection = items.find((item) => item.rooms)?.collection;
+  // Paul 2026-12-25 review: the rooms' marketing idea is the first sentence under the heading, not tucked inside the dark room panel.
+  const roomsLens = items.find((item) => item.rooms)?.lens;
 
   return (
     <section id="showcase" aria-labelledby="showcase-heading" className="scroll-mt-24 border-b border-line bg-white">
       <div className="mx-auto max-w-7xl px-5 py-16 md:px-6 md:py-28 max-[768px]:py-1">
-        <p className="text-xs font-semibold tracking-[0.08em] text-amber md:text-sm max-[768px]:leading-[1.3]">{s.eyebrow}</p>
+        {s.eyebrow ? <p className="text-xs font-semibold tracking-[0.08em] text-amber md:text-sm max-[768px]:leading-[1.3]">{s.eyebrow}</p> : null}
         <h2 id="showcase-heading" className="mt-4 max-w-[10em] text-[2.25rem] font-semibold leading-[1.1] tracking-[-0.03em] text-amber md:text-[3.5rem] max-[768px]:mt-1 max-[768px]:text-[1.875rem] max-[768px]:leading-[1.05]">
           {s.headline}
         </h2>
-        <p className="mt-5 max-w-[42ch] text-base leading-relaxed text-moss md:text-lg max-[768px]:mt-1 max-[768px]:max-w-none max-[768px]:text-[0.9375rem] max-[768px]:leading-[1.35]">{s.intro}</p>
+        {roomsLens ? <p data-lens className="mt-5 max-w-[46ch] text-base leading-snug text-ink md:text-lg max-[768px]:mt-1.5 max-[768px]:max-w-none max-[768px]:text-[0.9375rem]"><b className="mr-2 rounded-pill border border-amber/40 bg-amber/15 px-2 py-0.5 text-xs font-semibold text-gold">{s.lensLabel}</b>{roomsLens}</p> : null}
+        <p className="mt-3 max-w-[42ch] text-base leading-relaxed text-moss md:text-lg max-[768px]:mt-1 max-[768px]:max-w-none max-[768px]:text-[0.9375rem] max-[768px]:leading-[1.35]">{s.intro}</p>
         <p className="mt-4 max-w-[42ch] text-sm leading-relaxed text-moss md:text-base max-[768px]:mt-0.5 max-[768px]:max-w-none max-[768px]:leading-[1.35]">
           {s.startLabel}{" "}
           <a
@@ -203,15 +206,16 @@ export default function Showcase() {
           </a>
         </p>
         {collection && (
-          <nav aria-label={lang === "en" ? "Arts collection directory" : "藝文典藏導覽"} className="mt-5 grid grid-cols-2 gap-3 border-y border-[#d3ad62]/30 py-3 md:flex md:flex-wrap md:gap-x-10 md:gap-y-2">
+          <nav aria-label={lang === "en" ? "AI Arts directory" : "AI 藝文特區導覽"} className="mt-5 grid grid-cols-2 gap-3 border-y border-[#d3ad62]/30 py-3 md:flex md:flex-wrap md:gap-x-10 md:gap-y-2">
             {[
+              // Same order as the sections below; these stay on this page, so the arrow points down (Paul 2026-12-25 review).
               ["#immersive-teaser", "ROOMVERSE"],
+              ["#showcase-short-film", collection.filmLabel],
               ["#showcase-gallery", lang === "en" ? "Gallery" : "畫廊"],
               ["#showcase-music", "Music Lounge"],
-              ["#showcase-short-film", collection.filmLabel],
             ].map(([href, label]) => (
               <a key={href} href={href} className="group inline-flex min-h-11 items-center justify-between gap-2 rounded-sm text-sm font-semibold text-[#f1e9da] transition-colors hover:text-[#d3ad62] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d3ad62] md:justify-start md:text-base">
-                {label}<ArrowUpRight size={14} aria-hidden="true" className="shrink-0 text-[#d3ad62]" />
+                {label}<ArrowDown size={14} aria-hidden="true" className="shrink-0 text-[#d3ad62]" />
               </a>
             ))}
           </nav>
@@ -229,7 +233,6 @@ export default function Showcase() {
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d3ad62] md:text-sm">{item.tag}</p>
                 <h3 className="mt-3 text-[2.25rem] font-normal leading-[1.15] tracking-[0.04em] md:text-[3.4rem]" style={{ fontFamily: '"Noto Serif TC","Songti TC",serif' }}>{item.title}</h3>
                 <p className="mt-4 max-w-[34em] text-[1.35rem] leading-[1.5] tracking-[0.06em] text-[#f2c48a] md:text-[1.9rem]">{item.hook}</p>
-                {item.lens ? <p data-lens className="mt-4 max-w-[40em] text-base leading-snug text-[#d3ad62]"><b className="mr-2 rounded-full border border-[#d3ad62]/50 px-2.5 py-0.5 text-xs font-semibold">{s.lensLabel}</b>{item.lens}</p> : null}
                 {/* Phones (Paul 2026-12-04, "vivid but comfortable"): the rooms sit in one sideways row and the next one peeks in, instead of four stacked screens. */}
                 <ul className="mx-auto mt-10 grid w-full max-w-[28rem] grid-cols-1 gap-12 md:mx-0 md:mt-14 md:max-w-none md:grid-cols-2 md:gap-9 lg:grid-cols-4 max-sm:max-w-none max-sm:relative max-sm:-mx-5 max-sm:scroll-px-5 max-sm:flex max-sm:w-auto max-sm:snap-x max-sm:snap-mandatory max-sm:gap-4 max-sm:overflow-x-auto max-sm:px-5 max-sm:pb-2 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
                   {item.rooms.map((room, roomIndex) => {

@@ -441,9 +441,9 @@ test("Adagio violin pad loads in background after click, never blocks bar 0, deg
   expect(delayed.bar0ElapsedMs, "bar 0 schedules without waiting for 5s delayed strings").toBeLessThan(4000);
   await page.unroute("**/audio/strings/**");
 
-  // 4. Blocked /audio/strings/ (503) degrades cleanly: 0 pageerror, all 26 bars match #1250 note counts.
+  // 4. Blocked /audio/strings/ (503) degrades cleanly: 0 pageerror, all 26 bars match #1250 note counts. (take 4 at ?take=adagio-v4; take 5 has its own test)
   await page.route("**/audio/strings/**", (route) => route.fulfill({ status: 503, body: "" }));
-  const fallback = await stepCafeTrack(page, "/music-lounge/?lang=zh", 0, 26);
+  const fallback = await stepCafeTrack(page, "/music-lounge/?lang=zh&take=adagio-v4", 0, 26);
   expect(fallback.perBarNotes, "503 strings fallback matches #1250 26-bar note counts").toEqual(PR_I2_ADAGIO_BAR_NOTES);
   expect(pageErrors, "0 pageerrors across all strings-pad scenarios").toEqual([]);
 });

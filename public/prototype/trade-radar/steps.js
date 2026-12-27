@@ -11,7 +11,8 @@ const guides={
   us:{firm:'Aster Reach',item:['This suitcase','這只行李箱'],term:['#luggageSpares','none'],try:['Try: no spare parts','試試：不附備品'],name:['Ray Coleman','Ray Coleman'],art:'coleman',box:'luggageRehearsal',ask:['Who pays the postage?','郵資誰付？']},
   sg:{firm:'Quay Trail',item:['This backpack','這只背包'],term:['#moq','500'],try:['Try: MOQ 500','試試：起訂量 500'],name:['Marcus Tan','Marcus Tan'],art:'tan',box:'backpackRehearsal',ask:['Is that leaving your factory, or arriving at my warehouse in Singapore?','是出廠，還是到我新加坡的倉庫？']},
   jp:{firm:'Pebble Paw Select',item:['This pet bowl','這個水碗'],term:['#petMoq','300'],try:['Try: MOQ 300','試試：起訂量 300'],name:['Haruka Sato','佐藤 遥'],art:'sato',box:'petRehearsal',ask:['could you confirm the minimum per colour and the restock lead time?','可以先確認每色最低量和補貨時間嗎？']},
-  uk:{firm:'Alder Quay Gifts',item:['This umbrella','這把傘'],term:['[data-umbrella-supply]','made'],try:['Try: a new umbrella','試試：新做整把傘'],name:['Eleanor Shaw','Eleanor Shaw'],art:'shaw',box:'umbrellaRehearsal',ask:['How would you handle two samples?','兩份樣品，您打算怎麼安排？']}
+  uk:{firm:'Alder Quay Gifts',item:['This umbrella','這把傘'],term:['[data-umbrella-supply]','made'],try:['Try: a new umbrella','試試：新做整把傘'],name:['Eleanor Shaw','Eleanor Shaw'],art:'shaw',box:'umbrellaRehearsal',ask:['How would you handle two samples?','兩份樣品，您打算怎麼安排？']},
+  au:{firm:'Wattle Dispatch',item:['This bottle','這款保溫瓶'],term:['#flaskRoute','lids'],try:['Try: bank lids only','試試：只多做蓋'],name:['Mia Lawson','Mia Lawson'],art:'lawson',box:'flaskRehearsal',ask:['If the client changes its brand colour next year, whose lids are they?','如果明年客戶換了品牌色，舊蓋算誰的？']}
 }
 export const teasers=Object.fromEntries(Object.entries(guides).map(([k,g])=>[k,g.ask]))
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
@@ -64,7 +65,7 @@ export function renderSteps(host,card,state){
       +(state.why?cell('ans-why',t('Why','為什麼'),state.why):'')
   const html=`${easy?easyTop(market,zh,done.has(2)):''}<ol>${steps.map((s,i)=>{const n=i+1,on=n===now;return `<li class="${done.has(n)?'is-done':''}${on?' is-now':''}"><button type="button" data-step="${n}"${on?' aria-current="step"':''}><i aria-hidden="true">${done.has(n)&&!on?'✓':n}</i><span>${p(s)}</span>${done.has(n)?`<span class="sr">${t('done','已完成')}</span>`:''}</button></li>`}).join('')}</ol>
     <dl role="status">${answer}</dl>
-    <div class="ans-do">${easy&&act==='try'?'':`<button type="button" data-step-do="${act}">${text}</button>`}${now===5?`<small>${t('One full round done.','走完一輪了。')}</small><a class="ans-more" href="deal/?lang=${zh?'zh':'en'}">${t('Or: what comes first with this client?','或接著看：這筆生意先做哪一件')} →</a>`:`<small>${act==='talk'&&separatePractice?t('Practice buyer differs from the recommendation. ','練習對象與上方推薦不同。'):''}${t('Trial assumptions, not confirmed by any buyer.','試算假設，未經買方確認。')}</small>`}</div>`
+    <div class="ans-do">${easy&&act==='try'?(market==='au'?`<button type="button" data-step-do="trial">${t('Compare the cost of 700 extras','多做 700 件，成本差多少？')}</button>`:''):`<button type="button" data-step-do="${act}">${text}</button>`}${now===5?`<small>${t('One full round done.','走完一輪了。')}</small><a class="ans-more" href="deal/?lang=${zh?'zh':'en'}">${t('Or: what comes first with this client?','或接著看：這筆生意先做哪一件')} →</a>`:`<small>${act==='talk'&&separatePractice?t('Practice buyer differs from the recommendation. ','練習對象與上方推薦不同。'):''}${t('Trial assumptions, not confirmed by any buyer.','試算假設，未經買方確認。')}</small>`}</div>`
   host.dataset.market=market
   if(host.dataset.html!==html){
     // The card is written anew, so the choice that was pressed gets the keyboard back.
@@ -89,6 +90,7 @@ export function bindSteps(root,act){
     if(step==='2') return act.terms()
     if(what==='evidence') return act.open(true)
     if(step==='3'||what==='open') return act.open()
+    if(what==='trial') return act.trial()
     if(what==='try') return act.terms(g.term)
     if(what==='reset') return act.reset()
     if(what==='next') return act.next()

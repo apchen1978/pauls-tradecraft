@@ -1,6 +1,7 @@
 // The supply terms live in one place. Each desk renders one block of controls; this puts that very block beside
 // the list, so there is no second copy to keep in step. It also explains what the last change did.
 const names={
+  au:[['#flaskRoute','Production method','生產方式'],['#flaskFirm','Firm quantity','承購量']],
   ae:[['#wallMoq','MOQ','起訂量','rolls','卷'],['#wallWidth','Width','卷寬'],['#wallFire','Fire report','防火報告']],
   de:[['#curtainSupply','Supply','供貨形式'],['#curtainMetres','Fabric MOQ','布料起訂量','m','直米'],['#curtainPieces','Finished MOQ','成品起訂量','pcs','片'],['#curtainWash','Wash report','洗滌報告']],
   us:[['#luggageSpares','Spare parts','備品'],['#luggageSize','Carry-on size','登機尺寸'],['#luggageTest','Test report','測試報告']],
@@ -8,7 +9,7 @@ const names={
   jp:[['#petMoq','MOQ','起訂量','pcs','件'],['#petMixed','Mixed colours','可混色']],
   uk:[['[data-umbrella-supply]','Supply','供貨方式']]
 }
-const resets={ae:'[data-wall-preset=standard]',de:'[data-curtain-preset=both]',us:'[data-luggage-preset=ready]',sg:'[data-example="0"]',jp:'[data-pet-reset]',uk:'[data-umbrella-supply=unsure]'}
+const resets={au:'[data-flask-reset]',ae:'[data-wall-preset=standard]',de:'[data-curtain-preset=both]',us:'[data-luggage-preset=ready]',sg:'[data-example="0"]',jp:'[data-pet-reset]',uk:'[data-umbrella-supply=unsure]'}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
 
 let shown='', known=null, base=null, change=null, last=0
