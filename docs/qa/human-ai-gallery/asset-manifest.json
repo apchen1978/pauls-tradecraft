@@ -4071,5 +4071,159 @@
         "sha256": "a3f65ba713a16032ef4131920992934e12e6078950074f679a401843a752a2ee"
       }
     ]
+  },
+  {
+    "id": "ws-paris",
+    "source": "well-said/codex/images/life-paris-leftbank.webp",
+    "sourceSha256": "fccb2afd802dc4bee13ea57357def836ec04d88a77b474c4cc2eead099a2125f",
+    "derivatives": [
+      {
+        "file": "ws-paris.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 117676,
+        "sha256": "fccb2afd802dc4bee13ea57357def836ec04d88a77b474c4cc2eead099a2125f"
+      },
+      {
+        "file": "ws-paris-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 147900,
+        "sha256": "fb6ecf9a4335c0b7f0edd1a3330d4bbf8efe73e57687652082b78290c5c1a976"
+      },
+      {
+        "file": "ws-paris-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 79850,
+        "sha256": "aa2fa71deb43be70a8a4f5ce30353eb54aa4db520794d486bae80789ea305410"
+      }
+    ]
+  },
+  {
+    "id": "ws-orsay",
+    "source": "well-said/codex/images/city-orsay.webp",
+    "sourceSha256": "ab8ea5641e286fc01f09d8466e7d393cbc665f77ef661113ed51cbb5ee204b57",
+    "derivatives": [
+      {
+        "file": "ws-orsay.webp",
+        "width": 504,
+        "height": 332,
+        "bytes": 74176,
+        "sha256": "ab8ea5641e286fc01f09d8466e7d393cbc665f77ef661113ed51cbb5ee204b57"
+      }
+    ]
+  },
+  {
+    "id": "ws-marais",
+    "source": "well-said/codex/images/city-marais.webp",
+    "sourceSha256": "293e6dbb95e782a95eb327c45a6113210ead94d85151b19d789a76c558b7fca4",
+    "derivatives": [
+      {
+        "file": "ws-marais.webp",
+        "width": 504,
+        "height": 332,
+        "bytes": 81726,
+        "sha256": "293e6dbb95e782a95eb327c45a6113210ead94d85151b19d789a76c558b7fca4"
+      }
+    ]
+  },
+  {
+    "id": "ws-maison",
+    "source": "well-said/codex/images/city-maison.webp",
+    "sourceSha256": "cc0305dd99018c2742e0f81fbd38b44743f6eb0f5b09a31b4e00336d2b556c7a",
+    "derivatives": [
+      {
+        "file": "ws-maison.webp",
+        "width": 504,
+        "height": 332,
+        "bytes": 69352,
+        "sha256": "cc0305dd99018c2742e0f81fbd38b44743f6eb0f5b09a31b4e00336d2b556c7a"
+      }
+    ]
+  },
+  {
+    "id": "ws-room-maison",
+    "source": "well-said/codex/images/room-maison.webp",
+    "sourceSha256": "9cec52aabceb62dc46298b4cedd5b6ceeda63dfba6ee266aec35154dd841e115",
+    "derivatives": [
+      {
+        "file": "ws-room-maison.webp",
+        "width": 756,
+        "height": 504,
+        "bytes": 84716,
+        "sha256": "9cec52aabceb62dc46298b4cedd5b6ceeda63dfba6ee266aec35154dd841e115"
+      },
+      {
+        "file": "ws-room-maison-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 39288,
+        "sha256": "5d70e343bd7b963179059b65428f997694e70db9cccf588b9f3e2040cf425d6a"
+      }
+    ]
+  },
+  {
+    "id": "ws-room-maison-craft",
+    "source": "well-said/codex/images/room-maison-craft.webp",
+    "sourceSha256": "a6d67fc82101629c26570a6f2cec10be3f8a01822c00fa982faca02d1d5dcf87",
+    "derivatives": [
+      {
+        "file": "ws-room-maison-craft.webp",
+        "width": 756,
+        "height": 504,
+        "bytes": 91070,
+        "sha256": "a6d67fc82101629c26570a6f2cec10be3f8a01822c00fa982faca02d1d5dcf87"
+      },
+      {
+        "file": "ws-room-maison-craft-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 60694,
+        "sha256": "524a40b6e401de7ce329ee81a32c5caa18ea1e9782599c92cda2756aa4bd1f2f"
+      }
+    ]
+  },
+  {
+    "id": "ws-room-maison-home",
+    "source": "well-said/codex/images/room-maison-home.webp",
+    "sourceSha256": "0bb4468c063ec6ad3a43e592ff20d5a62c1dd8f10a02fb641c59c4da1f5e1cc7",
+    "derivatives": [
+      {
+        "file": "ws-room-maison-home.webp",
+        "width": 756,
+        "height": 504,
+        "bytes": 85878,
+        "sha256": "0bb4468c063ec6ad3a43e592ff20d5a62c1dd8f10a02fb641c59c4da1f5e1cc7"
+      },
+      {
+        "file": "ws-room-maison-home-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 56764,
+        "sha256": "73a5916cfc6b4fe1fbbde6996c761ccb7ac29f9c825368b6d8d7a577b16563a5"
+      }
+    ]
+  },
+  {
+    "id": "ws-room-maison-retail",
+    "source": "well-said/codex/images/room-maison-retail.webp",
+    "sourceSha256": "c06b05fdf095b4670d13ef5f2c196d998ac359c9d851fa864e76c868790984f4",
+    "derivatives": [
+      {
+        "file": "ws-room-maison-retail.webp",
+        "width": 756,
+        "height": 504,
+        "bytes": 84508,
+        "sha256": "c06b05fdf095b4670d13ef5f2c196d998ac359c9d851fa864e76c868790984f4"
+      },
+      {
+        "file": "ws-room-maison-retail-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 48018,
+        "sha256": "36b86553edddc029945ee3ddf9152f475ee1171a1bf23d757b774324c720d108"
+      }
+    ]
   }
 ]

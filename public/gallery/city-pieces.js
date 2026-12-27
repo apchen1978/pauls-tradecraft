@@ -73,6 +73,14 @@ const scenes = [
   ["ws-room-watershed-weave","開普敦","Cape Town",756,504,"鼠尾草綠的流蘇","Sage and Fringe","寬條紋沿床面展開，手織毯的流蘇在邊緣垂落。","Wide stripes of sage and cream end in a fringe draped over the bed."],
   ["ws-room-watershed-pattern","開普敦","Cape Town",756,504,"把海岸織進房間","Colours of the Cape","海水的藍和岩岸的赭黃，化成床尾的幾何色塊。","Indigo and ochre echo the coast in bold curves across the bed."],
   ["ws-room-watershed-runner","開普敦","Cape Town",756,504,"一抹陶土色","A Line of Terracotta","在大片白色之間，一條窄床尾巾把視線帶回木質床頭。","A slim terracotta runner draws the eye from crisp white linen to warm timber."],
+  ["ws-paris","巴黎","Paris",960,640,"左岸的午後","Two Hours on the Left Bank","遮棚下攤開一張摺頁，兩杯咖啡的時間剛好挑一場展。","Two friends unfold a gallery leaflet over coffee beneath a red awning."],
+  ["ws-orsay","巴黎","Paris",504,332,"鐘面之外","Through the Clock","兩個身影停在奧賽的大鐘前，巴黎的屋頂延伸到遠處的白色圓頂。","Two visitors pause at the Orsay clock as rooftops stretch toward a distant white dome."],
+  ["ws-marais","巴黎","Paris",504,332,"瑪黑區的櫥窗","A Window in Le Marais","燭火照著繡花靠墊，玻璃後的毯子露出一角酒紅。","Candlelight falls on cushions with floral stitching and a folded burgundy throw in the shop window."],
+  ["ws-maison","巴黎","Paris",504,332,"把蓋毯攤開","Across the Counter","家飾展上，買家伸手摸了摸那條象牙白色的細紋。","At a Paris trade fair, a buyer feels the fine ivory stripe across a wool throw."],
+  ["ws-room-maison","巴黎","Paris",756,504,"一道象牙白","A Single Stripe","深酒紅的羊毛摺在橡木桌上，流蘇朝向看畫的人。","The fringe of a folded burgundy throw faces the viewer across an oak table."],
+  ["ws-room-maison-craft","巴黎","Paris",756,504,"靠近織紋","A Closer Weave","木梭旁，人字紋一路延伸到短流蘇。","A wooden shuttle rests beside a herringbone weave edged in short fringe."],
+  ["ws-room-maison-home","巴黎","Paris",756,504,"巴黎窗邊","A Chair by the Window","窗外天色漸暗，一條羊毛毯順著單椅扶手垂下。","As dusk settles over Paris, a wool throw falls over the arm of a chair."],
+  ["ws-room-maison-retail","巴黎","Paris",756,504,"打開禮盒","Under the Ribbon","掀開深藍色盒蓋，薄紙間露出熟悉的白線。","A familiar ivory stripe peeks through the tissue in a navy gift box."],
 ];
 
 export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titleEn, sceneZh, sceneEn]) => {
@@ -88,7 +96,10 @@ export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titl
     title: {zh:titleZh, en:titleEn},
     alt: {zh:zh+"，"+sceneZh, en:en+". "+sceneEn},
     caption: {zh:sceneZh, en:sceneEn},
-    made: study ? {
+    made: id.startsWith("ws-room-maison") ? {
+      zh:"Well Said 巴黎系列。AI 以同一條酒紅色蓋毯為主角，改變觀看距離、使用情境與包裝。",
+      en:"For Well Said in Paris, AI illustrated the same burgundy throw in close-up, at home and as a gift.",
+    } : study ? {
       zh:"Well Said 的空間研究。AI 沿用同一視角，讓人比較不同陳設或燈光帶來的變化。",
       en:"A Well Said interior study. AI kept the same viewpoint to compare changes in furnishings or light.",
     } : {
