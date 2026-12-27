@@ -1121,6 +1121,57 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     water.name = "window-sill-water"; water.castShadow = false; water.receiveShadow = false; sillCluster.add(water);
     sillGlint = new THREE.Mesh(new THREE.SphereGeometry(.0062, 12, 8), sillGlintMat);
     sillGlint.name = "window-sill-glint"; sillGlint.position.set(GLASS.x + .016, sy + .052, GLASS.z + .015); sillGlint.castShadow = false; sillGlint.raycast = () => {}; sillCluster.add(sillGlint);
+
+    // Brooklyn windowsill companions (Paul 2026-12-27): kept outside sillCluster so the 6-mesh sillFit contract stays intact.
+    // Left sunlit spot: sunbathing ceramic cat figurine on a cork coaster. Right sunlit spot: retro silver-black 35mm film camera + mini amber bud vase with two daisies.
+    const cuteParts = [];
+    const addCute = (g, hex) => cuteParts.push(paintG(g.index ? g.toNonIndexed() : g, hex));
+    // 1) Sunbathing ceramic cat figurine (x = -0.49, facing 3/4 into the room)
+    {
+      const cx = -.49, cz = zc + .002, cy = sy, yaw = .42;
+      const catAt = (g) => g.rotateY(yaw).translate(cx, cy, cz);
+      addCute(catAt(new THREE.CylinderGeometry(.032, .033, .0035, 16).translate(0, .00175, 0)), "#b98a5a"); // cork coaster
+      addCute(catAt(new THREE.SphereGeometry(1, 14, 10).scale(.022, .016, .028).translate(0, .017, -.002)), "#f6efe2"); // curled porcelain body
+      addCute(catAt(new THREE.SphereGeometry(1, 10, 8).scale(.014, .010, .015).translate(-.006, .024, -.008)), "#d98448"); // ginger back patch
+      addCute(catAt(new THREE.SphereGeometry(.0145, 14, 10).translate(0, .034, .015)), "#f6efe2"); // round head
+      for (const sx of [-1, 1]) {
+        addCute(catAt(new THREE.ConeGeometry(.0055, .011, 8).rotateZ(-sx * .22).translate(sx * .009, .047, .015)), sx < 0 ? "#d98448" : "#f6efe2"); // ears
+        addCute(catAt(new THREE.SphereGeometry(.0016, 6, 4).translate(sx * .0052, .035, .0282)), "#231c18"); // eyes
+      }
+      addCute(catAt(new THREE.SphereGeometry(.0016, 6, 4).translate(0, .032, .0292)), "#d8837c"); // pink nose
+      addCute(catAt(new THREE.TorusGeometry(.016, .0036, 6, 14, Math.PI * 1.15).rotateX(Math.PI / 2).rotateZ(.4).translate(.006, .008, .006)), "#d98448"); // curled ginger tail
+    }
+    // 2) Retro 35mm film camera (x = +0.46)
+    {
+      const rx = .46, rz = zc + .002, ry = sy, yaw = -.24;
+      const camAt = (g) => g.rotateY(yaw).translate(rx, ry, rz);
+      addCute(camAt(new THREE.BoxGeometry(.070, .032, .024).translate(0, .016, 0)), "#26282c"); // leatherette body
+      addCute(camAt(new THREE.BoxGeometry(.072, .012, .025).translate(0, .038, 0)), "#cfd3d6"); // brushed-silver top deck
+      addCute(camAt(new THREE.BoxGeometry(.022, .009, .022).translate(-.004, .048, -.001)), "#c2c7cb"); // pentaprism housing
+      addCute(camAt(new THREE.CylinderGeometry(.0145, .0155, .018, 16).rotateX(Math.PI / 2).translate(.002, .021, .018)), "#222428"); // lens barrel
+      addCute(camAt(new THREE.TorusGeometry(.0146, .0016, 6, 16).translate(.002, .021, .023)), "#d5d8db"); // chrome focus ring
+      addCute(camAt(new THREE.CylinderGeometry(.011, .011, .004, 14).rotateX(Math.PI / 2).translate(.002, .021, .027)), "#132234"); // coated dark glass lens
+      addCute(camAt(new THREE.CylinderGeometry(.0055, .0055, .006, 10).translate(-.024, .047, 0)), "#b9bec2"); // rewind dial
+      addCute(camAt(new THREE.CylinderGeometry(.0038, .0038, .0045, 10).translate(.022, .046, .002)), "#c93b2b"); // crimson shutter button
+    }
+    // 3) Mini amber bud vase with two white daisies (x = +0.575)
+    {
+      const vx = .575, vz = zc - .003, vy = sy;
+      const vasePts = [[0, 0], [.013, 0], [.0175, .014], [.015, .032], [.007, .043], [.0085, .052], [.0062, .052], [.005, .042], [0, .040]].map(([r, y]) => new THREE.Vector2(r, y));
+      addCute(new THREE.LatheGeometry(vasePts, 16).translate(vx, vy, vz), "#b86b28");
+      for (const [dx, dz, h, tiltX, tiltZ] of [[-.004, .002, .086, .16, .14], [.006, -.003, .076, -.12, -.18]]) {
+        addCute(new THREE.CylinderGeometry(.0011, .0013, h - .036, 5).rotateX(tiltX).rotateZ(tiltZ).translate(vx + dx * .5, vy + .036 + (h - .036) / 2, vz + dz * .5), "#4f7a49");
+        const fx = vx + dx + Math.sin(tiltZ) * (h - .036) * -.6, fy = vy + h, fz = vz + dz + Math.sin(tiltX) * (h - .036) * .6;
+        addCute(new THREE.SphereGeometry(.0042, 8, 6).scale(1, .6, 1).translate(fx, fy, fz), "#f2c138"); // golden daisy center
+        for (let k = 0; k < 6; k++) {
+          const a = k * Math.PI / 3;
+          addCute(new THREE.SphereGeometry(.0036, 6, 4).scale(1.3, .38, .65).rotateY(a).translate(fx + Math.cos(a) * .0068, fy, fz + Math.sin(a) * .0068), "#faf6ee");
+        }
+      }
+    }
+    const sillCuteMesh = new THREE.Mesh(mergeVertices(mergeGeometries(cuteParts, false), 1e-5), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .52 }));
+    sillCuteMesh.name = "window-sill-cute-props"; sillCuteMesh.castShadow = false; sillCuteMesh.receiveShadow = true; root.add(sillCuteMesh);
+    cuteParts.forEach((g) => g.dispose());
   }
   const SILL_GLINT = {
     focus: { color: "#fff6e4", opacity: .28 }, weekend: { color: "#ffe2b8", opacity: .34 }, golden: { color: "#ff9a3c", opacity: .92 },
@@ -1494,6 +1545,40 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     cord.name = "pillow-piping"; cord.castShadow = true; pillow.add(cord);
   };
   bedCovers.forEach(makeBedPillow);
+  // Cozy cream-oat knit teddy bear with terracotta scarf seated beside the ochre lumbar pillow (added to root so bed bounds stay unchanged).
+  {
+    const bx = BED.x + .46, bz = north + .58, by = duvetSupportY(bx, bz) - .008, yaw = -.42;
+    const bearParts = [];
+    const addB = (g, hex) => {
+      const q = g.index ? g.toNonIndexed() : g; q.deleteAttribute("uv");
+      const col = new THREE.Color(hex), n = q.attributes.position.count, arr = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { arr[i * 3] = col.r; arr[i * 3 + 1] = col.g; arr[i * 3 + 2] = col.b; }
+      q.setAttribute("color", new THREE.BufferAttribute(arr, 3));
+      bearParts.push(q.rotateY(yaw).translate(bx, by, bz));
+    };
+    // Plump knit torso & belly patch
+    addB(new THREE.SphereGeometry(1, 14, 10).scale(.062, .072, .054).translate(0, .074, 0), "#e6d8c0");
+    addB(new THREE.SphereGeometry(1, 10, 8).scale(.040, .048, .022).translate(0, .074, .038), "#f5eee0");
+    // Head, ears, snout, bead eyes & nose
+    addB(new THREE.SphereGeometry(.056, 14, 12).scale(1.04, .96, .95).translate(0, .178, .006), "#e8dbc5");
+    addB(new THREE.SphereGeometry(.024, 10, 8).scale(1.15, .82, .85).translate(0, .167, .051), "#f7f0e2");
+    addB(new THREE.SphereGeometry(.0075, 8, 6).scale(1.25, .85, .9).translate(0, .174, .071), "#35261e");
+    for (const sx of [-1, 1]) {
+      addB(new THREE.SphereGeometry(.021, 10, 8).scale(1, 1, .58).translate(sx * .044, .225, .002), "#e3d3b8"); // outer ear
+      addB(new THREE.SphereGeometry(.011, 8, 6).scale(1, 1, .5).translate(sx * .044, .225, .011), "#d4a597"); // rosy inner ear
+      addB(new THREE.SphereGeometry(.0052, 8, 6).translate(sx * .020, .188, .054), "#221a16"); // eyes
+      addB(new THREE.SphereGeometry(1, 10, 8).scale(.022, .024, .048).rotateY(sx * .28).translate(sx * .042, .026, .042), "#e3d3b8"); // seated legs
+      addB(new THREE.SphereGeometry(.016, 8, 6).scale(.95, 1.05, .35).rotateY(sx * .28).translate(sx * .054, .026, .084), "#cbb397"); // paw pads
+      addB(new THREE.SphereGeometry(1, 10, 8).scale(.018, .040, .020).rotateZ(sx * .46).rotateX(-.22).translate(sx * .062, .106, .018), "#e3d3b8"); // arms
+    }
+    // Terracotta knit scarf around neck echoing the bed's foot throw
+    addB(new THREE.TorusGeometry(.042, .012, 8, 16).rotateX(Math.PI / 2).translate(0, .128, .004), "#c05434");
+    addB(new THREE.BoxGeometry(.020, .052, .008).rotateZ(-.18).rotateX(-.18).translate(.024, .098, .044), "#b34b2d");
+    addB(new THREE.BoxGeometry(.018, .040, .008).rotateZ(.12).rotateX(-.22).translate(.006, .102, .048), "#c85b3a");
+    const bearMesh = new THREE.Mesh(mergeVertices(mergeGeometries(bearParts, false), 1e-5), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92 }));
+    bearMesh.name = "bed-plush-bear"; bearMesh.castShadow = true; bearMesh.receiveShadow = true; root.add(bearMesh);
+    bearParts.forEach((g) => g.dispose());
+  }
   // The duvet is one sheet laid over the bed: flat on top with soft folds, rolled over the mattress edges and hanging 15 cm down the sides
   // and the foot, with the head end turned back in a fold. Real sizes: 106 cm across the top, covering from the foot to 30 cm from the head.
   // The hanging part sags in a low wave (~1.8 cm, 40 cm wavelength), the hem is not a straight line, and the foot/side corner gets soft
@@ -2003,32 +2088,83 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const steel = new THREE.MeshStandardMaterial({ color: "#b9bcc0", roughness: .3, metalness: .85 });
   const ceramicWhite = new THREE.MeshStandardMaterial({ color: "#f1ece2", roughness: .4 });
   const takeawayTexture = canvasTex(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = "#f4f1e9"; ctx.fillRect(0, 0, w, h / 3);
-    for (let y = 5; y < h / 3; y += 9) { ctx.fillStyle = "rgba(151,135,111,.08)"; ctx.fillRect(0, y, w, 1); }
-    ctx.fillStyle = "#b38c65"; ctx.fillRect(0, h / 3, w, h / 3);
-    for (let x = 0; x < w; x += 6) {
-      const shade = x % 3 === 0 ? "rgba(80,53,31,.16)" : "rgba(255,241,216,.14)";
-      ctx.fillStyle = shade; ctx.fillRect(x + (x % 2), h / 3, 1.5, h / 3);
+    // Upper third (lid): matte warm espresso-charcoal lid with subtle sip ridge shading
+    ctx.fillStyle = "#26282b"; ctx.fillRect(0, 0, w, h / 3);
+    ctx.fillStyle = "rgba(255,255,255,.07)"; ctx.fillRect(0, 4, w, 3);
+    ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(0, h / 3 - 6, w, 4);
+    // Middle third (kraft corrugated sleeve): warm kraft paper with vertical corrugation & subtle dark double rules
+    ctx.fillStyle = "#bc8e5e"; ctx.fillRect(0, h / 3, w, h / 3);
+    for (let x = 0; x < w; x += 5) {
+      ctx.fillStyle = x % 2 === 0 ? "rgba(76,47,24,.18)" : "rgba(255,241,216,.15)";
+      ctx.fillRect(x, h / 3, 2, h / 3);
     }
-    ctx.fillStyle = "rgba(79,53,33,.18)"; ctx.fillRect(0, h / 3 + 2, w, 1); ctx.fillRect(0, 2 * h / 3 - 3, w, 1);
-    ctx.fillStyle = "#292b2d"; ctx.fillRect(0, 2 * h / 3, w, h / 3);
-    for (let x = 12; x < w; x += 36) { ctx.fillStyle = "rgba(255,255,255,.05)"; ctx.fillRect(x, 2 * h / 3 + 4, 1, h / 3 - 8); }
+    ctx.fillStyle = "rgba(68,42,20,.34)"; ctx.fillRect(0, h / 3 + 3, w, 2); ctx.fillRect(0, 2 * h / 3 - 5, w, 2);
+    ctx.fillStyle = "rgba(68,42,20,.26)"; ctx.fillRect(w * .34, h * .46, w * .32, 3); ctx.fillRect(w * .40, h * .53, w * .20, 2);
+    // Lower third (cup body): warm cream paper cup with subtle seam shading
+    ctx.fillStyle = "#f4efe4"; ctx.fillRect(0, 2 * h / 3, w, h / 3);
+    for (let y = 2 * h / 3 + 6; y < h; y += 10) { ctx.fillStyle = "rgba(151,135,111,.08)"; ctx.fillRect(0, y, w, 1); }
+    ctx.fillStyle = "rgba(120,98,74,.14)"; ctx.fillRect(0, 2 * h / 3, w, 3);
   });
   const takeawayCoffee = new THREE.Group(); takeawayCoffee.name = "takeaway-coffee"; desk.add(takeawayCoffee);
   const takeawayX = -.52, takeawayZ = .06, takeawayBaseY = .75;
   const takeawayPiece = (geometry, v0, v1, y) => {
-    const uv = geometry.attributes.uv;
+    const g = geometry.index ? geometry.toNonIndexed() : geometry;
+    const uv = g.attributes.uv;
     for (let i = 0; i < uv.count; i++) uv.setY(i, v0 + uv.getY(i) * (v1 - v0));
-    geometry.translate(takeawayX, y, takeawayZ);
-    return geometry;
+    g.translate(takeawayX, y, takeawayZ);
+    return g;
   };
-  const takeawayGeometry = mergeGeometries([
-    takeawayPiece(new THREE.CylinderGeometry(.043, .032, .114, 16), .685, .985, takeawayBaseY + .057),
-    takeawayPiece(new THREE.CylinderGeometry(.038, .034, .038, 16), .35, .65, takeawayBaseY + .059),
-    takeawayPiece(new THREE.CylinderGeometry(.046, .043, .009, 16), .015, .315, takeawayBaseY + .1185),
-  ], false);
-  const takeawayMesh = new THREE.Mesh(takeawayGeometry, new THREE.MeshStandardMaterial({ map: takeawayTexture, roughness: .9 }));
+  const lidProfile = [[0, .011], [.037, .011], [.040, .015], [.0435, .015], [.0455, .009], [.047, .006], [.047, 0], [.0445, 0], [.0445, .005]].map(([r, y]) => new THREE.Vector2(r, y));
+  const takeawayGeometry = mergeVertices(mergeGeometries([
+    takeawayPiece(new THREE.CylinderGeometry(.0425, .0315, .112, 24), .02, .31, takeawayBaseY + .056),
+    takeawayPiece(new THREE.CylinderGeometry(.0405, .0358, .042, 24, 1, true), .35, .65, takeawayBaseY + .060),
+    takeawayPiece(new THREE.LatheGeometry(lidProfile, 24), .69, .98, takeawayBaseY + .110),
+    takeawayPiece(new THREE.BoxGeometry(.012, .004, .008).translate(.032, .016, 0), .72, .92, takeawayBaseY + .110),
+  ], false), 1e-5);
+  const takeawayMesh = new THREE.Mesh(takeawayGeometry, new THREE.MeshStandardMaterial({ map: takeawayTexture, roughness: .82 }));
   takeawayMesh.name = "takeaway-coffee-cup"; takeawayMesh.castShadow = false; takeawayMesh.receiveShadow = true; takeawayCoffee.add(takeawayMesh);
+
+  // Cute Brooklyn desk accessories on the clear left-back corner (terracotta pen pot with colored pencils + retro split-flap desk clock).
+  {
+    const deskCuteParts = [];
+    const addDC = (g, hex) => {
+      const q = g.index ? g.toNonIndexed() : g; q.deleteAttribute("uv");
+      const col = new THREE.Color(hex), n = q.attributes.position.count, arr = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { arr[i * 3] = col.r; arr[i * 3 + 1] = col.g; arr[i * 3 + 2] = col.b; }
+      q.setAttribute("color", new THREE.BufferAttribute(arr, 3));
+      deskCuteParts.push(q);
+    };
+    // 1) Two-tone terracotta & cream pen pot with 4 colored pencils + brass ruler (x = -0.61, z = -0.11, clear of monitor/keyboard/coffee)
+    const px = -.61, pz = -.11, py = .75;
+    const potOuter = [[0, 0], [.026, 0], [.029, .010], [.031, .030], [.031, .030]].map(([r, y]) => new THREE.Vector2(r, y));
+    addDC(new THREE.LatheGeometry(potOuter, 18).translate(px, py, pz), "#b96a46");
+    const potTop = [[.031, .030], [.0315, .078], [.0295, .082], [.0265, .082], [.0255, .078], [.025, .012], [0, .012]].map(([r, y]) => new THREE.Vector2(r, y));
+    addDC(new THREE.LatheGeometry(potTop, 18).translate(px, py, pz), "#efe6d6");
+    for (const [dx, dz, rx, rz, h, hex] of [
+      [-.009, -.005, .12, .14, .112, "#d49b3c"],
+      [.008, -.007, -.10, -.12, .106, "#5b8266"],
+      [.006, .009, .14, -.10, .102, "#c85d46"],
+      [-.008, .008, -.12, .12, .098, "#3e5874"],
+    ]) {
+      addDC(new THREE.CylinderGeometry(.0032, .0032, h - .014, 6).rotateX(rx).rotateZ(rz).translate(px + dx, py + .016 + (h - .014) / 2, pz + dz), hex);
+      addDC(new THREE.ConeGeometry(.0032, .012, 6).rotateX(rx).rotateZ(rz).translate(px + dx - Math.sin(rz) * (h - .014) * .52, py + .016 + h - .008, pz + dz + Math.sin(rx) * (h - .014) * .52), "#e7cfa5");
+    }
+    addDC(new THREE.BoxGeometry(.016, .110, .0025).rotateZ(-.08).rotateY(.4).translate(px - .002, py + .064, pz - .012), "#d6b267"); // slim brass ruler
+    // 2) Retro charcoal-and-brass flip desk clock (x = -0.44, z = -0.18, height 6 cm, well under monitor bottom y = 0.875)
+    const kx = -.44, kz = -.18, ky = .75, kyaw = .28;
+    const clk = (g) => g.rotateY(kyaw).translate(kx, ky, kz);
+    addDC(clk(new THREE.CylinderGeometry(.006, .008, .008, 8).translate(-.036, .004, 0)), "#d6b267");
+    addDC(clk(new THREE.CylinderGeometry(.006, .008, .008, 8).translate(.036, .004, 0)), "#d6b267");
+    addDC(clk(softBox(.104, .052, .040, .009).translate(0, .033, 0)), "#25272b");
+    for (const sx of [-.023, .023]) {
+      addDC(clk(new THREE.BoxGeometry(.038, .036, .003).translate(sx, .033, .020)), "#f4eee2"); // flip cards
+      addDC(clk(new THREE.BoxGeometry(.039, .0022, .004).translate(sx, .033, .021)), "#1c1e21"); // split-flap hinge line
+    }
+    addDC(clk(new THREE.CylinderGeometry(.0075, .0075, .007, 10).rotateZ(Math.PI / 2).translate(.055, .033, 0)), "#d6b267"); // brass side knob
+    const deskCuteMesh = new THREE.Mesh(mergeVertices(mergeGeometries(deskCuteParts, false), 1e-5), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62 }));
+    deskCuteMesh.name = "desk-cute-props"; deskCuteMesh.castShadow = false; deskCuteMesh.receiveShadow = true; desk.add(deskCuteMesh);
+    deskCuteParts.forEach((g) => g.dispose());
+  }
   deskSet("minimal", () => {}); // nothing but the monitor, keyboard, mouse and mat: a clean desk (Paul: it looked messy)
   deskSet("gamer", (p) => {
     p(new THREE.CylinderGeometry(.05, .055, .012, 20), blackMat, "headset-stand-base", .56, .756, -.14);
@@ -2340,6 +2476,35 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     T(new THREE.CylinderGeometry(.17, .17, .022, 32), darkOak, "sofa-table-base", tx0, .011, tz0); // stands on the floor
     T(new THREE.CylinderGeometry(.05, .05, top - .03 + .01 - .022, 24), travertine, "sofa-table-column", tx0, .022 + (top - .03 + .01 - .022) / 2, tz0); // from the base disc up into the top (10 mm buried)
     T(new THREE.CylinderGeometry(.28, .28, .03, 40), travertine, "sofa-table-top", tx0, top - .015, tz0); // top face at 43.5 cm
+    // Champagne-brass upper-edge inlay & column base collar + afternoon-tea plate (toasted Brooklyn sesame bagel + chocolate-chip cookie).
+    {
+      const brassTrim = new THREE.MeshStandardMaterial({ color: "#d8b46e", roughness: .32, metalness: .72, emissive: "#4d3812", emissiveIntensity: .35 });
+      const rim = T(new THREE.TorusGeometry(.2805, .0030, 6, 40), brassTrim, "sofa-table-brass-rim", tx0, top - .004, tz0); rim.rotation.x = Math.PI / 2;
+      const collar = T(new THREE.TorusGeometry(.053, .0034, 6, 24), brassTrim, "sofa-table-brass-collar", tx0, .024, tz0); collar.rotation.x = Math.PI / 2;
+      const px = tx0 - .125, pz = tz0 - .115, snackParts = [];
+      const addS = (g, hex) => {
+        const q = g.index ? g.toNonIndexed() : g; q.deleteAttribute("uv");
+        const col = new THREE.Color(hex), n = q.attributes.position.count, arr = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) { arr[i * 3] = col.r; arr[i * 3 + 1] = col.g; arr[i * 3 + 2] = col.b; }
+        q.setAttribute("color", new THREE.BufferAttribute(arr, 3));
+        snackParts.push(q.translate(px, top, pz));
+      };
+      const platePts = [[0, .001], [.042, .001], [.046, 0], [.050, .003], [.066, .010], [.068, .012], [.065, .0125], [.048, .006], [.040, .005], [0, .005]].map(([r, y]) => new THREE.Vector2(r, y));
+      addS(new THREE.LatheGeometry(platePts, 20), "#f3ece0");
+      addS(new THREE.TorusGeometry(.066, .0012, 4, 24).rotateX(Math.PI / 2).translate(0, .012, 0), "#d8b46e"); // hairline gold rim
+      // Toasted Brooklyn sesame bagel half with cream cheese schmear
+      addS(new THREE.TorusGeometry(.023, .0115, 10, 18).rotateX(Math.PI / 2).scale(1, .72, 1).translate(-.015, .014, -.008), "#c57d38");
+      addS(new THREE.TorusGeometry(.022, .0092, 8, 16).rotateX(Math.PI / 2).scale(1, .35, 1).translate(-.015, .021, -.008), "#f8f2e4"); // cream cheese
+      for (let k = 0; k < 7; k++) { const a = k * .9; addS(new THREE.SphereGeometry(.0016, 4, 3).translate(-.015 + Math.cos(a) * .023, .0225, -.008 + Math.sin(a) * .023), "#e8d2a2"); }
+      // Warm chocolate-chip cookie beside the bagel
+      addS(new THREE.CylinderGeometry(.022, .023, .007, 14).translate(.024, .0095, .014), "#c98b49");
+      for (const [cx2, cz2] of [[-.007, -.005], [.008, -.006], [0, .002], [-.005, .010], [.009, .008]]) {
+        addS(new THREE.SphereGeometry(.0028, 5, 4).scale(1, .6, 1).translate(.024 + cx2, .0135, .014 + cz2), "#3a2114");
+      }
+      const snackMesh = new THREE.Mesh(mergeVertices(mergeGeometries(snackParts, false), 1e-5), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62 }));
+      snackMesh.name = "sofa-table-pastry-plate"; snackMesh.castShadow = false; snackMesh.receiveShadow = true; stoneTable.add(snackMesh);
+      snackParts.forEach((g) => g.dispose());
+    }
     // Two hardbacks, built the way a book is: two boards, a spine and a paper block inset from the edges (the way Room 04's window-sill books are), in a dusty teal and a rust, with a gold title bar and no text.
     const hardback = (name, w, h, d, cover, x, z, yaw, y0) => { const g = new THREE.Group(); g.name = name; g.position.set(x, y0, z); g.rotation.y = yaw; stoneTable.add(g);
       const board = new THREE.MeshStandardMaterial({ color: cover, roughness: .78 }), paper = new THREE.MeshStandardMaterial({ color: "#efe8d6", roughness: .95 }), gilt = new THREE.MeshStandardMaterial({ color: "#e2bd74", roughness: .35, metalness: .7, emissive: "#4d3812", emissiveIntensity: .5 });
@@ -2488,7 +2653,36 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const bx = -.285, bz = .108; // the pile keeps 3 cm from the TV panel
     const low = hardback(.205, .145, .029, "#b1603d", "#6f3520", null).rotateY(.07).translate(bx, TOP, bz), up = hardback(.178, .126, .023, "#33475f", "#1b2738", "#b1603d").rotateY(Math.PI - .17).translate(bx + .004, TOP + .029, bz - .002);
     const bookMesh = new THREE.Mesh(mergeVertices(mergeGeometries([low, up], false), 1e-5), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78, side: THREE.DoubleSide }));
-    bookMesh.name = "tv-unit-books"; bookMesh.castShadow = true; bookMesh.receiveShadow = true; tv.add(bookMesh); }
+    bookMesh.name = "tv-unit-books"; bookMesh.castShadow = true; bookMesh.receiveShadow = true; tv.add(bookMesh);
+    // Mini NYC Yellow Cab collectible model on the TV console top (x = +0.21, z = +0.125, clear of TV foot, panel & game controller).
+    {
+      const cx = .21, cz = .125, cy = TOP, cyaw = -.22, cabParts = [];
+      const addCab = (g, hex) => cabParts.push(tone(g.rotateY(cyaw).translate(cx, cy, cz), C(hex)));
+      addCab(softBox(.092, .018, .038, .004).translate(0, .016, 0), "#f2b71e"); // lower taxi body
+      addCab(softBox(.048, .015, .034, .004).translate(-.004, .031, 0), "#f2b71e"); // cabin roof
+      addCab(new THREE.BoxGeometry(.044, .011, .0352).translate(-.004, .030, 0), "#25303d"); // side windows
+      addCab(new THREE.BoxGeometry(.050, .010, .030).translate(-.004, .030, 0), "#2d3b4b"); // windshield & rear window
+      addCab(new THREE.BoxGeometry(.010, .0065, .016).translate(-.003, .0415, 0), "#fff6db"); // iconic roof TAXI lightbox
+      // Black-and-white checkered stripe along both doors
+      for (const sz of [-.0193, .0193]) {
+        for (let k = 0; k < 6; k++) addCab(new THREE.BoxGeometry(.008, .0042, .0008).translate(-.020 + k * .008, .017, sz), k % 2 === 0 ? "#181a1d" : "#faf7ef");
+      }
+      // Chrome bumpers, headlights & ruby taillights
+      addCab(new THREE.BoxGeometry(.005, .005, .040).translate(.047, .010, 0), "#d0d4d8");
+      addCab(new THREE.BoxGeometry(.005, .005, .040).translate(-.047, .010, 0), "#d0d4d8");
+      for (const sz of [-.012, .012]) {
+        addCab(new THREE.CylinderGeometry(.0032, .0032, .003, 8).rotateZ(Math.PI / 2).translate(.047, .018, sz), "#fff2c2");
+        addCab(new THREE.BoxGeometry(.003, .004, .007).translate(-.047, .018, sz), "#c62828");
+      }
+      // Four tires with silver hubcaps seated cleanly on TOP (y = 0.45)
+      for (const wx of [-.027, .027]) for (const wz of [-.0185, .0185]) {
+        addCab(new THREE.CylinderGeometry(.0085, .0085, .006, 12).rotateX(Math.PI / 2).translate(wx, .0085, wz), "#1d1f22");
+        addCab(new THREE.CylinderGeometry(.0042, .0042, .0066, 8).rotateX(Math.PI / 2).translate(wx, .0085, wz), "#c9cdd1");
+      }
+      const cabMesh = new THREE.Mesh(mergeVertices(mergeGeometries(cabParts, false), 1e-5), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .38, metalness: .12 }));
+      cabMesh.name = "tv-unit-nyc-cab"; cabMesh.castShadow = true; cabMesh.receiveShadow = true; tv.add(cabMesh);
+      cabParts.forEach((g) => g.dispose());
+    } }
   tp(box(.3, .012, .2), blackMat, "tv-foot", 0, .456, 0);
   tp(rb(.95, .55, .035), blackMat, "tv-panel", 0, .75, 0); // 47 cm to 102 cm
   const screenFace = new THREE.Mesh(new THREE.PlaneGeometry(.92, .52), tvScreen); screenFace.name = "tv-screen"; screenFace.position.set(0, .75, .0185); tv.add(screenFace);
