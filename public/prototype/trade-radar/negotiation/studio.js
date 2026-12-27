@@ -4,6 +4,7 @@ import { relayUrl } from '../relay.js?v=auto'
 import {brief} from './briefs.js?v=auto'
 import {products,ranges} from './terms.js?v=auto'
 import {sceneHtml,showFigures,match,respond,promptFor,describe} from './scene.js?v=auto'
+import {presentMia} from './mia-desk.js?v=auto'
 
 const $=id=>document.getElementById(id)
 const query=new URLSearchParams(location.search)
@@ -164,7 +165,8 @@ function draw(){
     <div id="response" role="status"></div>
     <button type="button" id="takeQuestion" hidden>${t('帶著這句追問寫準則','Turn this question into a rule')} ↓</button>
     <p class="fine" id="qNotice" role="status"></p>
-    <a class="text-link" href="${wellSaid}" target="_blank" rel="noopener noreferrer">${t('另開 Well Said 練習英文談判','Open Well Said for English practice')} ↗</a>
+    ${c?`<a class="text-link" href="${wellSaid}" target="_blank" rel="noopener noreferrer">${t('另開 Well Said 練習英文談判','Open Well Said for English practice')} ↗</a>`:
+      `<button type="button" id="miaDraft" aria-haspopup="dialog">${t('用目前草稿與 Mia 談判','Practise with Mia using this draft')} <span>Well Said ↗</span></button>`}
     <details id="partner"><summary>${t('帶給自己的 AI，換一位對手練習','Practise with your own AI')}</summary>
       <p>${t('指令只含示範資料。複製到常用的 AI 聊天室，再自行貼上想練習的問句。','The prompt contains sample data only. Copy it into your AI chat, then add the question you want to practise.')}</p>
       <textarea id="prompt" readonly rows="6" aria-label="${t('角色練習指令','Role-play prompt')}"></textarea>
@@ -318,15 +320,34 @@ function previewDraft(){
   area.value=markdown([capture()],zh)
   return area
 }
-function saveNew(){
-  const r=capture()
-  const status=$('saveStatus')
+function appendRule(r){
   if(book.rows.some(x=>fields.every(k=>x[k]===r[k])&&x.question===r.question&&x.caseId===r.caseId&&
-    (c?x.mode===mode&&x.value===value:x.share===share&&x.cut===cut))){
+    (r.caseId?x.mode===r.mode&&x.value===r.value:x.share===r.share&&x.cut===r.cut))){
+    return 'duplicate'
+  }
+  return writeBook(book,[r,...book.rows])
+}
+function openMia(row){
+  presentMia({row,sample,t,language:language(),save:r=>{
+    const result=appendRule(r)
+    if(result==='duplicate')return t('這條準則已收藏。請先調整追問或暫緩條件。','Already saved. Revise the question or hold condition first.')
+    return result==='ok'?'':message(result)
+  },afterSave:()=>{
+    updateCount()
+    if($('shelf').open)renderShelf()
+    else openShelf()
+    $('bookStatus').textContent=t('已另存復盤準則，原筆記與草稿保留。','Review saved separately. Original notes and drafts kept.')
+    $('shelf').scrollTop=0
+    $('closeBook').focus()
+  }})
+}
+function saveNew(){
+  const status=$('saveStatus')
+  const result=appendRule(capture())
+  if(result==='duplicate'){
     status.textContent=t('手冊已收藏這條準則及試算。','This rule and scenario are already saved.')
     return
   }
-  const result=writeBook(book,[r,...book.rows])
   if(result!=='ok'){
     status.textContent=message(result)
     if(result!=='invalid')previewDraft()
@@ -405,7 +426,7 @@ function renderShelf(){
       }
       if(!editing)entry.insertAdjacentHTML('beforeend',deleting===r.id?
         `<div class="row"><b>${t('刪除此條？','Remove this rule?')}</b><button data-remove>${t('確認刪除','Confirm removal')}</button><button data-cancel>${t('取消','Cancel')}</button></div>`:
-        `<div class="row"><button data-replay>${t('重看這次試算','Replay figures')}</button><button data-edit>${t('修改','Edit')}</button><button data-delete>${t('刪除','Delete')}</button></div>`)
+        `<div class="row">${r.caseId===undefined?`<button class="primary" data-mia aria-haspopup="dialog">${t('帶這條上談判桌','Practise this rule')} ↗</button>`:''}<button data-replay>${t('重看這次試算','Replay figures')}</button><button data-edit>${t('修改','Edit')}</button><button data-delete>${t('刪除','Delete')}</button></div>`)
     }
     $('entries').append(entry)
   })
@@ -430,6 +451,10 @@ $('shelf').addEventListener('click',e=>{
   }
   const item=b.closest('article')
   const id=item?.dataset.id
+  if(b.hasAttribute('data-mia')){
+    openMia(book.rows.find(x=>x.id===id))
+    return
+  }
   if(b.hasAttribute('data-replay')){
     const saved=book.rows.find(x=>x.id===id)
     switchCase(saved.caseId||'au')
@@ -476,6 +501,7 @@ $('studio').addEventListener('click',e=>{
   const button=e.target.closest('button')
   if(!button)return
   const {offer,pct,topic,example}=button.dataset
+  if(button.id==='miaDraft'&&!c){openMia(capture());return}
   if(c&&(button.dataset.mode!==undefined||button.dataset.val!==undefined||['reset','asWritten'].includes(button.id))){
     if(button.dataset.mode!==undefined)mode=Number(button.dataset.mode)
     else if(button.dataset.val!==undefined)value=Number(button.dataset.val)
