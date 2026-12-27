@@ -10,13 +10,13 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 227489, meshes: 190 }),
+  scene: Object.freeze({ vertices: 244475, meshes: 191 }),
   // Draw calls in the first frame (desktop 1440 px, phone 390 px), golden/daylight opening view.
-  openingDrawCalls: Object.freeze({ desktop: 115, phone: 114 }),
+  openingDrawCalls: Object.freeze({ desktop: 116, phone: 115 }),
   // Draw calls per mood (first frame after the mood is set), measured with the persistent paper-napkin pack.
   moodDrawCalls: Object.freeze({
-    desktop: Object.freeze({ daylight: 115, golden: 115, movie: 116, night: 115, dinner: 115, sunday: 116, thanksgiving: 120 }),
-    phone: Object.freeze({ daylight: 114, golden: 114, movie: 115, night: 114, dinner: 112, sunday: 115, thanksgiving: 117 }),
+    desktop: Object.freeze({ daylight: 116, golden: 116, movie: 117, night: 116, dinner: 116, sunday: 117, thanksgiving: 121 }),
+    phone: Object.freeze({ daylight: 115, golden: 115, movie: 116, night: 115, dinner: 113, sunday: 116, thanksgiving: 118 }),
   }),
   // Room above the measured value that cap checks allow. Kept at the strictest of the caps the specs used before the ledger existed
   // (vertices: the red-pot spec's 39,105 + 11,300 = 50,405). A resized desktop page is not a real phone, so it has its own cap.
@@ -127,6 +127,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-23", change: "the blue cup on the everyday table and its steam (Paul: make them look real): a hand-thrown mug and saucer (blue glaze breaking to brown at the lip, iron specks, bare clay foot, strap handle) in one mesh, coffee with a paler rim and a few bubbles, a soft contact shadow; the steam of both cups is drawn by a small shader instead of a repainted canvas: +7,460 vertices, +1 mesh, opening draw calls +1 desktop and -1 phone (Thanksgiving 263,427)", vertices: 225013, meshes: 183, desktopCalls: 112, phoneCalls: 111 },
     { date: "2026-12-23", change: "small stove, rebased onto main: 6 mm induction glass with a canvas zone/touch print, dark ring under the wok, thinner carbon-steel rim, warmer stir-fry, quiet steam, and an emissive under-hood LED with halo (no extra true light); vertices 225,013 -> 224,918, meshes 183 -> 188, opening draw calls +1 desktop and phone", vertices: 224918, meshes: 188, desktopCalls: 113, phoneCalls: 112 },
     { date: "2026-12-27", change: "Transplanted the autumn pot from Room 01 with one instanced leaf mesh and one stoneware and stem mesh. Refined companion.", vertices: 227489, meshes: 190, desktopCalls: 115, phoneCalls: 114 },
+    { date: "2026-12-27", change: "Room 03 Bay Area Kitchen story props & plaque spacing pass (Paul, keeping the intentional floor reading water bottle untouched): one merged vertex-colour mesh (room03-story-props) adds a butter-cream retro 2-slot toaster with popped golden toast slices & pear ceramic salt/pepper shakers beside the coffee maker, a shallow terracotta citrus bowl with California Meyer lemons & sweet oranges left of the ketchup bottle, a cork coaster with iced amber tea glass (lemon wheel & straw) and brass-footed amber votive candle on the window-side lounge table, and a terracotta pot with trailing pothos vines draping softly down the upper-left green cabinet ledge; plus nudged The Lord is my Shepherd plaque slightly forward clear of the credenza bottles (+16,986 vertices, +1 mesh, +1 draw call across moods; headroom unchanged).", vertices: 244475, meshes: 191, desktopCalls: 116, phoneCalls: 115 },
 ]),
 });
 
