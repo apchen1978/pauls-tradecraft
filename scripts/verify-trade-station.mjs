@@ -200,3 +200,49 @@ test('six localized samples restore inputs, route and choices only against the s
     assert.equal(restore(localized, { lot, state: { ...state, edits: { qty: 1200, extra: 1 } } }), null)
   }
 })
+
+import { SG, matchesBaseline, overview } from '../public/prototype/trade-station/sg-order.js'
+import { relayUrl, startRelay } from '../public/prototype/trade-radar/relay.js'
+
+test('SG order revision has identical economics, routes and gate references in both languages', () => {
+  const cn = each(SG.id), en = each(SG.id,'.en')
+  for (const sample of [cn,en]) {
+    const c = structuredClone(sample)
+    assert.ok(matchesBaseline(c))
+    assert.deepEqual(c.choices,cn.choices)
+    assert.deepEqual(c.open.map(o=>[o.id,o.stop]),cn.open.map(o=>[o.id,o.stop]))
+    for (const [key,input] of Object.entries(cn.inputs)) {
+      const other = c.inputs[key]
+      for (const k of ['v','basis','src','tiers']) assert.deepEqual(other[k],input[k],key)
+    }
+    assert.deepEqual(compareRoutes(c),compareRoutes(cn))
+    assert.deepEqual(days(c),days(cn))
+    const incoming = new URL(relayUrl('sg',sample===cn,'5'), 'https://example.org/radar/')
+    assert.equal(incoming.searchParams.get('rev'),SG.revision)
+    assert.equal(startRelay(c,incoming.searchParams).unit,19.48)
+    const result = overview(c)
+    assert.deepEqual([result.sales,result.cost,result.current,result.originalBalance,result.difference],[5844,5880,-36,270,-306])
+    assert.equal(result.timing.total,58)
+    assert.equal(result.breakEvenPrice,19.60)
+    assert.ok(money(c,{price:result.breakEvenPrice}).left >= 0)
+    assert.ok(money(c,{price:result.breakEvenPrice-.01}).left < 0)
+    assert.equal(result.issue,'loss')
+    assert.deepEqual(c.choices,sample.choices)
+    c.inputs.qty.v=100
+    assert.equal(overview(c).issue,'quantity')
+    c.inputs.qty.v=300
+    c.choices.route='plain'
+    assert.equal(overview(c).current,444)
+    assert.equal(overview(c).timing.total,55)
+  }
+})
+
+test('SG rejects stale or ambiguous offers and retains legacy version-one links', () => {
+  for (const suffix of ['&rev=0','&rev=2','&rev=1&rev=1','&offer=10','&case=jp-pet-bowl','&stop=find']) {
+    const c = each(SG.id)
+    assert.equal(startRelay(c,new URLSearchParams('case=sg-backpack&stop=make&offer=5'+suffix)),null)
+    assert.equal(overview(c).current,270)
+  }
+  const c=each(SG.id)
+  assert.equal(startRelay(c,new URLSearchParams('case=sg-backpack&stop=make&offer=5')).unit,19.48)
+})

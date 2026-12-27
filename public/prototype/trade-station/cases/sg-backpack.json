@@ -1,6 +1,7 @@
 {
  "schema": "trade-case/1",
  "id": "sg-backpack",
+ "revision": "1",
  "title": "商務背包，賣到新加坡",
  "run": {
   "date": "2026-12-23",

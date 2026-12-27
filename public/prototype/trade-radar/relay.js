@@ -1,11 +1,12 @@
 // Only named public scenarios cross this link. No lead, personal terms or approval is passed.
+import {SG,caseFile,currentRevision,matchesBaseline} from '../trade-station/sg-order.js?v=auto'
 import {money,check} from '../trade-station/case.js?v=auto'
 import {bottleTrial} from './trial-model.js?v=auto'
 const cases={
   ae:['ae-wallpaper','wallpaper','haddad','Layla','同批色差還沒確認。降價後，還有多少空間重做？','If the next roll is a shade off, how much room is left for rework?'],
   de:['de-curtain','curtain','albrecht','Jens','洗過後短了八公分，重做一批誰出錢？','Who pays if the curtains shrink by eight centimetres?'],
   us:['us-carryon','carryon','coleman','Ray','換一組輪子，連郵資一起算了嗎？','Does the cost of a replacement wheel include postage?'],
-  sg:['sg-backpack','backpack','tan','Marcus','要趕上活動，改空運的差額誰吸收？','If we need air freight for the event, who covers the difference?'],
+  sg:[SG.id,'backpack','tan','Marcus','要趕上活動，改空運的差額誰吸收？','If we need air freight for the event, who covers the difference?'],
   jp:['jp-pet-bowl','bowl','sato','Haruka','三色都要上架。每色的起訂量也算過了嗎？','Have you checked the minimum for each of the three colours?'],
   uk:['uk-umbrella','umbrella','shaw','Eleanor','傘跟背包一起交。哪一份樣品要先簽？','One delivery for bags and umbrellas. Which sample needs approval first?'],
   au:['au-flask','flask','lawson','Mia','明年換了品牌色，剩下的蓋子誰買單？','If our brand colour changes, who pays for the spare lids?']
@@ -40,6 +41,7 @@ function parseScene(scene){
 }
 export function relayUrl(id,zh,cut,scene){
   const url=new URLSearchParams({lang:zh?'zh':'en',case:cases[id][0],stop:'make',offer:cut})
+  if(id==='sg')url.set('rev',SG.revision)
   if(id==='au'&&parseScene(scene))url.set('scene',scene)
   return '../trade-station/?'+url
 }
@@ -70,7 +72,7 @@ export function showRelay(host,{id,zh,scope}){
   const t=(cn,en)=>zh?cn:en
   const [key,art,face,name,cn,en]=cases[id]
   const sampleLang=zh?'zh':'en'
-  const file='../trade-station/cases/'+key+(zh?'':'.en')+'.json?v=1'
+  const file='../trade-station/'+caseFile(key,zh)
   host.hidden=false
   host.innerHTML=`<div class="re-shot">
     <img src="${art}-800.webp" alt="" width="800" height="800" loading="lazy">
@@ -96,7 +98,7 @@ export function showRelay(host,{id,zh,scope}){
     const cap=parseScene(scene)
     const quantity=offer.qty.toLocaleString('en-US')
     const basis=t('同品項的獨立示範單，不沿用買家或供貨承諾。','Separate sample for this product. No buyer or commitment is carried over.')
-    get('.re-terms').textContent=cap?t('黑蓋首批為比較基準。另帶入蓋色與承購情境，未核准下單。','Black-lid reference lot. Lid and commitment scenario shown separately. No order approved.'):basis
+    get('.re-terms').textContent=id==='sg'?SG.code+' · v'+SG.revision+' · '+basis:cap?t('黑蓋首批為比較基準。另帶入蓋色與承購情境，未核准下單。','Black-lid reference lot. Lid and commitment scenario shown separately. No order approved.'):basis
     for(const button of controls.children)button.setAttribute('aria-pressed',String(button.dataset.cut===state.cut))
     const cell=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`
     const left=offer.left
@@ -107,7 +109,7 @@ export function showRelay(host,{id,zh,scope}){
     </div><p>${tippingPoint(left,offer.qty,unit,zh)} ${t('僅按已列成本估算，非核准底價。','Listed costs only. No price authorised.')}</p>`
     get('.re-go').href=relayUrl(id,zh,state.cut,scene)
     if(cap)get('.re-negotiate').href='negotiation/?lang='+sampleLang+'&offer='+state.cut
-    get('.re-go').textContent=t('帶這個價格去看三種做法 →','Compare three production routes at this price →')
+    get('.re-go').textContent=id==='sg'?t('帶試談價看案件總覽 →','View case at this price →'):t('帶這個價格去看三種做法 →','Compare three production routes at this price →')
   }
   async function load(){
     try{
@@ -115,7 +117,7 @@ export function showRelay(host,{id,zh,scope}){
         const res=await fetch(file)
         if(!res.ok)throw Error()
         const c=await res.json()
-        if(c.id!==key||check(c).length)throw Error()
+        if(c.id!==key||check(c).length||(id==='sg'&&!matchesBaseline(c)))throw Error()
         cache.set(file,c)
       }
       if(selection!==state)return
@@ -143,6 +145,8 @@ export function showRelay(host,{id,zh,scope}){
 
 // Apply only to a fresh built-in sample opened from a deliberate price choice.
 export function startRelay(c,params){
+  if(c.id===SG.id && (!matchesBaseline(c) || !currentRevision(params) ||
+    params.getAll('case').length!==1 || params.getAll('stop').length!==1)) return null
   const cut=params.get('offer'),scene=params.get('scene')
   if(params.get('stop')!=='make'||params.get('case')!==c.id||!Object.values(cases).some(([k])=>k===c.id)||
     params.getAll('offer').length!==1||!cuts.includes(cut)||params.getAll('scene').length>1||
