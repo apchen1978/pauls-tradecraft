@@ -1,4 +1,10 @@
 const cases = {
+  'tools-us': [
+    ['買家要你分攤一半關稅，先核什麼？','The buyer wants a 50/50 duty split. What do you verify first?'],
+    ['美國區域五金批發商自中國大陸進口占比高且下滑，正在詢價 500 組台灣製造（Made in Taiwan，MIT）套筒扳手組。','A US regional tool wholesaler shows a high, declining China mainland import share and requests 500 Taiwan-made (MIT) socket wrench sets.'],
+    ['自中國大陸進口占比只是轉單線索，不是台灣產品的適用稅率。分開核對 HTS 8204.12.00 實際稅率、進口商身分、台幣升值對貢獻率的影響，並排除超出中小廠承接量的巨型量販。','China mainland import share is a switching clue, not the duty rate for Taiwan-made goods. Separate actual HTS 8204.12.00 rates, Importer of Record, TWD FX impact and SME volume caps before quoting.'],
+    ['若改報台灣 FOB 或 50/50 DDP，美國進口商由哪一方掛名？報價有效期間內台幣波動超過區間時如何調整？','On FOB Taiwan versus 50/50 DDP, who acts as Importer of Record, and how do we handle TWD/USD FX moves beyond the quote band?']
+  ],
   au: [
     ['能分批出貨，誰來承購餘量？','Split deliveries. Who commits to the balance?'],
     ['同一款保溫瓶 250 支起，指定色瓶蓋卻要 1,000 個。','One bottle listing starts at 250 units. A matched lid requires 1,000.'],

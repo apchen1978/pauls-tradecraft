@@ -13,7 +13,7 @@ export const guide = {
   ],
   trialPick:['Pick a product','選商品試試'],
   trialStory:['Play a story instead →','也可以從故事開始 →'],
-  productsTitle:['Seven products to try','七大產品範本'],
+  productsTitle:['Eight products to try','八大產品範本'],
   stepsTitle:['How to use it','怎麼用'],
   steps:[
     ['Choose a product. The answer card says who to look for and what to ask first.','選一個產品，最上面的卡片會說先找誰、第一句問什麼。'],
@@ -56,6 +56,10 @@ export const guide = {
       ['A client wants an umbrella and a laptop backpack as one welcome gift. You can print on stock, or make a new umbrella.','客戶想把傘和電腦背包做成一份歡迎禮。傘可以現貨加印，也可以整把新做。'],
       ['Start with Alder Quay Gifts. The supply choice changes the talk, not the ranking.','先找 Alder Quay Gifts。供貨方式只改變對話，不改變排名。'],
       ['Ask the first question on the card, then practise with Eleanor from Alder Quay Gifts.','問卡片上的第一句，再和 Alder Quay Gifts 的 Eleanor 練習。']],
+    'tools-us':[
+      ['A US regional wholesaler asks for 500 Taiwan-made (MIT) 42-pc CR-V socket wrench sets on a 50/50 duty split.','美國區域五金批發商詢價 500 組台灣製造（MIT）42 件鉻釩鋼套筒扳手組，希望關稅對半分攤。'],
+      ['At 50% duty share and FX 32.0, contribution is 17.21% and Cascadia Fastener & Pro leads; if TWD rises to 29.5, contribution drops to 12.77% below the 15% floor. Big-box chains over your cap stay off the priority list.','分攤 50%、匯率 32.0 時貢獻率 17.21%，先查 Cascadia Fastener & Pro；台幣升到 29.5 降至 12.77% 跌破紅線。超量大型量販不列優先推薦。'],
+      ['Ask who is Importer of Record, practise with Dave Miller, or open the Diagnostic Engine for screws and faucets too.','先問進口商身分、和 Dave Miller 練習，或打開實戰診斷引擎連同螺絲與水龍頭一起試算。']],
   },
   labelsTitle:['What the labels mean','標籤怎麼讀'],
   tiers:[

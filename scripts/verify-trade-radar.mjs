@@ -95,7 +95,7 @@ test('backpack ranking applies the same route without changing the default fit o
 })
 
 test('fifth preset switches the synthetic pet buyer and caps mismatched routes',async()=>{
-  assert.deepEqual(markets.map(m=>m.id),['ae','de','us','sg','jp','uk','au'])
+  assert.deepEqual(markets.map(m=>m.id),['ae','de','us','sg','jp','uk','au','tools-us'])
   const query={product:'寵物摺疊水碗',country:'日本',type:'retailer',limit:10}
   for(const [quantity,mixed,expected] of [[100,true,'pet0'],[121,true,'pet2'],[300,true,'pet1'],[100,false,'pet1'],[601,true,null]]){
     const routes=comparePet(quantity,mixed)
@@ -124,7 +124,7 @@ test('fifth preset switches the synthetic pet buyer and caps mismatched routes',
 })
 
 test('every preset carries a plain who-buys line in both languages',()=>{
-  assert.equal(markets.length,7)
+  assert.equal(markets.length,8)
   for(const m of markets){
     assert.equal(m.who?.length,2,m.id)
     for(const line of m.who) assert.ok(line.length>20&&line.length<=140,m.id+': '+line)
@@ -866,7 +866,7 @@ test('US luggage trial: each preset has its own first check, the default keeps t
 test('Buyer card questions are real lines from each conversation, in both languages', async()=>{
   const {readFileSync}=await import('node:fs')
   const {teasers}=await import('../public/prototype/trade-radar/steps.js')
-  const files={ae:'wallpaper',de:'curtain',us:'luggage',sg:'backpack',jp:'buyer',uk:'umbrella',au:'flask'}
+  const files={ae:'wallpaper',de:'curtain',us:'luggage',sg:'backpack',jp:'buyer',uk:'umbrella',au:'flask','tools-us':'tools'}
   assert.deepEqual(Object.keys(teasers),markets.map(m=>m.id))
   for(const [id,[en,zh]] of Object.entries(teasers)){
     const text=readFileSync(new URL(`../public/prototype/trade-radar/${files[id]}-dialogue.js`,import.meta.url),'utf8')
@@ -879,7 +879,7 @@ test('After-talk sums: worked by hand, both languages, both sides of the edge, h
   const {existsSync}=await import('node:fs')
   assert.deepEqual(Object.keys(doors).sort(),markets.map(m=>m.id).sort())
   const en=(a)=>a, zh=(a,b)=>b
-  const re={jp:{moq:300,limitQty:120},sg:{days:18},ae:{width:'both'},de:{},us:{},uk:{},au:{route:"lids",firm:300}}
+  const re={jp:{moq:300,limitQty:120},sg:{days:18},ae:{width:'both'},de:{},us:{},uk:{},au:{route:"lids",firm:300},'tools-us':{share:50,fx:32}}
   const run=(id,change={},r=re[id],t=en)=>doors[id].solve({...valuesOf(id),...change},r,t)
   // (4.2 - 2.8) x 120 - 180 = -12; x 300 = 240; break-even 180 / 1.4 = 128.6; 2.8 + 180/120 = 4.30
   assert.match(run('jp').answer,/120 units lose US\$12$/); assert.equal(run('jp').bad,true)
@@ -894,6 +894,8 @@ test('After-talk sums: worked by hand, both languages, both sides of the edge, h
   assert.match(run('us').answer,/US\$0\.28/); assert.match(run('us',{part:20}).why,/more than the postage/)
   assert.match(run('uk').answer,/umbrella within 30 days/); assert.match(run('uk',{bag:60}).answer,/backpack within 15 days/)
   assert.equal(run('uk',{event:40}).bad,true)
+  assert.match(run('tools-us').answer,/17\.21%/); assert.equal(run('tools-us').bad,false)
+  assert.match(run('tools-us',{fx:29.5}).answer,/12\.77%/); assert.equal(run('tools-us',{fx:29.5}).bad,true)
   for(const [id,d] of Object.entries(doors)){
     const a=run(id), b=run(id,{},re[id],zh)
     const lines=x=>[x.answer,x.why,...x.rows.flat().filter(v=>typeof v==='string')].join(' ')
@@ -990,4 +992,41 @@ test('a saved stage can never replace the source, company or grant an approval',
   const groups=shortlist([row],records)
   assert.equal(groups.follow.length,0)
   assert.deepEqual(groups.verify,[{...row,stage:'quoted',reason:null}])
+})
+
+test('eighth preset (tools-us) reuses socket-wrench-set engine math, keeps big-box over cap out of priority, and holds below 15% floor', async () => {
+  const { compareTools, evaluateToolsOffer, TOOLS_DEFAULTS } = await import('../public/prototype/trade-radar/tools-routes.js')
+  const { toolsConversation } = await import('../public/prototype/trade-radar/tools-dialogue.js')
+  const { toolsReaction } = await import('../public/prototype/trade-radar/tools-buyer.js')
+
+  // Default: 50% duty share @ FX 32.0 => 17.21% contribution, Cascadia Fastener & Pro (hw-b2) leads by scoreBuyers, Heartland (hw-b1) second, Apex (hw-b5) held for capacity
+  const baseEval = evaluateToolsOffer(TOOLS_DEFAULTS)
+  assert.equal(baseEval.active.adjustedContributionRatePct, 17.21)
+  const baseRoutes = compareTools(TOOLS_DEFAULTS)
+  assert.equal(baseRoutes[0].buyer, 'hw-b2')
+  assert.equal(baseRoutes[1].buyer, 'hw-b1')
+  assert.deepEqual(baseRoutes[0].gaps, [])
+  const whale = baseRoutes.find((r) => r.buyer === 'hw-b5')
+  assert.ok(whale.whaleWarning && whale.gaps.includes('capacity'))
+
+  // FX 32 -> 29.5 drops contribution to 12.77% (<15% floor) => all tested routes hold with margin gap
+  const fxEval = evaluateToolsOffer({ sellerDutySharePct: 50, fxRateTwdPerUsd: 29.5 })
+  assert.equal(fxEval.active.adjustedContributionRatePct, 12.77)
+  const fxRoutes = compareTools({ sellerDutySharePct: 50, fxRateTwdPerUsd: 29.5 })
+  assert.ok(fxRoutes.every((r) => r.gaps.includes('margin')))
+
+  // Buyer discovery for tools-us keeps exact MOCK_BUYERS IDs and never collides with US luggage
+  const { rows } = await discover({ product: 'Taiwan-made Tools', country: 'United States', type: 'distributor', limit: 10 }, [], undefined, baseRoutes)
+  assert.equal(rows[0].id, 'hw-b2')
+  assert.equal(rows[0].scenarioPreferred, true)
+  assert.equal(rows.some((r) => r.id.startsWith('us')), false)
+  assert.ok(rows.find((r) => r.id === 'hw-b5').supplyGaps.includes('capacity'))
+  assert.ok(rows.find((r) => r.id === 'hw-b5').score <= 49)
+
+  // Dialogue & reaction sanity across states
+  const reOk = toolsReaction({ offer: TOOLS_DEFAULTS, excluded: [] })
+  assert.equal(reOk.key, 'splitOk')
+  assert.equal(Object.keys(toolsConversation(reOk, []).options).length, 3)
+  assert.equal(toolsReaction({ offer: { sellerDutySharePct: 50, fxRateTwdPerUsd: 29.5 }, excluded: [] }).key, 'fxSqueeze')
+  assert.equal(toolsReaction({ offer: TOOLS_DEFAULTS, excluded: ['hw-b1'] }).state, 'excluded')
 })

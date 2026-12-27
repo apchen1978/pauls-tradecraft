@@ -1,0 +1,279 @@
+{
+ "schema": "trade-case/1",
+ "id": "us-tools",
+ "title": "Taiwan-made tools to the US",
+ "run": {
+  "date": "2026-12-28",
+  "by": "Made in Taiwan (MIT) synthetic case. No official emblem or origin certificate is claimed. Quantity is an illustrative MOQ, not a placed order."
+ },
+ "product": {
+  "name": "42-pc CR-V socket wrench set (MIT demo)",
+  "spec": "CIF Long Beach excl. US duty & US local warehouse fees (separate from US$28 DDP engine scenario to avoid double-counting) · 500-set sample MOQ",
+  "unit": "sets",
+  "image": "../trade-radar/tools-1200.webp",
+  "moq": 500
+ },
+ "market": {
+  "name": "United States",
+  "port": "Long Beach",
+  "currency": "USD",
+  "radar": "tools-us"
+ },
+ "inputs": {
+  "qty": {
+   "v": 500,
+   "basis": "assumed",
+   "note": "Illustrative MOQ only, not a confirmed buyer purchase order."
+  },
+  "price": {
+   "v": 22,
+   "basis": "yours",
+   "note": "Illustrative CIF Long Beach quote excluding US import duty and US local dispatch (kept separate from the US$28 DDP engine scenario)."
+  },
+  "goods": {
+   "v": 13.5,
+   "basis": "assumed",
+   "note": "Illustrative manufacturing cost. Factory quote pending."
+  },
+  "packing": {
+   "v": 1.2,
+   "basis": "assumed",
+   "note": "Pre-export packing and local handling illustration. Confirm with operations."
+  },
+  "cbmPerUnit": {
+   "v": 0.01,
+   "basis": "assumed",
+   "note": "Illustrative carton volume per tool case. Confirm with factory."
+  },
+  "freightPerCbm": {
+   "v": 150,
+   "basis": "assumed",
+   "note": "Illustrative ocean freight and insurance. Quote with forwarder."
+  },
+  "papers": {
+   "v": 180,
+   "basis": "assumed",
+   "note": "Export filing and document illustration. Confirm before shipping."
+  },
+  "test": {
+   "v": 250,
+   "basis": "assumed",
+   "note": "Reserve for torque/hardness inspection. Confirm buyer standard."
+  },
+  "shelf": {
+   "v": 79.99,
+   "basis": "assumed",
+   "note": "Hypothetical US retail comparison only; does not prove demand."
+  },
+  "tax": {
+   "v": 8,
+   "basis": "assumed",
+   "note": "Placeholder US state sales tax for retail ceiling check."
+  },
+  "shopShare": {
+   "v": 40,
+   "basis": "assumed",
+   "note": "Illustrative retail margin assumption. Confirm with buyer."
+  },
+  "importerShare": {
+   "v": 25,
+   "basis": "assumed",
+   "note": "Illustrative distributor margin assumption. Confirm with buyer."
+  },
+  "duty": {
+   "v": 9,
+   "basis": "assumed",
+   "note": "Sensitivity placeholder only — not the current official US tariff for Taiwan products. Verify HTS 8204.12.00 with a US customs broker."
+  },
+  "fx": {
+   "v": 1,
+   "basis": "assumed",
+   "note": "Quote and retail are both in USD; model TWD appreciation separately in the Diagnostic Engine."
+  },
+  "approveDays": {
+   "v": 5,
+   "basis": "assumed",
+   "note": "Illustration only. Confirm with the responsible team."
+  },
+  "seaDays": {
+   "v": 20,
+   "basis": "assumed",
+   "note": "Illustrative Taiwan-to-US West Coast transit, excluding US customs holds."
+  }
+ },
+ "companies": [
+  {
+   "name": "Regional wholesaler A",
+   "role": "US Midwest hardware",
+   "buyer": "PARTIAL",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "UNKNOWN",
+   "facts": [
+    {
+     "t": "Clues show ~10 containers/yr with declining China mainland share. Buying authority and duty split unverified.",
+     "src": "masked"
+    }
+   ],
+   "ask": "Who acts as US Importer of Record on FOB versus DDP trials?"
+  },
+  {
+   "name": "Pro contractor supply B",
+   "role": "Pacific NW distributor",
+   "buyer": "PARTIAL",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "UNKNOWN",
+   "facts": [
+    {
+     "t": "Carries hand tools and stainless fasteners with fast replenishment. New supplier onboarding unverified.",
+     "src": "masked"
+    }
+   ],
+   "ask": "Does one buyer approve both hand tools and fasteners?"
+  },
+  {
+   "name": "Great Lakes depot C",
+   "role": "Regional hardware",
+   "buyer": "PARTIAL",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "UNKNOWN",
+   "facts": [
+    {
+     "t": "Medium price tolerance and ~16 containers/yr; switching urgency unverified.",
+     "src": "masked"
+    }
+   ],
+   "ask": "Do you compare quotes on FOB Taiwan or DDP US warehouse terms?"
+  }
+ ],
+ "contact": {
+  "say": [
+   "Made in Taiwan (MIT) synthetic case for a 42-pc CR-V socket wrench set.",
+   "500 sets is an illustrative MOQ; keep FOB/CIF and DDP pricing bases separate.",
+   "Verify actual US duty under HTS 8204.12.00 with a licensed customs broker."
+  ],
+  "ways": [
+   {
+    "id": "site",
+    "name": "Identify the category buyer",
+    "note": "Check new-factory approval and Importer of Record."
+   },
+   {
+    "id": "broker",
+    "name": "Confirm HTS rate with broker",
+    "note": "Separate Taiwan-origin duty from buyer China-share clues."
+   }
+  ]
+ },
+ "sample": {
+  "pack": [
+   "42-pc CR-V socket wrench sample in dark blow-molded case",
+   "Torque/hardness checklist and metric/SAE spec sheet",
+   "Two-column FOB vs DDP estimate with validity and FX premise"
+  ],
+  "ways": [
+   {
+    "id": "answer",
+    "name": "Confirm basis & IOR first",
+    "note": "Clarify FOB vs DDP before quoting."
+   },
+   {
+    "id": "send",
+    "name": "Ship a sample set",
+    "note": "Confirm sample fee, courier and review date."
+   }
+  ]
+ },
+ "routes": [
+  {
+   "id": "plain",
+   "name": "Unbranded stock case",
+   "means": "Standard dark blow-molded case with laser-etched sizes",
+   "setup": 0,
+   "perUnit": 0,
+   "mouldDays": 0,
+   "sampleDays": 5,
+   "makeDays": 24,
+   "note": "Illustration only. Confirm with the responsible team.",
+   "src": "masked"
+  },
+  {
+   "id": "label",
+   "name": "Stock case with buyer sleeve",
+   "means": "Existing case with custom retail sleeve and barcodes",
+   "setup": 350,
+   "perUnit": 0.4,
+   "mouldDays": 0,
+   "sampleDays": 9,
+   "makeDays": 28,
+   "note": "Illustration only. Confirm with the responsible team.",
+   "src": "masked"
+  },
+  {
+   "id": "new",
+   "name": "Custom blow-molded case tooling",
+   "means": "Dedicated case mould and custom tool layout",
+   "setup": 3200,
+   "perUnit": 1.1,
+   "mouldDays": 25,
+   "sampleDays": 14,
+   "makeDays": 36,
+   "note": "Illustration only. Confirm with the responsible team.",
+   "src": "masked"
+  }
+ ],
+ "open": [
+  {
+   "id": "terms",
+   "stop": "deal",
+   "t": "Confirm FOB vs DDP basis, duty share and Importer of Record",
+   "who": "Buyer & finance"
+  },
+  {
+   "id": "fx",
+   "stop": "deal",
+   "t": "Confirm quote validity and TWD/USD FX adjustment band",
+   "who": "Decision-maker & sales"
+  },
+  {
+   "id": "spec",
+   "stop": "make",
+   "t": "Verify metric/SAE assortment, torque standard and sleeve proof",
+   "who": "Buyer & factory"
+  },
+  {
+   "id": "customs",
+   "stop": "ship",
+   "t": "Verify actual HTS 8204.12.00 rate and Taiwan origin documents",
+   "who": "US customs broker & shipping"
+  }
+ ],
+ "ship": {
+  "facts": []
+ },
+ "choices": {
+  "company": null,
+  "contact": null,
+  "sample": null,
+  "route": "label",
+  "closed": [],
+  "approved": false
+ },
+ "sources": [
+  {
+   "id": "masked",
+   "title": "Anonymised hardware channel profile; no real company named",
+   "kind": "Anonymised",
+   "url": "https://paulstradecraft.com/prototype/trade-radar/?product=tools-us"
+  }
+ ],
+ "masked": true
+}

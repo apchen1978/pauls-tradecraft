@@ -42,7 +42,7 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     await expect(at('#mode')).toContainText(lang==='zh'?'示範':'Demo')
     await expect(at('.lead')).toHaveCount(9)
     await fit()
-    await expect(at('#markets button')).toHaveCount(7)
+    await expect(at('#markets button')).toHaveCount(8)
     await at('[data-market="3"]').click()
     await expect(at('.lead')).toHaveCount(9)
     await expect(at('#list')).toContainText('Quay Trail')
@@ -356,7 +356,7 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
     page.on('pageerror',e=>errors.push(e.message))
     await page.setViewportSize({width,height:900})
     await page.goto('/prototype/trade-radar/?guide=0&lang='+lang)
-    await expect(page.locator('#markets button')).toHaveCount(7)
+    await expect(page.locator('#markets button')).toHaveCount(8)
     await page.locator('[data-market="4"]').click()
     const outcome=page.locator('#petOutcome')
     await expect(page.locator('#list .lead')).toHaveCount(9)
@@ -442,20 +442,21 @@ for (const width of [1440,390]) for (const lang of ['zh','en']) {
 }
 
 for (const width of [1440,390]) for (const lang of ['zh','en']) {
-  test(`Guide opens any of the seven product presets · ${width} ${lang}`,async({page})=>{
+  test(`Guide opens any of the eight product presets · ${width} ${lang}`,async({page})=>{
     await page.setViewportSize({width,height:844})
     await page.goto('/prototype/trade-radar/?lang='+lang)
     const guide=page.locator('#guide')
     const cards=guide.locator('[data-guide-preset]')
     await page.locator('#guideOpen').click()
     await expect(guide).toBeVisible()
-    await expect(cards).toHaveCount(7)
-    await expect(guide).toContainText(lang==='zh'?'七大產品範本':'Seven products to try')
+    await expect(cards).toHaveCount(8)
+    await expect(guide).toContainText(lang==='zh'?'八大產品範本':'Eight products to try')
     await expect(cards.nth(4)).toContainText(lang==='zh'?'寵物摺疊水碗':'Collapsible pet bowls')
-    await expect(guide.locator('.guide-products .who')).toHaveCount(7)
+    await expect(cards.nth(7)).toContainText(lang==='zh'?'MIT 五金工具':'Taiwan-made Tools')
+    await expect(guide.locator('.guide-products .who')).toHaveCount(8)
     await expect(cards.nth(2)).toContainText(lang==='zh'?'誰會買：':'Who buys: ')
     expect(await guide.evaluate(d=>d.scrollWidth)).toBeLessThanOrEqual(await guide.evaluate(d=>d.clientWidth))
-    for (const i of [0,1,2,3,5,6,4]) {
+    for (const i of [0,1,2,3,5,6,7,4]) {
       if(i) await page.locator('#guideOpen').click()
       await cards.nth(i).click()
       await expect(guide).toBeHidden()
@@ -563,7 +564,7 @@ test('Synthetic buyer responses change the decision without changing commercial 
   await page.locator('.fo-breakdown summary').click()
   await expect(page.locator('.fo-breakdown')).toContainText('100/100')
   await page.locator('[data-case=desk]').click()
-  await expect(page.locator('#markets button')).toHaveCount(7)
+  await expect(page.locator('#markets button')).toHaveCount(8)
 })
 
 test('A manager can challenge the profile, adjust cash and capacity, then reuse the rules',async({page})=>{
@@ -614,7 +615,7 @@ for(const [width,lang] of [[390,'zh'],[1440,'en']]){
     await pane.locator('[data-case=replay]').click()
     await expect(pane.locator('h1')).toContainText('100')
     await pane.locator('[data-case=desk]').click()
-    await expect(page.locator('#markets button')).toHaveCount(7)
+    await expect(page.locator('#markets button')).toHaveCount(8)
     await page.locator('#teachCase').click()
     await pick('channel')
     await pick('agent')
@@ -677,7 +678,7 @@ for(const [width,lang] of [[390,'zh'],[1440,'en'],[390,'en'],[1440,'zh']]){
     await panel.locator('[data-co=start]').click()
     await expect(panel.locator('.co-board')).toBeVisible()
     await panel.locator('[data-case=desk]').click()
-    await expect(page.locator('#markets button')).toHaveCount(7)
+    await expect(page.locator('#markets button')).toHaveCount(8)
     await page.locator('#dayCase').click()
     await expect(panel.locator('h1')).toContainText('AI')
     expect(errors).toEqual([])
@@ -685,11 +686,11 @@ for(const [width,lang] of [[390,'zh'],[1440,'en'],[390,'en'],[1440,'zh']]){
 }
 
 for(const width of [390,1440]){
-  test('Seven lead lists, matching brief and AI Lab return paths '+width,async({page})=>{
+  test('Eight lead lists, matching brief and AI Lab return paths '+width,async({page})=>{
     await page.setViewportSize({width,height:844})
     await page.goto('/prototype/trade-radar/?lang=zh')
     await page.evaluate(()=>window.print=()=>{})
-    for(let i=0;i<7;i++){
+    for(let i=0;i<8;i++){
       await page.locator('[data-market="'+i+'"]').click()
       const rows=page.locator('#list .lead')
       await expect(rows.first()).toBeVisible()
@@ -1943,7 +1944,7 @@ test('Shortlist of six: the list keeps all, the visitor picks four, print matche
 })
 
 for(const width of [1440,390]) for(const lang of ['zh','en']) {
-  test(`Four steps: a first visitor always has one thing to do next, for all seven products · ${width} ${lang}`,async({page})=>{
+  test(`Four steps: a first visitor always has one thing to do next, for all eight products · ${width} ${lang}`,async({page})=>{
     const errors=[], zh=lang==='zh', phone=width===390
     page.on('pageerror',e=>errors.push(e.message))
     page.on('console',m=>{ if(m.type()==='error') errors.push(m.text()) })
@@ -1951,8 +1952,8 @@ for(const width of [1440,390]) for(const lang of ['zh','en']) {
     await page.goto('/prototype/trade-radar/?lang='+lang)
     const rail=page.locator('#steps'), now=rail.locator('[data-step-do]'), at=n=>expect(rail.locator('[aria-current=step]')).toHaveAttribute('data-step',String(n))
     const first=page.locator('#list [data-open]').first()
-    const story={ae:['ae0','ae1'],de:['de0','de3'],us:['us0','us1'],sg:['sg0','pack-ae0'],jp:['pet0','pet1'],uk:['uk0','uk0'],au:['au2','au0']}
-    for(const id of ['ae','de','us','sg','jp','uk','au']){
+    const story={ae:['ae0','ae1'],de:['de0','de3'],us:['us0','us1'],sg:['sg0','pack-ae0'],jp:['pet0','pet1'],uk:['uk0','uk0'],au:['au2','au0'],'tools-us':['hw-b2','hw-b2']}
+    for(const id of ['ae','de','us','sg','jp','uk','au','tools-us']){
       await at(2)
       await expect(now).toBeInViewport()
       await expect(first).toHaveAttribute('data-open',story[id][0])
@@ -1999,12 +2000,12 @@ for(const width of [1440,390]) for(const lang of ['zh','en']) {
   })
 }
 
-for(const lang of ['zh','en']) test(`Answer first, for all seven products: region, first question, one place to edit, guide matches · ${lang}`,async({page})=>{
+for(const lang of ['zh','en']) test(`Answer first, for all eight products: region, first question, one place to edit, guide matches · ${lang}`,async({page})=>{
   await page.setViewportSize({width:1440,height:900})
   await page.goto('/prototype/trade-radar/?guide=0&lang='+lang)
   const answer=page.locator('#steps'), zh=lang==='zh'
-  const where=zh?['阿拉伯聯合大公國','德國','美國','新加坡','日本','英國','澳洲']:['United Arab Emirates','Germany','United States','Singapore','Japan','United Kingdom','Australia']
-  for(let i=0;i<7;i++){
+  const where=zh?['阿拉伯聯合大公國','德國','美國','新加坡','日本','英國','澳洲','美國']:['United Arab Emirates','Germany','United States','Singapore','Japan','United Kingdom','Australia','United States']
+  for(let i=0;i<8;i++){
     await page.locator(`[data-market="${i}"]`).click()
     const first=page.locator('#list [data-open]').first(), name=await first.getAttribute('aria-label')
     await expect(answer.locator('.ans-who strong')).toHaveText(name)
@@ -2040,9 +2041,9 @@ for(const lang of ['zh','en']) test(`Phone: the products say they scroll, and an
   await page.setViewportSize({width:390,height:844})
   await page.goto('/prototype/trade-radar/?guide=0&lang='+lang)
   await expect(page.locator('#marketsHint')).toBeInViewport()
-  await expect(page.locator('#marketsHint')).toContainText(zh?'左右滑動 · 7 款產品':'Swipe · 7 products')
+  await expect(page.locator('#marketsHint')).toContainText(zh?'左右滑動 · 8 款產品':'Swipe · 8 products')
   expect((await page.locator('#list .lead').first().boundingBox()).y).toBeLessThan(844)
-  for(let i=0;i<7;i++){
+  for(let i=0;i<8;i++){
     await page.locator(`[data-market="${i}"]`).click()
     await page.locator('#list [data-open]').first().click()
     const next=page.locator('#drawer [data-next-talk]')
@@ -2071,11 +2072,11 @@ for(const lang of ['zh','en']) test(`Phone: the products say they scroll, and an
   expect(errors).toEqual([])
 })
 
-for(const width of [1440,390]) test(`All seven trial desks share one layout: large picture, buyer, result, no overlap while scrolling · ${width}`,async({page})=>{
-  const desks=['#wallDesk','#curtainDesk','#luggageDesk','#supplyDesk','#petDesk','#umbrellaDesk','#flaskDesk']
+for(const width of [1440,390]) test(`All eight trial desks share one layout: large picture, buyer, result, no overlap while scrolling · ${width}`,async({page})=>{
+  const desks=['#wallDesk','#curtainDesk','#luggageDesk','#supplyDesk','#petDesk','#umbrellaDesk','#flaskDesk','#toolsDesk']
   await page.setViewportSize({width,height:900})
   await page.goto('/prototype/trade-radar/?guide=0&lang=zh')
-  for(let i=0;i<7;i++){
+  for(let i=0;i<8;i++){
     await page.locator(`[data-market="${i}"]`).click()
     const desk=page.locator(desks[i]), art=desk.locator('img[class$="-art"]')
     await expect(art).toBeVisible()
@@ -2203,3 +2204,73 @@ for(const [width,lang] of [[1440,'zh'],[390,'en']]) test(`My list answers first,
   await expect(own.locator('.ol-answer h3')).toBeVisible()
   expect(errors).toEqual([])
 })
+
+for (const lang of ['zh', 'en']) for (const width of [390, 1440]) {
+  test(`Eighth product (tools-us) from homepage: 17.21% -> FX 29.5 12.77% -> reset, card export, share & engine sync · ${width} ${lang}`, async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    const errors = [], zh = lang === 'zh'
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
+
+    // Enter from homepage TradeRadar feature
+    await page.goto('/?lang=' + lang)
+    await expect(page.locator('#trade-radar')).toContainText(zh ? '八款產品' : 'Eight products')
+    await page.locator('#trade-radar a').click()
+    await expect(page.locator('#markets button')).toHaveCount(8)
+    await expect(page.locator('#markets [data-market="0"]')).toHaveAttribute('aria-pressed', 'true')
+
+    // Select 8th product (MIT Hardware Tools · USA)
+    await page.locator('#markets [data-market="7"]').click()
+    await expect(page.locator('#toolsDesk')).toBeVisible()
+    await expect(page.locator('#toolsDesk')).toContainText(zh ? '台灣製造（Made in Taiwan，MIT）' : 'Made in Taiwan (MIT)')
+    await expect(page.locator('#toolsOutcome')).toContainText('17.21%')
+    await expect(page.locator('#list [data-open]').first()).toHaveAttribute('data-open', 'hw-b2')
+    await expect(page.locator('#list')).toContainText('Cascadia Fastener & Pro')
+    await expect(page.locator('#list')).toContainText('Heartland Tool Supply')
+    await expect(page.locator('#list')).toContainText('Apex National Retail Chain')
+    await expect(page.locator('#list')).not.toContainText('Juniper Route')
+
+    // FX 32.0 -> 29.5 drops adjusted contribution to 12.77% (< 15% redline => Hold)
+    if (width === 390) await page.locator('#terms summary').click()
+    await page.locator('#toolsFx').selectOption('29.5')
+    await expect(page.locator('#toolsOutcome')).toContainText('12.77%')
+    await expect(page.locator('#steps')).toContainText('12.77%')
+    await expect(page.locator('#steps .ans-who strong')).toHaveText(zh ? '目前沒有合適的對象' : 'Nobody yet')
+
+    // Open Diagnostic Engine directly from tools-us: inherits socket-wrench-set + FX 29.5 (12.77%)
+    await page.locator('[data-open-tools-engine]').click()
+    await expect(page.locator('#diagnosticEngine')).toBeVisible()
+    await expect(page.locator('#diagnosticEngine')).toContainText('12.77%')
+    await page.locator('[data-diag-exit]').click()
+    await expect(page.locator('#diagnosticEngine')).toBeHidden()
+
+    // Reset restores 50% / FX 32.0 => 17.21%
+    if (width === 390 && !(await page.locator('[data-tools-reset]').isVisible())) {
+      await page.locator('#terms summary').click()
+    }
+    await page.locator('[data-tools-reset]').click()
+    await expect(page.locator('#toolsOutcome')).toContainText('17.21%')
+    await expect(page.locator('#steps .ans-who strong')).toHaveText('Cascadia Fastener & Pro')
+
+    // Opportunity card opens cleanly with MIT tools content
+    await page.locator('#cardLaunch .take-opportunity').click()
+    const card = page.locator('#opportunity')
+    await expect(card).toBeVisible()
+    await expect(card.locator('textarea')).toHaveValue(/Cascadia Fastener & Pro/)
+    await expect(card.locator('textarea')).toHaveValue(/17\.21%/)
+    await page.keyboard.press('Escape')
+    await expect(card).toHaveCount(0)
+
+    // Share copies ?product=tools-us and reopening lands directly on tools-us
+    await page.locator('#share').click()
+    const copied = await page.evaluate(() => navigator.clipboard.readText())
+    expect(copied).toContain('product=tools-us')
+    await page.goto(copied)
+    await expect(page.locator('#markets [data-market="7"]')).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('#toolsOutcome')).toContainText('17.21%')
+
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    expect(errors).toEqual([])
+  })
+}

@@ -85,6 +85,15 @@ function fieldTrial(id,t){
       first:type==='finished'?1:0
     }
   }
+  if(id==='tools-us'){
+    const share=choice('toolsDutyShare'), fx=choice('toolsFx')
+    return {
+      trial:t(`Seller duty share ${share}% · FX NT$${fx}/USD (MIT demo)`,`賣方分攤關稅 ${share}% · 匯率 ${fx}（MIT 示範）`),
+      follow:Number(share)>=100||Number(fx)<=29.5
+        ?t('Adjusted contribution falls below the 15% floor. Verify actual HTS 8204.12.00 rate and propose FOB Taiwan before quoting.','調整後貢獻率跌破 15% 紅線。報價前先請報關行核對 HTS 8204.12.00 實際稅率並改提台灣 FOB。')
+        :t('Confirm Importer of Record, MIT origin documents and whether buyer accepts FOB alongside DDP.','先核美國進口商身分、台灣製造產地文件，並確認能否提供 FOB 與 DDP 並陳報價。')
+    }
+  }
   if(id==='au'){
     const route=choice('flaskRoute'),firm=choice('flaskFirm')
     return {first:['bottle','lids','stock'].indexOf(route),
@@ -245,7 +254,7 @@ export function showFieldNotes(steps,{id,zh,easy,openLab}){
     routes:bowlRoutes(t)
   }:fieldCases(id,t)
   if(!field){launch?.remove();return}
-  field.art={ae:'wallpaper',de:'curtain',us:'carryon',sg:'backpack',jp:'bowl',uk:'umbrella',au:'flask'}[id]
+  field.art={ae:'wallpaper',de:'curtain',us:'carryon',sg:'backpack',jp:'bowl',uk:'umbrella',au:'flask','tools-us':'tools'}[id]
   if(!launch){
     launch=document.createElement('button')
     launch.type='button'

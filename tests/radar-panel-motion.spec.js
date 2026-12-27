@@ -53,12 +53,12 @@ for (const lang of ['zh','en']) for (const width of [390,1440]) {
       }
     })
 
-    test('all seven buyers keep both rounds of reply buttons stable', async ({page}) => {
+    test('all eight buyers keep both rounds of reply buttons stable', async ({page}) => {
       await page.goto(radar+'?view=full&lang='+lang)
       const talk = page.locator('.buyer-rehearsal:visible')
       const start = talk.locator('[data-rh=start]')
       const replies = talk.locator('[data-rh-reply]')
-      for (let i=0; i<7; i++) {
+      for (let i=0; i<8; i++) {
         await page.locator(`[data-market="${i}"]`).click()
         await start.click()
         await expect(replies).toHaveCount(3)

@@ -92,5 +92,20 @@ export function brief(id,t){
         [t('交付地點','Delivery'),/arrival|dispatch|delivery|到貨|出貨/i,'Is day 50 for dispatch or arrival at your warehouse?','Dispatch. We still need to check the sailing date.','出貨日。船期還要再查。',t('收到指定日期','A deadline is given'),t('問清出貨或到貨，另核運程。','Clarify dispatch versus arrival and check transit.'),t('運程未定前不保證到貨。','Wait for confirmed transit before promising arrival.')],
         [t('分批方案','Split lots'),/split|separate|分批|分寄/i,'Would you accept split shipments if the set is late?','Only if our warehouse can assemble the kits.','要看倉庫能不能幫忙組套。',t('合包可能延誤','Packing could delay dispatch'),t('查分批費用及目的地組套能力。','Check split costs and local assembly capacity.'),t('買方未核准前不擅自拆單。','Get approval before splitting the shipment.')]
       ]}
+    case 'tools-us':return {
+      buyer:'Dave Miller',face:'miller',firm:'Heartland Tool Supply',city:'Ohio',
+      hook:t('美國買家要你分攤一半關稅，台幣又升值時還接得下嗎？','Half the duty on DDP — what if the Taiwan dollar strengthens?'),
+      facts:[[t('示範起訂','Sample MOQ'),t('500 組','500 sets')],[t('示範 DDP','Demo DDP'),'US$28'],[t('貢獻底線','Floor'),'15%']],
+      mail:'We are shifting 42-pc CR-V socket sets out of mainland China. Can you quote <mark>US$28 DDP</mark> on 500 sets and <mark>split the import duty 50/50</mark>?',
+      zh:'我們正把 42 件鉻釩鋼套筒組轉出中國大陸。首批 500 組能報 DDP US$28，並且把進口關稅對半分攤嗎？',
+      notes:[t('要求 DDP US$28 並對半分攤 24% 示範關稅。','Requests US$28 DDP with a 50/50 split of the 24% demo duty.'),t('美國進口商身分、台灣產地 HTS 8204.12.00 實際稅率與匯率效期。','US Importer of Record, actual Taiwan-origin HTS 8204.12.00 duty and FX validity.'),t('匯率從 32 升到 29.5 會直接把貢獻率從 17.21% 壓到 12.77%。','TWD strengthening from 32.0 to 29.5 cuts contribution from 17.21% to 12.77%.')],
+      title:t('關稅分攤＋匯率，還守得住 15% 嗎？','Duty split + FX: does 15% hold?'),
+      intro:t('選匯率情境並調整賣方關稅分攤比例。24% 僅為示範壓力測試稅率，非台灣產品銷美現行法定稅率。','Pick an FX scenario and adjust seller duty share. The 24% duty is a stress-test placeholder, not the current official US tariff for Taiwan goods.'),
+      modes:['FX 32.0','FX 30.5','FX 29.5'],slider:t('賣方關稅分攤比例','Seller duty share'),unit:'%',stops:[0,50,100],
+      lines:[
+        [t('進口商與稅率','IOR & HTS'),/importer|broker|hts|tariff|duty|進口商|報關|稅率/i,'Who acts as US Importer of Record, and can your broker confirm the actual HTS 8204.12.00 duty for Taiwan origin?','Our broker can confirm the Taiwan HTS rate this week and compare FOB versus DDP.','我們報關行這週可以核對台灣稅率，並同時比較 FOB 與 DDP。',t('買方要求 DDP 關稅對半','Buyer requests 50/50 DDP duty split'),t('區分台灣產地實際稅率與自中國大陸進口線索，並核進口商身分。','Separate actual Taiwan-origin duty from China import clues and verify IOR.'),t('稅率與進口商未確認前不鎖死 DDP。','Do not lock DDP before duty rate and IOR are confirmed.')],
+        [t('匯率效期','FX band'),/fx|rate|exchange|twd|匯率|效期/i,'Could we quote FOB Taiwan alongside DDP with a 30-day FX band?','Yes—send both columns so our finance team sees freight and duty separately.','可以，請給兩欄報價讓財務分開看運費與關稅。',t('台幣升值侵蝕製造毛利','TWD appreciation erodes USD margin'),t('用台幣鎖定成本重算貢獻率並附匯率區間。','Recompute contribution with TWD-locked costs and attach an FX validity band.'),t('貢獻率跌破 15% 紅線須經負責人重核。','Escalate to the decision-maker if contribution drops below the 15% floor.')],
+        [t('量體與續單','Volume & cycle'),/container|volume|reorder|500|櫃|補貨|年量/i,'How many containers per year do you plan after a 500-set trial?','Around 10 containers across hand tools on a 60-day cycle—well within a focused factory run.','手工具一年約 10 櫃、每 60 天補貨一次。',t('評估新買家量體是否適合中小廠','Check whether buyer volume fits SME capacity'),t('核對年貨櫃數、補貨週期與帳期條款。','Verify annual containers, reorder cycle and payment terms.'),t('超過 25 櫃大型量販不列優先推薦，須另核風險。','Keep chains over the 25-container cap off the priority list pending review.')]
+      ]}
   }
 }

@@ -2,6 +2,48 @@
 // Each offer shows a different way to search. A hypothetical reply never changes the rankings.
 export function fieldCases(id,t){
   switch(id){
+    case 'tools-us':return {
+      country:t('United States','美國'),product:t('Taiwan-made Tools','MIT 五金工具'),
+      title:t('One tariff headline, three very different buyers','同一則關稅新聞，三種完全不同的買家'),
+      hook:t('A US buyer is moving orders out of mainland China. Does a 50/50 duty split still pay?','美國買家正把訂單轉出中國大陸，關稅對半分攤還接得下嗎？'),
+      challenge:t('Who fits SME capacity — and who pays the duty?','誰適合中小廠承接？關稅又該怎麼拆？'),
+      lesson:t('China mainland import share is a prospecting clue, not the duty rate for a Made in Taiwan (MIT) product. Keep SME volume caps, Importer of Record and actual HTS 8204.12.00 rates separate before quoting DDP.','買家自中國大陸進口的占比只是轉單開發線索，不是台灣製造（Made in Taiwan，MIT）產品的法定關稅率。報 DDP 前須把年量體上限、進口商身分與 HTS 8204.12.00 實際稅率分開核對。'),
+      routes:[
+        {
+          offer:t('Regional wholesaler','區域批發商'),role:t('Midwest tool distributor','中西部五金批發'),
+          search:'US regional hand tool wholesaler 42 piece CR-V socket wrench set distributor',
+          title:t('Why a 10-container buyer beats a 68-container giant','為什麼年買 10 櫃的區域批發，比 68 櫃量販更值得先查？'),
+          read:t('A regional tool wholesaler lists CR-V mechanic sets and replenishes on a 60-day cycle within SME factory capacity.','區域五金批發型錄列出鉻釩鋼套筒組，年採購約 10 櫃、每 60 天補貨，落在中小廠可承接範圍。'),
+          gap:t('Importer of Record, MIT origin documentation and duty split remain unverified.','美國進口商掛名人、台灣製造產地文件與關稅分攤比例仍待核對。'),
+          pages:[t('Catalogue lists 42-pc metric/SAE CR-V socket sets in blow-molded cases.','型錄列出吹塑盒裝 42 件公英制鉻釩鋼套筒組。'),t('Trade directory notes regional Midwest distribution with regular restock windows.','同業名錄顯示經營中西部區域批發，具規律補貨節奏。')],
+          ask:t('Do you evaluate Taiwan suppliers on FOB Taiwan or DDP US warehouse terms, and who is Importer of Record?','評估台灣供應商時，貴公司以台灣 FOB 還是美國到倉 DDP 比價？進口商由誰掛名？'),
+          pivot:t('If FX appreciation pushes 50/50 DDP below 15% contribution, offer FOB Taiwan beside DDP.','若台幣升值讓 50/50 DDP 跌破 15% 紅線，改採台灣 FOB 與附條件 DDP 雙欄報價。'),
+          idea:t('Ask whether 304SS fasteners are approved by the same tool buyer after the first socket run succeeds.','首批套筒組跑順後，再探詢 304 不鏽鋼螺絲是否由同一採購窗口核准。')
+        },
+        {
+          offer:t('Pro contractor supply','專業承包商通路'),role:t('Regional contractor distributor','承包商五金經銷'),
+          search:'US contractor hardware distributor socket sets stainless fasteners private label',
+          title:t('Fast 45-day reorders — one buyer or two?','每 45 天補貨一次：手工具和螺絲是同一位買手嗎？'),
+          read:t('A Pacific Northwest pro-contractor supplier carries both socket sets and 304SS fasteners with rapid replenishment.','西北岸專業承包商通路同時經營套筒組與 304 不鏽鋼螺絲，補貨節奏達 45 天。'),
+          gap:t('Unclear whether hand tools and fasteners share one onboarding gate and quality spec.','手工具與螺絲是否共用同一新廠審核流程與測試規格尚待確認。'),
+          pages:[t('Pro catalogue lists CR-V ratchets alongside passivated 304SS contractor screws.','專業型錄同時列出鉻釩鋼棘輪扳手與 304 不鏽鋼工程螺絲。')],
+          ask:t('Does one purchasing manager approve both hand tools and stainless fasteners, and what torque test report is required?','手工具與不鏽鋼扣件是否由同一位採購核准？上架前需要哪一份扭力測試報告？'),
+          pivot:t('Prove the 42-pc socket wrench trial first before quoting fasteners with separate AD/CVD checks.','先跑通 42 件套筒組試單；螺絲涉及獨立反傾銷核查，須分案報價。'),
+          idea:t('Check whether laser-etched dual metric/SAE markings save their counter staff training time.','確認雙制雷射刻度是否能減少櫃檯人員辨識時間。')
+        },
+        {
+          offer:t('Big-box watch list','大型量販觀察名單'),role:t('National chain (over cap)','全美量販（超量警戒）'),
+          search:'US national home improvement retailer private label socket set vendor compliance',
+          title:t('68 containers a year sounds exciting — until chargebacks hit','一年 68 櫃看起來很誘人——但中小廠接得住嗎？'),
+          read:t('A national retail chain shows high China import share, yet requires ~68 containers/yr and strict vendor compliance terms.','大型連鎖量販雖有高度轉單線索，但年需求約 68 櫃且壓價與扣款條款嚴格。'),
+          gap:t('Exceeds the 25-container SME cap; payment terms, penalties and EDI requirements are unverified.','遠超過中小廠 25 櫃上限，且帳期、罰則與系統門檻未核實。'),
+          pages:[t('Directory lists nationwide store count and vendor chargeback compliance portal.','名錄顯示全美門市規模與供應商合規扣款條款。')],
+          ask:t('Before pitching direct, verify whether a regional consolidator handles Taiwan factory sourcing for this chain.','直接開發前，先核查是否由區域整合商統籌台灣工廠供貨，並交負責人覆核風險。'),
+          pivot:t('Keep big-box accounts off the priority outreach list until capacity and cash-flow limits are approved.','在產能與現金流上限獲負責人核准前，不將超量通路列為優先開發對象。'),
+          idea:t('Use the Diagnostic Engine to compare 10-container regional margin against 68-container concentration risk.','用實戰診斷引擎對照 10 櫃區域批發的訂單貢獻與 68 櫃過度集中的風險。')
+        }
+      ]
+    }
     case 'au':return {
       country:t('Australia','澳洲'),product:t('Insulated bottle','白馬保溫瓶'),
       title:t('One bottle, two minimums','一支保溫瓶，兩道起訂門檻'),

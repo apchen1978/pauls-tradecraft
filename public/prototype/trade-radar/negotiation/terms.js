@@ -1,8 +1,10 @@
 // Separate teaching assumptions. No changes to the Radar ranking or live order.
+import {evaluateToolsOffer} from '../tools-routes.js?v=auto'
 export const products={
   ae:['阿聯壁紙','UAE · Wallpaper'],de:['德國窗簾','Germany · Curtains'],
   us:['美國行李箱','US · Luggage'],sg:['新加坡背包','Singapore · Backpack'],
-  jp:['日本水碗','Japan · Pet bowl'],uk:['英國雨傘','UK · Umbrella'],au:['澳洲保溫瓶','Australia · Bottle']
+  jp:['日本水碗','Japan · Pet bowl'],uk:['英國雨傘','UK · Umbrella'],au:['澳洲保溫瓶','Australia · Bottle'],
+  'tools-us':['美國 MIT 五金工具','USA · Taiwan-made Tools']
 }
 export const ranges={
   ae:{min:0,max:8,step:1,start:6},
@@ -10,7 +12,8 @@ export const ranges={
   us:{min:0,max:25,step:1,start:10},
   sg:{min:50,max:600,step:50,start:100},
   jp:{min:50,max:200,step:25,start:150},
-  uk:{min:35,max:75,step:1,start:50}
+  uk:{min:35,max:75,step:1,start:50},
+  'tools-us':{min:0,max:100,step:25,start:50}
 }
 export function validScenario({caseId,mode,value}){
   if(typeof caseId!=='string'||!Object.hasOwn(ranges,caseId))return false
@@ -77,6 +80,22 @@ export function evaluate(id,m,v,t){
         math:'max('+umbrella+', '+bag+') + 2',
         rows:[[t('雨傘完成','Umbrellas ready'),days(umbrella)],[t('背包完成','Bags ready'),days(bag)],[t('合包','Packing'),days(2)]],
         lesson:m===0?t('背包先簽，工期較長的傘反而晚開工。試試交換簽樣順序，總共省幾天？','Signing off the bag first delays the longer job. Swap the approvals. How many days do you save?'):t('背包可以晚七天簽，仍趕得上傘。先鎖定傘樣核准日，再向貨代核實運程。出貨日和到貨日分開談。','The bag can start seven days later and still finish first. Lock the umbrella approval date, then check transit. Agree dispatch and arrival separately.')}
+    }
+    case 'tools-us':{
+      const fx=[32,30.5,29.5][m]
+      const {input,tariff,active,thresholds}=evaluateToolsOffer({sellerDutySharePct:v,fxRateTwdPerUsd:fx})
+      const rate=active.adjustedContributionRatePct
+      const lot=active.orderContributionUsd
+      const duty=active.sellerDutyPerUnitUsd
+      const mfg=(tariff.twdCostAnchor.mfgCostTwd+tariff.twdCostAnchor.preExportCostTwd)/fx
+      const floor=thresholds.minContributionRatePct
+      const moq=input.moq
+      return {
+        metric:rate.toFixed(2)+'%',label:t(`調整後貢獻率（${moq} 組示範）`,`Adjusted contribution (${moq}-set demo)`),
+        delta:rate<floor?t(`低於 ${floor}% 紅線 `,`Below ${floor}% floor by `)+(floor-rate).toFixed(2)+'%':t(`高於 ${floor}% 紅線 `,`Above ${floor}% floor by `)+(rate-floor).toFixed(2)+'%',
+        math:'FX '+fx.toFixed(1)+' · '+v+'% duty share → US$'+lot.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),
+        rows:[[t('台幣鎖定成本折美金','Effective TWD cost in USD'),'US$'+mfg.toFixed(2)],[t('賣方分攤關稅／組','Seller duty share / set'),'US$'+duty.toFixed(2)],[t(`預估訂單貢獻（${moq} 組）`,`Est. order contribution (${moq} sets)`),'US$'+lot.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})]],
+        lesson:rate<floor?t(`台幣升值或分攤過高已跌破 ${floor}% 底線。先確認美國報關行核實的台灣產地實際稅率，並改提台灣 FOB 或調整分攤比例。`,`FX appreciation or excess duty share pushes contribution below the ${floor}% floor. Verify actual Taiwan-origin HTS duty with a broker and propose FOB or a lower split.`):t(`目前守住 ${floor}% 底線，仍須核對進口商身分、台灣產地實際稅率及 30 天匯率效期，未確認前不鎖死 DDP。`,`Above the ${floor}% floor in this scenario, but verify Importer of Record, actual Taiwan-origin duty and FX validity before locking DDP.`)}
     }
   }
 }

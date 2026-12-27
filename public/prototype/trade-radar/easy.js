@@ -34,7 +34,11 @@ const cases={
   uk:{say:['A client wants an umbrella and a laptop backpack as one welcome gift.','客戶想把傘和電腦背包，做成一份歡迎禮。'],
     ask:['How will you make the umbrella?','傘，你打算怎麼做？'],term:'[data-umbrella-supply]',
     choices:[['stock','Print on stock','現貨加印'],['made','Make a new one','整把新做'],['unsure','Not sure yet','還沒決定']],
-    keep:['Some terms do not change whom to ask first, only what they ask you.','有些條件不會換掉第一家，只會改變他問你什麼。']}
+    keep:['Some terms do not change whom to ask first, only what they ask you.','有些條件不會換掉第一家，只會改變他問你什麼。']},
+  'tools-us':{say:['You make 42-pc CR-V socket wrench sets in Taiwan (Made in Taiwan, MIT) for the US. The buyer asks to split the demo 24% import duty 50/50 on 500 sets.','你做台灣製造（Made in Taiwan，MIT）42 件鉻釩鋼套筒扳手組銷美。美國買家希望 500 組試單把 24% 示範關稅對半分攤。'],
+    ask:['The US buyer wants you to cover half the duty. Can you take the order?','美國買家要你分攤一半關稅，這筆還能接嗎？'],term:'#toolsDutyShare',
+    choices:[['0','0% · Buyer covers','0% 買方負擔'],['50','50% · Split half','50% 雙方對半'],['100','100% · Seller covers','100% 賣方全吸收']],
+    keep:['Duty sharing and FX shifts can wipe out order contribution; big-box chains over your container cap stay off the priority list.','關稅分攤與匯率變動會直接吃掉訂單貢獻；超過承接量的量販通路也不列優先推薦。']}
 }
 export const easyCases=cases
 
@@ -70,7 +74,7 @@ export function renderEasyMore(host,{zh,on,tried,total,names}){
   const html=(tried.length?`<section class="ez-notes" aria-labelledby="ezNotes"><h2 id="ezNotes">${t('Worth keeping','記住這幾句')}</h2>
       <ul>${tried.map(k=>`<li><small>${esc(names[k])}</small><b>${esc(pick(cases[k].keep,zh))}</b></li>`).join('')}</ul>
       <p>${left?t(`From sample data. ${left} more ${left===1?'product':'products'} to try, one line each.`,`來自示範資料。還有 ${left} 款可以試，每款留一句。`)
-        :`${t('From sample data. All seven tried. ','來自示範資料。七款都試過了。')}<a href="find/?lang=${zh?'zh':'en'}">${t('Use my own product','換成我的產品')} →</a>`}</p></section>`:'')
+        :`${t(`From sample data. All ${total} tried. `,`來自示範資料。${total} 款都試過了。`)}<a href="find/?lang=${zh?'zh':'en'}">${t('Use my own product','換成我的產品')} →</a>`}</p></section>`:'')
     +`<button type="button" class="ez-full ez-engine" data-open-diagnostic><b>${t('Open Diagnostic Engine','打開實戰診斷引擎')}</b><span>${t('Tariff & order contribution risk, buyer scoring, reorder radar & CSV import','關稅與訂單貢獻風控、買家轉單評分、返單預警與 CSV 匯入')}</span></button>`
     +`<button type="button" class="ez-full" data-view="full"><b>${t('Open the standard version','打開標準版')}</b><span>${t('The whole list, every supply term, checks and exports','完整名單、所有供貨條件、查核和匯出')}</span></button>`
   if(host.dataset.html!==html){host.dataset.html=html;host.innerHTML=html}

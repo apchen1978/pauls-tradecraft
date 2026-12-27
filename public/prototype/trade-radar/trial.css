@@ -1,11 +1,11 @@
-/* Seven independent market presets. */
-#markets {grid-template-columns:repeat(7,minmax(0,1fr))}
+/* Eight independent market presets. */
+#markets {grid-template-columns:repeat(8,minmax(0,1fr))}
 #markets button img[src*=flask] {object-position:50% 4%;filter:none}
 #cardLaunch .lot-link {margin-left:auto;min-height:44px;flex:none;font-size:14px;text-decoration:none}
 #cardLaunch .lot-link:hover {text-decoration:underline}
 @media(min-width:1081px) and (max-width:1550px) {
-  html[lang=en] #markets button:nth-child(n+5) .compact-label {display:block!important}
-  html[lang=en] #markets button:nth-child(n+5) .long-label {display:none!important}
+  html[lang=en] #markets button .compact-label {display:block!important}
+  html[lang=en] #markets button .long-label {display:none!important}
 }
 @media(max-width:760px) {
   #cardLaunch .lot-link {margin:0}
