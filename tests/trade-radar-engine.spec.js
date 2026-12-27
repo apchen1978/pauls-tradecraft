@@ -255,4 +255,54 @@ test.describe('TradeRadar Parameter-Driven Diagnostic Engine', () => {
     await expect(desk.locator('[data-diag-cross-tier="lead_to_verify"]')).toHaveCount(2)
     expect(errors).toEqual([])
   })
+
+  test('Round 5 mixed 5-row PO-first counter-example (zh & en @ 2026-06-01): PO=2, Qty=200, Cycle=31d, Overdue=89d RED', async ({ page }) => {
+    const errors = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text())
+    })
+
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/prototype/trade-radar/?lang=zh&mode=engine')
+    const desk = page.locator('#diagnosticEngine')
+    await expect(desk).toBeVisible()
+
+    await desk.locator('[data-diag-tab="connectors"]').click()
+    const mixed5Csv = [
+      'orderId,orderDate,lineNo,shipmentId,buyerId,buyerAlias,skuId,productName,specGroup,shipDate,quantity,unitPriceUsd,specNotes',
+      'PO-1,2026-01-01,1,,b-mix,MixedEdge Supply,socket-wrench-set,Socket Wrench Set,CRV-HandTools-Pro,2026-01-05,100,28,72-tooth CR-V',
+      'PO-2,2026-02-01,1,,b-mix,MixedEdge Supply,socket-wrench-set,Socket Wrench Set,CRV-HandTools-Pro,2026-02-05,100,28,72-tooth CR-V',
+      'PO-3,2026-05-20,1,,b-mix,MixedEdge Supply,socket-wrench-set,Socket Wrench Set,CRV-HandTools-Pro,2026-05-01,50,28,anomalous orderDate',
+      'PO-3,2026-05-01,2,,b-mix,MixedEdge Supply,socket-wrench-set,Socket Wrench Set,CRV-HandTools-Pro,2026-05-10,50,28,sibling conflict',
+      'PO-3,,3,,b-mix,MixedEdge Supply,socket-wrench-set,Socket Wrench Set,CRV-HandTools-Pro,2026-05-15,50,28,sibling blank',
+    ].join('\n')
+    await desk.locator('[data-diag-paste-area]').fill(mixed5Csv)
+    await desk.locator('[data-diag-apply-paste]').click()
+
+    await expect(desk.locator('[data-diag-date-anomalies]')).toContainText('PO-3')
+    await expect(desk.locator('[data-diag-date-anomalies]')).toContainText('2026-05-01 vs 2026-05-20')
+
+    await desk.locator('[data-diag-tab="reorder"]').click()
+    await desk.locator('[data-diag-ref-date]').fill('2026-06-01')
+    await desk.locator('[data-diag-ref-date]').dispatchEvent('change')
+
+    // ZH checks: PO=2, Qty=200, Cycle=31d, Overdue=89d RED
+    const row = desk.locator('[data-diag-reorder-pair="b-mix::socket-wrench-set"]')
+    await expect(row).toHaveClass(/diag-reorder-row--red/)
+    await expect(row).toContainText('累計 200')
+    await expect(row.locator('[data-diag-cycle]')).toContainText('31 天')
+    await expect(row.locator('[data-diag-cycle]')).toContainText('2 張 PO')
+    await expect(row.locator('[data-diag-overdue]')).toHaveText('+89 天')
+    await expect(desk.locator('[data-diag-kpi="overdue"]')).toHaveText('1')
+
+    // Switch to EN and verify identical metrics + bilingual anomaly banner
+    await page.locator('#language').click()
+    await expect(row).toContainText('Qty 200')
+    await expect(row.locator('[data-diag-cycle]')).toContainText('31d')
+    await expect(row.locator('[data-diag-cycle]')).toContainText('2 PO(s)')
+    await expect(row.locator('[data-diag-overdue]')).toHaveText('+89d')
+    await expect(desk.locator('[data-diag-date-anomalies]')).toContainText('entire PO: 3 lines quarantined')
+    expect(errors).toEqual([])
+  })
 })

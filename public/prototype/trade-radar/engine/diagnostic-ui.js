@@ -313,16 +313,20 @@ export function createDiagnosticDesk(container, host) {
     if (!dateAnomalies?.length) return ''
     const items = dateAnomalies
       .map((d) => {
+        const countTag =
+          d.rows?.length > 1
+            ? t(` (entire PO: ${d.rows.length} lines quarantined)`, `（整張 PO 共 ${d.rows.length} 筆明細已隔離）`)
+            : ''
         if (d.kind === 'order_after_ship') {
           return `<li><strong>PO ${esc(d.orderId)}</strong> · ${esc(d.buyerAlias)} · ${esc(d.skuId)} — ${t(
             `orderDate (${d.orderDate}) is later than shipDate (${d.shipDate})`,
             `訂購日（${d.orderDate}）晚於出貨日（${d.shipDate}）`
-          )}</li>`
+          )}${esc(countTag)}</li>`
         }
         return `<li><strong>PO ${esc(d.orderId)}</strong> · ${esc(d.buyerAlias)} — ${t(
           `conflicting orderDate values (${(d.orderDates || []).join(' vs ')})`,
           `同一買家同 PO 出現互相矛盾的訂購日（${(d.orderDates || []).join(' vs ')}）`
-        )}</li>`
+        )}${esc(countTag)}</li>`
       })
       .join('')
     return `

@@ -403,3 +403,74 @@ test('Module 3 (Round 4 #2) — Cross-sell requires ONE single qualified peer, r
   assert.equal(targetCrossC.evidenceTier, 'lead_to_verify')
   assert.ok(targetCrossC.missingEvidence.includes('spec_group_conflict'))
 })
+
+test('Module 3 (Round 5 Mixed 5-row Counter-Example @ refDate 2026-06-01) — PO-first validation quarantines entire tainted PO so sibling lines never mask 89-day RED overdue', () => {
+  // Exact 5-row mixed CSV:
+  // Row 1: PO-1 (2026-01-01, qty 100)
+  // Row 2: PO-2 (2026-02-01, qty 100) => 2 POs, total qty 200, cycle 31 days; on 2026-06-01 => 120 - 31 = 89d overdue (RED!)
+  // Row 3: PO-3 line 1 — orderDate (2026-05-20) > shipDate (2026-05-01) [order_after_ship]
+  // Row 4: PO-3 line 2 — normal-looking sibling row with conflicting orderDate (2026-05-01 <= 2026-05-10)
+  // Row 5: PO-3 line 3 — normal-looking sibling row with blank orderDate (shipDate 2026-05-15)
+  const mixed5Csv = [
+    'orderId,orderDate,lineNo,shipmentId,buyerId,buyerAlias,skuId,productName,specGroup,shipDate,quantity,unitPriceUsd,specNotes',
+    'PO-1,2026-01-01,1,,b-mix,MixedEdge Supply,socket-wrench-set,Socket Wrench Set,CRV-HandTools-Pro,2026-01-05,100,28,72-tooth CR-V',
+    'PO-2,2026-02-01,1,,b-mix,MixedEdge Supply,socket-wrench-set,Socket Wrench Set,CRV-HandTools-Pro,2026-02-05,100,28,72-tooth CR-V',
+    'PO-3,2026-05-20,1,,b-mix,MixedEdge Supply,socket-wrench-set,Socket Wrench Set,CRV-HandTools-Pro,2026-05-01,50,28,anomalous orderDate',
+    'PO-3,2026-05-01,2,,b-mix,MixedEdge Supply,socket-wrench-set,Socket Wrench Set,CRV-HandTools-Pro,2026-05-10,50,28,sibling conflicting orderDate',
+    'PO-3,,3,,b-mix,MixedEdge Supply,socket-wrench-set,Socket Wrench Set,CRV-HandTools-Pro,2026-05-15,50,28,sibling blank orderDate',
+  ].join('\n')
+
+  // 1) Import layer quarantines ALL 3 lines of PO-3 and retains BOTH original anomaly reasons
+  const parsed = parseLocalImport(mixed5Csv, 'orders')
+  assert.equal(parsed.records.length, 2, 'Only PO-1 and PO-2 may survive into verified records')
+  assert.ok(parsed.dateAnomalies.some((a) => a.kind === 'order_after_ship' && a.orderId === 'PO-3' && a.rows.length === 3))
+  assert.ok(parsed.dateAnomalies.some((a) => a.kind === 'conflicting_order_dates' && a.orderId === 'PO-3' && a.rows.length === 3))
+
+  // 2) Direct engine call on raw rows produces the EXACT same verified outcome
+  const rawRows = [
+    { orderId: 'PO-1', orderDate: '2026-01-01', lineNo: '1', buyerId: 'b-mix', buyerAlias: 'MixedEdge Supply', skuId: 'socket-wrench-set', productName: 'Socket Wrench Set', specGroup: 'CRV-HandTools-Pro', shipDate: '2026-01-05', quantity: 100, unitPriceUsd: 28, specNotes: '72-tooth CR-V' },
+    { orderId: 'PO-2', orderDate: '2026-02-01', lineNo: '1', buyerId: 'b-mix', buyerAlias: 'MixedEdge Supply', skuId: 'socket-wrench-set', productName: 'Socket Wrench Set', specGroup: 'CRV-HandTools-Pro', shipDate: '2026-02-05', quantity: 100, unitPriceUsd: 28, specNotes: '72-tooth CR-V' },
+    { orderId: 'PO-3', orderDate: '2026-05-20', lineNo: '1', buyerId: 'b-mix', buyerAlias: 'MixedEdge Supply', skuId: 'socket-wrench-set', productName: 'Socket Wrench Set', specGroup: 'CRV-HandTools-Pro', shipDate: '2026-05-01', quantity: 50, unitPriceUsd: 28, specNotes: 'anomalous' },
+    { orderId: 'PO-3', orderDate: '2026-05-01', lineNo: '2', buyerId: 'b-mix', buyerAlias: 'MixedEdge Supply', skuId: 'socket-wrench-set', productName: 'Socket Wrench Set', specGroup: 'CRV-HandTools-Pro', shipDate: '2026-05-10', quantity: 50, unitPriceUsd: 28, specNotes: 'sibling conflict' },
+    { orderId: 'PO-3', orderDate: '', lineNo: '3', buyerId: 'b-mix', buyerAlias: 'MixedEdge Supply', skuId: 'socket-wrench-set', productName: 'Socket Wrench Set', specGroup: 'CRV-HandTools-Pro', shipDate: '2026-05-15', quantity: 50, unitPriceUsd: 28, specNotes: 'sibling blank' },
+  ]
+  const meta = analyzeReordersWithMeta(rawRows, { overdueAlertDays: 15 }, '2026-06-01')
+  assert.equal(meta.items.length, 1)
+  assert.equal(meta.items[0].poCount, 2)
+  assert.equal(meta.items[0].totalQuantity, 200)
+  assert.equal(meta.items[0].avgCycleDays, 31)
+  assert.equal(meta.items[0].overdueDays, 89)
+  assert.equal(meta.items[0].status, 'red')
+  assert.equal(meta.items[0].priority, 'high')
+
+  // 3) Also test PO with ONLY order_after_ship + normal blank-orderDate sibling (no second orderDate):
+  //    normal sibling STILL must NOT escape to create PO-3!
+  const afterShipOnlyRaw = [
+    rawRows[0],
+    rawRows[1],
+    rawRows[2],
+    rawRows[4], // blank orderDate, normal shipDate 2026-05-15
+  ]
+  const metaAfterOnly = analyzeReordersWithMeta(afterShipOnlyRaw, { overdueAlertDays: 15 }, '2026-06-01')
+  assert.equal(metaAfterOnly.items[0].poCount, 2)
+  assert.equal(metaAfterOnly.items[0].totalQuantity, 200)
+  assert.equal(metaAfterOnly.items[0].overdueDays, 89)
+  assert.equal(metaAfterOnly.items[0].status, 'red')
+
+  // 4) Cross-sell uses the EXACT same verified dataset: a tainted-PO-only peer SKU cannot leak into cross-sell!
+  const taintedCrossRaw = [
+    ...rawRows,
+    { orderId: 'PO-TAINT', orderDate: '2026-05-25', lineNo: '1', buyerId: 'b-peer', buyerAlias: 'Tainted Peer', skuId: 'ss-self-tapping-screws', productName: 'SS Screws', specGroup: '304SS-Fasteners-Pro', shipDate: '2026-05-01', quantity: 500, unitPriceUsd: 18.5, specNotes: 'AISI 304 passivated' },
+    { orderId: 'PO-TAINT', orderDate: '', lineNo: '2', buyerId: 'b-peer', buyerAlias: 'Tainted Peer', skuId: 'ss-self-tapping-screws', productName: 'SS Screws', specGroup: '304SS-Fasteners-Pro', shipDate: '2026-05-10', quantity: 500, unitPriceUsd: 18.5, specNotes: 'AISI 304 passivated' },
+  ]
+  const crossBuyers = [
+    { buyerId: 'b-mix', companyAlias: 'MixedEdge Supply', region: 'US', channelRole: 'regional_wholesaler', chinaImportSharePct: 68, chinaImportTrend: 'declining', estAnnualContainers: 10, avgReorderCycleDays: 31, categoryOverlapPct: 92, priceTolerance: 'high', skuTags: ['socket-wrench-set', 'ss-self-tapping-screws'], specGroups: ['CRV-HandTools-Pro', '304SS-Fasteners-Pro'] },
+    { buyerId: 'b-peer', companyAlias: 'Tainted Peer', region: 'US', channelRole: 'regional_wholesaler', chinaImportSharePct: 68, chinaImportTrend: 'declining', estAnnualContainers: 10, avgReorderCycleDays: 31, categoryOverlapPct: 92, priceTolerance: 'high', skuTags: ['ss-self-tapping-screws'], specGroups: ['304SS-Fasteners-Pro'] },
+  ]
+  const crossProds = [
+    { skuId: 'socket-wrench-set', productName: 'Socket Wrench Set', specGroup: 'CRV-HandTools-Pro' },
+    { skuId: 'ss-self-tapping-screws', productName: 'SS Screws', specGroup: '304SS-Fasteners-Pro' },
+  ]
+  const crossRes = detectCrossSellOpportunities(taintedCrossRaw, crossBuyers, crossProds, { maxAnnualContainers: 24 }, '2026-06-01')
+  assert.equal(crossRes.length, 0, 'Tainted PO sibling line must NOT leak into cross-sell evidence')
+})
