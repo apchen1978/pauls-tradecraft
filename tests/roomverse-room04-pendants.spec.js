@@ -22,14 +22,26 @@ test("Room 04 pendants: twin Taipei globes clear the menu and keep the bamboo op
   expect(ribs.at).toEqual(globes.at);
   expect(globes.size).toEqual([1.51, .31, .31]);
   expect(globes.at[1] - globes.size[1] / 2, "bottom above the 2.34 m menu tops").toBeGreaterThan(2.36);
-  expect(rows.find(m => m.name === "lamp-bamboo").vertices).toBe(540);
+  expect(rows.find(m => m.name === "lamp-split-cane").kind).toBe("instanced");
+  expect(rows.find(m => m.name === "lamp-opal").kind).toBe("instanced");
+  const fit = await page.evaluate(() => window.__room04.bambooFit());
+  expect(fit.clearances).toHaveLength(6); // all four shades, pairwise
+  expect(Math.min(...fit.clearances)).toBeGreaterThan(10);
+  expect(Math.min(...fit.cords)).toBeGreaterThan(50);
+  expect(fit.heightMm).toBeGreaterThan(1700);
+  expect(fit.lightOffsetMm).toBeLessThan(.1);
+  expect(Math.abs(fit.lampFloorGapMm)).toBeLessThan(.5);
+  expect(Math.abs(fit.basketGapMm)).toBeLessThan(.5);
   expect(rows.some(m => m.name === "lamp-black")).toBe(true);
   await page.evaluate(() => window.__room04.setLook("lamp", "rings"));
   const alternate = await inventory();
   expect(alternate.some(m => m.name === "lamp-washi")).toBe(false);
+  expect(alternate.some(m => m.name === "lamp-split-cane")).toBe(false);
+  expect(alternate.some(m => m.name === "lamp-bamboo")).toBe(true);
   expect(alternate.some(m => m.name === "lamp-lampGlow")).toBe(true);
   await page.evaluate(() => window.__room04.setLook("lamp", "bamboo"));
   expect((await inventory()).filter(m => m.name === "lamp-washi")).toHaveLength(1);
+  expect((await page.evaluate(() => window.__room04.bambooFit())).lightOffsetMm).toBeLessThan(.1);
   const audit = await page.evaluate(() => window.__room04.physicsAudit());
   expect(audit.filter(({ ok }) => !ok).map(({ name }) => name)).toEqual([]);
   expect(errors).toEqual([]);
