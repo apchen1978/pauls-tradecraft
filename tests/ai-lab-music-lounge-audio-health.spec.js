@@ -62,7 +62,10 @@ for (const track of TRACKS) {
     await page.addInitScript(installAudioProbe);
 
     await page.goto(PAGE);
-    const playButton = page.locator(`[data-track="${track.id}"] .play-button`);
+    // Paul 2026-12-26: three other takes sit under their track's 「其他版本」, which opens first.
+    const home = { "morning-pour-extended": "morning-pour", "sunday-waltz-extended": "sunday-waltz", "bund-swing-no-trumpet": "bund-swing" }[track.id];
+    if (home) await page.locator(`#${home} .versions summary`).click();
+    const playButton = page.locator(home ? `#${track.id} .play-button` : `#${track.id} > .track-top .play-button`);
     await expect(playButton).toBeVisible({ timeout: 30000 });
     await playButton.click();
 

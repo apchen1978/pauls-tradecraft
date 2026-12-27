@@ -40,6 +40,7 @@ const ROOMS = [
     other: "#otherRooms",
     otherText: { zh: "← 其他房間", en: "← Other rooms" },
     otherHref: (lang) => `/prototype/roomverse-3d/?lang=${lang}`,
+    otherTravel: true,
   },
 ];
 

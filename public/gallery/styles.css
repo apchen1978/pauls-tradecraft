@@ -145,11 +145,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .collection .painting:nth-child(n+3) h3, .collection .painting:nth-child(n+3) p { max-width: 400px; margin-inline: auto; }
 .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px; padding: 26px 0 40px; border-top: 1px solid rgba(240, 195, 106, .28); color: var(--muted); font-size: 14px; }
 .foot a { display: inline-flex; align-items: center; min-height: 44px; }
+.foot .about-note { flex-basis: 100%; margin: 0; font-size: 13px; line-height: 1.6; } /* one note for the whole page instead of a disclaimer under every section */
 .foot-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
 /* The way over to the other half of the pair: a quiet gold pill, so a visitor who likes the pictures finds the music. */
 .foot .cross-link { gap: 8px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: rgba(240, 195, 106, .08); color: var(--gold); font-weight: 650; text-decoration: none; }
 .sound-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 1px solid var(--line); border-radius: 999px; background: rgba(240, 195, 106, .08); color: var(--gold); font-weight: 650; text-decoration: none; }
 .sound-link::after { content: "→"; transition: transform .2s ease; }
+/* The Lyrics Generator link already ends in ↗ (it opens another site), so it takes no second arrow. */
+#lyrics-link::after { content: none; }
 .sound-link:hover, .sound-link:focus-visible { background: rgba(240, 195, 106, .2); }
 .sound-link:hover::after { transform: translateX(3px); }
 .foot .cross-link::after { content: "→"; transition: transform .2s ease; }
