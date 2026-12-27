@@ -184,6 +184,12 @@ test.describe('TradeRadar Parameter-Driven Diagnostic Engine', () => {
       await entryBtn.click()
       await expect(page.locator('#diagnosticEngine')).toBeVisible()
       expect(page.url()).toContain('mode=engine')
+      const tabs = page.locator('#diagnosticEngine .diag-tabs')
+      await tabs.locator('[data-diag-tab="reorder"]').click()
+      await expect(page.locator('[data-diag-reorder-pair]').first()).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+      await tabs.locator('[data-diag-tab="connectors"]').click()
+      await expect(page.locator('[data-diag-paste-area]')).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
     }
     expect(errors).toEqual([])

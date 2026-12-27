@@ -67,6 +67,8 @@ body.diag-active #diagnosticEngine:not([hidden]) {
 }
 
 .diag-desk {
+  /* Keep wide shipment tables inside their own scrolling wrapper. */
+  grid-template-columns: minmax(0, 1fr);
   margin-top: 18px;
   display: grid;
   gap: 16px;
@@ -383,6 +385,14 @@ body.diag-active #diagnosticEngine:not([hidden]) {
 .diag-alert--red { background: #fef2f2; border: 1px solid #f5b5b5; color: #9b1c1c; }
 .diag-alert--yellow { background: #fffbeb; border: 1px solid #f3d082; color: #7c4a08; }
 
+.diag-panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.diag-data-table {
+  min-width: 42rem;
+  overflow-wrap: normal;
+}
 .diag-table-wrap {
   width: 100%;
   overflow-x: auto;
