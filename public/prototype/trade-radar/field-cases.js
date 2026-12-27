@@ -204,7 +204,7 @@ export function fieldCases(id,t){
           offer:t('Private label','自有品牌'),role:t('Retail brand','零售品牌'),
           search:'Eigenmarke Verdunkelungsvorhang Marke Herstellung Lieferant',
           title:t('Where is the range approved?','門市能賣，誰能換廠？'),
-          read:t('A retailer discloses a factory in China for an own-brand darkening curtain.','零售商在自有品牌遮暗簾的商品頁揭露了中國生產工廠。'),
+          read:t('A retailer discloses a factory in China for an own-brand darkening curtain.','零售商在自有品牌遮暗簾的商品頁揭露了中國大陸生產工廠。'),
           gap:t('Origin says nothing about who can approve a supplier change.','產地無法說明哪個部門有權更換供應商。'),
           pages:[t('The product page identifies the brand and producer.','商品頁同時標示品牌與生產者。'),t('The range includes different pack sizes.','品類頁可見不同包裝組合。')],
           ask:t('Who reviews wash results and signs off new suppliers for this range?','誰審洗後尺寸報告？這個系列的新廠由誰核准？'),

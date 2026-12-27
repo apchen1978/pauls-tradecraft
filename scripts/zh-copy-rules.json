@@ -2,6 +2,14 @@
   "說明": "中文版文案的禁用詞清單。要加規則，在下面的 rules 加一項；要停用，把那一項刪掉。改完跑 npm test。",
   "rules": [
     {
+      "name": "中國大陸標準用語",
+      "why": "優先寫「中國大陸」，也可用「大陸」。正式專名與直接引文請依網站規則核對。",
+      "words": ["中國", "中国"],
+      "allowedPhrases": ["中國大陸"],
+      "wholeWord": false,
+      "ignoreCase": false
+    },
+    {
       "name": "英文狀態標籤",
       "why": "中文讀者看不懂的內部標籤，請寫成中文，例如「待確認」「推測」「未發送」「高」「中」「低」。",
       "words": ["UNKNOWN", "HIGH", "MEDIUM", "LOW", "NOT_IDENTIFIED", "INFERRED", "INFERENCE", "PLANNED", "NOT ISSUED", "NOT SENT", "NOT SUPPORTED", "NEEDS EVIDENCE", "STILL OPEN", "NOT DEFEATED"],

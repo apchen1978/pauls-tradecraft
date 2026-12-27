@@ -21,7 +21,8 @@ const escape = (word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export const compileRules = (rules) => rules.map((rule) => {
   const words = rule.words.map(escape).join("|");
-  return { ...rule, pattern: new RegExp(rule.wholeWord ? `(?<![A-Za-z0-9_])(?:${words})(?![A-Za-z0-9_]|-[A-Za-z])` : words, rule.ignoreCase ? "gi" : "g") };
+  const allowed = rule.allowedPhrases?.length ? new RegExp(rule.allowedPhrases.map(escape).join("|"), "g") : null;
+  return { ...rule, allowed, pattern: new RegExp(rule.wholeWord ? `(?<![A-Za-z0-9_])(?:${words})(?![A-Za-z0-9_]|-[A-Za-z])` : words, rule.ignoreCase ? "gi" : "g") };
 });
 
 const blank = (text) => text.replace(/[^\n]/g, " ");
@@ -141,10 +142,14 @@ export function check(source, file, rules = compileRules(CONFIG.rules), shownFie
   if (/\.en\.json$/.test(file)) return [];
   const kind = extname(file), pieces = kind === ".html" ? readHtml(source) : kind === ".json" ? readJson(source) : readScript(source, shownFields);
   const found = new Map();
-  for (const { text, offset } of pieces) for (const rule of rules) for (const hit of text.matchAll(rule.pattern)) {
-    const at = offset + hit.index, line = source.slice(0, at).split("\n").length;
-    const near = text.slice(Math.max(0, hit.index - 24), hit.index + hit[0].length + 24).replace(/\s+/g, " ").trim();
-    found.set(`${at}:${rule.name}`, { file, line, word: hit[0], rule: rule.name, why: rule.why, near });
+  for (const { text, offset } of pieces) for (const rule of rules) {
+    // Mask complete approved terms for this rule only, preserving source offsets.
+    const candidate = rule.allowed ? text.replace(rule.allowed, blank) : text;
+    for (const hit of candidate.matchAll(rule.pattern)) {
+      const at = offset + hit.index, line = source.slice(0, at).split("\n").length;
+      const near = text.slice(Math.max(0, hit.index - 24), hit.index + hit[0].length + 24).replace(/\s+/g, " ").trim();
+      found.set(`${at}:${rule.name}`, { file, line, word: hit[0], rule: rule.name, why: rule.why, near });
+    }
   }
   return [...found.values()].sort((a, b) => a.line - b.line);
 }
@@ -189,6 +194,14 @@ if (process.env.NODE_TEST_CONTEXT) {
     assert.deepEqual(lines('{ "note": "UNKNOWN 中文" }', "case.en.json"), []);
     assert.deepEqual(lines("const s = { zh: 'highlight、slow、low-fidelity', en: '' };"), []);
     assert.deepEqual(lines("const words = { '快用完的東西': 'Item running low' }; const row = { name: '公司甲', barrier: 'HIGH' };"), []);
+  });
+  test("接受「中國大陸」與「大陸」，抓出單用「中國」的文案", () => {
+    assert.deepEqual(lines("const zh = '中國大陸製，從中國大陸出貨';"), []);
+    assert.deepEqual(lines("const zh = '中國大陸市場與中國進口依賴';"), ["1:中國"]);
+    assert.deepEqual(lines('{"note":"大陸到日本"}', "case.json"), []);
+    assert.deepEqual(lines('<p>中國製</p>', "sample.html"), ["1:中國"]);
+    assert.deepEqual(lines("const V = () => <p>中国大陆工廠</p>;", "sample.jsx"), ["1:中国"]);
+    assert.deepEqual(lines("const zh = '中國大陸 UNKNOWN';"), ["1:UNKNOWN"]);
   });
   test("例外只放行登記的那一句", () => {
     const exceptions = [{ file: "a.js", sentence: "查不到就寫 UNKNOWN。" }], source = "const zh = `查不到就寫 UNKNOWN。\n狀態 UNKNOWN`;";

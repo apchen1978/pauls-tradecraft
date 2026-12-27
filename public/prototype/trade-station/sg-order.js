@@ -7,8 +7,11 @@ export const SG = Object.freeze({
   quantity: 300, unitPrice: 20.50, minimum: 200, route: 'label'
 })
 
+const revisedChineseCases = new Set(['ae-wallpaper', 'de-curtain', 'jp-pet-bowl', 'uk-umbrella', 'us-carryon'])
+
 export function caseFile(id, zh) {
-  const version = id === SG.id ? 'sg-' + SG.revision : '1'
+  const copyVersion = zh && revisedChineseCases.has(id) ? '2' : '1'
+  const version = id === SG.id ? 'sg-' + SG.revision : copyVersion
   return 'cases/' + id + (zh ? '' : '.en') + '.json?v=' + version
 }
 

@@ -52,7 +52,7 @@
    "v": 90,
    "basis": "assumed",
    "src": "freight",
-   "note": "中國到日本約 30 到 90 美元；台灣航線沒查到，先用最高"
+   "note": "中國大陸到日本約 30 到 90 美元；台灣航線沒查到，先用最高"
   },
   "papers": {
    "v": 180,
@@ -410,7 +410,7 @@
   },
   {
    "id": "freight",
-   "title": "UPFreights：中國到日本海運",
+   "title": "UPFreights：中國大陸到日本海運",
    "url": "https://upfreights.com/shipping-china-to-japan",
    "kind": "參考價"
   },
