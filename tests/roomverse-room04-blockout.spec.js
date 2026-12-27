@@ -127,7 +127,7 @@ test("Room 04 moods: six buttons, each sets its look inside the draw-call budget
   await expect(page.locator("#robotHit")).toBeVisible();
   await page.locator("#robotHit").click();
   await expect(page.locator("#bubble")).toBeVisible();
-  await expect(page.locator("#bubble [data-line]")).toContainText("要來一杯嗎");
+  await expect(page.locator("#bubble [data-line]")).toContainText("今天想喝點什麼");
   await page.locator("#bubble [data-close]").click();
   await expect(page.locator("#bubble")).toBeHidden();
   await expect(page.locator("#noteHit")).toBeVisible();
@@ -703,10 +703,16 @@ test("Room 04 menu boards: a tap on the chalk board makes the robot recommend a 
   await expect(page.locator("#bubble"), "a drag across the board is not a tap").toBeHidden();
   const p2 = await boardPoint();
   await page.mouse.click(p2.x, p2.y);
-  await expect(page.locator("#bubble [data-line]")).toContainText("Osmanthus Latte"); // golden hour
+  await expect(page.locator("#bubble [data-line]")).toContainText("桂花拿鐵");
+  await page.locator("#lang").click();
+  await expect(page.locator("#bubble [data-line]")).toContainText("Osmanthus Latte");
+  await page.locator("#lang").click();
   await page.locator('[data-mood="rain"]').click(); await page.waitForTimeout(500);
   const p3 = await boardPoint(); await page.mouse.click(p3.x, p3.y);
-  await expect(page.locator("#bubble [data-line]")).toContainText("Hot Chocolate");
+  await expect(page.locator("#bubble [data-line]")).toContainText("熱巧克力");
+  await page.locator("#lang").click();
+  await expect(page.locator("#bubble [data-line]")).toContainText("hot chocolate");
+  await page.locator("#lang").click();
   await expect(page.locator("#menuHit")).toHaveAttribute("aria-label", /菜單/);
   expect(errors).toEqual([]);
 });
@@ -1050,8 +1056,14 @@ test("Room 04 receipt printer: it stands on the counter, has a tap area, and pri
   expect(errors).toEqual([]);
 });
 
-test("Room 04 page text: phones get the short two-line lead, wider screens keep the full text", async ({ page }) => {
+test("Room 04 shows the guide instead of its responsive lead and remembers dismissal", async ({ page }) => {
+  test.setTimeout(300000);
   const errors = await open(page, 390);
+  const guide = page.locator("#roomGuide");
+  await expect(guide).toBeVisible();
+  await expect(page.locator("#guideTips li")).toHaveCount(3);
+  await expect(page.locator("#lead")).toBeHidden();
+  await expect(page.locator("#splitHow")).toHaveAttribute("href", "/ai-lab/how-made/?lang=zh");
   const phone = await page.locator("#lead").innerText();
   expect(phone).toContain("拖曳環顧");
   expect(phone.length).toBeLessThan(60);
@@ -1059,7 +1071,21 @@ test("Room 04 page text: phones get the short two-line lead, wider screens keep 
   await expect.poll(() => page.locator("#lead").innerText()).toContain("窗邊光影與橡木吧台");
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.locator("#lead").innerText()).toContain("拖曳環顧");
+  await page.locator("#guideClose").click();
+  await expect(guide).toBeHidden();
+  await expect(page.locator("#guideOpen")).toBeFocused();
+  await page.reload();
+  await expect(page.locator("#lead")).toBeVisible();
+  await page.locator("#enter").click();
+  await expect(page.locator("#guideOpen")).toBeVisible();
+  await expect(guide).toBeHidden();
+  await page.locator("#guideOpen").click();
+  await expect(guide).toBeVisible();
+  await expect(page.locator("#guideClose")).toBeFocused();
   const en = await open(page, 390, "en");
+  await expect(guide).toBeVisible();
+  await expect(page.locator("#guideTitle")).toHaveText("Try these three");
+  await expect(page.locator("#splitHow")).toHaveAttribute("href", "/ai-lab/how-made/?lang=en");
   expect(await page.locator("#lead").innerText()).toContain("Drag to look around");
   expect([...errors, ...en]).toEqual([]);
 });

@@ -25,6 +25,22 @@ for (const [name, path, hasEnter] of ROOMS) {
     const box = await room.boundingBox();
     expect(Math.round(box.width), "the room fills the window").toBe(1440);
     expect(Math.round(box.height)).toBe(900);
+    if (name === "Room 01") {
+      await page.evaluate(() => {
+        window.roomDragStarts = 0;
+        document.addEventListener("dragstart", () => window.roomDragStarts++);
+      });
+      const canvas = await page.locator("#stage canvas").boundingBox();
+      const x = canvas.x + canvas.width / 2, y = canvas.y + canvas.height * 0.45;
+      const cameraBefore = await page.evaluate(() => window.__room.cam());
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + 100, y, { steps: 8 });
+      await page.mouse.up();
+      await expect.poll(() => page.evaluate(() => window.__room.cam())).not.toEqual(cameraBefore);
+      expect(await page.evaluate(() => window.roomDragStarts)).toBe(0);
+      expect(await page.evaluate(() => window.getSelection().toString())).toBe("");
+    }
     const exit = page.locator("#immersiveExit");
     await expect(exit).toBeVisible();
     await exit.click();

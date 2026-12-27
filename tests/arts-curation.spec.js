@@ -88,3 +88,47 @@ for (const lang of ["zh", "en"]) {
     await landed("showcase-short-film");
   });
 }
+
+for (const [lang, width] of [["zh", 390], ["en", 1440]]) {
+  test("Huangpu at Dusk returns to the alternate take without autoplay " + lang, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const take = "bund-swing-no-trumpet";
+    const painting = "room04-shanghai-river-evening";
+    await page.goto("/gallery/?lang=" + lang + "#" + painting);
+    await page.locator("#viewer-track").click();
+    const row = page.locator("#" + take);
+    await expect(row).toBeInViewport();
+    await expect(page.locator('[aria-pressed="true"].play-button')).toHaveCount(0);
+    await row.locator(".play-button").click();
+    await expect(page.locator("#player-status")).toHaveText(lang === "zh" ? "播放中" : "Playing", { timeout: 20000 });
+    await expect(page.locator(".play-button[aria-pressed=true]")).toHaveCount(1);
+    await page.locator("#player-stop").click();
+    await expect(row.locator(".play-button")).toHaveAttribute("aria-pressed", "false");
+    await row.locator("a.painting-link").click();
+    await expect(page.locator("#viewer-title")).toHaveText(lang === "zh" ? "黃浦江傍晚" : "Huangpu at Dusk");
+    await expect(page.locator("#viewer-track")).toHaveAttribute("href", "/music-lounge/?lang=" + lang + "#" + take);
+  });
+}
+
+test("Room 04 from the arts directory shows three tips and keeps the extra looks available", async ({ page }) => {
+  test.setTimeout(180000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?lang=zh&view=arts");
+  const entry = page.locator("#showcase a").filter({ hasText: "從 Room 04 上海·慢板開始" });
+  await expect(entry).toHaveAttribute("href", /\/cafe\/\?.*lang=zh/);
+  await page.goto(await entry.getAttribute("href"));
+  await expect(page.locator("#roomGuide")).toBeHidden();
+  await page.locator("#enter").click();
+  await expect(page.locator("#roomGuide")).toBeVisible();
+  await expect(page.locator("#guideTips li")).toHaveCount(3);
+  await expect(page.locator("#swapsTitle")).toBeVisible({ timeout: 120000 });
+  await page.locator("#swapsTitle").click();
+  await expect(page.locator("#swapGroups > .swap-group:visible")).toHaveCount(5);
+  const extra = page.locator(".swaps-more");
+  await expect(extra.locator(".swap-group:visible")).toHaveCount(0);
+  await extra.locator("summary").click();
+  await expect(extra.locator(".swap-group:visible")).toHaveCount(12);
+  await expect(extra.locator('[data-group="lounge"]').first()).toBeVisible();
+  await extra.locator("summary").click();
+  await expect(extra.locator(".swap-group:visible")).toHaveCount(0);
+});

@@ -13,6 +13,8 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator("#trade-radar a")).toHaveAttribute("href", await page.locator(".hero-start").getAttribute("href"));
       await expect(page.locator("#multi-agent-run a")).toHaveAttribute("href", await page.locator(".hero-proof").getAttribute("href"));
       await expect(page.locator("#trade-radar")).toContainText(lang === "zh" ? "非即時企業搜尋" : "No live search");
+      await expect(page.locator("#trade-radar")).toContainText(lang === "zh" ? "七款產品" : "Seven products");
+      await expect(page.locator("#trade-radar")).toContainText(lang === "zh" ? "澳洲白馬保溫瓶" : "insulated bottles for Australia");
       await expect(page.locator(".hero-start")).toHaveText(lang === "zh" ? "試用 TradeRadar" : "Try TradeRadar");
       await expect(page.locator(".hero-proof")).toHaveText(lang === "zh" ? "AI 查核實錄：為何 8 家留 6 家？" : "AI review: Why 6 of 8?");
       await expect(page.locator("#trade-radar")).toContainText(lang === "zh" ? "一頁主管簡報" : "one-page executive brief");

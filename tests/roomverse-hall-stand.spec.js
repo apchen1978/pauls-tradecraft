@@ -32,6 +32,12 @@ test("hall stand is clean geometry in the front-left corner", async ({ page }) =
   expect(loadedModels(glb)).toEqual(ENTRY_MODELS);
   expect(glb.some((file) => file.includes("coat-rack"))).toBe(false);
   expect(await page.evaluate(() => window.__room.tableLampLighting().lightCount)).toBe(7);
+  const fit = await page.evaluate(() => window.__room.furnitureFit());
+  expect(fit.shaftSamples).toBeGreaterThan(100);
+  expect(fit.runoutMm, "turned brass shaft including GLB quantisation").toBeLessThan(.1);
+  expect(fit.scarfGapMm, "gathered wool rests on the rail").toBeLessThanOrEqual(1);
+  expect(fit.scarfGapMm, "the hook stays inside the knitted fold").toBeGreaterThanOrEqual(-1.5);
+  expect(fit.tipGapMm, "turned stop stays outside both tails").toBeGreaterThan(5);
   const rack = await page.evaluate(() => window.__room.hallStand());
   expect(rack.ready).toBe(true);
   expect(rack.names).toEqual(expect.arrayContaining(["hall-stand-base", "hall-stand-pole", "hall-stand-hook", "hall-stand-scarf"]));

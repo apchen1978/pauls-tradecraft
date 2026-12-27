@@ -1,7 +1,7 @@
 // One deal, three pages: who first, what to do now, can we take it. The same strip closes each page, so a visitor always
 // knows where they are and what the next page answers. It follows the page language and, on the radar, the chosen product.
 const box=document.getElementById('dealPath'),root=document.documentElement,at=box.dataset.at
-const CASE={ae:'ae-wallpaper',de:'de-curtain',us:'us-carryon',sg:'sg-backpack',jp:'jp-pet-bowl',uk:'uk-umbrella'}
+const CASE={ae:'ae-wallpaper',de:'de-curtain',us:'us-carryon',sg:'sg-backpack',jp:'jp-pet-bowl',uk:'uk-umbrella',au:'au-flask'}
 const STEPS=[
   ['radar',['TradeRadar','TradeRadar'],['先找誰？','Who comes first?'],['改一項供貨條件，看名單怎麼變。','Change one supply term and watch the list move.'],l=>'/prototype/trade-radar/?lang='+l],
   ['deal',['這筆生意','This deal'],['先做哪一件？','What comes first?'],['想一位手上的客戶，回答六題。','Think of one client and answer six questions.'],l=>'/prototype/trade-radar/deal/?lang='+l],

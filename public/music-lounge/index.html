@@ -10,12 +10,12 @@
   <meta property="og:title" content="人機協作 Music Lounge · Paul’s Tradecraft">
   <meta property="og:description" content="ROOMVERSE 原創音樂。挑一首，點了再聽。Original music from ROOMVERSE. Choose a track and press play.">
   <meta property="og:url" content="https://paulstradecraft.com/music-lounge/">
-  <meta property="og:image" content="https://paulstradecraft.com/music-lounge/covers/brooklyn-windowsill.webp">
+  <meta property="og:image" content="https://paulstradecraft.com/gallery/assets/sleeve-brooklyn-windowsill.webp?v=2">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://paulstradecraft.com/music-lounge/">
   <link rel="icon" href="/favicon.png">
-  <link rel="stylesheet" href="styles.css?v=sleeve3">
-  <script type="module" src="app.js?v=night24"></script>
+  <link rel="stylesheet" href="styles.css?v=press1-versions">
+  <script type="module" src="app.js?v=press1-versions"></script>
   <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/music-lounge/?lang=zh">
   <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/music-lounge/?lang=en">
   <link rel="alternate" hreflang="x-default" href="https://paulstradecraft.com/music-lounge/">
@@ -27,6 +27,10 @@
   <a class="skip" href="#tracks" id="skip">跳至曲目</a>
   <header class="top">
     <a data-portfolio-return="showcase-music" data-map-entry class="brand" id="home" href="/?lang=zh">Paul’s Tradecraft</a>
+    <nav class="sections" aria-label="Music Lounge">
+      <a href="#recent-title" id="to-recent">近期作品</a>
+      <a href="#library-title" id="to-library">依時段</a>
+    </nav>
     <nav aria-label="Language" class="languages">
       <a href="?lang=zh" lang="zh-Hant">中文</a>
       <a href="?lang=en" lang="en">EN</a>
@@ -34,6 +38,10 @@
   </header>
   <main id="main" tabindex="-1">
     <section class="intro" aria-labelledby="title">
+      <svg class="mark" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <circle cx="32" cy="32" r="30"/><circle cx="32" cy="32" r="10"/><circle cx="32" cy="32" r="3" fill="currentColor"/>
+        <path d="M7 32A25 25 0 0 1 32 7M12 32A20 20 0 0 1 32 12M17 32A15 15 0 0 1 32 17M57 32A25 25 0 0 1 32 57M52 32A20 20 0 0 1 32 52M47 32A15 15 0 0 1 32 47"/>
+      </svg>
       <h1 id="title">人機協作 Music Lounge</h1>
       <p class="lead" id="subtitle">從晨曦的鋼琴、午後的爵士鼓，到夜晚的旋律。</p>
     </section>
@@ -87,7 +95,6 @@
     </p>
     <div class="credits">
       <p class="split" id="split">Paul 定方向、用耳朵把關；AI 寫譜與演奏</p>
-      <p class="credit" id="credit">Paul × AI 共同創作</p>
       <p class="hint" id="hint">挑一首，點了再聽。一次播放一首。</p>
       <p id="samples"></p>
     </div>
@@ -95,11 +102,11 @@
   <div class="player-bar" id="player-bar" role="region" aria-label="Player" hidden>
     <div class="player-bar-inner">
       <span class="player-thumb" id="player-thumb" aria-hidden="true"></span>
-      <p class="player-text">
+      <div class="player-text">
         <span class="player-kicker" id="player-kicker">正在播放</span>
-        <span class="player-title" id="player-title"></span>
+        <a class="player-title" id="player-title"></a>
         <span class="player-status" id="player-status" role="status" aria-live="polite"></span>
-      </p>
+      </div>
       <div class="transport">
         <button id="player-prev" type="button" aria-label="上一首" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h2v10H3zm10 0v10L5 8z"/></svg></button>
         <button class="player-pause" id="player-pause" type="button" hidden></button>

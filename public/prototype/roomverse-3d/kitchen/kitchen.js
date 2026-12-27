@@ -9598,8 +9598,9 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
     return texture;
   };
   const FLOOR_FINISHES = Object.freeze({
+    // Designer grade (Paul, 2026-12-27: more refined, less rustic): the oak tint moved from a warm cream (0xfff6ea) to a cooler stone (0xdce5f0, lift 1.25 to 1.38 to keep the brightness) so the boards read as pale oak and not as red-orange timber.
     // lift: the Room 02 oak photo is darker than terrazzo and the mood floor colours were tuned for terrazzo, so oak is lifted in linear light (Paul 2026-11-04: brighten the floor a little).
-    oak: { make: makeOakPlankTexture, tint: 0xfff6ea, lift: 1.25, roughness: 0.88, metalness: 0.01 },
+    oak: { make: makeOakPlankTexture, tint: 0xdce5f0, lift: 1.38, roughness: 0.88, metalness: 0.01 },
     terrazzo: { make: makeTerrazzoTexture, tint: 0xffffff, roughness: 0.88, metalness: 0.01 },
     cork: { make: makeCorkFloorTexture, tint: 0xfff4df, roughness: 0.88, metalness: 0.01 },
     concrete: { make: () => makeFloorTexture(31, 0.18), tint: 0xf0f1ef, roughness: 0.88, metalness: 0.01 },

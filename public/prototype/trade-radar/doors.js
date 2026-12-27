@@ -1,6 +1,7 @@
 // What each buyer leaves you with. After the talk, one small sum answers the question the buyer raised, and one
 // link leads to the work that goes deeper. Pure arithmetic on example numbers the visitor can change: no market
 // data, no forecast, and nothing here feeds scores, ranking or handoffs.
+import {bottleTrial} from './trial-model.js?v=auto'
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
 const n=(v,d=0)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
 const usd=(v,d=0)=>(v<0?'−':'')+'US$'+n(Math.abs(v),d)
@@ -9,6 +10,18 @@ const day=(t,v)=>t(`${n(v)} days`,`${n(v)} 天`)
 // Each door: ask (heading), fields [key, English, 中文, example, step, minimum], solve(values, re, t) -> {answer, why, rows},
 // next: where the same question continues. re is what the buyer reacted to, so the sum uses the visitor's own terms.
 export const doors={
+  au:{
+    ask:()=>['What does a colour change put at risk?','換品牌色時，有多少成本沒有承購保障？'],
+    fields:[['unit','Finished bottle USD','整瓶美元',6,.01,.01],['lid','Extra lid USD','單蓋美元',.8,.01,.01]],
+    solve({unit,lid},re,t){
+      const lot=bottleTrial(re.route,re.firm)
+      const total=lot.openUnits*unit+lot.openParts*lid
+      return {bad:total>0,answer:t('Uncovered cost ','未承購成本 ')+usd(total,2),
+        why:t('Count the lid in each finished bottle once. Do not count a forecast as a purchase.','整瓶成本已含蓋，只有額外的蓋子另計。預估不算承購。'),
+        rows:[[t('Uncovered bottles','未承購整瓶'),n(lot.openUnits)],[t('Uncovered loose lids','未承購單蓋'),n(lot.openParts)]]}
+    },
+    next:{en:'Check the facility handling the balance.',zh:'查證誰處理未提庫存。',name:['Buyer research','買家研究室'],href:l=>`/prototype/trade-radar/?lang=${l}&research=au&route=lids`}
+  },
   jp:{
     ask:re=>re.moq>re.limitQty?[`Split into ${n(re.limitQty)}: does it still pay?`,`拆成 ${n(re.limitQty)} 件，還有得賺嗎？`]:[`A first order of ${n(re.moq)}: does it pay?`,`首批 ${n(re.moq)} 件，有得賺嗎？`],
     fields:[['price','Price per bowl, US$','每件售價 US$',4.2,.1,0],['cost','Goods and packing per bowl, US$','每件貨款＋包裝 US$',2.8,.1,0],['fixed','Fixed cost per shipment, US$','每批固定費用 US$',180,10,0]],
@@ -82,7 +95,7 @@ export const doors={
   }
 }
 // The same product in TradeRadar Station, where one case runs from the first question to the ship.
-export const stationCase={jp:'jp-pet-bowl',de:'de-curtain',ae:'ae-wallpaper',us:'us-carryon',sg:'sg-backpack',uk:'uk-umbrella'}
+export const stationCase={jp:'jp-pet-bowl',de:'de-curtain',ae:'ae-wallpaper',us:'us-carryon',sg:'sg-backpack',uk:'uk-umbrella',au:'au-flask'}
 const ENGLISH='https://apchen1978.github.io/well-said/codex/negotiation.html'
 
 // Changed numbers last for this visit, per product, and never leave the page.

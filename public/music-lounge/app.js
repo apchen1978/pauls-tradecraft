@@ -1,4 +1,4 @@
-import { COPY, TRACKS } from "./tracks.js?v=night24";
+import { COPY, TRACKS } from "./tracks.js?v=press1-versions";
 
 function preferredLanguage() {
   const requested = new URLSearchParams(location.search).get("lang");
@@ -22,7 +22,6 @@ for (const [id, key] of Object.entries({
   title: "title",
   subtitle: "subtitle",
   split: "split",
-  credit: "credit",
   hint: "hint",
   "featured-title": "featured",
   "featured-note": "featuredNote",
@@ -35,8 +34,10 @@ for (const [id, key] of Object.entries({
   back: "back",
   "gallery-link": "gallery",
 })) $(id).textContent = copy[key];
-$("library-title").textContent = lang === "en" ? "All tracks" : "全部曲目";
+$("library-title").textContent = lang === "en" ? "Listen by time of day" : "依時段選曲";
 $("recent-title").textContent = lang === "en" ? "Recent releases" : "近期作品";
+$("to-recent").textContent = lang === "en" ? "Recent" : "近期作品";
+$("to-library").textContent = lang === "en" ? "By time" : "依時段";
 $("samples").innerHTML = (lang === "en" ? "Edited and mixed samples" : "取樣經剪輯與混音") +
   ' · <a href="https://github.com/sfzinstruments/SalamanderGrandPiano">Salamander Grand Piano ↗</a> · Alexander Holm · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0 ↗</a> · VCSL / VSCO 2 CE · Versilian Studios, Sam Gossner, Simon Dalzell, Elan Hickler · CC0';
 $("library-nav").setAttribute("aria-label", lang === "en" ? "Browse by time of day" : "依時段找音樂");
@@ -70,12 +71,19 @@ const ROOM_HREF = {
   "Room 04": "/prototype/roomverse-3d/cafe/",
 };
 const GROUPS = [
-  { id: "featured", ids: ["brooklyn-windowsill"] },
-  { id: "recent", ids: ["lights-at-the-landing", "bund-swing-no-trumpet", "first-train", "a-light-left-on", "morning-pour-extended", "sunday-waltz-extended", "rain-at-the-shikumen", "one-listen-stardust"] },
+  { id: "featured", ids: ["series-night"] }, // Paul 2026-12-25: 追劇夜 is the most complete piece, so it leads.
+  { id: "recent", ids: ["lights-at-the-landing", "first-train", "a-light-left-on", "rain-at-the-shikumen", "one-listen-stardust"] },
   { id: "morning", ids: ["window-afternoon", "morning-pour", "golden-tide"] },
-  { id: "afternoon", ids: ["series-night", "bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "sunday-waltz"] },
-  { id: "night", ids: ["adagio", "bund-at-night", "fire-escape-rain", "late-night-game"] },
+  { id: "afternoon", ids: ["bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "sunday-waltz"] },
+  { id: "night", ids: ["brooklyn-windowsill", "adagio", "bund-at-night", "fire-escape-rain", "late-night-game"] },
 ];
+// Paul 2026-12-26 「每組留一首」: each pair keeps one card in the lists; the other take sits under that card's 「其他版本」.
+// The take keeps its own address (#id), plays from the same bar, and no file is removed.
+const VERSIONS = {
+  "morning-pour": ["morning-pour-extended"],
+  "sunday-waltz": ["sunday-waltz-extended"],
+  "bund-swing": ["bund-swing-no-trumpet"],
+};
 
 // Brooklyn Windowsill lets the visitor pick the melody voice on its card (Paul 2026-11-27); ?lead= in the address still works.
 const musicTake = new URLSearchParams(location.search).get("take");
@@ -103,7 +111,7 @@ const bar = {
   next: $("player-next"),
 };
 $("player-stop").addEventListener("click", () => void stopFromBar());
-const queue = GROUPS.flatMap(({ ids }) => ids).map(id => TRACKS.find(track => track.id === id));
+const queue = GROUPS.flatMap(({ ids }) => ids.flatMap(id => [id, ...(VERSIONS[id] || [])])).map(id => TRACKS.find(track => track.id === id));
 let barTrack = queue[0];
 bar.pause.addEventListener("click", () => {
   if (!active && !pendingId) void playTrack(barTrack);
@@ -121,6 +129,7 @@ for (const [step, control] of [[-1, bar.prev], [1, bar.next]]) {
 function showBar(track, statusText) {
   bar.kicker.textContent = copy.nowPlaying;
   bar.title.textContent = track.title[lang];
+  bar.title.href = "#" + track.id;
   bar.status.textContent = statusText;
   barTrack = track;
   bar.stop.hidden = false;
@@ -142,6 +151,7 @@ function hideBar() {
   const focusTransport = [bar.stop, bar.prev, bar.next].includes(document.activeElement);
   bar.kicker.textContent = lang === "en" ? "Ready to play" : "待播放";
   bar.title.textContent = barTrack.title[lang];
+  bar.title.href = "#" + barTrack.id;
   bar.thumb.style.backgroundImage = `url("${barTrack.cover}")`;
   bar.status.textContent = "";
   bar.stop.hidden = bar.prev.hidden = bar.next.hidden = true;
@@ -182,7 +192,7 @@ function syncPauseUi() {
     const mine = canPause && active.track.id === id;
     button.hidden = !mine;
     if (mine) paintPauseButton(button, active.track);
-    button.closest(".track-card")?.classList.toggle("is-paused", mine && paused);
+    button.closest(".version-row, .track-card")?.classList.toggle("is-paused", mine && paused);
   }
   bar.pause.hidden = !canPause;
   if (canPause) paintPauseButton(bar.pause, active.track);
@@ -306,7 +316,7 @@ function syncLive() {
   let live = false;
   for (const [, button] of buttons) {
     const on = button.getAttribute("aria-pressed") === "true";
-    button.closest(".track-card")?.classList.toggle("is-live", on);
+    button.closest(".version-row, .track-card")?.classList.toggle("is-live", on);
     if (on) live = true;
   }
   document.body.classList.toggle("lounge-live", live);
@@ -464,6 +474,7 @@ const coverArt = new Map([
   ["rain-at-the-shikumen", "room04-shanghai-shikumen-door"],
 ]);
 
+const byId = new Map(TRACKS.map((track) => [track.id, track]));
 function makeTrackCard(track) {
   const item = document.createElement("li");
   item.className = "track-card";
@@ -529,7 +540,8 @@ function makeTrackCard(track) {
     actions.append(link);
   }
   if (video) addLink(video, lang === "en" ? "Watch film" : "看影片");
-  const room = ROOM_HREF[track.rooms[0]];
+  // "Enter room" opens the room the track was written for (home), not simply the first room it plays in.
+  const room = ROOM_HREF[track.home || track.rooms[0]];
   if (room) addLink(room + "?lang=" + lang, lang === "en" ? "Enter room" : "進房間");
   top.append(heading, actions);
 
@@ -570,23 +582,13 @@ function makeTrackCard(track) {
   made.className = "track-made";
   made.textContent = track.made[lang];
   notes.append(summary);
-  if (featured) notes.append($("featured-note"));
   notes.append(made);
-  if (track.id === "bund-swing-no-trumpet" || track.id === "bund-swing") {
-    const original = track.id === "bund-swing";
-    const alternate = document.createElement("a");
-    alternate.href = original ? "#bund-swing-no-trumpet" : "#bund-swing";
-    alternate.textContent = original
-      ? (lang === "en" ? "Find the version without trumpet →" : "看無小號版 →")
-      : (lang === "en" ? "Find the original with trumpet →" : "看有小號的原版 →");
-    notes.append(alternate);
-  }
+  if (featured) top.append($("featured-note")); // why this piece leads, under its Play row
 
   const status = document.createElement("p");
   status.className = "track-status";
   status.setAttribute("role", "status");
   statuses.set(track.id, status);
-  const extras = [];
   if (track.id === "brooklyn-windowsill") {
     const pick = document.createElement("div");
     pick.className = "voice-pick";
@@ -606,18 +608,93 @@ function makeTrackCard(track) {
       brooklynLead = select.value;
       if (active?.track.id === track.id) active.handle.player.setLead?.(brooklynLead); // takes effect from the next notes
     });
-    pick.append(label, select);
-    extras.push(pick);
+    // Main #2062: the hint about changing the lead sits with the lead control on Brooklyn's card.
+    const voiceNote = document.createElement("p");
+    voiceNote.className = "voice-note";
+    voiceNote.textContent = copy.voiceNote;
+    pick.append(label, select, voiceNote);
+    top.append(pick);
   }
   if (track.rooms.length) notes.append(roomBlock);
-  notes.append(...extras);
-  item.append(cover, top, notes);
-  if (painting) item.append(painting);
+  const liner = document.createElement("div");
+  liner.className = "liner";
+  liner.append(notes);
+  if (painting) liner.append(painting);
+  // On a card that is not featured, Brooklyn's lead control sits with the notes so it lines up with the text, not the cover.
+  const leadPick = top.querySelector(".voice-pick");
+  if (leadPick && !featured) liner.append(leadPick);
+  if (VERSIONS[track.id]) {
+    const versions = document.createElement("details");
+    versions.className = "versions";
+    const label = document.createElement("summary");
+    const count = VERSIONS[track.id].length;
+    label.textContent = lang === "en" ? `Other versions (${count})` : `其他版本（${count}）`;
+    const list = document.createElement("ul");
+    list.append(...VERSIONS[track.id].map((id) => makeVersionRow(byId.get(id))));
+    versions.append(label, list);
+    liner.append(versions);
+  }
+  item.append(cover, top, liner);
   item.append(status);
   return item;
 }
 
-const byId = new Map(TRACKS.map((track) => [track.id, track]));
+// A second take of a track, shown inside that track's card: its own play and pause buttons and status line.
+function makeVersionRow(track) {
+  const row = document.createElement("li");
+  row.className = "version-row";
+  row.id = track.id;
+  row.dataset.track = track.id;
+  const text = document.createElement("div");
+  const title = document.createElement("h4");
+  title.textContent = track.title[lang];
+  const mood = document.createElement("p");
+  mood.className = "track-mood";
+  mood.textContent = track.mood[lang];
+  text.append(title, mood);
+  if (track.seconds) {
+    const length = document.createElement("span");
+    length.className = "duration";
+    length.textContent = Math.floor(track.seconds / 60) + ":" + String(track.seconds % 60).padStart(2, "0");
+    title.before(length);
+  }
+  const button = document.createElement("button");
+  button.className = "play-button";
+  button.type = "button";
+  button.textContent = copy.play;
+  button.setAttribute("aria-pressed", "false");
+  button.setAttribute("aria-label", `${copy.play}: ${track.title[lang]}`);
+  button.addEventListener("click", () => void playTrack(track));
+  buttons.set(track.id, button);
+  const pauseButton = document.createElement("button");
+  pauseButton.className = "pause-button";
+  pauseButton.type = "button";
+  pauseButton.hidden = true;
+  pauseButton.addEventListener("click", () => void togglePause());
+  pauseButtons.set(track.id, pauseButton);
+  const actions = document.createElement("div");
+  actions.className = "track-actions";
+  actions.append(pauseButton, button);
+  const status = document.createElement("p");
+  status.className = "track-status";
+  status.setAttribute("role", "status");
+  statuses.set(track.id, status);
+  const artwork = coverArt.get(track.id);
+  if (artwork) {
+    const link = document.createElement("a");
+    link.className = "painting-link";
+    link.href = "/gallery/?lang=" + lang + "#" + artwork;
+    link.textContent = lang === "en" ? "View cover in Gallery" : "到畫廊看封面";
+    text.append(link);
+  }
+  const made = document.createElement("p");
+  made.className = "track-made";
+  made.textContent = track.made[lang];
+  text.append(made);
+  row.append(text, actions, status);
+  return row;
+}
+
 for (const group of GROUPS) {
   $(`${group.id}-list`).replaceChildren(...group.ids.map((id) => makeTrackCard(byId.get(id))));
 }
@@ -632,6 +709,11 @@ for (const id of ["series-night", "lights-at-the-landing", "brooklyn-windowsill"
   const link = document.createElement("a");
   link.href = "#" + id;
   link.textContent = byId.get(id).title[lang];
+  const sleeve = document.createElement("img");
+  sleeve.src = byId.get(id).cover;
+  sleeve.alt = "";
+  sleeve.width = sleeve.height = 52;
+  link.prepend(sleeve);
   picks.append(link);
 }
 $("featured-list").after(picks);
@@ -642,6 +724,8 @@ function locateTrackFromHash() {
   const track = byId.get(id);
   const card = $(id);
   if (!track || card?.dataset.track !== id) return;
+  const versions = card.closest("details.versions");
+  if (versions) versions.open = true;
   if (!active && !pendingId) {
     barTrack = track;
     hideBar();

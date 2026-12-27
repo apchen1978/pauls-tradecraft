@@ -2,6 +2,49 @@
 // Each offer shows a different way to search. A hypothetical reply never changes the rankings.
 export function fieldCases(id,t){
   switch(id){
+    case 'au':return {
+      country:t('Australia','澳洲'),product:t('Insulated bottle','白馬保溫瓶'),
+      title:t('One bottle, two minimums','一支保溫瓶，兩道起訂門檻'),
+      hook:t('A 300-bottle trial. Why order 1,000 lids?','先交 300 支，為什麼要做 1,000 個蓋子？'),
+      challenge:t('Who owns the remaining 700?','多做的 700 件，算誰的？'),
+      lesson:t('An Australian listing sets a 250-unit minimum for a bottle with a custom body colour. Matching the lid requires 1,000. These are sales terms, not a purchase order.','澳洲一款指定瓶身顏色的商品從 250 支起，指定蓋色要 1,000 個。對客接單門檻不能當成工廠訂單。'),
+      routes:[
+        {
+          offer:t('Custom colour','指定色'),role:t('Product sourcing','商品採購'),
+          search:'Australia custom vacuum bottle PMS matched lid minimum quantity',
+          title:t('Which part carries the minimum?','哪個零件拉高了底量？'),
+          read:t('One seller lists a custom body with a choice of stock lids.','供應商讓客戶指定瓶身顏色，再選現貨蓋。'),
+          gap:t('A minimum for lids alone does not establish the minimum for finished sets.','指定色蓋的底量，未必要求整瓶同時做完。'),
+          pages:[t('The product page lists 250 units and sets a separate 1,000-unit minimum for a matched lid.','商品頁標示最低 250 支，指定蓋色另列 1,000 個起。')],
+          ask:t('Will the factory quote the body and lid runs separately?','工廠能把瓶身和蓋子的批量分開報嗎？'),
+          pivot:t('If assembly cannot be split, require approval for any extra sets.','若不能分批組裝，整瓶餘貨要另行核准。'),
+          idea:t('Ask which part must match the brand colour before discussing price.','先問品牌色一定要落在哪個零件，再談單價。')
+        },
+        {
+          offer:t('Split delivery','分批交貨'),role:t('Programme distributor','專案經銷'),
+          search:'Australia corporate merchandise bulk order warehouse dispatch as needed',
+          title:t('A warehouse, or a buyer?','有倉庫，就會承購嗎？'),
+          read:t('The operator offers vacuum bottles and can store large orders for later delivery.','同一通路列出保溫瓶，也提供大單代存與分批出貨。'),
+          gap:t('The service does not identify who owns spare lids.','代存服務沒有說明多做的蓋子歸誰。'),
+          pages:[t('The catalogue lists a double-wall vacuum bottle with a screw lid.','型錄列出旋蓋雙層保溫瓶。'),t('The same operator offers stock reports and dispatch on request.','同一業者的服務頁列出庫存報表和按需出貨。')],
+          ask:t('Who pays for undrawn stock if the colour changes?','換色時，未提走的庫存由誰付錢？'),
+          pivot:t('If the operator only stores stock, trace the party signing the order.','若只代管，沿著訂單找簽約主體。'),
+          idea:t('Ask to see a blank stock report. Is there an owner column?','看看空白庫存報表，有沒有貨主欄？')
+        },
+        {
+          offer:t('Stock lid','現貨黑蓋'),role:t('Merchandise agency','禮贈品代理'),
+          search:'Australia staff welcome kits promotional merchandise stock overseas bespoke suppliers',
+          title:t('Is the quick option already onshore?','交得快，因為貨已經在當地？'),
+          read:t('The agency gives different lead times for stock and overseas bespoke orders.','業者把現貨和海外訂製分列不同交期。'),
+          gap:t('No model, black lid stock or new supplier approval is confirmed.','未核對型號、黑蓋現貨或新廠資格。'),
+          pages:[t('Its FAQ distinguishes 2–3 weeks for stock from 12–15 weeks for overseas bespoke items.','常見問題列出現貨 2 至 3 週，海外訂製可能需 12 至 15 週。')],
+          ask:t('Who can approve a stock lid and confirm how many are available?','誰可以核准改用現貨蓋、核實可用數量？'),
+          pivot:t('If colour matching is mandatory, return to the factory minimum.','若一定要同色，回頭查工廠門檻。'),
+          idea:t('Try a stock lid for the launch and reserve a colour match for a confirmed repeat.','首批先提現貨蓋方案，補單落實後再討論同色。')
+        }
+      ]
+    }
+
     case 'sg':return {
       country:t('Singapore','新加坡'), product:t('Travel backpack','旅行背包'),
       title:t('Who chooses the factory?','誰在決定用哪家工廠？'),

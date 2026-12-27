@@ -56,7 +56,7 @@ for (const lang of ["zh", "en"]) {
 
 test("collection: bilingual records, local images, provenance and required-field rejection", () => {
   expect(() => validatePieces(PIECES)).not.toThrow();
-  expect(PIECES).toHaveLength(87);
+  expect(PIECES).toHaveLength(151);
   expect(PIECES.some(piece => piece.id === "room04-shanghai-bund-dawn")).toBe(false);
   expect(PIECES.slice(6, 11).map((piece) => piece.id)).toEqual([
     "roomverse-room01-concept",
@@ -160,9 +160,9 @@ for (const width of [390, 768, 1440]) {
       await page.goto(url(lang));
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(COLLECTION[lang].title);
       await expect(page.locator("#subtitle")).toHaveText(COLLECTION[lang].subtitle);
-      await expect(page.locator("#lyrics article.painting")).toHaveCount(27);
+      await expect(page.locator("#lyrics article.painting")).toHaveCount(13);
       const ids = await page.locator("article.painting").evaluateAll(cards => cards.map(card => card.dataset.piece));
-      expect(ids.sort()).toEqual([...PIECES.filter(p => !p.id.startsWith("lyrics-")).map(p => p.id), ...LYRICS_COVERS].sort());
+      expect(ids.sort()).toEqual(PIECES.map(p => p.id).sort());
       await expect(page.locator("#harbours article").first()).toHaveAttribute("data-piece", "imagined-harbor");
       await expect(page.locator("#harbours article").last()).toHaveAttribute("data-piece", "modern-harbor");
       await expect(page.locator("#solo h3")).toHaveText([PIECES[2].title[lang], PIECES[3].title[lang]]);
@@ -219,6 +219,8 @@ for (const width of [390, 768, 1440]) {
       expect(artwork.length).toBeGreaterThanOrEqual(2);
       for (const path of artwork) expect(path).toMatch(/-thumb\.webp$/);
       for (const image of await page.locator(".art-button img").all()) {
+        const city = await image.evaluate(img => img.closest("#city-wall > div[hidden]")?.getAttribute("aria-label"));
+        if (city) await page.locator("#city-picker").getByRole("button", {name:city, exact:true}).click();
         await image.scrollIntoViewIfNeeded();
         await expect.poll(() => image.evaluate((im) => im.complete && im.naturalWidth > 0)).toBe(true);
       }
@@ -257,6 +259,10 @@ for (const width of [390, 768, 1440]) {
       await expect(page.getByRole("dialog")).not.toBeVisible();
       await expect(first).toBeFocused();
       for (let i = 0; i < PIECES.length; i++) {
+        if (PIECES[i].city) {
+          const city = page.locator("#city-picker").getByRole("button", {name: PIECES[i].city[lang], exact:true});
+          if (await city.getAttribute("aria-pressed") !== "true") await city.click();
+        }
         const area = PIECES[i].id.startsWith("lyrics-") ? "#lyrics" : "section:not(#lyrics-covers)";
         await page.locator(area).getByRole("button", { name: openName(lang, i), exact: true }).click();
         await loaded(page);
@@ -430,7 +436,7 @@ test("every painting names one of the six drawn frames, and the page applies tha
     const button = article.querySelector(".art-button");
     return { id: article.dataset.piece, cls: [...button.classList].find((c) => c.startsWith("frame-")), image: getComputedStyle(button).borderImageSource, band: parseFloat(getComputedStyle(button).borderTopWidth) };
   }));
-  expect(frames).toHaveLength(PIECES.length + 14);
+  expect(frames).toHaveLength(PIECES.length); // each of the 14 shared Lyrics covers now hangs once, in its own section (Paul 2026-12-25 review)
   for (const item of frames) {
     const piece = PIECES.find((p) => p.id === item.id);
     expect(item.cls).toBe(`frame-${piece.frame}`);
@@ -476,7 +482,9 @@ for (const [lang, width] of [["zh", 390], ["en", 1440]]) {
     await page.goto("/music-lounge/?lang=" + lang);
     for (const piece of PIECES.filter(item => item.track)) {
       const card = page.locator("#" + piece.track);
-      const link = card.locator("a.track-cover");
+      const version = await card.evaluate((el) => el.classList.contains("version-row"));
+      if (version) await card.locator("xpath=ancestor::details[1]/summary").click();
+      const link = card.locator(version ? "a.painting-link" : "a.track-cover");
       await expect(link).toHaveAttribute("href", "/gallery/?lang=" + lang + "#" + piece.id);
       await link.click();
       await expect(page.locator("#viewer-title")).toHaveText(piece.title[lang]);
@@ -484,7 +492,7 @@ for (const [lang, width] of [["zh", 390], ["en", 1440]]) {
       await loaded(page);
       await page.locator("#viewer-track").click();
       await expect(card).toBeInViewport();
-      await expect(page.locator(".track-card.is-live")).toHaveCount(0);
+      await expect(page.locator(".track-card.is-live, .version-row.is-live")).toHaveCount(0);
     }
     await expect(page.locator("#brooklyn-windowsill .painting-link")).toHaveAttribute("href", "/gallery/?lang=" + lang + "#brooklyn-blue-hour");
     await page.locator("#golden-tide a.track-cover").click();

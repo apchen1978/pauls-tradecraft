@@ -51,7 +51,7 @@ for (const width of [390, 1440]) {
 
 test("Lounge deep links remain ready until manual playback, and other hashes keep their existing scroll behavior", async ({ page }) => {
   await page.goto("/music-lounge/?lang=en#adagio");
-  await expect(page.locator(".track-card")).toHaveCount(TRACKS.length);
+  await expect(page.locator(".track-card")).toHaveCount(TRACKS.length - 3); // three other takes sit inside their track's card
   expect(await page.locator("[id]").evaluateAll(nodes => nodes.length === new Set(nodes.map(node => node.id)).size)).toBe(true);
   await expect(page.locator("#adagio .painting-link")).toHaveAttribute("href", "/gallery/?lang=en#shanghai-slowly");
   await expect(page.locator("#player-kicker")).toHaveText("Ready to play");
@@ -63,7 +63,7 @@ test("Lounge deep links remain ready until manual playback, and other hashes kee
   await page.goto("/music-lounge/?lang=en#not-a-track");
   await expect(page.locator("#player-title")).toHaveText("Adagio");
   await page.reload();
-  await expect(page.locator("#player-title")).toHaveText("Brooklyn Windowsill");
+  await expect(page.locator("#player-title")).toHaveText("Series Night");
   await page.locator('.languages a[lang="zh-Hant"]').click();
   await expect(page).toHaveURL(/lang=zh#not-a-track$/);
   await expect(page.locator(".track-card.is-live")).toHaveCount(0);

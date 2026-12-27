@@ -369,7 +369,7 @@ for (const lang of ["zh", "en"]) {
 
 test("built scorecard versions its stylesheet, entry point and module imports by content", () => {
   const folder = "prototype/supplier-scorecard";
-  for (const [parent, files] of [["index.html", ["styles.css","app.js"]], ["app.js", ["model.js","content.js","review.js"]]]) {
+  for (const [parent, files] of [["index.html", ["styles.css","app.js","performance.css"]], ["app.js", ["model.js","content.js","review.js","performance-ui.js","performance.js"]], ["performance-ui.js", ["model.js","performance.js"]]]) {
     const source = readFileSync(resolve(ROOT,folder,parent),"utf8");
     const built = readFileSync(resolve("dist",folder,parent),"utf8");
     expect(built).not.toContain("?v=auto");
@@ -396,5 +396,155 @@ for (const lang of ["zh", "en"]) {
     await page.locator('[data-pick="C"]').click();
     await expect(page.locator("#round")).toHaveAttribute("data-stage", "review");
     await expect(page.locator("#round-outcome")).toContainText(lang === "zh" ? "認證" : "certification");
+  });
+}
+
+for (const lang of ["zh","en"]) for (const width of [390,1440]) {
+  test(`reviewed batches hold an order without replacing gate evidence · ${lang} ${width}`, async ({page})=>{
+    const errors = [];
+    page.on("pageerror", e => errors.push(e.message));
+    await page.setViewportSize({width,height:width===390?844:900});
+    await page.goto(base+"?lang="+lang);
+    const at = selector => page.locator(selector);
+    const lead = at("#hero-primary");
+    const open = () => at("#history-open").click();
+    const apply = () => at("#history-apply").click();
+    const hold = lang==="zh" ? "履約待複核" : "On hold";
+    const pending = lang==="zh" ? "待補證據" : "Evidence pending";
+    const ranking = await at("#rank-bars").textContent();
+    await at("#human-confirm").click();
+    await open();
+    await expect(at("#history-tasks b")).toHaveCount(3);
+    await at("#history-clean").click();
+    await expect(at("#history-verdict")).toHaveAttribute("data-hold","false");
+    await at("#history-close").click();
+    await expect(at("#confirm-status")).toBeVisible();
+    await open();
+    await at("#history-roll").click();
+    await expect(at("#batch-0-0")).toHaveValue("5");
+    await expect(at("#batch-1-0")).toHaveValue("12");
+    await expect(at("#history-apply")).toBeDisabled();
+    await at("#batch-2-0").fill("0");
+    await at("#batch-2-1").fill("101");
+    await at("#batch-2-2").fill("0");
+    await expect(at("#history-apply")).toBeDisabled();
+    await at("#batch-2-1").fill("0.5");
+    await expect(at("#history-tasks b")).toHaveCount(1);
+    await at("#history-reset").click();
+    await apply();
+    await expect(lead).toContainText(hold);
+    await expect(at("#confirm-status")).toBeHidden();
+    await expect(at("#hero-conditional")).toContainText("C");
+    await expect(at("#decision-summary .role-name").first()).toHaveText(pending);
+    expect(await at("#rank-bars").textContent()).toBe(ranking);
+    await page.reload();
+    await expect(lead).toContainText(hold);
+    await at('[data-pick="A"]').click();
+    await expect(at("#round-outcome strong")).not.toContainText("· A");
+    await at('[data-pick="A"]').click();
+    await expect(at(".round-verdict h2")).toContainText(lang==="zh"?"暫不定案":"No lead");
+    await at("#profile-controls button").nth(1).click();
+    await expect(lead).toContainText("B ·");
+    await expect(at("#hero-backup")).not.toContainText("A ·");
+    await at("#profile-controls button").nth(2).click();
+    await open();
+    await at("[data-factory=C]").click();
+    await at("#history-clean").click();
+    await expect(at("#history-verdict")).toHaveAttribute("data-hold","true");
+    await apply();
+    await expect(lead).toContainText(pending);
+    await expect(at("#decision-summary .role-name").first()).toHaveText(pending);
+    await at("#profile-controls button").first().click();
+    await open();
+    await at("#history-clean").click();
+    await expect(at("#history-verdict")).toHaveAttribute("data-hold","true");
+    await at("#history-resolved").check();
+    await apply();
+    await expect(lead).not.toContainText(hold);
+    await expect(lead).toContainText("A ·");
+    await open();
+    await at("#history-remove").click();
+    await expect(lead).toContainText("A ·");
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+    expect(errors).toEqual([]);
+  });
+}
+
+for (const lang of ["zh","en"]) for (const width of [390,1440]) {
+  test(`oldest complaint stays open until confirmed and reviewed · ${lang} ${width}`, async ({browser}, testInfo) => {
+    const page = await browser.newPage({viewport:{width,height:width===390?844:900},hasTouch:width===390});
+    const at = selector => page.locator(selector);
+    const click = selector => width===390 ? at(selector).tap() : at(selector).click();
+    const hold = lang==="zh" ? "履約待複核" : "On hold";
+    const warning = lang==="zh" ? "先前客訴尚未確認結案" : "Earlier complaints still need closure confirmation";
+    const lead = at("#hero-primary");
+    const verdict = at("#history-verdict");
+    const resolved = at("#history-resolved");
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.goto(base+"?lang="+lang);
+    const ranking = await at("#rank-bars").textContent();
+    await click("#history-open");
+    await click("#history-clean");
+    await at("#batch-0-2").fill("1");
+    await click("#history-apply");
+    await expect(lead).toContainText(hold);
+    await click("#history-open");
+    for (let i = 0; i < 2; i++) {
+      await click("#history-roll");
+      await expect(at("#history-apply")).toBeDisabled();
+      await at("#batch-2-0").fill("0");
+      await at("#batch-2-1").fill("0.5");
+      await at("#batch-2-2").fill("0");
+      await expect(verdict).toContainText(warning);
+      await expect(verdict).toHaveAttribute("data-hold","true");
+      await expect(resolved).not.toBeChecked();
+      expect(await at("#performance").evaluate(d=>d.scrollWidth<=d.clientWidth)).toBeTruthy();
+      if (!i) {
+        await at("#performance").evaluate(d=>d.scrollTop=0);
+        await page.screenshot({path:testInfo.outputPath("complaint-"+lang+"-"+width+".png")});
+      }
+      await click("#history-apply");
+      await page.reload();
+      await expect(lead).toContainText(hold);
+      await expect(at("#history-open")).toContainText(lang==="zh"?"仍有未結客訴":"Complaints still open");
+      await click("#history-open");
+    }
+    page.once("dialog", dialog=>dialog.dismiss());
+    await click("#history-remove");
+    await expect(verdict).toContainText(warning);
+    await click("#history-reset");
+    await expect(resolved).toBeHidden();
+    await click("#history-clean");
+    await expect(verdict).toContainText(warning);
+    await click("#history-resolved");
+    await expect(verdict).toHaveAttribute("data-hold","false");
+    await click("[data-factory=B]");
+    await click("#history-clean");
+    await expect(resolved).toBeHidden();
+    await expect(verdict).toHaveAttribute("data-hold","false");
+    await click("[data-factory=A]");
+    await expect(resolved).not.toBeChecked();
+    await click("#history-resolved");
+    await click("#history-close");
+    await expect(lead).toContainText(hold);
+    await click("#history-open");
+    await expect(resolved).not.toBeChecked();
+    await click("#history-resolved");
+    await at("#batch-2-1").fill("2.01");
+    await expect(resolved).not.toBeChecked();
+    await click("#history-resolved");
+    await expect(verdict).toHaveAttribute("data-hold","true");
+    await at("#batch-2-1").fill("2");
+    await resolved.focus();
+    await resolved.press("Space");
+    await expect(verdict).toHaveAttribute("data-hold","false");
+    await click("#history-apply");
+    await page.reload();
+    await expect(lead).not.toContainText(hold);
+    await expect(lead).toContainText("A ·");
+    expect(await at("#rank-bars").textContent()).toBe(ranking);
+    expect(errors).toEqual([]);
+    await page.close();
   });
 }

@@ -13,6 +13,7 @@
   <title>供應商評級台 · Paul’s Tradecraft</title>
   <link rel="icon" href="/favicon.png">
   <link rel="stylesheet" href="styles.css?v=auto">
+  <link rel="stylesheet" href="performance.css?v=auto">
   <script type="module" src="app.js?v=auto"></script>
   <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/prototype/supplier-scorecard/">
   <link rel="alternate" hreflang="en" href="https://paulstradecraft.com/prototype/supplier-scorecard/?lang=en">
@@ -37,6 +38,7 @@
       <button type="button" data-lang="en" aria-pressed="false">EN</button>
     </div>
   </header>
+  <dialog id="performance" aria-labelledby="performance-heading"></dialog>
   <main id="main">
     <section class="hero" aria-labelledby="page-title">
       <div id="round">
@@ -47,12 +49,14 @@
         <div id="round-cards"></div>
         <div class="round-links"><button id="round-reset" type="button" hidden></button><a href="#take-work" data-review="查核自己的供應商|Review your suppliers"></a><a id="round-skip" href="#workbench"></a></div>
       </div>
+      <button id="history-open" type="button" aria-haspopup="dialog"></button>
       <div id="workbench" tabindex="-1"><h2 id="desk-title">評級工作台</h2></div>
       <div class="contrast" aria-labelledby="contrast-title">
         <div class="contrast-heading"><p class="eyebrow" data-copy="contrastEyebrow">先看差別</p><h2 id="contrast-title" data-copy="contrastTitle">便宜，能直接當主力嗎？</h2><p class="contrast-context" id="contrast-context">（以價格敏感型為例）</p></div>
         <article class="contrast-card naive"><span class="contrast-kicker" data-copy="naiveLabel">只看價格與分數</span><div class="winner"><span class="winner-id">C</span><div><strong data-copy="naiveWinner">新廠 · 只看分數排第一</strong><p data-copy="naiveReason">報價最低，待核實資料暫以中間值代入。</p></div></div></article>
         <article class="contrast-card formal"><span class="contrast-kicker" data-copy="formalLabel">先判資格、看證據</span><div class="winner"><span class="winner-id pending">!</span><div><strong data-copy="formalWinner">C · 待補證據</strong><p data-copy="formalReason">認證與交付證據未齊；暫不能列為主廠。</p></div></div></article>
       </div>
+      <p class="performance-summary" hidden></p>
       <div class="default-answer" aria-live="polite">
         <div><span class="answer-label" data-copy="defaultScenario">目前情境：穩定補貨型（預設）</span><h2 data-copy="defaultTitle">目前建議</h2></div>
         <p><strong data-copy="primaryLabel">主力</strong> <span id="hero-primary">A · 大廠</span></p>
@@ -84,6 +88,7 @@
 
     <section class="step decision-step" id="decision" aria-labelledby="decision-title">
       <header class="section-head"><span class="step-number">04</span><div><p class="eyebrow" data-copy="step4Label">交辦決策</p><h2 id="decision-title" data-copy="step4Title">一頁決策紀錄</h2></div></header>
+      <p class="performance-summary" hidden></p>
       <div id="decision-summary" class="decision-summary"></div>
       <div class="decision-columns"><section><h3 data-copy="reevaluateTitle">哪些證據到手後重評</h3><ul id="reevaluate-list"><li>目前情境沒有會改變第一名的待補證據。</li></ul></section><section><h3 data-copy="checksTitle">下單前要查</h3><ul id="checks-list"></ul></section></div>
       <section class="levers"><h3 data-copy="leversTitle">三個議價點</h3><div id="levers-list" class="lever-grid"><div><h4>A · 大廠</h4><ul><li>與大廠談最小訂量與試單安排。</li><li>與大廠談付款條件。</li><li>與大廠確認模具歸屬。</li></ul></div></div></section>

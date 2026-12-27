@@ -6,7 +6,7 @@ import { assess, discover, weights, csv, researchBrief } from '../public/prototy
 import { comparePet } from '../public/prototype/trade-radar/pet.js'
 
 const q={product:'Wallpaper',country:'UAE',type:'distributor',limit:100}
-for(const market of markets.filter(m=>['ae','de','us','sg','uk'].includes(m.id))) {
+for(const market of markets.filter(m=>['ae','de','us','sg','uk','au'].includes(m.id))) {
   test(market.id+' filters noise, merges www alias, keeps uncertainty visible',async()=>{
     const query={...q,product:market.synonyms[0],country:market.country[1]}
     const {rows,duplicates}=await discover(query)
@@ -95,7 +95,7 @@ test('backpack ranking applies the same route without changing the default fit o
 })
 
 test('fifth preset switches the synthetic pet buyer and caps mismatched routes',async()=>{
-  assert.deepEqual(markets.map(m=>m.id),['ae','de','us','sg','jp','uk'])
+  assert.deepEqual(markets.map(m=>m.id),['ae','de','us','sg','jp','uk','au'])
   const query={product:'寵物摺疊水碗',country:'日本',type:'retailer',limit:10}
   for(const [quantity,mixed,expected] of [[100,true,'pet0'],[121,true,'pet2'],[300,true,'pet1'],[100,false,'pet1'],[601,true,null]]){
     const routes=comparePet(quantity,mixed)
@@ -124,7 +124,7 @@ test('fifth preset switches the synthetic pet buyer and caps mismatched routes',
 })
 
 test('every preset carries a plain who-buys line in both languages',()=>{
-  assert.equal(markets.length,6)
+  assert.equal(markets.length,7)
   for(const m of markets){
     assert.equal(m.who?.length,2,m.id)
     for(const line of m.who) assert.ok(line.length>20&&line.length<=140,m.id+': '+line)
@@ -133,7 +133,7 @@ test('every preset carries a plain who-buys line in both languages',()=>{
   }
 })
 
-test('method examples cover all six presets in both languages and clear unknown markets', async()=>{
+test('method examples cover all seven presets in both languages and clear unknown markets', async()=>{
   const {showMethod}=await import('../public/prototype/trade-radar/method.js')
   const panel={hidden:true,open:true,innerHTML:'',replaceChildren(){this.innerHTML=''}}
   for(const market of markets) for(const zh of [true,false]){
@@ -866,7 +866,7 @@ test('US luggage trial: each preset has its own first check, the default keeps t
 test('Buyer card questions are real lines from each conversation, in both languages', async()=>{
   const {readFileSync}=await import('node:fs')
   const {teasers}=await import('../public/prototype/trade-radar/steps.js')
-  const files={ae:'wallpaper',de:'curtain',us:'luggage',sg:'backpack',jp:'buyer',uk:'umbrella'}
+  const files={ae:'wallpaper',de:'curtain',us:'luggage',sg:'backpack',jp:'buyer',uk:'umbrella',au:'flask'}
   assert.deepEqual(Object.keys(teasers),markets.map(m=>m.id))
   for(const [id,[en,zh]] of Object.entries(teasers)){
     const text=readFileSync(new URL(`../public/prototype/trade-radar/${files[id]}-dialogue.js`,import.meta.url),'utf8')
@@ -879,7 +879,7 @@ test('After-talk sums: worked by hand, both languages, both sides of the edge, h
   const {existsSync}=await import('node:fs')
   assert.deepEqual(Object.keys(doors).sort(),markets.map(m=>m.id).sort())
   const en=(a)=>a, zh=(a,b)=>b
-  const re={jp:{moq:300,limitQty:120},sg:{days:18},ae:{width:'both'},de:{},us:{},uk:{}}
+  const re={jp:{moq:300,limitQty:120},sg:{days:18},ae:{width:'both'},de:{},us:{},uk:{},au:{route:"lids",firm:300}}
   const run=(id,change={},r=re[id],t=en)=>doors[id].solve({...valuesOf(id),...change},r,t)
   // (4.2 - 2.8) x 120 - 180 = -12; x 300 = 240; break-even 180 / 1.4 = 128.6; 2.8 + 180/120 = 4.30
   assert.match(run('jp').answer,/120 units lose US\$12$/); assert.equal(run('jp').bad,true)
@@ -941,4 +941,53 @@ test('Inside one grade, a route that passed the supply terms comes before one ne
   const g=rows.filter(r=>!r.scenarioPreferred).map(r=>r.score===null?3:r.score>=80?0:r.score>=50?1:2)
   assert.deepEqual(g,[...g].sort())
   const plain=(await names(null)).map(r=>r.score??-1); assert.deepEqual(plain,[...plain].sort((a,b)=>b-a))
+})
+
+import { followUp, shortlist, nextProspect, validOutcome } from '../public/prototype/trade-radar/follow-up.js'
+
+test('verified outcomes never upgrade evidence or bypass a supply or manual hold',()=>{
+  const quote = {stage:'quoted',reason:null}
+  const row = {id:'a',gate:{level:'hold'}}
+  assert.equal(followUp(row,quote),'verify')
+  assert.equal(followUp({...row,gate:{level:'catalogue'}},quote),'verify')
+  assert.equal(followUp({...row,gate:{level:'ready'}},quote),'follow')
+  assert.equal(followUp({...row,hold:true},quote),'paused')
+  assert.equal(followUp({...row,unmodeled:true},quote),'paused')
+  assert.equal(followUp({...row,gate:{level:'blocked'}},{stage:'won',reason:null}),'paused')
+  assert.equal(validOutcome({stage:'lost',reason:null}),false)
+  assert.equal(validOutcome({stage:'unknown',reason:null}),false)
+})
+
+test('next search keeps current candidates, preserves fit order on ties and separates repeat orders',()=>{
+  const rows = ['x','b','a','c','d','e'].map(id=>({id,gate:{level:'ready'}}))
+  const records = Object.fromEntries(['replied','quoted','quoted','contacted','lost','won','quoted']
+    .map((stage,i)=>['xbacdef'[i],{stage,reason:stage==='lost'?'price':null}]))
+  const result = shortlist(rows,records)
+  assert.deepEqual(result.follow.map(r=>r.id),['b','a','x','c'])
+  assert.equal(result.closed[0].reason,'price')
+  assert.equal(result.repeat[0].id,'e')
+  assert.equal(rows.map(r=>r.id).join(''),'xbacde')
+})
+
+test('new research skips reviewed, blocked, paused and reference-only companies',()=>{
+  const candidate = {fit:'A',gate:{level:'hold'}}
+  const rows = [
+    {...candidate,id:'known'}, {...candidate,id:'conflict',gate:{level:'blocked'}},
+    {...candidate,id:'paused',hold:true}, {...candidate,id:'untested',unmodeled:true},
+    {...candidate,id:'reference',fit:'C'}, {...candidate,id:'next',fit:'B'}
+  ]
+  for (const stage of ['contacted','replied','quoted','won','lost']) {
+    const records = {known:{stage,reason:stage==='lost'?'timing':null}}
+    assert.equal(nextProspect(rows,records).id,'next')
+    assert.equal(nextProspect(rows.slice(0,-1),records),undefined)
+  }
+  assert.equal(nextProspect(rows,{}).id,'known')
+})
+
+test('a saved stage can never replace the source, company or grant an approval',()=>{
+  const row={id:'a',name:'Original',gate:{level:'hold'},confidence:'single'}
+  const records={a:{stage:'quoted',reason:null,name:'Changed',gate:{level:'ready'},confidence:'paired'}}
+  const groups=shortlist([row],records)
+  assert.equal(groups.follow.length,0)
+  assert.deepEqual(groups.verify,[{...row,stage:'quoted',reason:null}])
 })
