@@ -942,3 +942,52 @@ test('Inside one grade, a route that passed the supply terms comes before one ne
   assert.deepEqual(g,[...g].sort())
   const plain=(await names(null)).map(r=>r.score??-1); assert.deepEqual(plain,[...plain].sort((a,b)=>b-a))
 })
+
+import { followUp, shortlist, nextProspect, validOutcome } from '../public/prototype/trade-radar/follow-up.js'
+
+test('verified outcomes never upgrade evidence or bypass a supply or manual hold',()=>{
+  const quote = {stage:'quoted',reason:null}
+  const row = {id:'a',gate:{level:'hold'}}
+  assert.equal(followUp(row,quote),'verify')
+  assert.equal(followUp({...row,gate:{level:'catalogue'}},quote),'verify')
+  assert.equal(followUp({...row,gate:{level:'ready'}},quote),'follow')
+  assert.equal(followUp({...row,hold:true},quote),'paused')
+  assert.equal(followUp({...row,unmodeled:true},quote),'paused')
+  assert.equal(followUp({...row,gate:{level:'blocked'}},{stage:'won',reason:null}),'paused')
+  assert.equal(validOutcome({stage:'lost',reason:null}),false)
+  assert.equal(validOutcome({stage:'unknown',reason:null}),false)
+})
+
+test('next search keeps current candidates, preserves fit order on ties and separates repeat orders',()=>{
+  const rows = ['x','b','a','c','d','e'].map(id=>({id,gate:{level:'ready'}}))
+  const records = Object.fromEntries(['replied','quoted','quoted','contacted','lost','won','quoted']
+    .map((stage,i)=>['xbacdef'[i],{stage,reason:stage==='lost'?'price':null}]))
+  const result = shortlist(rows,records)
+  assert.deepEqual(result.follow.map(r=>r.id),['b','a','x','c'])
+  assert.equal(result.closed[0].reason,'price')
+  assert.equal(result.repeat[0].id,'e')
+  assert.equal(rows.map(r=>r.id).join(''),'xbacde')
+})
+
+test('new research skips reviewed, blocked, paused and reference-only companies',()=>{
+  const candidate = {fit:'A',gate:{level:'hold'}}
+  const rows = [
+    {...candidate,id:'known'}, {...candidate,id:'conflict',gate:{level:'blocked'}},
+    {...candidate,id:'paused',hold:true}, {...candidate,id:'untested',unmodeled:true},
+    {...candidate,id:'reference',fit:'C'}, {...candidate,id:'next',fit:'B'}
+  ]
+  for (const stage of ['contacted','replied','quoted','won','lost']) {
+    const records = {known:{stage,reason:stage==='lost'?'timing':null}}
+    assert.equal(nextProspect(rows,records).id,'next')
+    assert.equal(nextProspect(rows.slice(0,-1),records),undefined)
+  }
+  assert.equal(nextProspect(rows,{}).id,'known')
+})
+
+test('a saved stage can never replace the source, company or grant an approval',()=>{
+  const row={id:'a',name:'Original',gate:{level:'hold'},confidence:'single'}
+  const records={a:{stage:'quoted',reason:null,name:'Changed',gate:{level:'ready'},confidence:'paired'}}
+  const groups=shortlist([row],records)
+  assert.equal(groups.follow.length,0)
+  assert.deepEqual(groups.verify,[{...row,stage:'quoted',reason:null}])
+})

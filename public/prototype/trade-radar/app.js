@@ -1,3 +1,5 @@
+import { renderFollowUp } from './follow-up-ui.js?v=auto'
+import { storageKey as followUpKey } from './follow-up.js?v=auto'
 import {openCard} from './opportunity.js?v=auto'
 import { freightCase, sampleTerms } from './freight.js?v=3'
 import { openResearch, recentCount } from './research.js?v=47'
@@ -758,6 +760,26 @@ function terms() {
     rows:applied?[...rows].sort(byFit).map(r=>({id:r.id,name:r.name,mark:initials(r),tier:tier(r.score),gap:!!r.supplyGaps?.length})):null,
     open:x=>{if(!easy) return $('list').querySelector(`[data-open="${x}"]`)?.click();peek={id:x,order};terms()}}:null)
   updateCardLink(guided&&applied&&leads.get(id)?.complete?id:null,lead,routes?.find(r=>r.buyer===lead?.id),fit)
+  // Keep the standard desk's first screen available for its company list.
+  const followUp = $('followUp')
+  if (easy) $('cardLaunch').before(followUp)
+  else $('results').closest('.grid').after(followUp)
+  renderFollowUp(followUp, {
+    market: guided && applied ? id : null, lead, t, esc,
+    showStage(stage) {
+      const title = $('steps').querySelector('.ans-who dt > span:first-child')
+      if (!title || !lead) return
+      title.dataset.original ??= title.textContent
+      title.textContent = stage ? t('Best fit · ', '條件最相符 · ') + stage : title.dataset.original
+    },
+    rows: applied ? [...rows].sort(byFit).map(r => ({
+      id:r.id, name:r.name, fit:tier(r.score), grade:tier(r.score) + ' · ' + tierText(tier(r.score)),
+      confidence: r.confidence==='paired' ? t('Multiple sources','多項來源') :
+        r.confidence==='single' ? t('One source','單一來源') : t('Source pending','來源待查'),
+      hold:state(r.id).status==='hold', unmodeled:r.supplyUnmodeled,
+      gate:evaluateGate(r,getChecks(r.id),zh)
+    })) : []
+  })
   renderEasyMore($('easyMore'),{zh,on:easy,tried:triedMarkets(),total:markets.length,names:Object.fromEntries(markets.map(m=>[m.id,label(m.product)]))})
   showFieldNotes($('steps'), {
     id: guided && applied ? id : null, zh, easy,
@@ -1240,6 +1262,7 @@ document.addEventListener('click',async e=>{
     forgetSteps()
     forgetDoors()
     ownList?.forgetOwnList()
+    try { localStorage.removeItem(followUpKey) } catch { persisted=false; storage() }
     await run(preset(0))
     try { localStorage.removeItem(key) } catch { persisted=false; storage() }
     forgetView()
