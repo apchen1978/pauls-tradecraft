@@ -1,50 +1,19 @@
 const COPY = {
   zh: {
-    docTitle: "跨區業務中心怎麼從零開始？設點與採購實務｜Paul’s Tradecraft",
+    docTitle: "跨區業務中心｜從第一張訂單到帶團隊營運 · Paul’s Tradecraft",
     crumbHome: "Paul's Tradecraft",
     crumbCurrent: "跨區業務中心營運框架",
-    eyebrow: "跨區營運實務 · 從籌設到採購",
-    h1: "跨區業務中心，怎麼從零開始？",
-    lede: "海外客戶想訂 500 件印有商標的背包，問能不能趕上活動。工廠只給了預計出廠日。今天怎麼回客戶？誰來確認到貨時間？如果這樣的需求愈來愈多，值得派人常駐嗎？",
+    eyebrow: "跨區業務中心營運框架",
+    h1: "從第一張訂單，帶出一支在地團隊",
+    lede: "海外客戶想訂 500 件活動背包，還希望有人到場看樣。這一趟誰去？下次還得出差嗎？跟著台北總部和當地夥伴，看看團隊如何接單、分工，決定何時值得增員。",
     pills: [
-      "合成案例 · 成效未驗證",
-      "台北總部與海外通路",
-      "企業禮贈品試單"
+      "合成案例 · 成效未驗證"
     ],
-    ctaSim: "看這筆訂單怎麼處理 ↓",
+    ctaSim: "看決策示範 ↓",
     ctaHome: "回到作品集首頁",
-    layersEyebrow: "營運框架",
-    layersH2: "設點前，我會先問四個問題",
-    layersSub: "我會先挑一個市場，請現有團隊跟完一筆訂單，從詢價一路記到收款。再對照其他客戶的需求，找出哪些事經常需要人在現場，哪些事由總部處理就夠了。",
-    layers: [
-      {
-        num: "01 · 市場與通路",
-        title: "哪些工作值得留在當地？",
-        body: "總部直接服務、找當地經銷商、自設團隊，三種做法各要花多少錢？比較回覆速度、能否到場看樣與處理客訴，再算人事、差旅、租金與通路費用。",
-        gate: "現有通路能做好，就繼續合作。若經常需要到場，再估算常駐能多接多少生意、節省多少費用。"
-      },
-      {
-        num: "02 · 分工與授權",
-        title: "誰能回覆，誰能承諾？",
-        body: "前線確認用途、數量和到貨地。採購查規格與產能，品保訂驗收標準，物流估到貨日，財務查付款風險。專案負責人彙整結果，依公司授權表送核。",
-        gate: "前線可先約定下次回覆時間。報價、交期和付款條件要由誰核准、誰能代理，都要事先寫清楚。"
-      },
-      {
-        num: "03 · 採購與驗收",
-        title: "兩家工廠報的是同一件事嗎？",
-        body: "請兩家按同一版規格、數量、幣別和交貨地報價。先查必要條件，再比總成本、品質與交貨能力。下單時寫明簽樣版本、驗貨方式與不合格品處理辦法。",
-        gate: "樣品核准只涵蓋指定版本。換料、換廠或改交期，都要重新確認受影響的條件。"
-      },
-      {
-        num: "04 · 收款與續單",
-        title: "這一單做完，還值得再接嗎？",
-        body: "接單前，分開看預估毛利與收款前最多要墊多少錢。交貨後，把實際成本、準時到貨、驗收結果和收款日逐項對回原先約定。",
-        gate: "續單前先查上次的差異有沒有解決。需要修正的地方，寫回下一份詢價單或付款條件。"
-      }
-    ],
-    simEyebrow: "第一張訂單 · 情境演練",
-    simH2: "一筆試單，四個決定",
-    simSub: "「工廠已提供預計出廠日。我們正在核對簽樣期限和運送時間，會在今天下午 5 點（台北時間）前回覆進度。」這是我會先給客戶的答覆。選一個情境，看看接下來誰負責什麼。",
+    simEyebrow: "04　試單與經營決策",
+    simH2: "同一筆訂單，主管怎麼做決定？",
+    simSub: "選一個情境，先看建議，再展開分工和處理步驟。",
     labelRisk: "容易漏掉的事",
     labelPlay: "建議處理順序",
     labelHandover: "交給下一位同事",
@@ -57,21 +26,29 @@ const COPY = {
         context: "當地經銷商帶來詢價，客戶希望有人到場一起看樣。這一單先請經銷商陪同，總部同時用 90 天觀察，這類需求有多頻繁。",
         risk: "第一筆詢價足以安排一次看樣，卻還不能證明每月都有足夠的工作量支撐固定人事與租金。",
         steps: [
-          "前 30 天，總部指定窗口、試行預算和檢討日。訪談幾位買家，記下他們對看樣、報價和售後服務的要求。",
-          "第 31 至 60 天，追蹤經銷商與總部合作的情況。每次延誤都查原因。若卡在總部遲遲沒核價，先改核價流程。",
-          "第 61 至 90 天，比較三種方案。若需求持續、通路補不上，且預估增加的毛利與省下的費用足以負擔常駐成本，再提報增員。否則維持合作或停止試行。"
+          "業務把每次看樣的需求、等待時間和結果寫進同一份紀錄。沒接到的單也記下原因。",
+          "若卡在總部遲遲沒核價，先改核價流程。下週由代理人試接一案，確認能否準時回覆。",
+          "區域負責人把到場次數、錯失的訂單及差旅費放在一起看。比較三種安排，列出何時停下來。"
         ],
         handover: "把需求紀錄、各方案的成本和服務差距交給總部。若核准設點，先指定當地負責人和總部支援窗口，約定何時檢查回覆時間、準時到貨率與實際費用。",
         proofs: [
           { label: "用產品條件找買家", href: "/prototype/trade-radar/" },
           { label: "評估一筆生意", href: "/prototype/trade-radar/deal/" }
-        ]
+        ],
+        brief: {
+          title: "先和經銷商合作，暫緩增員",
+          points: [
+            "目前經銷商能陪看樣。這次報價慢，時間花在等總部核價。",
+            "先安排核價代理人。若其他買家也反覆等人到場，再算派駐能多賺或省下多少錢。",
+            "區域負責人每月追蹤。第 90 天交總經理決定是否試派一人，租辦公室另案評估。"
+          ]
+        }
       },
       {
         id: "sourcing",
         kicker: "B · 採購",
-        tabTitle: "哪一家值得打樣？",
-        context: "兩家工廠都能按圖印標。甲廠單價較低，報的是出廠價。乙廠報價含驗貨和送到客戶倉庫的費用。客戶還沒看過兩家的實樣。",
+        tabTitle: "要請幾家打樣？",
+        context: "買方想在活動前收到 500 件印標背包。甲廠報出廠價，乙廠含驗貨和送倉。業務今天下午 5 點（台北時間）前先回覆查核進度。",
         risk: "如果直接比單價，甲廠看似便宜。若漏算印標、驗貨或運費，選廠結果可能改變。出廠日也不能直接當作到倉日。",
         steps: [
           "採購用同一份圖稿詢價，列明材質、印標位置與容許偏差、數量和到倉期限。請兩家寫明各項費用及報價有效期。",
@@ -82,12 +59,20 @@ const COPY = {
         proofs: [
           { label: "比較供應商", href: "/prototype/supplier-scorecard/" },
           { label: "釐清報價與運費分工", href: "/prototype/trade-radar/fob-or-cif/" }
-        ]
+        ],
+        brief: {
+          title: "有條件保留兩家打樣，最多 160 美元",
+          points: [
+            "兩廠各收 80 美元，製作需 5 天。兩家都書面確認今天接單可在 7 天內送樣，等一家失敗再做就來不及。",
+            "先查兩廠的量產檔期和送倉總成本。甲廠運費未明，不能只憑低單價當備案。",
+            "今天下午 3 點前（台北時間）由採購主管核准。只請通過檢查的工廠打樣，每家 80 美元。量產和交期另核。"
+          ]
+        }
       },
       {
         id: "commercial",
         kicker: "C · 接單",
-        tabTitle: "客戶想晚付，能接嗎？",
+        tabTitle: "能延後付款嗎？",
         context: "買方希望驗收後 30 天付款，工廠要求先付訂金。這段期間，總部還要支付另一批貨的尾款。",
         risk: "即使這筆訂單有毛利，客戶一旦延後驗收，回款也會跟著延後。到兩筆貨款都要付的那天，帳上可能沒有足夠的現金。",
         steps: [
@@ -99,12 +84,20 @@ const COPY = {
         proofs: [
           { label: "試算備貨與收款落差", href: "/prototype/before-sailing/" },
           { label: "檢查第一批訂單", href: "/prototype/trade-station/" }
-        ]
+        ],
+        brief: {
+          title: "先談訂金，暫緩答應延後付款",
+          points: [
+            "工廠要訂金，買方要求驗收後 30 天付款。同期還有另一批貨要付尾款。",
+            "財務按日期列出每筆收支，模擬晚驗收時最多要墊多少，並查剩餘信用額度。",
+            "報價前由授信主管核准。若資金不足，改談分批收款。未核准前只約下次回覆時間。"
+          ]
+        }
       },
       {
         id: "afterSales",
-        kicker: "D · 交貨後",
-        tabTitle: "客訴還沒結案，能談續單嗎？",
+        kicker: "D · 客訴",
+        tabTitle: "能談續單嗎？",
         context: "買方表示部分背包的印標位置有偏差，業務正在準備下一批提案。新接手的同事只看到一份寫著「已交貨」的週報。",
         risk: "已簽收、已驗收和已收款是三個不同進度。若直接沿用上次規格，第二批可能重複同樣的問題。",
         steps: [
@@ -116,109 +109,239 @@ const COPY = {
         proofs: [
           { label: "從舊信找出未結事項", href: "/prototype/the-unanswered-email/" },
           { label: "看哪些決定要由人核准", href: "/prototype/automation-shapes/" }
-        ]
-      }
-    ],
-    briefEyebrow: "總部決策摘要 · 合成示範",
-    briefH2: "總部這次要決定一件事",
-    briefSub: "回到選廠當天。這份摘要讓主管知道，今天花多少錢能保留什麼選擇。平時每週追蹤，遇到交期或費用超出授權，就立即提報。",
-    briefTitle: "500 件印標背包｜要不要花 160 美元，請兩家同時打樣？",
-    briefTag: "僅申請打樣費",
-    briefCols: [
-      {
-        title: "01　兩家都能打樣",
-        body: "買方 7 天內要看樣。甲、乙兩廠打樣費各 80 美元，製作各需 5 天。兩廠都已書面確認，今天收到通知就能如期送樣。"
-      },
-      {
-        title: "02　只做一家的風險",
-        body: "只做一家可省 80 美元。萬一第 5 天發現印標不合格，再找另一家從頭打樣，就趕不上買方看樣。甲廠的送倉總成本也還沒確認。"
-      },
-      {
-        title: "03　建議兩家同時做",
-        body: "請採購主管在今天下午 3 點（台北時間）前決定是否核准 160 美元打樣費。核准後才通知兩廠打樣，並向甲廠確認運費。選廠、量產和到貨日另行確認。"
+        ],
+        brief: {
+          title: "可以談續單，先別承諾出貨",
+          points: [
+            "客戶已簽收，反映部分印標偏移。業務仍要逐項確認驗收和收款。",
+            "品保比對簽樣、批號與照片，確認影響範圍。業務今天先約定下次回覆時間。",
+            "主管依權限核准補救方案。下一批投產前，品保和買方要確認首件印標位置及複驗方式。"
+          ]
+        }
       }
     ],
     boundaryEyebrow: "方法與適用範圍",
-    boundaryP1: "這是我整理跨區營運與採購工作的方式。背包訂單、金額與時程皆為合成示範，成效未驗證。90 天是這次試行的安排，實際長短取決於買方採購週期與可取得的資料。",
+    boundaryP1: "這是跨區團隊的營運示範。訂單、金額、月報和時程皆為合成資料，成效未驗證。90 天是試行範例，可依採購週期和市場調整。",
     boundaryP2: "各公司可依規模調整分工與核准權限。AI 可協助整理紀錄，對客承諾、採購、授信和補償仍由獲授權的人員決定。設立據點前，另請當地專業人士確認聘僱、稅務與合約要求。",
     footerNote: "Paul's Tradecraft · 判斷在人，證據先行。",
     footerCta: "回到作品集",
     footerMethod: "延伸閱讀｜品牌行銷與市場進入策略",
     refsTitle: "參考資料與採用方式",
-    refsNote: "以下指引用來檢查通路選擇、供應商評估、付款風險和履約分工。公共採購的做法僅供企業設計流程時參考。"
+    refsNote: "以下指引用來檢查通路選擇、供應商評估、付款風險和履約分工。公共採購的做法僅供企業設計流程時參考。",
+    ctaPlan: "看前 90 天",
+    ctaReport: "看營運月報",
+    marketLabel: "01　市場開發",
+    marketTitle: "第一張訂單，從哪裡找？",
+    marketLead: "先選一個市場，從企業活動的贈品需求出發。請當地經銷商引薦採購窗口，問清楚誰選樣、誰下單、哪一天前必須到倉。再用一批試單驗證，看有沒有下一場活動能續訂。",
+    marketMore: "換個通路，先找誰、查什麼？",
+    radarLink: "用 TradeRadar 找買家",
+    channels: [
+      [
+        "當地經銷商",
+        "找品類採購，確認服務哪些企業、能否到場看樣。另找第二條客源，避免只靠一家。"
+      ],
+      [
+        "品牌客戶",
+        "和產品開發確認圖稿，再找能核准採購的人談數量和打樣費。先約定改樣次數。"
+      ],
+      [
+        "工程專案",
+        "向設計方確認規格，另向承包商確認下單人與付款節點。選材通過後仍需取得訂單。"
+      ],
+      [
+        "零售通路",
+        "找品類買手談試賣量、補貨與退貨。先確認賣不完的庫存由誰負擔。"
+      ]
+    ],
+    planLabel: "02　籌設藍圖 · 90 天示範",
+    planTitle: "先讓現有團隊跑完一次",
+    phases: [
+      [
+        "第 1–30 天",
+        "找出在地需求",
+        "業務訪談買家，記下哪些事要到場。把客戶需求、通路選擇和試行預算交給總部。"
+      ],
+      [
+        "第 31–60 天",
+        "讓同事接得住",
+        "經銷商陪看樣，總部支援報價。業務交出一張跟單表，請代理同事照表回覆下一次進度。"
+      ],
+      [
+        "第 61–90 天",
+        "找出延誤原因",
+        "分開記錄等核價和等人到場的時間。主管把試單進度、費用與未解問題帶進檢討會。"
+      ],
+      [
+        "第 90 天後",
+        "決定下一筆投入",
+        "比較維持合作、派駐一人和設點。需求未證實就限期再查，沒有後續機會就停止試行。"
+      ]
+    ],
+    teamLabel: "03　帶人與授權",
+    teamTitle: "誰能先做？誰能拍板？",
+    org: [
+      [
+        "台北總部",
+        "核預算、價格與信用額度"
+      ],
+      [
+        "區域負責人",
+        "分派案件、協調例外、每月檢討"
+      ],
+      [
+        "當地業務與經銷商",
+        "找買家、陪看樣、追蹤交貨"
+      ]
+    ],
+    teamLead: "籌備期由總部指派區域負責人。每週請業務帶一個遇到困難的案子，說明已確認什麼、還缺什麼、下一次由誰回覆。代理人接手時，也要說得出哪些條件還不能答應。",
+    rolesMore: "展開六項分工與核准權限",
+    rolesHead: [
+      "事項",
+      "前線先做",
+      "誰核准"
+    ],
+    roles: [
+      [
+        "客戶開發",
+        "確認用途、決策人與下一步",
+        "區域負責人排優先順序"
+      ],
+      [
+        "供應商初選",
+        "查工廠、收報價與樣品",
+        "品保查規格，採購主管核定名單"
+      ],
+      [
+        "標準報價",
+        "核對有效價目表和交貨地",
+        "授權業務可照表報價，超出範圍送主管"
+      ],
+      [
+        "延後付款",
+        "列出驗收日和預計收款日",
+        "財務查額度，授信主管核准"
+      ],
+      [
+        "大額採購",
+        "列出送倉成本、交期和備案",
+        "採購與財務複核，依金額送有權主管"
+      ],
+      [
+        "客訴補償",
+        "保留批號、照片和簽樣紀錄",
+        "品保查原因，依補償額度送主管"
+      ]
+    ],
+    roleNote: "負責人不在時，指定代理人按自己的授權處理。超過權限就向上提報，先告知客戶何時再回覆。",
+    stepsLabel: "看團隊怎麼處理與交接",
+    briefHeadings: [
+      "已知情況",
+      "還要確認",
+      "誰來決定"
+    ],
+    briefLabel: "主管摘要",
+    investmentMore: "三種投入怎麼選？",
+    investment: [
+      [
+        "維持經銷合作",
+        "固定支出少，依賴夥伴回報。看樣能安排、客訴有人接，就先沿用。"
+      ],
+      [
+        "派駐一人",
+        "反覆錯失到場機會時，先比較新增毛利與省下的差旅，能否負擔人事和駐地費。若主要卡在跟單，先補業務支援。"
+      ],
+      [
+        "成立完整據點",
+        "多個客戶有持續需求，一人已難兼顧開發與售後，才估算租金、人力和退出成本。訂單減少時也要付得起。"
+      ]
+    ],
+    reportLabel: "05　營運月報 · 合成示範",
+    reportTitle: "月會只追需要處理的事",
+    reportLead: "本月先處理核價延誤，增員留到下次檢討。展開每一列，看原因、負責人和回報時間。",
+    reportAction: "回看設點決定 ↑",
+    report: [
+      [
+        "市場開發",
+        "4 個有效商機，1 筆試單",
+        "另 3 案還沒約到看樣。業務週五前確認下單人與日期，月底回報是否有續單。"
+      ],
+      [
+        "業務成果",
+        "1 筆報價晚回，實際毛利待核",
+        "延誤發生在總部核價。業務主管今天指定代理人，財務月底用實際成本核對毛利。"
+      ],
+      [
+        "採購交期",
+        "本月到倉 1 批，準時 1 批",
+        "採購週五前核對運費帳單與原報價，若有差額，列出原因再談下一批價格。"
+      ],
+      [
+        "品質",
+        "1 件客訴未結案",
+        "印標偏移的件數待查。品保明天回報受影響批次，補償超出權限就送主管。"
+      ],
+      [
+        "財務",
+        "1 筆貨款待驗收，尚未到期",
+        "財務明天核對驗收紀錄、預計收款日和墊款高峰。若資金有缺口，送授信主管複核。"
+      ],
+      [
+        "據點費用",
+        "試行費用 820 美元，預算 1,000 美元",
+        "本月尚餘 180 美元。區域負責人月底分列差旅和看樣費，再與派駐成本比較。"
+      ]
+    ]
   },
   en: {
-    docTitle: "Starting a Regional Sales Hub | Local Presence and Sourcing | Paul’s Tradecraft",
+    docTitle: "Running a Regional Sales Hub · From First Order to Local Team | Paul’s Tradecraft",
     crumbHome: "Paul's Tradecraft",
     crumbCurrent: "Global Hub Operating Playbook",
-    eyebrow: "Cross-border operations · Setup and sourcing",
-    h1: "How would you start a regional sales hub?",
-    lede: "An overseas buyer wants 500 branded backpacks for an event. The factory has given us an estimated dispatch date. What can we tell the buyer today? Who checks the arrival date? If more requests come in, when would a local team make sense?",
+    eyebrow: "Regional sales hub playbook",
+    h1: "From a first order to a local team",
+    lede: "A buyer needs 500 backpacks for an event and wants to review samples in person. Who should go? Follow Taipei HQ and a local partner as they share the work and decide when to hire.",
     pills: [
-      "Illustrative case · Outcomes unverified",
-      "Taipei HQ and local partners",
-      "Corporate gifts"
+      "Illustrative case · Outcomes unverified"
     ],
-    ctaSim: "Follow the order ↓",
+    ctaSim: "Four decisions ↓",
     ctaHome: "Back to Portfolio",
-    layersEyebrow: "Operating framework",
-    layersH2: "Four questions I ask before opening an office",
-    layersSub: "I start in one market and have the current team follow an order from inquiry to payment. I then compare that experience with what other buyers need. Which tasks regularly call for someone on site? Which can HQ handle?",
-    layers: [
-      {
-        num: "01 · Sales channels",
-        title: "What needs a local presence?",
-        body: "Compare direct service from HQ, a local distributor and an in-house team. Look at response times, sample reviews and complaints alongside payroll, travel, rent and channel fees.",
-        gate: "Keep the existing channel if it works. If visits are frequent, estimate the extra business and savings a local hire could bring."
-      },
-      {
-        num: "02 · Authority",
-        title: "Who can make a commitment?",
-        body: "Sales confirms use, quantity and destination. Sourcing checks specifications and capacity. Quality sets acceptance criteria, logistics estimates arrival and finance checks credit. The project lead requests the necessary approvals.",
-        gate: "Sales can agree on the next update. Name the people and deputies who can approve prices, delivery dates and payment terms."
-      },
-      {
-        num: "03 · Sourcing",
-        title: "Do the quotes cover the same work?",
-        body: "Request the same specification, quantity, currency and delivery point. Check mandatory requirements before comparing total costs, quality and delivery capability. Record the approved sample version, inspection method and remedies in the purchase order.",
-        gate: "Approval covers that sample version. Recheck affected terms if the material, factory or schedule changes."
-      },
-      {
-        num: "04 · Payment and repeat orders",
-        title: "Would we take this order again?",
-        body: "Before accepting, estimate both gross profit and the peak cash needed before payment. After delivery, compare actual costs, arrival, acceptance and payment dates with the plan.",
-        gate: "Review unresolved issues before the next order. Update the next request for quotes or payment terms as needed."
-      }
-    ],
-    simEyebrow: "A trial order · Four scenarios",
+    simEyebrow: "04　Trial order and business decisions",
     simH2: "One order, four decisions",
-    simSub: "“The factory has shared an estimated dispatch date. We’re checking the deadline for sample approval and the transit time. I’ll update you by 5 pm Taipei time today.” Choose a scenario to see who follows up.",
+    simSub: "Choose a situation for the recommendation. Expand the steps to see how the team follows through.",
     labelRisk: "What can go wrong",
     labelPlay: "How I would handle it",
     labelHandover: "What to hand over",
     labelProof: "Related exercises",
     scenarios: [
       {
+        id: "launch",
         kicker: "A · Local presence",
         tabTitle: "Do we need local staff?",
         context: "A distributor brings in the inquiry. The buyer wants someone there to review samples. The distributor joins this review while HQ tracks how often this need arises over a 90-day trial.",
         risk: "One visit is easy to justify. It tells us little about the recurring workload needed to pay for staff and rent.",
         steps: [
-          "Days 1–30. HQ names a lead, sets a budget and schedules a review. Ask several buyers what they expect for samples, quotes and after-sales service.",
-          "Days 31–60. Track handoffs between HQ and the distributor. Investigate delays. If quotes sit at HQ awaiting approval, fix that process first.",
-          "Days 61–90. Compare all three options. Propose a hire if demand persists, the channel cannot meet it and additional gross profit plus savings can cover the cost. Otherwise, keep the partner arrangement or end the trial."
+          "Sales logs requests, wait times and outcomes for each sample review. Include the reasons for lost orders.",
+          "If HQ approval delayed the quote, fix that first. Have a deputy take one case next week and check the response time.",
+          "The lead reviews visits, lost opportunities and travel costs together. Compare all three options and set a stopping point."
         ],
         handover: "Give HQ a record of requests, costs and service gaps for each option. If the office is approved, name a local lead and an HQ contact. Set a date to review response times, on-time arrivals and actual costs.",
         proofs: [
           { label: "Explore buyer fit", href: "/prototype/trade-radar/" },
           { label: "Assess a deal", href: "/prototype/trade-radar/deal/" }
         ],
-        id: "launch"
+        brief: {
+          title: "Keep the distributor for now",
+          points: [
+            "The partner can attend sample reviews. This quote was delayed by price approval at HQ.",
+            "Assign a backup approver. If several buyers still wait for visits, estimate the extra profit and savings from hiring locally.",
+            "The regional lead reviews monthly. On day 90 the general manager decides on a trial posting. Office space needs separate approval."
+          ]
+        }
       },
       {
+        id: "sourcing",
         kicker: "B · Sourcing",
-        tabTitle: "Whose samples should we order?",
-        context: "Both factories can print the logo from the artwork. Factory A quotes a lower price at the factory gate. B includes inspection and delivery to the buyer’s warehouse. The buyer has seen neither sample.",
+        tabTitle: "Sample one or both?",
+        context: "The buyer wants 500 branded backpacks before an event. A quotes at the factory gate. B includes inspection and delivery. Sales will give a progress update by 5 pm Taipei time today.",
         risk: "Printing, inspection or freight can reverse the price ranking. The buyer needs to know when the goods will reach the warehouse.",
         steps: [
           "Send both factories the same artwork. Specify fabric, logo placement and tolerance, quantity and required arrival date. Ask for itemized costs and quote expiry dates.",
@@ -230,11 +353,19 @@ const COPY = {
           { label: "Compare suppliers", href: "/prototype/supplier-scorecard/" },
           { label: "Explore freight responsibilities", href: "/prototype/trade-radar/fob-or-cif/" }
         ],
-        id: "sourcing"
+        brief: {
+          title: "Allow up to US$160 for samples, subject to checks",
+          points: [
+            "Each factory charges US$80 and needs five days. Both confirm in writing they can deliver samples in seven days if booked today. A second attempt would be late.",
+            "Check production slots and delivered costs at both factories. A’s freight is unknown, so its lower unit price alone cannot qualify it as a backup.",
+            "By 3 pm Taipei time today, the sourcing manager may approve US$80 per qualified factory. Production and delivery commitments need separate approval."
+          ]
+        }
       },
       {
+        id: "commercial",
         kicker: "C · Payment",
-        tabTitle: "Can we offer credit?",
+        tabTitle: "Offer credit?",
         context: "The buyer wants to pay 30 days after acceptance. The factory wants a deposit. HQ also owes a final payment on another shipment in the same period.",
         risk: "This order may earn a gross profit. A delay in acceptance could still leave us short of cash when both supplier payments fall due.",
         steps: [
@@ -247,11 +378,19 @@ const COPY = {
           { label: "Review cash timing", href: "/prototype/before-sailing/" },
           { label: "Check a first order", href: "/prototype/trade-station/" }
         ],
-        id: "commercial"
+        brief: {
+          title: "Seek a deposit before offering credit",
+          points: [
+            "The factory needs a deposit. The buyer wants 30 days after acceptance. Another shipment’s balance is due in the same period.",
+            "Finance maps payment dates, checks available credit and estimates peak funding needs if acceptance slips.",
+            "Get credit approval before quoting. Negotiate staged payments if cash falls short. Until then, commit only to the next update."
+          ]
+        }
       },
       {
-        kicker: "D · After delivery",
-        tabTitle: "Can we discuss a repeat order?",
+        id: "afterSales",
+        kicker: "D · Complaint",
+        tabTitle: "Discuss a repeat order?",
         context: "The buyer reports misplaced logos on some bags. Sales is preparing a repeat proposal. A new colleague sees only “delivered” in the weekly report.",
         risk: "Receipt, acceptance and payment are separate milestones. Reusing the specification without checking the complaint could repeat the defect.",
         steps: [
@@ -264,36 +403,187 @@ const COPY = {
           { label: "Find open items in past emails", href: "/prototype/the-unanswered-email/" },
           { label: "Review human approvals", href: "/prototype/automation-shapes/" }
         ],
-        id: "afterSales"
-      }
-    ],
-    briefEyebrow: "HQ decision brief · Illustrative example",
-    briefH2: "One decision for HQ today",
-    briefSub: "Back to the day we choose samples. What does the extra cost buy us? Review progress weekly and escalate any timing or cost outside the team’s authority immediately.",
-    briefTitle: "500 branded backpacks | Spend US$160 to sample both factories?",
-    briefTag: "Sample fees only",
-    briefCols: [
-      {
-        title: "01　Both can deliver samples",
-        body: "The buyer needs samples within seven days. Each factory quotes US$80 and five days for production. Both have confirmed in writing that samples will arrive on time if commissioned today."
-      },
-      {
-        title: "02　The risk of sampling one",
-        body: "Choosing one saves US$80. If the logo fails inspection on day five, starting over at the other factory will miss the review. We still need A’s total delivered cost."
-      },
-      {
-        title: "03　Sample both in parallel",
-        body: "Ask the sourcing manager to decide on US$160 by 3 pm Taipei time today. Sourcing will commission samples after approval and confirm A’s freight cost. Supplier selection, production and the delivery date require separate decisions."
+        brief: {
+          title: "Discuss a repeat order, hold the delivery promise",
+          points: [
+            "The buyer received the bags and flagged misplaced logos. Sales must still verify acceptance and payment.",
+            "Quality checks the signed sample, lot numbers and photos. Sales agrees on the next update with the buyer today.",
+            "A manager approves the remedy within their authority. Quality and the buyer agree on first-piece logo placement and reinspection before the next production run."
+          ]
+        }
       }
     ],
     boundaryEyebrow: "Scope and references",
-    boundaryP1: "This is how I organize cross-border operations and sourcing. The order, amounts and timeline are illustrative. Outcomes are unverified. The trial lasts 90 days in this example. Adapt it to the buying cycle and the evidence available.",
+    boundaryP1: "The order, amounts, monthly report and timeline are illustrative. Outcomes are unverified. Adapt the 90-day trial to the market and buying cycle.",
     boundaryP2: "Adjust roles and approval limits to the business. AI can help organize records. Authorized staff decide on commitments, purchases, credit and compensation. Consult local specialists on employment, taxes and contracts before opening an office.",
     footerNote: "Paul's Tradecraft · Judgment defines the boundary. Evidence determines action.",
     footerCta: "Back to the portfolio",
     footerMethod: "Related reading · Brand and go-to-market strategy",
     refsTitle: "Sources and how they apply",
-    refsNote: "These guides inform channel selection, supplier evaluation, payment risk and contract management. Public procurement guidance is included as a process reference for businesses."
+    refsNote: "These guides inform channel selection, supplier evaluation, payment risk and contract management. Public procurement guidance is included as a process reference for businesses.",
+    ctaPlan: "First 90 days",
+    ctaReport: "Monthly review",
+    marketLabel: "01　Sales development",
+    marketTitle: "Where could the first order come from?",
+    marketLead: "Pick one market and a use for the product, such as corporate event gifts. Ask a local distributor to introduce the buyer. Find out who approves samples, who orders and when the goods must arrive. Start with a trial order and ask about the next event.",
+    marketMore: "Who do we approach in each channel?",
+    radarLink: "Explore buyers in TradeRadar",
+    channels: [
+      [
+        "Local distributor",
+        "Ask the category buyer which companies they serve and whether they can join sample reviews. Develop a second source of leads."
+      ],
+      [
+        "Brand",
+        "Check artwork with product development. Agree on volume, fees and revision limits with the purchasing decision-maker."
+      ],
+      [
+        "Project",
+        "Confirm specifications with the designer and purchasing authority and payment milestones with the contractor. A specification still needs an order."
+      ],
+      [
+        "Retail",
+        "Discuss trial quantities, replenishment and returns with the category buyer. Agree who carries unsold stock."
+      ]
+    ],
+    planLabel: "02　An illustrative 90-day plan",
+    planTitle: "Start with the team you have",
+    phases: [
+      [
+        "Days 1–30",
+        "Identify local needs",
+        "Sales interviews buyers and records tasks that need a visit. Send HQ the requests, channel options and trial budget."
+      ],
+      [
+        "Days 31–60",
+        "Test a handover",
+        "The distributor joins sample reviews. HQ supports quotes. Have a deputy use the order log to give the next update."
+      ],
+      [
+        "Days 61–90",
+        "Trace delays",
+        "Separate time waiting for price approval from time waiting for visits. Bring order progress, costs and open issues to the review."
+      ],
+      [
+        "After day 90",
+        "Choose the next investment",
+        "Compare the partner, one local hire and an office. Set a deadline for missing evidence. End the trial if there are no further opportunities."
+      ]
+    ],
+    teamLabel: "03　Team and authority",
+    teamTitle: "Who acts and who approves?",
+    org: [
+      [
+        "Taipei HQ",
+        "Budgets, prices and credit limits"
+      ],
+      [
+        "Regional lead",
+        "Assign cases, resolve exceptions and review results"
+      ],
+      [
+        "Local sales and distributor",
+        "Find buyers, review samples and track deliveries"
+      ]
+    ],
+    teamLead: "HQ names a regional lead for the trial. Each week, sales brings one stalled order. What is confirmed? What is missing? Who replies next? A deputy should also know which promises remain off limits.",
+    rolesMore: "See who approves six common decisions",
+    rolesHead: [
+      "Decision",
+      "Frontline task",
+      "Approval"
+    ],
+    roles: [
+      [
+        "Prospecting",
+        "Confirm use, buyer and next step",
+        "Regional lead sets priorities"
+      ],
+      [
+        "Supplier shortlist",
+        "Check factories, quotes and samples",
+        "Quality checks specs. Sourcing manager approves the list."
+      ],
+      [
+        "Standard quote",
+        "Check current prices and delivery point",
+        "Authorized sales staff can quote within limits. Escalate exceptions."
+      ],
+      [
+        "Deferred payment",
+        "List acceptance and expected payment dates",
+        "Finance checks limits. Credit manager approves."
+      ],
+      [
+        "Large purchase",
+        "Compare delivered costs, timing and alternatives",
+        "Sourcing and finance review. Route by spending limit."
+      ],
+      [
+        "Compensation",
+        "Keep lot numbers, photos and approved sample records",
+        "Quality investigates. Route by compensation limit."
+      ]
+    ],
+    roleNote: "Deputies act within their own authority. Escalate exceptions and tell the buyer when to expect an update.",
+    stepsLabel: "Team actions and handover",
+    briefHeadings: [
+      "What we know",
+      "What to check",
+      "Who decides"
+    ],
+    briefLabel: "Decision brief",
+    investmentMore: "Compare three levels of investment",
+    investment: [
+      [
+        "Keep the distributor",
+        "Low fixed costs, with reporting dependent on the partner. Continue if they can cover sample reviews and complaints."
+      ],
+      [
+        "Post one person",
+        "If missed visits recur, compare extra gross profit and travel savings with salary and local expenses. If follow-up is the issue, add sales support first."
+      ],
+      [
+        "Open an office",
+        "Consider rent, staffing and exit costs once several buyers need ongoing support beyond one person’s capacity. Check affordability if orders fall."
+      ]
+    ],
+    reportLabel: "05　Monthly review · Illustrative data",
+    reportTitle: "What needs attention this month?",
+    reportLead: "Fix pricing delays first. Revisit staffing at the next review. Open a row for the cause, owner and deadline.",
+    reportAction: "Review the staffing decision ↑",
+    report: [
+      [
+        "Sales pipeline",
+        "4 qualified leads, 1 trial order",
+        "Three reviews are unscheduled. Sales confirms buyers and dates by Friday and checks for repeat business at month-end."
+      ],
+      [
+        "Sales results",
+        "1 late quote, gross profit pending",
+        "HQ approval held up the quote. The sales manager names a deputy today. Finance verifies gross profit against actual costs at month-end."
+      ],
+      [
+        "Purchasing",
+        "1 delivery, 1 on time",
+        "Sourcing checks the freight invoice against the quote by Friday. Explain any variance before negotiating the next price."
+      ],
+      [
+        "Quality",
+        "1 open complaint",
+        "The affected quantity is unknown. Quality reports the lots tomorrow and escalates compensation above its limit."
+      ],
+      [
+        "Cash flow",
+        "1 payment pending acceptance, not yet due",
+        "Finance checks acceptance records, expected receipts and peak funding needs tomorrow. Refer any shortfall to the credit manager."
+      ],
+      [
+        "Local costs",
+        "US$820 spent of US$1,000",
+        "US$180 remains. At month-end the regional lead separates travel and sample review expenses for comparison with posting a representative."
+      ]
+    ]
   }
 };
 
@@ -335,34 +625,60 @@ const inLang = (href) => {
 };
 let currentScenarioId = "launch";
 
-function renderLayers(t) {
-  const host = document.getElementById("layers-grid");
-  host.innerHTML = "";
-  t.layers.forEach((layer) => {
-    const card = document.createElement("article");
-    card.className = "layer-card";
+function element(tag, text) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
 
-    const num = document.createElement("span");
-    num.className = "layer-num";
-    num.textContent = layer.num;
+function renderOperations(t) {
+  for (const id of [
+    "ctaPlan", "ctaReport", "marketLabel", "marketTitle", "marketLead", "marketMore", "radarLink",
+    "planLabel", "planTitle", "teamLabel", "teamTitle", "teamLead", "rolesMore", "roleNote",
+    "stepsLabel", "briefLabel", "investmentMore", "reportLabel", "reportTitle", "reportLead", "reportAction",
+  ]) document.getElementById(id).textContent = t[id];
 
-    const h3 = document.createElement("h3");
-    h3.textContent = layer.title;
+  document.getElementById("radarLink").href = inLang("/prototype/trade-radar/");
+  for (const id of ["org", "channels", "investment"]) {
+    document.getElementById(id).replaceChildren(...t[id].map(([name, description]) => {
+      const row = element("div");
+      row.append(element("dt", name), element("dd", description));
+      return row;
+    }));
+  }
 
-    const p = document.createElement("p");
-    p.textContent = layer.body;
+  document.getElementById("phases").replaceChildren(...t.phases.map(([period, title, body]) => {
+    const step = element("li");
+    step.append(element("span", period), element("h3", title), element("p", body));
+    return step;
+  }));
 
-    const gate = document.createElement("div");
-    gate.className = "layer-gate";
-    gate.textContent = layer.gate;
+  document.getElementById("roles-head").replaceChildren(...t.rolesHead.map(label => element("th", label)));
+  document.getElementById("roles-body").replaceChildren(...t.roles.map(([task, action, approval]) => {
+    const row = element("tr");
+    const heading = element("th", task);
+    heading.scope = "row";
+    row.append(heading, element("td", action), element("td", approval));
+    return row;
+  }));
 
-    card.append(num, h3, p, gate);
-    host.appendChild(card);
-  });
+  const report = document.getElementById("report");
+  report.replaceChildren(...t.report.map(([name, result, followup], index) => {
+    const row = element("details");
+    row.open = report.children[index]?.open ?? false;
+    const summary = element("summary");
+    summary.append(element("strong", name), element("span", result));
+    row.append(summary, element("p", followup));
+    return row;
+  }));
 }
 
 function renderScenarioPanel(t) {
   const s = t.scenarios.find((item) => item.id === currentScenarioId) || t.scenarios[0];
+  const panel = document.getElementById("scenario-panel");
+  panel.setAttribute("aria-labelledby", "tab-" + s.id);
+  document.getElementById("investment-options").hidden = s.id !== "launch";
+  renderBrief(t, s.brief);
   document.getElementById("sim-context").textContent = s.context;
   document.getElementById("label-risk").textContent = t.labelRisk;
   document.getElementById("sim-risk").textContent = s.risk;
@@ -405,6 +721,22 @@ function renderSimulator(t) {
     btn.setAttribute("role", "tab");
     btn.setAttribute("aria-selected", String(s.id === currentScenarioId));
     btn.dataset.scenario = s.id;
+    btn.id = "tab-" + s.id;
+    btn.setAttribute("aria-controls", "scenario-panel");
+    btn.tabIndex = s.id === currentScenarioId ? 0 : -1;
+    btn.addEventListener("keydown", (event) => {
+      const tabs = [...tabsHost.children];
+      const i = tabs.indexOf(btn);
+      const targets = {
+        ArrowLeft: i - 1, ArrowRight: i + 1,
+        Home: 0, End: tabs.length - 1,
+      };
+      if (!Object.hasOwn(targets, event.key)) return;
+      event.preventDefault();
+      const next = tabs[(targets[event.key] + tabs.length) % tabs.length];
+      next.focus();
+      next.click();
+    });
 
     const kicker = document.createElement("span");
     kicker.className = "sim-tab-kicker";
@@ -416,8 +748,13 @@ function renderSimulator(t) {
 
     btn.append(kicker, title);
     btn.addEventListener("click", () => {
+      if (s.id !== currentScenarioId) {
+        document.getElementById("team-actions").open = false;
+        document.getElementById("investment-options").open = false;
+      }
       currentScenarioId = s.id;
       tabsHost.querySelectorAll(".sim-tab").forEach((el) => {
+        el.tabIndex = el === btn ? 0 : -1;
         el.setAttribute("aria-selected", String(el.dataset.scenario === currentScenarioId));
       });
       renderScenarioPanel(COPY[currentLang]);
@@ -433,21 +770,14 @@ function renderSimulator(t) {
   renderScenarioPanel(t);
 }
 
-function renderBrief(t) {
-  document.getElementById("brief-title").textContent = t.briefTitle;
-  document.getElementById("brief-tag").textContent = t.briefTag;
-  const host = document.getElementById("brief-grid");
-  host.innerHTML = "";
-  t.briefCols.forEach((col) => {
-    const div = document.createElement("div");
-    div.className = "brief-col";
-    const h3 = document.createElement("h3");
-    h3.textContent = col.title;
-    const p = document.createElement("p");
-    p.textContent = col.body;
-    div.append(h3, p);
-    host.appendChild(div);
-  });
+function renderBrief(t, brief) {
+  document.getElementById("brief-title").textContent = brief.title;
+  document.getElementById("brief-grid").replaceChildren(...brief.points.map((body, index) => {
+    const col = element("div");
+    col.className = "brief-col";
+    col.append(element("h4", t.briefHeadings[index]), element("p", body));
+    return col;
+  }));
 }
 
 function renderPage() {
@@ -458,7 +788,12 @@ function renderPage() {
   document.getElementById("crumb-home").textContent = t.crumbHome;
   document.getElementById("crumb-current").textContent = t.crumbCurrent;
   document.getElementById("hero-eyebrow").textContent = t.eyebrow;
-  document.getElementById("hero-h1").textContent = t.h1;
+  const title = document.getElementById("hero-h1");
+  title.textContent = t.h1;
+  if (currentLang === "zh") {
+    const [lead, team] = t.h1.split("，");
+    if (team) title.replaceChildren(lead + "，", element("br"), team);
+  }
   document.getElementById("hero-lede").textContent = t.lede;
 
   const pillsHost = document.getElementById("hero-pills");
@@ -472,23 +807,15 @@ function renderPage() {
 
   document.getElementById("cta-sim").textContent = t.ctaSim;
   document.getElementById("cta-home").textContent = t.ctaHome;
+  document.getElementById("sim-tabs").setAttribute("aria-label", t.simH2);
   for (const id of ["crumb-home", "cta-home"]) document.getElementById(id).href = inLang("/");
   document.getElementById("footer-cta").href = inLang("/#selected-works");
 
-  document.getElementById("layers-eyebrow").textContent = t.layersEyebrow;
-  document.getElementById("layers-h2").textContent = t.layersH2;
-  document.getElementById("layers-sub").textContent = t.layersSub;
-  renderLayers(t);
-
+  renderOperations(t);
   document.getElementById("sim-eyebrow").textContent = t.simEyebrow;
   document.getElementById("sim-h2").textContent = t.simH2;
   document.getElementById("sim-sub").textContent = t.simSub;
   renderSimulator(t);
-
-  document.getElementById("brief-eyebrow").textContent = t.briefEyebrow;
-  document.getElementById("brief-h2").textContent = t.briefH2;
-  document.getElementById("brief-sub").textContent = t.briefSub;
-  renderBrief(t);
 
   document.getElementById("boundary-eyebrow").textContent = t.boundaryEyebrow;
   document.getElementById("boundary-p1").textContent = t.boundaryP1;
@@ -518,6 +845,12 @@ function renderPage() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("reportAction").addEventListener("click", () => {
+    const launch = document.getElementById("tab-launch");
+    launch.click();
+    launch.focus({ preventScroll: true });
+  });
+
   document.querySelectorAll(".lang-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       currentLang = btn.dataset.lang === "en" ? "en" : "zh";
