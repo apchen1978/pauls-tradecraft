@@ -4,6 +4,7 @@ const TRAVEL_COPY = { zh: { button: "去別的房間 · Travel", bubble: "看看
 const COPY = {
   zh: {
     title: "換一道光，\n房間就換了心情",
+    leadCover: "試試清晨的光，或午後的雨。點下方進客廳，換一面牆、一張地毯、窗簾與掛畫，再自由轉動視角。",
     lead: "試試清晨的光，或午後的雨。換一面牆、一張地毯，再選窗簾和掛畫。拖一下轉動房間，或點「看電視牆」。",
     enter: "進來客廳坐坐", loading: "房間準備中…", failed: "這台裝置打不開 3D。先看看這張房間圖，或在 YouTube 看完整影片。",
     note: "插畫示意｜人機協作空間習作。家具、畫作與織品先以插畫定調，再轉譯為 3D 幾何與即時光影互動；非實際販售商品，真實色澤與質感以現場樣品與光線為準。",
@@ -11,6 +12,7 @@ const COPY = {
   },
   en: {
     title: "One room, many ways to come home",
+    leadCover: "Try morning light or rain. Enter the living room below to restyle walls, rug, curtains and art.",
     lead: "Try morning light or a rainy afternoon. Choose the walls, rug, curtains and art. Drag to turn the room, or tap ‘Turn to the TV wall’.",
     enter: "Come sit in the living room", loading: "Setting up the room…", failed: "3D can't open on this device. See the room in this picture, or watch the full film on YouTube.",
     note: "Illustrated study created with AI. Drawings guided the furniture, fabrics and artwork. Code brings the room and its changing light to life. For real interiors, check samples in the light of the room.",
@@ -53,6 +55,7 @@ function updatePaintingLink() {
   const label = cover
     ? { en: "View Taipei from Xiangshan →", zh: "看〈象山・台北夜色〉 →" }
     : { en: "View Tea Above the Clouds →", zh: "看〈阿里山・雲海茶席〉 →" };
+  $("lead").textContent = cover ? COPY[lang].leadCover : COPY[lang].lead;
   $("roomPainting").href = '/gallery/?lang=' + lang + '#' + id;
   $("roomPainting").textContent = label[lang];
   $("roomFilm").textContent = lang === "en" ? "Watch the full session on YouTube ↗" : "在 YouTube 看完整影片 ↗";
@@ -61,7 +64,7 @@ function text() {
   const c = COPY[lang];
   document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
   document.title = lang === "en" ? "ROOMVERSE 3D · Living Room" : "ROOMVERSE 3D｜空間幻境";
-  $("title").textContent = c.title; $("lead").textContent = c.lead; $("enter").textContent = c.enter;
+  $("title").textContent = c.title; $("enter").textContent = c.enter;
   updatePaintingLink();
   $("note").textContent = c.note; $("home").textContent = c.home; $("home").href = `/?lang=${lang}`; $("home").setAttribute("aria-label", c.homeLabel); $("lang").textContent = c.lang;
   { const how = document.getElementById("howMadeLink"); if (how) { how.textContent = lang === "en" ? "How this room was made →" : "這間房怎麼做出來的 →"; how.href = `/ai-lab/how-made/?lang=${lang}`; } }
@@ -160,6 +163,7 @@ $("enter").onclick = async () => {
   } catch (e) {
     console.error(e);
     document.body.classList.add("welcome");
+    updatePaintingLink();
     $("poster").hidden = false; $("enter").hidden = false; $("status").textContent = COPY[lang].failed;
   }
 };

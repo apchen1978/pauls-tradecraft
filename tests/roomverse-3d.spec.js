@@ -396,13 +396,14 @@ for (const width of [390, 1440]) {
       await page.goto(`${PAGE}?lang=${lang}`);
       await expect(page.locator("#home")).toHaveAttribute("href", `/?lang=${lang}`);
       await expect(page.locator("#enter")).toBeVisible();
-      await expect(page.locator("#lead")).toContainText(lang === "zh" ? "拖一下轉動房間，或點「看電視牆」" : "Drag to turn the room, or tap ‘Turn to the TV wall’");
+      await expect(page.locator("#lead")).toContainText(lang === "zh" ? "點下方進客廳" : "Enter the living room below");
       expect(glb, "nothing heavy loads before the visitor asks").toEqual([]);
       const note = await page.locator("#note").textContent();
       expect(note).toContain(lang === "zh" ? "插畫示意" : "Illustrated study");
 
       await page.locator("#enter").click();
       await page.waitForFunction(() => window.__room, null, { timeout: 60000 });
+      await expect(page.locator("#lead")).toContainText(lang === "zh" ? "拖一下轉動房間，或點「看電視牆」" : "Drag to turn the room, or tap ‘Turn to the TV wall’");
       await page.evaluate(() => { const t = document.getElementById("panelToggle"); if (t && t.offsetParent && t.getAttribute("aria-expanded") === "false") t.click(); }); // wide screens start with the options tucked away
       await expect(page.locator("#panel")).toBeVisible();
       await expect(page.locator("#stage canvas")).toBeVisible();
