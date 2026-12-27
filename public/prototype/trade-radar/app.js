@@ -37,6 +37,7 @@ import { deriveAnatomy, renderAnatomyBlock, anatomyQuestions } from './anatomy.j
 import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=23'
 import { renderGuide, tier, tierClass } from './guide.js?v=auto'
 import { firstOrder, updateCost } from './first-order.js?v=5'
+import { createDiagnosticDesk } from './engine/diagnostic-ui.js?v=auto'
 
 const $ = id => document.getElementById(id)
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -45,6 +46,31 @@ const narrow = matchMedia('(max-width: 760px)')
 const key = 'trade-radar.demo.v1'
 const params = new URLSearchParams(location.search)
 let zh = (params.get('lang') || navigator.language).startsWith('zh')
+let diagnosticOpen = params.get('mode') === 'engine'
+const diagnosticDesk = $('diagnosticEngine')
+  ? createDiagnosticDesk($('diagnosticEngine'), {
+      getZh: () => zh,
+      onExit: () => { void setDiagnosticMode(false) },
+    })
+  : null
+
+async function setDiagnosticMode(on) {
+  diagnosticOpen = Boolean(on)
+  document.body.classList.toggle('diag-active', diagnosticOpen)
+  const toggleBtn = $('diagnosticOpen')
+  if (toggleBtn) toggleBtn.setAttribute('aria-pressed', String(diagnosticOpen))
+  const heroLink = $('diagnosticHero')
+  if (heroLink) heroLink.setAttribute('aria-current', diagnosticOpen ? 'page' : 'false')
+  const u = new URL(location.href)
+  if (diagnosticOpen) u.searchParams.set('mode', 'engine')
+  else u.searchParams.delete('mode')
+  try { history.replaceState(null, '', u.pathname + u.search + u.hash) } catch {}
+  if (diagnosticOpen) {
+    await diagnosticDesk?.open()
+  } else {
+    diagnosticDesk?.close()
+  }
+}
 const t = (en,cn)=>zh ? cn : en
 const label = pair => pair ? t(...pair) : tr('unknown')
 const tr = k => label(copy[k])
@@ -335,8 +361,14 @@ function shell() {
     <div class="radar-signature" lang="en">Your experience. Your rules. Your radar.</div>
     <p>${t('Synthetic leads · No live search or verified intent','合成名單 · 非即時搜尋 · 採購意願未核實')}</p></div>
     <div class="radar-actions"><button id="rd-resume" type="button" aria-haspopup="dialog" hidden>${t("Continue research","繼續研究")} ↗</button>
+    <a id="diagnosticHero" class="diag-hero-btn" href="?lang=${lang()}&mode=engine" aria-current="${diagnosticOpen ? 'page' : 'false'}">${t('Diagnostic Engine','實戰診斷引擎')}</a>
     <a id="playStories" href="play/?lang=${lang()}"><img alt="" src="story-xiaoqing/door.webp" width="28" height="28"><span>${t('Play stories','玩故事')}</span></a>
     <button id="guideOpen" aria-haspopup="dialog" aria-controls="guide">${t('Guide','導覽')}</button></div>`
+  if($('diagnosticOpen')) {
+    $('diagnosticOpen').textContent=t('Diagnostic Engine','實戰診斷引擎')
+    $('diagnosticOpen').setAttribute('aria-pressed',String(diagnosticOpen))
+  }
+  diagnosticDesk?.refreshLanguage()
   placePick()
   renderPitch($('pitch'),zh,markets.length)
   updateResume()
@@ -969,6 +1001,10 @@ let shareTimer=0
 function shareUrl(){
   const u=new URL(location.origin+location.pathname)
   u.searchParams.set('lang',lang())
+  if(diagnosticOpen) {
+    u.searchParams.set('mode','engine')
+    return u.href
+  }
   if(!entry.hidden) {
     u.searchParams.set('case',scene)
     return u.href
@@ -1013,9 +1049,17 @@ async function handleShare(){
   notify(t('Could not copy automatically. Please copy from the address bar.','無法自動複製，請從網址列複製。'))
 }
 document.addEventListener('click',async e=>{
+  const diagLink=e.target.closest('a#diagnosticHero')
+  if(diagLink && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey){
+    e.preventDefault()
+    void setDiagnosticMode(!diagnosticOpen)
+    return
+  }
   const b=e.target.closest('button')
   if(!b) return
   if(b.closest('#research'))return
+  if(b.closest('#diagnosticEngine'))return
+  if(b.id==='diagnosticOpen'||b.hasAttribute('data-open-diagnostic')){void setDiagnosticMode(b.id==='diagnosticOpen'?!diagnosticOpen:true);return}
   if(b.id==='rd-resume'){openResearch({zh,resume:true});return}
   if(b.id==='director-open'||b.id==='executive-open'){
     const uk=markets.find(m=>m.id==='uk'&&m.product.includes(query.product)&&m.country.includes(query.country))
@@ -1435,6 +1479,7 @@ if(params.get('task')==='P' && query.product!==markets[backpack].product[0]) que
 shell()
 if(location.hash==='#method' && !$('method').hidden) { $('method').open=true; requestAnimationFrame(()=>$('method').scrollIntoView()) }
 await refresh()
+if(diagnosticOpen) await setDiagnosticMode(true)
 if(params.get('guide')==='1') $('guide').showModal()
 else if(params.get('case')==='freight'){
   example=await resolveLead(scenarioBuyers.sg,preset(backpack))

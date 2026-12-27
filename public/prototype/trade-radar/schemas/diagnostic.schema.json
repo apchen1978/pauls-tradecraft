@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paulstradecraft.com/prototype/trade-radar/schemas/diagnostic.schema.json",
+  "title": "TradeRadar Diagnostic Engine Schemas",
+  "description": "Standardized data contracts for TradeRadar Tariff & Margin Risk Engine, Buyer Scoring Engine, Reorder & Cross-Customer Radar, and Data Connectors.",
+  "type": "object",
+  "$defs": {
+    "OwnerThresholds": {
+      "type": "object",
+      "required": ["minContributionRatePct", "warningMarginBufferPct", "overdueAlertDays", "maxAnnualContainers"],
+      "properties": {
+        "minContributionRatePct": { "type": "number", "minimum": 0, "maximum": 80 },
+        "minNetMarginPct": { "type": "number", "minimum": 0, "maximum": 80 },
+        "warningMarginBufferPct": { "type": "number", "minimum": 0, "maximum": 30 },
+        "overdueAlertDays": { "type": "integer", "minimum": 1, "maximum": 365 },
+        "maxAnnualContainers": { "type": "integer", "minimum": 1, "maximum": 500 }
+      },
+      "additionalProperties": false
+    },
+    "TariffMarginInput": {
+      "type": "object",
+      "required": [
+        "skuId", "productName", "htsCode", "incoterm", "currency",
+        "fxRateTwdPerUsd", "baselineFxRate", "unitPriceUsd",
+        "unitMfgCostUsd", "preExportCostPerUnitUsd", "intlFreightInsPerUnitUsd",
+        "moq", "baseDutyPct", "extraDutyPct", "antiDumpingFlag",
+        "sellerDutySharePct", "usWarehouseSplit"
+      ],
+      "properties": {
+        "skuId": { "type": "string", "minLength": 1 },
+        "productName": { "type": "string", "minLength": 1 },
+        "productNameZh": { "type": "string" },
+        "htsCode": { "type": "string", "minLength": 4 },
+        "incoterm": { "type": "string", "enum": ["FOB", "CIF", "DDP"] },
+        "currency": { "type": "string", "enum": ["USD", "TWD"] },
+        "fxRateTwdPerUsd": { "type": "number", "exclusiveMinimum": 0 },
+        "baselineFxRate": { "type": "number", "exclusiveMinimum": 0 },
+        "unitPriceUsd": { "type": "number", "exclusiveMinimum": 0 },
+        "unitMfgCostUsd": { "type": "number", "minimum": 0 },
+        "preExportCostPerUnitUsd": { "type": "number", "minimum": 0 },
+        "intlFreightInsPerUnitUsd": { "type": "number", "minimum": 0 },
+        "moq": { "type": "integer", "minimum": 1 },
+        "baseDutyPct": { "type": "number", "minimum": 0, "maximum": 200 },
+        "extraDutyPct": { "type": "number", "minimum": 0, "maximum": 300 },
+        "antiDumpingFlag": { "type": "boolean" },
+        "sellerDutySharePct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "usWarehouseSplit": {
+          "type": "object",
+          "required": ["enabled", "usLocalServiceFeePerUnitUsd"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "usLocalServiceFeePerUnitUsd": { "type": "number", "minimum": 0 }
+          },
+          "additionalProperties": false
+        },
+        "specGroup": { "type": "string" }
+      }
+    },
+    "BuyerDiagnosticRecord": {
+      "type": "object",
+      "required": [
+        "buyerId", "companyAlias", "region", "channelRole",
+        "chinaImportSharePct", "chinaImportTrend", "estAnnualContainers",
+        "avgReorderCycleDays", "categoryOverlapPct", "priceTolerance", "skuTags"
+      ],
+      "properties": {
+        "buyerId": { "type": "string", "minLength": 1 },
+        "companyAlias": { "type": "string", "minLength": 1 },
+        "region": { "type": "string", "minLength": 1 },
+        "regionZh": { "type": "string" },
+        "channelRole": {
+          "type": "string",
+          "enum": ["regional_wholesaler", "pro_contractor_supply", "national_big_box", "hardware_distributor"]
+        },
+        "chinaImportSharePct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "chinaImportTrend": { "type": "string", "enum": ["declining", "flat", "rising"] },
+        "estAnnualContainers": { "type": "number", "minimum": 0 },
+        "avgReorderCycleDays": { "type": "number", "minimum": 1 },
+        "categoryOverlapPct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "priceTolerance": { "type": "string", "enum": ["high", "medium", "low"] },
+        "skuTags": { "type": "array", "items": { "type": "string" } },
+        "specGroups": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "HistoricalOrderRecord": {
+      "type": "object",
+      "required": ["orderId", "buyerId", "buyerAlias", "skuId", "productName", "shipDate", "quantity", "unitPriceUsd"],
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1 },
+        "buyerId": { "type": "string", "minLength": 1 },
+        "buyerAlias": { "type": "string", "minLength": 1 },
+        "skuId": { "type": "string", "minLength": 1 },
+        "productName": { "type": "string", "minLength": 1 },
+        "specGroup": { "type": "string" },
+        "shipDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "quantity": { "type": "number", "exclusiveMinimum": 0 },
+        "unitPriceUsd": { "type": "number", "exclusiveMinimum": 0 },
+        "specNotes": { "type": "string" }
+      }
+    },
+    "ExternalAPIConfig": {
+      "type": "object",
+      "properties": {
+        "marketEndpoint": { "type": "string" },
+        "tariffEndpoint": { "type": "string" },
+        "fxEndpoint": { "type": "string" },
+        "ordersEndpoint": { "type": "string" },
+        "authHeader": { "type": "string" },
+        "timeoutMs": { "type": "integer", "minimum": 1000, "maximum": 60000 }
+      }
+    }
+  }
+}
