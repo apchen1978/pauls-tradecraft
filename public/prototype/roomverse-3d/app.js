@@ -793,7 +793,19 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     const blue = surface("tv-wall-backing", "#70888a", [.2, .3]);
     const moss = surface("tv-wall-backing", "#8a9475", [.2, .3]);
     const clay = surface("tv-wall-backing", "#b4917a", [.2, .3]);
-    const ceramic = surface("tv-wall-backing", "#d4c6ad", [.25, .2]);
+    const ceramic = new THREE.MeshPhysicalMaterial({ color: "#e9dac1", roughness: .38, clearcoat: .22 });
+    // A denser celadon glaze around the shoulder, bare clay at the foot and a dark throat.
+    const glaze = canvasTex(64, 128, (ctx, w, h) => {
+      const stops = [[0, "#b88c6a"], [.10, "#dbc3a5"], [.16, "#98b3a4"], [.39, "#6b9289"],
+        [.51, "#80a79a"], [.64, "#d4d6bd"], [.72, "#809886"], [.86, "#42483c"], [1, "#252921"]];
+      const wash = ctx.createLinearGradient(0, h, 0, 0);
+      for (const [v, color] of stops) wash.addColorStop(v, color);
+      ctx.fillStyle = wash; ctx.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 3) {
+        ctx.fillStyle = "rgba(255,250,226,.048)"; ctx.fillRect(0, y, w, 1);
+      }
+    });
+    glaze.wrapT = THREE.ClampToEdgeWrapping;
     const dark = new THREE.MeshStandardMaterial({ color: "#565448", roughness: 1 });
     const leafMat = new THREE.MeshStandardMaterial({ color: "#718469", roughness: 1 });
     const contact = new THREE.MeshBasicMaterial({ color: "#473d2c", transparent: true, opacity: .13, depthWrite: false });
@@ -849,30 +861,44 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     }
     const frame = new THREE.Group(); frame.name = "shelf-small-frame";
     mesh(frame, new THREE.BoxGeometry(.205, .252, .014), oak, 0, .126, 0);
-    mesh(frame, new THREE.PlaneGeometry(.176, .221), new THREE.MeshStandardMaterial({ map: art, color: art ? "#ffffff" : "#ddd2b8", roughness: 1 }), 0, .126, .0075);
+    mesh(frame, new THREE.PlaneGeometry(.181, .228), paper, 0, .126, .00725);
+    mesh(frame, new THREE.PlaneGeometry(.157, .204), new THREE.MeshStandardMaterial({ map: art, color: art ? "#ffffff" : "#ddd2b8", roughness: 1 }), 0, .126, .0075);
     mesh(frame, new THREE.BoxGeometry(.016, .145, .036), oak, 0, .0725, -.023);
     frame.rotation.set(-.045, Math.PI - .04, 0);
     place(frame, "left-middle", .075, .215, .069);
     // Low, elongated ceramic dish: a deliberate shallow silhouette, not a round urn.
     const dish = new THREE.Group(); dish.name = "shelf-ceramic-dish";
     const profile = [[0, .003], [.033, .003], [.055, .012], [.066, .026], [.061, .03], [.051, .018], [.03, .009], [0, .009]].map(([x, y]) => new THREE.Vector2(x, y));
-    mesh(dish, new THREE.LatheGeometry(profile, 18), ceramic, 0, 0, 0).scale.set(1.55, 1, .53);
+    mesh(dish, new THREE.LatheGeometry(profile, 32), ceramic, 0, 0, 0).scale.set(1.55, 1, .53);
     place(dish, "left-lower", -.09, .205, .077);
     const plant = new THREE.Group(); plant.name = "shelf-mini-plant";
-    mesh(plant, new THREE.CylinderGeometry(.034, .029, .060, 7), ceramic, 0, .030, 0);
-    mesh(plant, new THREE.CylinderGeometry(.0295, .0295, .002, 12), dark, 0, .060, 0);
-    mesh(plant, new THREE.CylinderGeometry(.0015, .002, .190, 5), leafMat, 0, .145, 0);
-    const leafGeo = new THREE.SphereGeometry(1, 7, 5);
+    const pot = [[0, 0], [.026, 0], [.027, .004], [.029, .005], [.034, .056], [.035, .060],
+      [.034, .063], [.031, .063], [.029, .054], [0, .052]].map(([r, y]) => new THREE.Vector2(r, y));
+    mesh(plant, new THREE.LatheGeometry(pot, 20), ceramic, 0, 0, 0);
+    mesh(plant, new THREE.CylinderGeometry(.030, .029, .003, 20), dark, 0, .056, 0);
+    // Anchor each folded blade at the stem, with a raised midrib and a drooping tip.
+    const sprig = [new THREE.CylinderGeometry(.0015, .002, .19, 6).translate(0, .145, 0)];
     for (let i = 0; i < 9; i++) {
-      const side = i % 2 ? -1 : 1;
-      const leaf = mesh(plant, leafGeo, leafMat, side * (.016 + i * .001), .105 + i * .016, (i % 3 - 1) * .012);
-      leaf.scale.set(.015, .031, .007); leaf.rotation.z = side * -.64;
+      const side = i % 2 ? -1 : 1, length = .060 - .0014 * i;
+      const leaf = new THREE.PlaneGeometry(1, 1, 4, 8), p = leaf.attributes.position;
+      for (let j = 0; j < p.count; j++) {
+        const u = p.getX(j) * 2, t = p.getY(j) + .5;
+        const width = Math.sin(Math.PI * t) ** .74;
+        p.setXYZ(j, .015 * u * width, t * length, (.005 * (1 - Math.abs(u)) - .010 * t) * width);
+      }
+      leaf.rotateZ(-side * (.72 + .25 * Math.sin(i * 2))).rotateY(.57 * Math.cos(i * 3));
+      leaf.translate(0, .089 + i * .018, 0); leaf.computeVertexNormals();
+      sprig.push(leaf);
     }
+    leafMat.side = THREE.DoubleSide;
+    mesh(plant, mergeGeometries(sprig, false), leafMat, 0, 0, 0);
+    sprig.forEach(g => g.dispose());
     place(plant, "right-upper", .085, .105, .091);
-    // A tapered, faceted vessel reads as a hand-shaped ceramic form rather than a round urn.
+    // Preserve the narrow neck and rolled lip of the original thrown vessel.
     const vessel = new THREE.Group(); vessel.name = "shelf-medium-ceramic-vessel";
     const vesselProfile = [[0,.004],[.030,.004],[.046,.020],[.054,.075],[.050,.150],[.038,.202],[.024,.222],[.022,.285],[.029,.300],[.029,.312],[.018,.312],[.018,.292],[.013,.245],[0,.238]].map(([x,y]) => new THREE.Vector2(x,y));
-    mesh(vessel, new THREE.LatheGeometry(vesselProfile, 8), ceramic, 0, 0, 0);
+    const celadon = ceramic.clone(); celadon.map = glaze;
+    mesh(vessel, new THREE.LatheGeometry(vesselProfile, 32), celadon, 0, 0, 0);
     place(vessel, "right-middle", -.075, .13, .094);
     // Three books lying flat, flush on one another (covers on covers), each turned and shifted a touch so the pile looks set down by hand. One mesh.
     const stack = new THREE.Group(); stack.name = "shelf-horizontal-book-stack";
@@ -881,7 +907,8 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
         lying.push(bookGeometry(thick, len, d, cover).rotateZ(Math.PI / 2).translate(len / 2, thick / 2, 0).rotateY(yaw).translate(dx, y, 0)); y += thick;
       }
       mesh(stack, mergeGeometries(lying, false), bookMat, 0, 0, 0); lying.forEach((g) => g.dispose()); }
-    place(stack, "right-lower", -.17, .286, .096); // Paul 2026-11-22: the pile moves 12 cm towards the middle so the wine bottle can stand on its other side, clear of the LED strip at the shelf edge
+    // Keep the full 286 mm stack footprint inside the 500 mm clear opening.
+    place(stack, "right-lower", -.09, .286, .096);
     const WINE_DX = .205; // the wine bottle stands on the far side of the book pile from the LED strip (see below)
     // Paul 2026-11-19: the mini Tatung rice cooker (大同電鍋), in its classic look: a glossy red body with rounded (bevelled) foot and rim, a white logo band
     // with a small red mark, a domed chrome-ish lid with a black knob, two side handles, and a front switch lever with a little indicator light. Two meshes:
@@ -951,7 +978,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
       const linenBlue = surface("tv-wall-backing", "#8a9fa2", [1, 1]);
       const linenClay = surface("tv-wall-backing", "#bd9478", [1, 1]);
       const paper = surface("tv-wall-backing", "#eee9da", [1, 1]);
-      const ceramic = surface("tv-wall-backing", "#e6e1d3", [1, 1]);
+      const ceramic = new THREE.MeshPhysicalMaterial({ color: "#c1d2c6", roughness: .40, clearcoat: .24 });
       const piece = (group, geo, mat, x, y, z) => {
         const mesh = new THREE.Mesh(geo, mat); mesh.position.set(x, y, z);
         mesh.castShadow = true; mesh.receiveShadow = true; group.add(mesh); return mesh;
@@ -964,7 +991,9 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
       // A real backed tabletop frame, leaning on a small stand rather than a floating decal.
       const frame = new THREE.Group(); frame.name = "console-decor-frame";
       piece(frame, new THREE.BoxGeometry(.188, .226, .014), oak, 0, .113, 0);
-      piece(frame, new THREE.PlaneGeometry(.156, .194), new THREE.MeshStandardMaterial({ map: art, color: art ? "#ffffff" : "#d6c9ad", roughness: .96 }), 0, .113, .0078);
+      // Inset the river print in a warm rag-paper mount inside the oak frame.
+      piece(frame, new THREE.PlaneGeometry(.166, .204), paper, 0, .113, .0074);
+      piece(frame, new THREE.PlaneGeometry(.143, .181), new THREE.MeshStandardMaterial({ map: art, color: art ? "#ffffff" : "#d6c9ad", roughness: .96 }), 0, .113, .0078);
       piece(frame, new THREE.BoxGeometry(.012, .15, .05), oak, 0, .075, -.032);
       frame.rotation.set(-.10, Math.PI - .06, 0); onConsole(frame, -.38, FRONT - .21);
       // Two cloth-bound, blank-spined books, slightly offset rather than evenly lined up.
@@ -974,7 +1003,13 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
         piece(group, new THREE.BoxGeometry(width, .003, depth), cover, 0, .0015, 0);
         piece(group, new THREE.BoxGeometry(width - .008, .017, depth - .009), paper, 0, .0115, 0);
         piece(group, new THREE.BoxGeometry(width, .003, depth), cover, 0, .0215, 0);
-        piece(group, new THREE.BoxGeometry(width, .023, .003), cover, 0, .0115, -depth / 2 + .0015);
+        const binding = cover.clone();
+        binding.map = canvasTex(256, 32, (ctx, w, h) => {
+          ctx.fillStyle = "#f6f2eb"; ctx.fillRect(0, 0, w, h);
+          for (let i = 0; i < w; i += 2) { ctx.fillStyle = "#53382420"; ctx.fillRect(i, 0, 1, h); }
+          for (const x of [16, 21, w - 22, w - 17]) { ctx.fillStyle = "#755339"; ctx.fillRect(x, 0, 2, h); }
+        });
+        piece(group, new THREE.BoxGeometry(width, .023, .004), binding, 0, .0115, -depth / 2 + .0015);
       };
       book(.25, .16, linenBlue, 0, 0, 0, -.06);
       book(.21, .15, linenClay, -.01, .023, .006, .10);
@@ -987,9 +1022,9 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
       const remoteMat = new THREE.MeshStandardMaterial({ color: "#424a49", roughness: .85 });
       const remote = piece(tray, new THREE.CapsuleGeometry(.018, .08, 4, 8), remoteMat, 0, .0143, -.003);
       remote.rotation.x = Math.PI / 2; remote.scale.set(1, 1, .35);
-      const buttons = new THREE.InstancedMesh(new THREE.BoxGeometry(.009, .002, .008), new THREE.MeshStandardMaterial({ color: "#b7b8ae", roughness: 1 }), 3);
+      const buttons = new THREE.InstancedMesh(new THREE.CylinderGeometry(.003, .0034, .002, 10), new THREE.MeshStandardMaterial({ color: "#d3d4ca", roughness: .78 }), 8);
       const buttonMatrix = new THREE.Matrix4();
-      [-.025, 0, .025].forEach((z, i) => buttons.setMatrixAt(i, buttonMatrix.makeTranslation(0, .0215, z)));
+      for (let i = 0; i < 8; i++) buttons.setMatrixAt(i, buttonMatrix.makeTranslation(i % 2 ? .005 : -.005, .0212, -.020 + Math.floor(i / 2) * .016));
       buttons.instanceMatrix.needsUpdate = true;
       buttons.receiveShadow = true; tray.add(buttons);
       piece(tray, new THREE.CylinderGeometry(.003, .003, .002, 8), linenClay, 0, .0215, -.04);
@@ -999,20 +1034,9 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
       // The pair is merged by material so it adds only four draw calls, not one per detail.
       const SPEAKER = { width: .17, height: .28, depth: .19, x: .82 };
       const speakerWood = surface("tv-console", "#ffffff", [SPEAKER.width / .8, SPEAKER.height / .8]);
-      const speakerFace = canvasTex(256, 420, (ctx, w, h) => {
-        ctx.fillStyle = "#454640"; ctx.fillRect(0, 0, w, h);
-        const driver = (y, radius, inner) => {
-          ctx.fillStyle = "#c9c1ae"; ctx.beginPath(); ctx.arc(w / 2, y, radius, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = "#c4a56f"; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(w / 2, y, radius - 5, 0, Math.PI * 2); ctx.stroke();
-          ctx.fillStyle = "#756f62"; ctx.beginPath(); ctx.arc(w / 2, y, inner, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#e4ddcf"; ctx.beginPath(); ctx.arc(w / 2, y, inner * .45, 0, Math.PI * 2); ctx.fill();
-        };
-        driver(h * .65, w * .36, w * .12);
-        driver(h * .16, w * .17, w * .05);
-      });
-      const speakerBaffleMat = new THREE.MeshStandardMaterial({ map: speakerFace, color: "#ffffff", roughness: .82, side: THREE.DoubleSide });
-      const speakerConeMat = new THREE.MeshStandardMaterial({ color: "#c4bda9", roughness: .90, side: THREE.DoubleSide });
-      const speakerTrimMat = new THREE.MeshStandardMaterial({ color: "#b29b70", metalness: .28, roughness: .62 });
+      const speakerBaffleMat = new THREE.MeshStandardMaterial({ color: "#353431", roughness: .84 });
+      const speakerConeMat = new THREE.MeshStandardMaterial({ color: "#c4bda9", roughness: .78 });
+      const speakerTrimMat = new THREE.MeshStandardMaterial({ color: "#b29b70", metalness: .38, roughness: .46 });
       const speakerParts = { wood: [], baffle: [], cone: [], trim: [] };
       // The old vase and single book duplicate the shelf vessel and new console books.
       // Clear those spots so the speaker pair has a real, collision-free seat.
@@ -1046,30 +1070,30 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
         const baffle = new THREE.ExtrudeGeometry(roundedSpeakerShape(SPEAKER.width - .016, h - .016, .012), { depth: .003, bevelEnabled: false, curveSegments: 5 });
         baffle.translate(0, 0, d / 2 + .001);
         speakerPart(baffle, speakerParts.baffle, x, h / 2, z);
-        // Duplicate the shallow driver relief on both cabinet faces so the room-facing side
-        // stays readable even if the local wall/view convention changes.
-        for (const sign of [-1, 1]) {
-          const yaw = sign > 0 ? Math.PI : 0, faceZ = sign * (d / 2 + .015);
-          const wooferY = .095, tweeterY = .222;
-          speakerPart(new THREE.TorusGeometry(.052, .0042, 8, 32), speakerParts.trim, x, wooferY, faceZ + sign * .002, yaw);
-          speakerPart(new THREE.CircleGeometry(.044, 32), speakerParts.cone, x, wooferY, faceZ + sign * .003, yaw);
-          speakerPart(new THREE.CircleGeometry(.012, 24), speakerParts.trim, x, wooferY, faceZ + sign * .005, yaw);
-          speakerPart(new THREE.TorusGeometry(.021, .0032, 8, 24), speakerParts.trim, x, tweeterY, faceZ + sign * .002, yaw);
-          speakerPart(new THREE.CircleGeometry(.014, 24), speakerParts.cone, x, tweeterY, faceZ + sign * .004, yaw);
-        }
+        // The two drivers sit in the front baffle. Turn each cone, dust cap
+        // and surround together, with its lip seated inside the trim ring.
+        const driver = (y, r, segments) => {
+          const face = -d / 2 - .004;
+          const profile = [[1, -.002], [.96, .002], [.90, .004], [.83, .003], [.78, .001],
+            [.36, .0004], [.29, .001], [.24, .004], [.14, .006], [0, .007]];
+          const cone = new THREE.LatheGeometry(profile.map(([radius, depth]) => new THREE.Vector2(r * radius, depth)), segments);
+          speakerPart(cone.rotateX(-Math.PI / 2), speakerParts.cone, x, y, face, 0);
+          speakerPart(new THREE.TorusGeometry(r, .0026, 6, segments), speakerParts.trim, x, y, face - .001, 0);
+        };
+        driver(.095, .052, 32);
+        driver(.222, .021, 24);
       }
       const mergeSpeakerParts = (parts) => {
-        const source = parts.map((geo) => geo.index ? geo.toNonIndexed() : geo);
-        const merged = mergeGeometries(source, false);
+        const merged = mergeGeometries(parts, false);
         parts.forEach((geo) => geo.dispose());
-        merged.computeVertexNormals();
         return merged;
       };
       const speakers = new THREE.Group(); speakers.name = "tv-wall-speakers";
-      speakers.userData.unitBoxes = [-SPEAKER.x, SPEAKER.x].map((x) => new THREE.Box3(
-        new THREE.Vector3(x - .088, -.003, -.117),
-        new THREE.Vector3(x + .088, .283, .117),
-      ));
+      speakers.userData.unitBoxes = [-1, 1].map(() => new THREE.Box3());
+      for (const shapes of Object.values(speakerParts)) for (const shape of shapes) {
+        shape.computeBoundingBox();
+        speakers.userData.unitBoxes[shape.boundingBox.min.x < 0 ? 0 : 1].union(shape.boundingBox);
+      }
       for (const [kind, mat] of [["wood", speakerWood], ["baffle", speakerBaffleMat], ["cone", speakerConeMat], ["trim", speakerTrimMat]]) {
         const mesh = piece(speakers, mergeSpeakerParts(speakerParts[kind]), mat, 0, 0, 0);
         mesh.name = `tv-speakers-${kind}`;
@@ -1775,7 +1799,22 @@ let lanternMat = null;
   const weave = canvasTex(256, 256, (ctx, w, h) => {
     ctx.fillStyle = "rgb(128,0,0)"; ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < w; i += 3) { ctx.fillStyle = "rgba(255,0,0,.10)"; ctx.fillRect(i, 0, 1, h); ctx.fillStyle = "rgba(0,0,0,.10)"; ctx.fillRect(0, i, w, 1); }
-    for (let i = 0; i < 260; i++) { const light = rnd() < .5; ctx.fillStyle = light ? `rgba(255,0,0,${.25 + rnd() * .3})` : `rgba(0,0,0,${.2 + rnd() * .25})`; const x = rnd() * w, y = Math.floor(rnd() * h / 3) * 3, len = 8 + rnd() * 40; ctx.fillRect(x, y, len, 1.5 + rnd()); if (x + len > w) ctx.fillRect(x - w, y, len, 1.5); }
+    // Interrupted slubs, 2–7 mm instead of long horizontal bars. Keep the
+    // seeded sequence shared with the other room materials unchanged.
+    const fibres = ctx.getImageData(0, 0, w, h);
+    let flax = 73;
+    for (let k = 0; k < fibres.data.length; k += 4) {
+      flax = flax * 16807 % 2147483647;
+      fibres.data[k] += 26 * (flax / 2147483647 - .5);
+    }
+    ctx.putImageData(fibres, 0, 0);
+    for (let i = 0; i < 260; i++) {
+      const light = rnd() < .5, alpha = .12 + rnd() * .18;
+      const x = rnd() * w, y = Math.floor(rnd() * h / 3) * 3;
+      const len = 2 + rnd() * 5, width = .8 + rnd() * .55;
+      ctx.fillStyle = light ? `rgba(255,0,0,${alpha})` : `rgba(0,0,0,${alpha})`;
+      ctx.fillRect(x, y, i % 3 ? len : width, i % 3 ? width : len);
+    }
   });
   weave.colorSpace = THREE.NoColorSpace;
   const fabricMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, side: THREE.DoubleSide }); // double sided since 2026-11-21: the thin slits in the AI sofa's surface show its fabric inside, not a dark gap
@@ -1802,7 +1841,7 @@ let lanternMat = null;
                             + .42 * lampWrap(sofaTableSource - vWP, vWN));`);
     sh.fragmentShader = "uniform sampler2D weave;\n" + surface + sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
       vec3 bw = pow(abs(normalize(vWN)), vec3(4.)); bw /= bw.x + bw.y + bw.z;
-      float s = 3.5; // one tile is about 29 cm, so a thread is about 1 mm and a slub 1-5 cm
+      float s = 4.; // 25 cm tile, approximately 1 mm per texel
       float wv = texture2D(weave, vWP.zy * s).r * bw.x + texture2D(weave, vWP.xz * s).r * bw.y + texture2D(weave, vWP.xy * s).r * bw.z;
       diffuseColor.rgb *= .65 + .7 * wv;`)
       .replace("#include <opaque_fragment>", `
@@ -2337,9 +2376,27 @@ let lanternMat = null;
   };
   const shadeGlow = { value: 0 };
   prepare(lampObj, (m) => {
-    // shade starts at 70% of the height (measured on the model: radius jumps from 0.035 to 0.34 there)
-    const pos = m.geometry.attributes.position, col = new Float32Array(pos.count * 3), v = new THREE.Vector3();
-    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld); col.set((v.y - lb.min.y) / (lb.max.y - lb.min.y) > .7 ? [.95, .9, .8] : [.5, .33, .12], i * 3); } // linen shade; brass pole and base (linear)
+    // Re-round the scanned shaft in metres, feathering into the existing
+    // foot and socket. Radial normals avoid a rippled highlight on long triangles.
+    const { position: pos, normal } = m.geometry.attributes;
+    const col = new Float32Array(pos.count * 3), v = new THREE.Vector3();
+    const local = m.matrixWorld.clone().invert(), axis = lb.getCenter(new THREE.Vector3());
+    const toLocalNormal = new THREE.Matrix3().getNormalMatrix(local);
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
+      const height = v.y - lb.min.y;
+      col.set(height > 1.125 ? [.95, .9, .8] : [.52, .35, .15], i * 3);
+      if (height <= .10 || height >= 1.085) continue;
+      const weight = THREE.MathUtils.smoothstep(height, .10, .16) * (1 - THREE.MathUtils.smoothstep(height, 1.025, 1.085));
+      const radial = new THREE.Vector3(v.x - axis.x, 0, v.z - axis.z).normalize();
+      v.x += (axis.x + radial.x * .024 - v.x) * weight;
+      v.z += (axis.z + radial.z * .024 - v.z) * weight;
+      v.applyMatrix4(local); pos.setXYZ(i, v.x, v.y, v.z);
+      radial.applyNormalMatrix(toLocalNormal);
+      v.fromBufferAttribute(normal, i).lerp(radial, weight).normalize();
+      normal.setXYZ(i, v.x, v.y, v.z);
+    }
+    m.geometry.computeBoundingBox(); m.geometry.computeBoundingSphere();
     m.geometry.setAttribute("color", new THREE.BufferAttribute(col, 3));
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .84, metalness: .04 });
     applyLinenShadeShader(mat, shadeGlow, { value: floorShadeRange }, 0xffc780, { brassPole: true, cacheKey: "room01-floor-linen-shade-v1" });
@@ -5120,18 +5177,19 @@ let lanternMat = null;
   // Paul 2026-12-23 (it looked like a hard red shell): the 30 cm cloth used to hang flat with its two tails held 34 cm apart. A real scarf bunches where it crosses the hook and falls in soft upright
   // folds. The cloth is one surface S(u, f): u = -1 and +1 are the hems and 0 is the hook, f runs across the width. It crosses the hook bar about 5 cm wide, then each tail turns to face the room and
   // opens to about 13 cm, the rest of the 30 cm taken up by folds of uneven depth. Tails 85 and 75 cm, side by side, one a little in front.
-  const SCARF_ROLL = .017;
+  const SCARF_ROLL = .015, HOOK_RADIUS = .0065;
   function scarfPoint(u, f) {
     const sgn = u < 0 ? -1 : 1, len = u < 0 ? .85 : .75, ease = (x) => THREE.MathUtils.smoothstep(x, 0, 1);
     const d = Math.abs(u) * len * (1 + (Math.abs(u) > .5 ? .012 * Math.sin(f * 6 + sgn) * (Math.abs(u) - .5) * 2 : 0)); // the hem is not a ruler line
     const phi = Math.min(Math.PI / 2, d / SCARF_ROLL), open = ease(d / .62), turn = -sgn * ease(d / .20) * (Math.PI / 2 - .22 - sgn * .10);
     const hang = Math.max(0, d - SCARF_ROLL * Math.PI / 2);
-    const cx = .088 + .022 * open - sgn * .020 * open + .005 * Math.sin(d * 7 + sgn), cz = sgn * (SCARF_ROLL * Math.sin(phi) + .050 * open + .010 * ease((d - .3) / .5)) + .004 * Math.sin(d * 9 + 1);
+    const free = ease(d / .055); // suppress the loose pleats and drift where the yarn wraps the brass
+    const cx = .088 + .022 * open - sgn * .020 * open + .005 * free * Math.sin(d * 7 + sgn), cz = sgn * (SCARF_ROLL * Math.sin(phi) + .050 * open + .010 * ease((d - .3) / .5)) + .004 * free * Math.sin(d * 9 + 1);
     const cy = .012 + SCARF_ROLL * Math.cos(phi) - hang;
     const wx = Math.cos(turn), wz = Math.sin(turn), nx = -Math.sin(turn) * sgn, nz = Math.cos(turn) * sgn; // across the width; outwards
     const width = .046 + .070 * Math.pow(open, .7) + .014 * ease((d - .45) / .4);
     const drift = sgn * .5 + d * 1.1, deep = (.007 + .0115 * open) * (1 - .22 * ease((d - .4) / .4));
-    const pleat = deep * (Math.sin(f * Math.PI * 6.3 + drift) + .42 * Math.sin(f * Math.PI * 10.7 - drift * 1.6 + 1.1)) * (.72 + .28 * Math.sin(f * 4 + sgn * 1.7));
+    const pleat = deep * (.12 + .88 * free) * (Math.sin(f * Math.PI * 6.3 + drift) + .42 * Math.sin(f * Math.PI * 10.7 - drift * 1.6 + 1.1)) * (.72 + .28 * Math.sin(f * 4 + sgn * 1.7));
     const slide = .006 * open * Math.sin(f * Math.PI * 6.3 + drift + 1.2); // folds lean over a little instead of being pure sines
     const a = f * width + slide, k = Math.sin(phi);
     return { p: new THREE.Vector3(cx + wx * a + nx * pleat * k, cy + pleat * Math.cos(phi) * .5, cz + wz * a + nz * pleat * k), fold: pleat / Math.max(deep, 1e-5) };
@@ -5151,7 +5209,7 @@ let lanternMat = null;
       const shade = tone * THREE.MathUtils.clamp(1 + here.fold * .36, .42, 1.32); colors.push(shade, shade, shade);
     };
     for (let i = 0; i <= along; i++) {
-      const t = i / along, s = t * 2 - 1, u = Math.sign(s) * Math.pow(Math.abs(s), 1.35); // rows gather towards the hook, where the cloth bends most
+      const t = i / along, s = t * 2 - 1, u = Math.sign(s) * Math.pow(Math.abs(s), 1.55); // rows gather towards the hook, where the cloth bends most
       for (let j = 0; j < cols; j++) at(u, j / across - .5, 1, 1, t);
       at(u, .5, 0, .94, t);
       for (let j = cols - 1; j >= 0; j--) at(u, j / across - .5, -1, .82, t);
@@ -5199,7 +5257,7 @@ let lanternMat = null;
     group.name = "hall-stand";
     const wood = walnutMaps();
     const walnut = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 1, metalness: .04, map: wood.map, roughnessMap: wood.roughnessMap });
-    standBrass = new THREE.MeshStandardMaterial({ color: "#c4a15a", roughness: .42, metalness: .86, roughnessMap: variedRoughness(.14) });
+    standBrass = new THREE.MeshStandardMaterial({ color: "#d5ac68", roughness: .34, metalness: .82, emissive: "#39220b", emissiveIntensity: .32, roughnessMap: variedRoughness(.14) });
     const stone = carraraTextures();
     standBaseMat = new THREE.MeshPhysicalMaterial({
       color: "#ffffff", map: stone.map, roughnessMap: stone.roughnessMap,
@@ -5229,17 +5287,21 @@ let lanternMat = null;
     const pole = standPart(new THREE.CylinderGeometry(.0155, .0175, 1.68, 24), walnut, "hall-stand-pole", group);
     pole.position.y = .87;
     const finial = standPart(new THREE.SphereGeometry(.034, 20, 14), walnut, "hall-stand-finial", group);
-    finial.position.y = 1.746;
+    finial.position.y = 1.741;
     const HOOK_Y = 1.65;
     const collar = standPart(new THREE.CylinderGeometry(.032, .032, .026, 20), standBrass, "hall-stand-collar", group);
     collar.position.y = HOOK_Y;
+    // The gathered scarf bears on the level section. Turn the tip up outside
+    // the fold so the brass stop cannot poke through either hanging tail.
+    const tipPoint = new THREE.Vector3(.135, .049, 0);
     const hookCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(.01, 0, 0), new THREE.Vector3(.04, .014, 0), new THREE.Vector3(.078, .01, 0),
-      new THREE.Vector3(.108, -.012, 0), new THREE.Vector3(.086, -.04, 0),
+      new THREE.Vector3(.013, 0, 0), new THREE.Vector3(.034, .003, 0),
+      new THREE.Vector3(.058, .0175, 0), new THREE.Vector3(.092, .0175, 0),
+      new THREE.Vector3(.116, .0175, 0), new THREE.Vector3(.131, .028, 0), tipPoint,
     ]);
-    const hookGeo = new THREE.TubeGeometry(hookCurve, 16, .0055, 8, false);
-    hookGeo.userData.samples = hookCurve.getPoints(24);
-    const tipGeo = new THREE.SphereGeometry(.008, 12, 8);
+    const hookGeo = new THREE.TubeGeometry(hookCurve, 20, HOOK_RADIUS, 8, false);
+    hookGeo.userData.samples = hookCurve.getPoints(48);
+    const tipGeo = new THREE.SphereGeometry(.010, 11, 8).scale(1, 1.18, 1);
     const addHook = (angle, kind) => {
       const pivot = new THREE.Group();
       pivot.position.y = HOOK_Y;
@@ -5247,7 +5309,7 @@ let lanternMat = null;
       pivot.name = kind ? `hall-stand-${kind}-hook` : "hall-stand-spare-hook";
       standPart(hookGeo, standBrass, "hall-stand-hook", pivot);
       const tip = standPart(tipGeo, standBrass, "hall-stand-hook-tip", pivot);
-      tip.position.set(.086, -.04, 0);
+      tip.position.copy(tipPoint);
       if (kind === "scarf") {
         // 180 × 30 cm、厚 1 cm；兩條尾巴 85 cm 與 75 cm，兩端各有 8 cm 流蘇。
         const scarfWidth = .30, scarfThick = .01;
@@ -6253,6 +6315,47 @@ let lanternMat = null;
     },
     recordView: () => { moveToView("record"); return currentView; },
     doorView: () => { moveToView("door"); return currentView; },
+    // QA only. Sample the finished lamp in metres and the inside of the
+    // scarf against the hook centreline in their common pivot coordinates.
+    furnitureFit() {
+      const axis = lb.getCenter(new THREE.Vector3()), v = new THREE.Vector3();
+      let runout = 0, shaftSamples = 0;
+      lampObj.traverse(m => {
+        if (!m.isMesh) return;
+        const p = m.geometry.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+          v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld);
+          if (v.y < .16 || v.y > 1.025) continue;
+          runout = Math.max(runout, Math.abs(Math.hypot(v.x - axis.x, v.z - axis.z) - .024));
+          shaftSamples++;
+        }
+      });
+      const pivot = standGroup.getObjectByName("hall-stand-scarf-hook");
+      const hook = pivot.getObjectByName("hall-stand-hook").geometry;
+      const tip = pivot.getObjectByName("hall-stand-hook-tip");
+      tip.geometry.computeBoundingSphere();
+      const scarf = pivot.getObjectByName("hall-stand-scarf").geometry;
+      const p = scarf.attributes.position, idx = scarf.index;
+      const points = hook.parameters.path.getSpacedPoints(hook.parameters.tubularSegments);
+      const line = new THREE.Line3(), foot = new THREE.Vector3();
+      let gap = Infinity, tipGap = Infinity;
+      const probe = point => {
+        if (point.y < -.01) return;
+        tipGap = Math.min(tipGap, tip.position.distanceTo(point) - tip.geometry.boundingSphere.radius);
+        for (let i = 1; i < points.length; i++) {
+          line.set(points[i - 1], points[i]).closestPointToPoint(point, true, foot);
+          gap = Math.min(gap, foot.distanceTo(point) - hook.parameters.radius);
+        }
+      };
+      const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+      for (let i = 0; i < idx.count; i += 3) {
+        a.fromBufferAttribute(p, idx.getX(i)); b.fromBufferAttribute(p, idx.getX(i + 1)); c.fromBufferAttribute(p, idx.getX(i + 2));
+        if (Math.max(a.y, b.y, c.y) < -.01) continue;
+        probe(a); probe(v.lerpVectors(a, b, .5)); probe(v.lerpVectors(b, c, .5)); probe(v.lerpVectors(c, a, .5));
+        probe(v.copy(a).add(b).add(c).divideScalar(3));
+      }
+      return { shaftSamples, runoutMm: runout * 1000, scarfGapMm: gap * 1000, tipGapMm: tipGap * 1000 };
+    },
     sofaThreadFix: () => window.__sofaThreadFix,
     debugSofa(mode) { sofaObj.traverse((m) => { if (!m.isMesh) return; if (mode === 'noReceive') m.receiveShadow = false; if (mode === 'noCast') m.castShadow = false; if (mode === 'basic') m.material = new THREE.MeshBasicMaterial({ vertexColors: true }); }); render(); },
     sofaThreads(minEdge = .03, maxArea = .0004) { // QA: long, thin triangles in the sofa model (the 'threads' seen on the backrest top and seams)
