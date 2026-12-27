@@ -44,7 +44,7 @@ export default function HomeDecisions() {
               {en ? "Follow one order through six stops and see what people do and what AI does." : "一個案子走完六站，看人和 AI 各做什麼。"}
             </span>
             <span className="home-result mt-1 block text-[.9375rem] font-semibold leading-snug text-gold md:text-lg">
-              {en ? "Costs up 10% → US$140 profit becomes a US$6 loss" : "成本多 10% → 賺 US$140 變成虧 US$6"}
+              {en ? "Costs up 10% → " : "成本多 10% → "}<span>{en ? "US$140 profit becomes a US$6 loss" : "賺 US$140 變成虧 US$6"}</span>
             </span>
           </span>
           <ArrowRight className="shrink-0 text-gold" size={20} aria-hidden />
