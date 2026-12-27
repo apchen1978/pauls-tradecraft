@@ -311,4 +311,126 @@ test.describe('TradeRadar Parameter-Driven Diagnostic Engine', () => {
     await expect(desk.locator('[data-diag-date-anomalies]')).toContainText('entire PO: 3 lines quarantined')
     expect(errors).toEqual([])
   })
+
+  for (const lang of ['zh', 'en']) {
+    for (const width of [390, 1440]) {
+      test(`P12 Batch 2 Cross-Industry (Hardware <-> UAE Wallpaper) from homepage, reserve math, isolation, share & reset · ${width} ${lang}`, async ({ page, context }) => {
+        await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+        const errors = []
+        page.on('pageerror', (e) => errors.push(e.message))
+        page.on('console', (m) => {
+          if (m.type() === 'error') errors.push(m.text())
+        })
+
+        const zh = lang === 'zh'
+        const height = width === 390 ? 844 : 900
+        await page.setViewportSize({ width, height })
+
+        // 1. Enter from homepage -> TradeRadar -> Diagnostic Engine
+        await page.goto(`/?lang=${lang}`)
+        await page.locator('#trade-radar a').first().click()
+        await page.waitForURL(/\/prototype\/trade-radar\//)
+        if (width === 390) {
+          await page.locator('#easyMore [data-open-diagnostic]').click()
+        } else {
+          await page.locator('#diagnosticHero').click()
+        }
+
+        const desk = page.locator('#diagnosticEngine')
+        await expect(desk).toBeVisible()
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+
+        // 2. Verify Hardware default + quick single-term FX toggle + collapsible first-time guide
+        await expect(desk.locator('[data-diag-kpi="margin"]')).toHaveText('17.21%')
+        await expect(desk.locator('[data-diag-first-time]')).not.toHaveAttribute('open', '')
+        await desk.locator('[data-diag-first-time] summary').click()
+        await expect(desk.locator('[data-diag-first-time]')).toHaveAttribute('open', '')
+        await desk.locator('[data-diag-quick-fx="29.5"]').click()
+        await expect(desk.locator('[data-diag-kpi="margin"]')).toHaveText('12.77%')
+        await desk.locator('[data-diag-quick-card="hardware-us"] [data-diag-reset-all]').click()
+        await expect(desk.locator('[data-diag-kpi="margin"]')).toHaveText('17.21%')
+
+        // 3. Switch to UAE Wallpaper & Building Materials (wallpaper-ae)
+        await desk.locator('[data-diag-industry="wallpaper-ae"]').click()
+        await expect(desk.locator('[data-diag-quick-card="wallpaper-ae"]')).toBeVisible()
+        expect(page.url()).toContain('industry=wallpaper-ae')
+
+        // US-only assumptions MUST NOT appear in UAE Wallpaper mode
+        const wpText = await desk.innerText()
+        expect(wpText).not.toMatch(/301 \/ 232|19 U\.S\.C\.|海外倉後段服務|反傾銷|Anti-dumping|containers\/yr/i)
+        expect(wpText).toContain(zh ? '直米' : 'linear m')
+        expect(wpText).toContain('5%')
+
+        // Exact hand-verifiable math: 100 base + 10 reserve @ US$30 / US$18
+        await expect(desk.locator('[data-diag-wp-cell="bc-outlay"]')).toContainText('US$1,980.00')
+        await expect(desk.locator('[data-diag-wp-cell="sh-outlay"]')).toContainText('US$1,980.00')
+        await expect(desk.locator('[data-diag-wp-cell="bc-revenue"]')).toContainText('US$3,300.00')
+        await expect(desk.locator('[data-diag-wp-cell="sh-revenue"]')).toContainText('US$3,000.00')
+        await expect(desk.locator('[data-diag-wp-cell="rev-gap"]')).toContainText('US$300.00')
+        await expect(desk.locator('[data-diag-wp-cell="sh-contrib"]')).toContainText('US$1,200.00')
+        await expect(desk.locator('[data-diag-wp-cell="sh-tieup"]')).toContainText('US$180.00')
+        await expect(desk.locator('[data-diag-wp-cell="sh-cash"]')).toContainText('US$1,020.00')
+        await expect(desk.locator('[data-diag-kpi="margin"]')).toHaveText('US$3,000.00')
+        await expect(desk.locator('[data-diag-kpi="reserve"]')).toHaveText('US$180.00')
+
+        // Toggle Option A (Buyer Commits All) -> US$3,300.00 revenue & US$0.00 tie-up
+        await desk.locator('[data-diag-reserve-mode="buyer_commits"]').click()
+        await expect(desk.locator('[data-diag-kpi="margin"]')).toHaveText('US$3,300.00')
+        await expect(desk.locator('[data-diag-kpi="reserve"]')).toHaveText('US$0.00')
+
+        // Quantity validation rejects 0 rolls cleanly without crashing
+        await desk.locator('[data-diag-wp-field="baseOrderQty"]').fill('0')
+        await desk.locator('[data-diag-wp-field="baseOrderQty"]').dispatchEvent('change')
+        await expect(desk.locator('[data-diag-wp-error]')).toBeVisible()
+        await expect(desk.locator('[data-diag-kpi="margin"]')).toHaveText('US$3,300.00')
+
+        // Reset restores Option B defaults
+        await desk.locator('.diag-header [data-diag-reset-all]').click()
+        await expect(desk.locator('[data-diag-kpi="margin"]')).toHaveText('US$3,000.00')
+        await expect(desk.locator('[data-diag-kpi="reserve"]')).toHaveText('US$180.00')
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+
+        // 4. Tab 2: UAE Buyers in rolls/yr (over-cap excluded, incomplete paused)
+        await desk.locator('[data-diag-tab="buyers"]').click()
+        await expect(desk.locator('[data-diag-buyer-id="ae-b4"]')).toHaveClass(/is-whale/)
+        await expect(desk.locator('[data-diag-buyer-id="ae-b5"]')).toHaveClass(/is-incomplete/)
+        await expect(desk.locator('[data-diag-missing-fields="ae-b5"]')).toBeVisible()
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+
+        // 5. Tab 3: Project-based buyer displays milestone tracking (never fake fixed cycle), 390px no overflow
+        await desk.locator('[data-diag-tab="reorder"]').click()
+        await expect(desk.locator('[data-diag-project-milestone]')).toBeVisible()
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+
+        // 6. Tab 4: Cross-industry import isolation (import wallpaper CSV -> switch back to Hardware -> zero bleed!)
+        await desk.locator('[data-diag-tab="connectors"]').click()
+        await desk.locator('[data-diag-load-sample-csv]').click()
+        await expect(desk.locator('[data-diag-source="orders"]')).toContainText(zh ? '本機匯入' : 'Local CSV')
+        await expect(desk.locator('[data-diag-source="buyers"]')).toContainText(zh ? '尚未匯入' : 'Not imported')
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+
+        // Switch back to Hardware -> Hardware retains its own built-in demo & exact 17.21% / 3 overdue
+        await desk.locator('[data-diag-industry="hardware-us"]').click()
+        await expect(desk.locator('[data-diag-kpi="margin"]')).toHaveText('17.21%')
+        await expect(desk.locator('[data-diag-kpi="overdue"]')).toHaveText('3')
+        await expect(desk.locator('[data-diag-source="orders"]')).toContainText(zh ? '內建範例' : 'Built-in Demo')
+
+        // 7. Switch back to Wallpaper, copy Share URL, reopen cleanly directly into UAE Wallpaper
+        await desk.locator('[data-diag-industry="wallpaper-ae"]').click()
+        await page.locator('#share').click()
+        const shared = await page.evaluate(() => navigator.clipboard.readText())
+        expect(shared).toContain(`lang=${lang}`)
+        expect(shared).toContain('mode=engine')
+        expect(shared).toContain('industry=wallpaper-ae')
+
+        await page.goto(shared)
+        await expect(desk).toBeVisible()
+        await expect(desk.locator('[data-diag-industry="wallpaper-ae"]')).toHaveAttribute('aria-pressed', 'true')
+        await expect(desk.locator('[data-diag-kpi="margin"]')).toHaveText('US$3,000.00')
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+
+        expect(errors).toEqual([])
+      })
+    }
+  }
 })

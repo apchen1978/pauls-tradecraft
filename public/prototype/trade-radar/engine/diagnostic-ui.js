@@ -1,6 +1,7 @@
-// Module 4 + Diagnostic UI Layer
-// Parameter-driven, bilingual (zh/en) TradeRadar Diagnostic Desk bound to the decoupled engines
-// and DataConnectorBundle (MockProvider / LocalFileProvider / ExternalAPIProvider).
+// Module 4 + Cross-Industry Diagnostic UI Layer (P12-A / P12-B / P12-C)
+// Parameter-driven, bilingual (zh/en) TradeRadar Diagnostic Desk bound to decoupled engines,
+// versioned industry profiles (Hardware Tools · USA + Wallpaper & Building Materials · UAE),
+// and strictly isolated DataConnectorBundles per industry.
 
 import {
   DEFAULT_OWNER_THRESHOLDS,
@@ -13,6 +14,8 @@ import {
   parseLocalImport,
   SAMPLE_BUYERS_CSV,
   SAMPLE_ORDERS_CSV,
+  SAMPLE_WALLPAPER_BUYERS_CSV,
+  SAMPLE_WALLPAPER_ORDERS_CSV,
 } from '../services/dataConnectors/local-file-provider.js?v=auto'
 import {
   loadExternalApiSettings,
@@ -31,6 +34,25 @@ import {
   analyzeReordersWithMeta,
   detectCrossSellOpportunities,
 } from './reorder-radar-engine.js?v=auto'
+import {
+  AED_PER_USD_PEG,
+  DEFAULT_INDUSTRY_ID,
+  INDUSTRY_PROFILES,
+  VALID_INDUSTRY_IDS,
+  WALLPAPER_ROLL_SPECS,
+  getIndustryProfile,
+  normalizeIndustryId,
+} from './industry-profiles.js?v=auto'
+import {
+  DEFAULT_MAX_ANNUAL_ROLLS,
+  WALLPAPER_BUYER_FIELD_LABELS,
+  WALLPAPER_DEMO_REFERENCE_DATE,
+  WALLPAPER_ROLE_LABELS,
+  annotateWallpaperReorderCadence,
+  evaluateWallpaperReserve,
+  scoreWallpaperBuyers,
+  validateWallpaperReserveInput,
+} from './wallpaper-reserve-engine.js?v=auto'
 
 const esc = (v) =>
   String(v ?? '')
@@ -51,6 +73,7 @@ const ROLE_LABELS = {
   pro_contractor_supply: ['Pro contractor supply', '專業工程承包商通路'],
   hardware_distributor: ['Hardware distributor', '五金經銷商'],
   national_big_box: ['National big-box chain', '全國性大型連鎖通路'],
+  ...WALLPAPER_ROLE_LABELS,
 }
 
 const TREND_LABELS = {
@@ -87,93 +110,168 @@ const SOURCE_LABELS = {
   missing: ['Not imported (analysis paused)', '尚未匯入（已停用對應分析）'],
 }
 
+const emptyImportState = () => ({
+  buyers: null,
+  orders: null,
+  fileName: '',
+  statusMsg: null,
+  errors: [],
+  conflicts: [],
+  missingPoRows: [],
+  dateAnomalies: [],
+})
+
 /**
- * Mounts the self-contained TradeRadar Diagnostic Engine inside `container`.
+ * Mounts the self-contained Cross-Industry TradeRadar Diagnostic Engine inside `container`.
  * @param {HTMLElement} container
- * @param {{ getZh: () => boolean, onExit: () => void }} host
+ * @param {{ getZh: () => boolean, onExit: () => void, onIndustryChange?: (id: string) => void }} host
  */
 export function createDiagnosticDesk(container, host) {
+  let activeIndustry = DEFAULT_INDUSTRY_ID // 'hardware-us' | 'wallpaper-ae'
   let activeTab = 'tariff' // 'tariff' | 'buyers' | 'reorder' | 'connectors'
-  let connectorMode = 'mock' // 'mock' | 'local-file' | 'external-api'
-  let sourceMeta = { products: 'mock', buyers: 'mock', orders: 'mock', fileName: '' }
-  let localImportState = {
-    buyers: null,
-    orders: null,
-    fileName: '',
-    statusMsg: null,
-    errors: [],
-    conflicts: [],
-    missingPoRows: [],
-    dateAnomalies: [],
+
+  // Strict per-industry connector & import isolation (switching industries NEVER mixes data)
+  const connectorModeByIndustry = {
+    'hardware-us': 'mock',
+    'wallpaper-ae': 'mock',
   }
+  const sourceMetaByIndustry = {
+    'hardware-us': { products: 'mock', buyers: 'mock', orders: 'mock', fileName: '' },
+    'wallpaper-ae': { products: 'mock', buyers: 'mock', orders: 'mock', fileName: '' },
+  }
+  const localImportByIndustry = {
+    'hardware-us': emptyImportState(),
+    'wallpaper-ae': emptyImportState(),
+  }
+  const refDateByIndustry = {
+    'hardware-us': DEMO_REFERENCE_DATE,
+    'wallpaper-ae': WALLPAPER_DEMO_REFERENCE_DATE,
+  }
+  const refDateManualByIndustry = {
+    'hardware-us': false,
+    'wallpaper-ae': false,
+  }
+  const productsByIndustry = {
+    'hardware-us': [],
+    'wallpaper-ae': [],
+  }
+  const buyersByIndustry = {
+    'hardware-us': [],
+    'wallpaper-ae': [],
+  }
+  const ordersByIndustry = {
+    'hardware-us': [],
+    'wallpaper-ae': [],
+  }
+  const selectedSkuByIndustry = {
+    'hardware-us': 'socket-wrench-set',
+    'wallpaper-ae': 'ae-nonwoven-project-roll',
+  }
+  const workingInputsByIndustry = {
+    'hardware-us': {},
+    'wallpaper-ae': {},
+  }
+  const displayCurrencyByIndustry = {
+    'hardware-us': 'USD',
+    'wallpaper-ae': 'USD',
+  }
+  const initializedByIndustry = {
+    'hardware-us': false,
+    'wallpaper-ae': false,
+  }
+
   let apiSettings = loadExternalApiSettings()
   let apiProbeMessage = null
-
-  let products = []
-  let buyers = []
-  let orders = []
-  let selectedSkuId = 'socket-wrench-set'
   let buyerScope = 'sku' // 'sku' | 'all'
-  let displayCurrency = 'USD'
-  let referenceDate = DEMO_REFERENCE_DATE
-  let refDateManual = false
+  let maxAnnualRolls = DEFAULT_MAX_ANNUAL_ROLLS
+  let wallpaperValidationError = ''
+  let firstTimeOpen = false
 
   /** @type {import('../services/dataConnectors/interfaces.js').OwnerThresholds} */
   let thresholds = { ...DEFAULT_OWNER_THRESHOLDS }
-  /** @type {Record<string, import('../services/dataConnectors/interfaces.js').TariffMarginInput>} */
-  let workingInputs = {}
-  let initialized = false
 
   const zh = () => Boolean(host.getZh())
   const t = (en, cn) => (zh() ? cn : en)
-  const money = (usd, fxRate) => {
-    if (displayCurrency === 'TWD') return `NT$${fmtInt(usd * fxRate)}`
+  const isWallpaper = () => activeIndustry === 'wallpaper-ae'
+  const profile = () => getIndustryProfile(activeIndustry)
+  const curConnectorMode = () => connectorModeByIndustry[activeIndustry]
+  const curSourceMeta = () => sourceMetaByIndustry[activeIndustry]
+  const curLocalImport = () => localImportByIndustry[activeIndustry]
+  const curProducts = () => productsByIndustry[activeIndustry]
+  const curBuyers = () => buyersByIndustry[activeIndustry]
+  const curOrders = () => ordersByIndustry[activeIndustry]
+  const curCurrency = () => displayCurrencyByIndustry[activeIndustry]
+
+  const money = (usd, fxRate = 32) => {
+    const c = curCurrency()
+    if (c === 'TWD') return `NT$${fmtInt(usd * fxRate)}`
+    if (c === 'AED') return `AED ${fmtNum(usd * AED_PER_USD_PEG, 2)}`
     return `US$${fmtNum(usd, 2)}`
   }
-  const signedSaving = (usd, fxRate) => (usd > 0 ? `+${money(usd, fxRate)}` : money(0, fxRate))
+  const signedSaving = (usd, fxRate = 32) => (usd > 0 ? `+${money(usd, fxRate)}` : money(0, fxRate))
   const sourceBadgeText = (state) => {
     const pair = SOURCE_LABELS[state] || SOURCE_LABELS.missing
     return t(pair[0], pair[1])
   }
 
-  async function loadFromConnector(mode = connectorMode) {
-    connectorMode = mode
+  async function loadFromConnector(mode = curConnectorMode(), industryId = activeIndustry) {
+    const id = normalizeIndustryId(industryId)
+    connectorModeByIndustry[id] = mode
     const bundle = resolveConnector(mode, {
-      localData: localImportState,
+      industryId: id,
+      localData: localImportByIndustry[id],
       apiSettings,
     })
-    sourceMeta = bundle.sourceMeta || { products: mode, buyers: mode, orders: mode }
-    if (!refDateManual) {
-      referenceDate = mode === 'mock' ? bundle.defaultReferenceDate || DEMO_REFERENCE_DATE : todayIsoDate()
+    sourceMetaByIndustry[id] = bundle.sourceMeta || { products: mode, buyers: mode, orders: mode }
+    if (!refDateManualByIndustry[id]) {
+      refDateByIndustry[id] =
+        mode === 'mock'
+          ? bundle.defaultReferenceDate || (id === 'wallpaper-ae' ? WALLPAPER_DEMO_REFERENCE_DATE : DEMO_REFERENCE_DATE)
+          : todayIsoDate()
     }
     const [prodList, buyerList, orderList] = await Promise.all([
       bundle.market.listProducts(),
       bundle.market.listBuyers(),
       bundle.orders.listOrders(),
     ])
-    products = prodList
-    buyers = buyerList
-    orders = orderList
+    productsByIndustry[id] = prodList
+    buyersByIndustry[id] = buyerList
+    ordersByIndustry[id] = orderList
 
-    for (const p of products) {
-      if (!workingInputs[p.skuId]) {
-        workingInputs[p.skuId] = { ...p, usWarehouseSplit: { ...p.usWarehouseSplit } }
+    const working = workingInputsByIndustry[id]
+    for (const p of prodList) {
+      if (!working[p.skuId]) {
+        working[p.skuId] = p.usWarehouseSplit
+          ? { ...p, usWarehouseSplit: { ...p.usWarehouseSplit } }
+          : { ...p }
       }
     }
-    if (!workingInputs[selectedSkuId] && products[0]) {
-      selectedSkuId = products[0].skuId
+    if (!working[selectedSkuByIndustry[id]] && prodList[0]) {
+      selectedSkuByIndustry[id] = prodList[0].skuId
     }
-    initialized = true
+    initializedByIndustry[id] = true
   }
 
   function currentInput() {
-    const base = workingInputs[selectedSkuId] || products[0]
-    return { ...base, currency: displayCurrency }
+    const working = workingInputsByIndustry[activeIndustry]
+    const skuId = selectedSkuByIndustry[activeIndustry]
+    const base = working[skuId] || curProducts()[0]
+    if (isWallpaper()) return { ...base }
+    return { ...base, currency: curCurrency() === 'TWD' ? 'TWD' : 'USD' }
   }
 
   function computeSnapshot() {
     const input = currentInput()
-    const tariffResult = evaluateTariffMargin(input, thresholds)
+    const sourceMeta = curSourceMeta()
+    const localState = curLocalImport()
+    const connectorMode = curConnectorMode()
+    const products = curProducts()
+    const buyers = curBuyers()
+    const orders = curOrders()
+
+    const tariffResult = isWallpaper() ? null : evaluateTariffMargin(input, thresholds)
+    const reserveResult = isWallpaper() ? evaluateWallpaperReserve(input, thresholds) : null
+
     const buyersAvailable = sourceMeta.buyers !== 'missing'
     const ordersAvailable = sourceMeta.orders !== 'missing'
 
@@ -183,35 +281,55 @@ export function createDiagnosticDesk(container, host) {
         ? buyers.filter((b) => !b.skuTags?.length || b.skuTags.includes(input.skuId))
         : buyers
 
-    const scoredBuyers = buyersAvailable
-      ? scoreBuyers(scopedBuyers, {
-          thresholds,
-          tariffContext: {
-            extraDutyPct: input.extraDutyPct,
-            activeContributionRatePct: tariffResult.active.adjustedContributionRatePct,
-            sellerDutySharePct: input.sellerDutySharePct,
-            splitEnabled: input.usWarehouseSplit.enabled && input.incoterm === 'DDP',
-          },
-        })
-      : []
+    const scoredBuyers = !buyersAvailable
+      ? []
+      : isWallpaper()
+        ? scoreWallpaperBuyers(scopedBuyers, {
+            maxAnnualRolls,
+            reserveResult,
+          })
+        : scoreBuyers(scopedBuyers, {
+            thresholds,
+            tariffContext: {
+              extraDutyPct: input.extraDutyPct,
+              activeContributionRatePct: tariffResult.active.adjustedContributionRatePct,
+              sellerDutySharePct: input.sellerDutySharePct,
+              splitEnabled: input.usWarehouseSplit.enabled && input.incoterm === 'DDP',
+            },
+          })
 
-    const safeRefDate = isValidIsoCalendarDate(referenceDate)
-      ? referenceDate
+    const defaultDemoDate = isWallpaper() ? WALLPAPER_DEMO_REFERENCE_DATE : DEMO_REFERENCE_DATE
+    const safeRefDate = isValidIsoCalendarDate(refDateByIndustry[activeIndustry])
+      ? refDateByIndustry[activeIndustry]
       : connectorMode === 'mock'
-        ? DEMO_REFERENCE_DATE
+        ? defaultDemoDate
         : todayIsoDate()
+
     const reorderMeta = ordersAvailable
       ? analyzeReordersWithMeta(orders, thresholds, safeRefDate)
-      : { items: [], scheduled: [], conflicts: [], missingPoRows: [], dateAnomalies: [], exactDuplicates: [], invalidCount: 0, referenceDate: safeRefDate }
+      : {
+          items: [],
+          scheduled: [],
+          conflicts: [],
+          missingPoRows: [],
+          dateAnomalies: [],
+          exactDuplicates: [],
+          invalidCount: 0,
+          referenceDate: safeRefDate,
+        }
+
+    const reorders = isWallpaper()
+      ? annotateWallpaperReorderCadence(reorderMeta.items, buyers)
+      : reorderMeta.items
 
     const mergedConflicts = [
-      ...(connectorMode === 'local-file' ? localImportState.conflicts || [] : []),
+      ...(connectorMode === 'local-file' ? localState.conflicts || [] : []),
       ...reorderMeta.conflicts,
     ]
     const uniqueConflicts = [...new Map(mergedConflicts.map((c) => [c.lineKey, c])).values()]
 
     const mergedMissingPo = [
-      ...(connectorMode === 'local-file' ? localImportState.missingPoRows || [] : []),
+      ...(connectorMode === 'local-file' ? localState.missingPoRows || [] : []),
       ...(reorderMeta.missingPoRows || []),
     ]
     const uniqueMissingPo = [
@@ -221,7 +339,7 @@ export function createDiagnosticDesk(container, host) {
     ]
 
     const mergedDateAnomalies = [
-      ...(connectorMode === 'local-file' ? localImportState.dateAnomalies || [] : []),
+      ...(connectorMode === 'local-file' ? localState.dateAnomalies || [] : []),
       ...(reorderMeta.dateAnomalies || []),
     ]
     const uniqueDateAnomalies = [
@@ -235,16 +353,20 @@ export function createDiagnosticDesk(container, host) {
 
     const crossSell =
       buyersAvailable && ordersAvailable
-        ? detectCrossSellOpportunities(orders, buyers, products, thresholds, safeRefDate)
+        ? detectCrossSellOpportunities(orders, buyers, products, thresholds, safeRefDate, {
+            industryId: activeIndustry,
+            maxAnnualRolls,
+          })
         : []
 
     return {
       input,
       tariffResult,
+      reserveResult,
       buyersAvailable,
       ordersAvailable,
       scoredBuyers,
-      reorders: reorderMeta.items,
+      reorders,
       scheduled: reorderMeta.scheduled,
       orderConflicts: uniqueConflicts,
       missingPoRows: uniqueMissingPo,
@@ -258,6 +380,117 @@ export function createDiagnosticDesk(container, host) {
     const pair = STATUS_LABELS[status] || STATUS_LABELS.yellow
     const text = customLabel || t(pair[0], pair[1])
     return `<span class="diag-pill diag-pill--${esc(status)}"><i class="diag-dot" aria-hidden="true"></i>${esc(text)}</span>`
+  }
+
+  function renderFirstTimeGuide() {
+    return `
+      <details class="diag-first-time" data-diag-first-time${firstTimeOpen ? ' open' : ''}>
+        <summary>${t('First time here? How to use this in 3 steps', '第一次用？三步驟看懂怎麼操作')}</summary>
+        <ol class="diag-guide-steps">
+          <li><strong>${t('Pick your industry above:', '1. 選產業：')}</strong> ${t('Hardware Tools (USA) or Wallpaper & Building Materials (UAE). Units and imported data stay strictly separate.', '先選「五金工具銷美」或「壁紙與建材・阿聯」，兩邊的計價單位與匯入資料各自獨立，不會混算。')}</li>
+          <li><strong>${t('Change one commercial term:', '2. 只改一個條件：')}</strong> ${t('Adjust FX / tariff share (hardware) or toggle Buyer Commits vs Supplier Holds Reserve (wallpaper) to see the before-and-after impact right away.', '五金改關稅分攤或匯率；壁紙切換「買方全數承購」與「我方自行先備」，馬上看到少留多少錢、墊多少款。')}</li>
+          <li><strong>${t('Check who to ask next:', '3. 看下一步先問誰：')}</strong> ${t('Numbers are calculation only—written buyer confirmation, broker duty checks, and decision-maker sign-off stay separate.', '試算不等於核准；每張畫面都會列出待補證據與先問哪一位窗口。')}</li>
+        </ol>
+        <p class="diag-micro">${t('Note: A 30-second first-visit understanding flow is a usability goal and has not yet been validated by live user testing.', '說明：30 秒看懂為可用性設計目標，尚未經外部真人盲測驗證。')}</p>
+      </details>
+    `
+  }
+
+  function renderHardwareQuickCard(input, res) {
+    const fxRate = input.fxRateTwdPerUsd
+    const baseInput = curProducts().find((p) => p.skuId === input.skuId) || input
+    const baseRes = evaluateTariffMargin(baseInput, thresholds)
+    const diffPts = res.active.adjustedContributionRatePct - baseRes.active.adjustedContributionRatePct
+    const driverPair = DRIVER_LABELS[res.primaryErosionDriver] || DRIVER_LABELS.none
+    const belowRedline = res.active.adjustedContributionRatePct < thresholds.minContributionRatePct
+    const nextAction = belowRedline
+      ? t(
+          'Below redline: confirm Taiwan-origin HTS duty with a licensed US customs broker, then counter with FOB or lower seller duty share before quoting.',
+          '已低於貢獻率紅線：先請美國報關行核對台灣產地實際稅率，再改提台灣 FOB 或降低賣方關稅分攤比例，未核准前先暫緩鎖價。'
+        )
+      : t(
+          'Above redline in this demo: confirm US Importer of Record, broker-verified HTS rate, and a 30-day FX validity clause before issuing a firm quote.',
+          '目前試算守住紅線：正式報價前仍須向買方核對美國進口商身分、報關行稅率及 30 天匯率效期。'
+        )
+
+    return `
+      <section class="diag-quick-card" data-diag-quick-card="hardware-us">
+        <div class="diag-quick-top">
+          <div>
+            <span class="diag-quick-eyebrow">${t(profile().firstQuestion.en, profile().firstQuestion.zh)}</span>
+            <h3>${t(profile().scenarioPrompt.en, profile().scenarioPrompt.zh)}</h3>
+          </div>
+          ${statusBadge(res.status)}
+        </div>
+        <div class="diag-quick-actions" role="group" aria-label="${t('Quick single-term test', '單一條件快速測試')}">
+          <button type="button" class="diag-chip" data-diag-quick-fx="32" aria-pressed="${Math.abs(fxRate - 32) < 0.05}">${t('Baseline FX 32.0', '基準匯率 32.0')}</button>
+          <button type="button" class="diag-chip" data-diag-quick-fx="29.5" aria-pressed="${Math.abs(fxRate - 29.5) < 0.05}">${t('TWD Stronger 29.5', '台幣升值 29.5')}</button>
+          <button type="button" class="diag-chip" data-diag-quick-share="50" aria-pressed="${Math.round(input.sellerDutySharePct) === 50}">${t('50/50 Duty Split', '關稅 50/50 分攤')}</button>
+          <button type="button" class="diag-chip" data-diag-quick-share="0" aria-pressed="${Math.round(input.sellerDutySharePct) === 0}">${t('Buyer Pays Duty (0/100)', '買方全付關稅（0/100）')}</button>
+          <button type="button" class="diag-chip" data-diag-reset-all>${t('Restore Default', '還原預設')}</button>
+        </div>
+        <div class="diag-quick-diff">
+          <div>
+            <small>${t('Before → Now (Adjusted Contribution)', '變動前後（調整後貢獻率）')}</small>
+            <strong>${fmtNum(baseRes.active.adjustedContributionRatePct, 2)}% → ${fmtNum(res.active.adjustedContributionRatePct, 2)}% <em class="diag-diff-tag">${diffPts >= 0 ? '+' : ''}${fmtNum(diffPts, 2)} pts</em></strong>
+          </div>
+          <div>
+            <small>${t('Primary Driver', '主要原因')}</small>
+            <strong>${esc(t(driverPair[0], driverPair[1]))}</strong>
+          </div>
+          <div>
+            <small>${t('Next Step (Who to Ask)', '下一步先問誰')}</small>
+            <p>${esc(nextAction)}</p>
+          </div>
+        </div>
+        ${renderFirstTimeGuide()}
+      </section>
+    `
+  }
+
+  function renderWallpaperQuickCard(res) {
+    const isCommit = res.active.arrangement === 'buyer_commits'
+    const bc = res.buyerCommits
+    const sh = res.supplierHolds
+    const badgeLabel = isCommit
+      ? t('Buyer Commits All — Verify in Writing', '買方全數承購・仍須書面確認')
+      : t('Supplier Holds Reserve — Working Capital Tied Up', '我方先備存貨・有墊款占用待核')
+
+    return `
+      <section class="diag-quick-card" data-diag-quick-card="wallpaper-ae">
+        <div class="diag-quick-top">
+          <div>
+            <span class="diag-quick-eyebrow">${t(profile().firstQuestion.en, profile().firstQuestion.zh)}</span>
+            <h3>${t(profile().scenarioPrompt.en, profile().scenarioPrompt.zh)}</h3>
+          </div>
+          ${statusBadge(res.status, badgeLabel)}
+        </div>
+        <div class="diag-quick-actions" role="group" aria-label="${t('Compare reserve arrangements', '比較預留備貨方案')}">
+          <button type="button" class="diag-chip" data-diag-reserve-mode="buyer_commits" aria-pressed="${isCommit}">
+            ${t(`Option A: Buyer Commits All (${bc.soldQty} rolls)`, `方案 A：買方全數承購（${bc.soldQty} 卷）`)}
+          </button>
+          <button type="button" class="diag-chip" data-diag-reserve-mode="supplier_holds" aria-pressed="${!isCommit}">
+            ${t(`Option B: Supplier Holds Reserve (${sh.heldReserveQty} rolls)`, `方案 B：供應商自行先備（${sh.heldReserveQty} 卷）`)}
+          </button>
+          <button type="button" class="diag-chip" data-diag-reset-all>${t('Restore Default', '還原預設')}</button>
+        </div>
+        <div class="diag-quick-diff">
+          <div>
+            <small>${t('Recognized Revenue (Buyer Commits vs Supplier Holds)', '可計收入對照（買方承購 vs 我方先備）')}</small>
+            <strong data-diag-wp-quick-rev>${money(bc.recognizedRevenueUsd)} → ${money(sh.recognizedRevenueUsd)} <em class="diag-diff-tag">${t('Gap', '差額')} -${money(res.revenueGapUsd)}</em></strong>
+          </div>
+          <div>
+            <small>${t('Active Cash Outlay & Inventory Tie-Up', '目前生產墊款與存貨占用')}</small>
+            <strong data-diag-wp-quick-tieup>${t('Outlay', '生產墊款')} ${money(res.totalMfgOutlayUsd)} · ${t('Inventory tie-up', '存貨占用')} ${money(res.active.inventoryTieUpUsd)}</strong>
+          </div>
+          <div>
+            <small>${t('Next Step (Separate from Calculation)', '下一步先問誰（試算與核准分開）')}</small>
+            <p>${esc(zh() ? res.nextStep.zh : res.nextStep.en)}</p>
+          </div>
+        </div>
+        ${renderFirstTimeGuide()}
+      </section>
+    `
   }
 
   function renderConflictBanner(conflicts) {
@@ -345,6 +578,8 @@ export function createDiagnosticDesk(container, host) {
   }
 
   function renderTariffTab(input, res) {
+    const sourceMeta = curSourceMeta()
+    const products = curProducts()
     const fxRate = input.fxRateTwdPerUsd
     const isDdp = input.incoterm === 'DDP'
     const std = res.standardMode
@@ -398,6 +633,8 @@ export function createDiagnosticDesk(container, host) {
       .join('')
 
     return `
+      ${renderHardwareQuickCard(input, res)}
+
       <div class="diag-sku-bar" role="group" aria-label="${t('Taiwan hardware demo SKUs', '台灣五金銷美範例品項')}">
         ${productPills}
       </div>
@@ -577,7 +814,192 @@ export function createDiagnosticDesk(container, host) {
     `
   }
 
-  function renderBuyersTab(input, tariffRes, buyersAvailable, scoredBuyers, topBuyer) {
+  function renderWallpaperReserveTab(input, res) {
+    const products = curProducts()
+    const sourceMeta = curSourceMeta()
+    const bc = res.buyerCommits
+    const sh = res.supplierHolds
+    const isCommit = res.active.arrangement === 'buyer_commits'
+    const dutyRef = profile().dutyReference
+
+    const productPills = products
+      .map((p) => {
+        const active = p.skuId === input.skuId
+        const name = zh() ? p.productNameZh || p.productName : p.productName
+        return `<button type="button" class="diag-sku-btn" data-diag-sku="${esc(p.skuId)}" aria-pressed="${active}">
+          <strong>${esc(name)}</strong>
+          <small>${esc(p.rollWidthCm)} cm × ${esc(p.rollLengthM)} m · ${t('Base', '原單')} ${fmtInt(p.baseOrderQty)} + ${t('Reserve', '預留')} ${fmtInt(p.reserveQty)} ${t('rolls', '卷')}</small>
+        </button>`
+      })
+      .join('')
+
+    const specOptions = WALLPAPER_ROLL_SPECS.map((s) => {
+      const selected = res.unitSpec.presetMatch?.id === s.id
+      return `<option value="${esc(s.id)}"${selected ? ' selected' : ''}>${esc(zh() ? s.labelZh : s.labelEn)}</option>`
+    }).join('')
+
+    return `
+      ${renderWallpaperQuickCard(res)}
+
+      <div class="diag-sku-bar diag-sku-bar--two" role="group" aria-label="${t('UAE wallpaper demo SKUs', '阿聯壁紙工程範例品項')}">
+        ${productPills}
+      </div>
+
+      ${wallpaperValidationError ? `<div class="diag-alert diag-alert--red" role="alert" data-diag-wp-error>
+        <strong>${t('Check Quantity or Roll Dimensions', '請先核對數量或卷規數值')}</strong>
+        <p>${esc(wallpaperValidationError)}</p>
+      </div>` : ''}
+
+      <div class="diag-two-col">
+        <section class="diag-card">
+          <div class="diag-card-head">
+            <h3>${t('Same Dye-Lot Reserve & Roll Spec Parameters', '同染批預留與卷規換算參數')}</h3>
+            <span class="diag-tag">${t('Independent Synthetic Simulation', '獨立合成試算')} · ${esc(sourceBadgeText(sourceMeta.products))}</span>
+          </div>
+
+          <div class="diag-form-grid">
+            <label>
+              <span>${t('Base Confirmed Order (rolls)', '原單確認數量（卷）')}</span>
+              <input type="number" min="1" step="10" data-diag-wp-field="baseOrderQty" value="${esc(input.baseOrderQty)}">
+            </label>
+
+            <label>
+              <span>${t('Extra Same-Dye-Lot Reserve (rolls)', '同染批預留補貨（卷）')}</span>
+              <input type="number" min="0" step="5" data-diag-wp-field="reserveQty" value="${esc(input.reserveQty)}">
+            </label>
+
+            <label>
+              <span>${t('Unit Selling Price (USD / roll)', '每卷售價（USD／卷）')}</span>
+              <input type="number" min="1" step="1" data-diag-wp-field="unitPriceUsd" value="${esc(input.unitPriceUsd)}">
+            </label>
+
+            <label>
+              <span>${t('Unit Manufacturing Cost (USD / roll)', '每卷製造成本（USD／卷）')}</span>
+              <input type="number" min="0" step="1" data-diag-wp-field="unitMfgCostUsd" value="${esc(input.unitMfgCostUsd)}">
+            </label>
+
+            <label class="diag-span-2">
+              <span>${t('Roll Dimension Preset (Width × Length)', '常用卷規預設（卷寬 × 卷長）')}</span>
+              <select data-diag-wp-spec>
+                ${specOptions}
+                ${!res.unitSpec.presetMatch ? `<option value="custom" selected>${t('Custom roll dimensions', '自訂卷寬與卷長')}</option>` : ''}
+              </select>
+            </label>
+
+            <label>
+              <span>${t('Roll Width (cm)', '卷寬（cm）')}</span>
+              <input type="number" min="10" max="300" step="0.1" data-diag-wp-field="rollWidthCm" value="${esc(input.rollWidthCm)}">
+            </label>
+
+            <label>
+              <span>${t('Roll Length (linear m)', '卷長（直米／m）')}</span>
+              <input type="number" min="1" max="100" step="0.1" data-diag-wp-field="rollLengthM" value="${esc(input.rollLengthM)}">
+            </label>
+          </div>
+
+          <div class="diag-spec-summary" data-diag-wp-unit-basis>
+            <strong>${t('Roll Unit Conversion Basis', '卷數・直米・面積換算基準')}</strong>
+            <p>
+              ${t(
+                `1 roll = ${fmtNum(res.unitSpec.rollWidthCm, 1)} cm × ${fmtNum(res.unitSpec.rollLengthM, 1)} m = ${fmtNum(res.unitSpec.linearMetersPerRoll, 1)} linear m = ${fmtNum(res.unitSpec.sqmPerRoll, 2)} m². Total run (${fmtInt(res.producedQty)} rolls) = ${fmtNum(bc.producedLinearMeters, 1)} linear m (${fmtNum(bc.producedAreaSqm, 2)} m²).`,
+                `每 1 卷 = ${fmtNum(res.unitSpec.rollWidthCm, 1)} cm × ${fmtNum(res.unitSpec.rollLengthM, 1)} m = ${fmtNum(res.unitSpec.linearMetersPerRoll, 1)} 直米 = ${fmtNum(res.unitSpec.sqmPerRoll, 2)} m²。本次實際生產 ${fmtInt(res.producedQty)} 卷，合計 ${fmtNum(bc.producedLinearMeters, 1)} 直米（${fmtNum(bc.producedAreaSqm, 2)} m²）。`
+              )}
+            </p>
+          </div>
+
+          <p class="diag-compliance-note" data-diag-wp-duty-note>
+            ${esc(zh() ? dutyRef.noteZh : dutyRef.noteEn)}
+          </p>
+          <p class="diag-micro">
+            ${t(
+              'Independent calculation notice: This US$30 / US$18 dye-lot reserve case is an independent synthetic project simulation, separate from the TradeRadar Station ae-wallpaper residential lot (US$8.90/roll CIF).',
+              '獨立試算說明：此組每卷 US$30／成本 US$18 為同染批預留獨立試算範例，與雷達站 ae-wallpaper 住宅卷示範單（CIF US$8.90／卷）分開計算，不混用數字。'
+            )}
+          </p>
+        </section>
+
+        <section class="diag-card">
+          <div class="diag-card-head">
+            <h3>${t('Side-by-Side Comparison: Buyer Commits vs Supplier Holds', '兩方案對照：買方全數承購 vs 供應商自行先備')}</h3>
+            ${statusBadge(res.status, isCommit ? t('Buyer Commits', '買方承購') : t('Reserve Held · Pending Sign-Off', '自行先備・待書面確認'))}
+          </div>
+
+          <div class="diag-table-wrap">
+            <table class="diag-compare-table" data-diag-wp-table>
+              <thead>
+                <tr>
+                  <th>${t('Commercial Line Item', '試算項目')}</th>
+                  <th class="${isCommit ? 'is-active' : ''}">${t('Option A: Buyer Commits All', '方案 A：買方按原價承購全部')}</th>
+                  <th class="${!isCommit ? 'is-active' : ''}">${t('Option B: Supplier Holds Reserve', '方案 B：供應商自行先備')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>${t('Sold Volume (rolls / linear m)', '已售量（卷／直米）')}</td>
+                  <td class="diag-num" data-diag-wp-cell="bc-sold">${fmtInt(bc.soldQty)} ${t('rolls', '卷')} <small>(${fmtNum(bc.soldLinearMeters, 1)} ${t('lm', '直米')})</small></td>
+                  <td class="diag-num" data-diag-wp-cell="sh-sold">${fmtInt(sh.soldQty)} ${t('rolls', '卷')} <small>(${fmtNum(sh.soldLinearMeters, 1)} ${t('lm', '直米')})</small></td>
+                </tr>
+                <tr>
+                  <td>${t('Unsold Reserve Held (rolls)', '預留未售量（卷）')}</td>
+                  <td class="diag-num" data-diag-wp-cell="bc-reserve">${fmtInt(bc.heldReserveQty)} ${t('rolls', '卷')}</td>
+                  <td class="diag-num" data-diag-wp-cell="sh-reserve">${fmtInt(sh.heldReserveQty)} ${t('rolls', '卷')}</td>
+                </tr>
+                <tr>
+                  <td>${t('Actual Production Run (rolls)', '實際生產量（卷）')}</td>
+                  <td class="diag-num" data-diag-wp-cell="bc-produced">${fmtInt(bc.producedQty)} ${t('rolls', '卷')}</td>
+                  <td class="diag-num" data-diag-wp-cell="sh-produced">${fmtInt(sh.producedQty)} ${t('rolls', '卷')}</td>
+                </tr>
+                <tr>
+                  <td>${t('Total Manufacturing Outlay (paid upfront)', '實際生產墊款（全批製造成本）')}</td>
+                  <td class="diag-num" data-diag-wp-cell="bc-outlay">${money(bc.totalMfgOutlayUsd)}</td>
+                  <td class="diag-num" data-diag-wp-cell="sh-outlay">${money(sh.totalMfgOutlayUsd)}</td>
+                </tr>
+                <tr class="diag-row-em">
+                  <td>${t('Recognized Sales Revenue', '可計收入')}</td>
+                  <td class="diag-num" data-diag-wp-cell="bc-revenue">${money(bc.recognizedRevenueUsd)}</td>
+                  <td class="diag-num" data-diag-wp-cell="sh-revenue">${money(sh.recognizedRevenueUsd)}${res.revenueGapUsd > 0 ? ` <em class="diag-warn-pill" data-diag-wp-cell="rev-gap">${t('Gap', '差額')} -${money(res.revenueGapUsd)}</em>` : ''}</td>
+                </tr>
+                <tr>
+                  <td>${t('Estimated Order Contribution (on sold rolls)', '已售部分預估訂單貢獻（調整後貢獻率）')}</td>
+                  <td class="diag-num" data-diag-wp-cell="bc-contrib">${money(bc.orderContributionUsd)} <small>(${fmtNum(bc.adjustedContributionRatePct, 2)}%)</small></td>
+                  <td class="diag-num" data-diag-wp-cell="sh-contrib">${money(sh.orderContributionUsd)} <small>(${fmtNum(sh.adjustedContributionRatePct, 2)}%)</small></td>
+                </tr>
+                <tr>
+                  <td>${t('Inventory Working-Capital Tie-Up (unsold reserve cost)', '存貨資金占用（預留未售成本，非已實現損失）')}</td>
+                  <td class="diag-num" data-diag-wp-cell="bc-tieup">${money(bc.inventoryTieUpUsd)}</td>
+                  <td class="diag-num" data-diag-wp-cell="sh-tieup"><strong>${money(sh.inventoryTieUpUsd)}</strong></td>
+                </tr>
+                <tr>
+                  <td>${t('Immediate Cash Position (Revenue − Full Outlay)', '本期收付現金差（收入 − 全批生產墊款）')}</td>
+                  <td class="diag-num" data-diag-wp-cell="bc-cash">${money(bc.netCashAfterProductionUsd)}</td>
+                  <td class="diag-num" data-diag-wp-cell="sh-cash">${money(sh.netCashAfterProductionUsd)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="diag-micro" data-diag-wp-accounting-note>
+            ${t(
+              `Accounting boundary: Under Option B, the ${money(sh.inventoryTieUpUsd)} reserve manufacturing cost is tracked separately as inventory working-capital tie-up—it is NOT deducted a second time from the ${money(sh.orderContributionUsd)} sold contribution and is NOT booked immediately as a realized loss. It turns into a loss only if the reserve rolls remain unsold or scrapped.`,
+              `會計口徑提醒：方案 B 的 ${money(sh.inventoryTieUpUsd)} 屬「存貨資金占用」，不從已售貢獻 ${money(sh.orderContributionUsd)} 重複扣除，也不直接認列為已實現損失；唯有逾期滯銷或報廢時才轉為損失。`
+            )}
+          </p>
+
+          <div class="diag-next-box" data-diag-wp-next>
+            <h4>${t('Next Step & Human Approval Gate (Pending Written Confirmation)', '下一步與人工核准閘門（未取得書面確認前維持待查）')}</h4>
+            <ul>
+              <li>${t('Sales: obtain written buyer sign-off on committed roll quantity, hold window (e.g. 60/90 days), and disposal terms for leftover rolls.', '業務窗口：向買方取得書面確認——實際承購卷數、保留期限（如 60／90 天）及逾期餘貨處置方式。')}</li>
+              <li>${t('Factory: verify actual same-dye-lot production capacity and exact batch quantity before locking schedule.', '工廠端：確認同一染批實際可供生產與預留卷數。')}</li>
+              <li>${t('Decision-maker: calculation and approval stay separate—do not authorize extra reserve production without written terms.', '負責人把關：本試算僅供條件比較，不代表已核准備貨或報價。')}</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    `
+  }
+
+  function renderBuyersTab(input, tariffRes, reserveRes, buyersAvailable, scoredBuyers, topBuyer) {
+    const sourceMeta = curSourceMeta()
     if (!buyersAvailable) {
       return `
         <section class="diag-card diag-disabled-state" data-diag-disabled="buyers">
@@ -587,8 +1009,8 @@ export function createDiagnosticDesk(container, host) {
           </div>
           <p class="diag-micro">
             ${t(
-              'Strict data isolation is active: LocalFileProvider never mixes built-in demo buyers into your imported session. Import a buyer CSV/JSON file in Tab 4 or restore the built-in demo to run Buyer Scoring.',
-              '已啟用嚴格資料隔離：本機匯入模式不會自動混入內建範例買家。請至「4. 資料來源與 API 接口」匯入買家 CSV／JSON，或還原內建範例以檢視買家評分。'
+              'Strict data isolation is active: LocalFileProvider never mixes built-in demo buyers or other industries into your imported session. Import a buyer CSV/JSON file in Tab 4 or restore the built-in demo.',
+              '已啟用嚴格資料隔離：本機匯入模式不會混入內建範例買家或其他產業名單。請至「4. 資料來源與 API 接口」匯入買家 CSV／JSON，或還原內建範例。'
             )}
           </p>
           <div class="diag-btn-row">
@@ -600,6 +1022,17 @@ export function createDiagnosticDesk(container, host) {
 
     const incompleteCount = scoredBuyers.filter((b) => b.incomplete).length
     const overCapCount = scoredBuyers.filter((b) => b.whaleWarning && !b.incomplete).length
+    const wp = isWallpaper()
+
+    const scopeSummary = wp
+      ? t(
+          `Source: ${sourceBadgeText(sourceMeta.buyers)} · Volume unit: rolls/yr (cap <= ${fmtInt(maxAnnualRolls)} rolls/yr, not comparable to containers) · Universal demo weights 40/35/25`,
+          `資料來源：${sourceBadgeText(sourceMeta.buyers)} · 量體單位：卷／年（上限 ≤ ${fmtInt(maxAnnualRolls)} 卷／年，不與五金櫃數換算比較）· 沿用示範權重 40 / 35 / 25`
+        )
+      : t(
+          `Source: ${sourceBadgeText(sourceMeta.buyers)} · Extra tariff ${input.extraDutyPct}% · Share ${Math.round(input.sellerDutySharePct)}/${100 - Math.round(input.sellerDutySharePct)} · Contribution ${fmtNum(tariffRes.active.adjustedContributionRatePct, 2)}% (Redline ${thresholds.minContributionRatePct}%)`,
+          `資料來源：${sourceBadgeText(sourceMeta.buyers)} · 加徵關稅 ${input.extraDutyPct}% · 分攤 ${Math.round(input.sellerDutySharePct)}/${100 - Math.round(input.sellerDutySharePct)} · 調整後貢獻率 ${fmtNum(tariffRes.active.adjustedContributionRatePct, 2)}%（紅線 ${thresholds.minContributionRatePct}%）`
+        )
 
     const scopeBtns = `
       <div class="diag-scope-bar">
@@ -607,33 +1040,31 @@ export function createDiagnosticDesk(container, host) {
           <button type="button" class="diag-chip" data-diag-buyer-scope="sku" aria-pressed="${buyerScope === 'sku'}">${t('Matched to active SKU', '對應目前品項買家')}</button>
           <button type="button" class="diag-chip" data-diag-buyer-scope="all" aria-pressed="${buyerScope === 'all'}">${t('All buyers in pool', '顯示全部買家')}</button>
         </div>
-        <span class="diag-micro">
-          ${t(
-            `Source: ${sourceBadgeText(sourceMeta.buyers)} · Extra tariff ${input.extraDutyPct}% · Share ${Math.round(input.sellerDutySharePct)}/${100 - Math.round(input.sellerDutySharePct)} · Contribution ${fmtNum(tariffRes.active.adjustedContributionRatePct, 2)}% (Redline ${thresholds.minContributionRatePct}%)`,
-            `資料來源：${sourceBadgeText(sourceMeta.buyers)} · 加徵關稅 ${input.extraDutyPct}% · 分攤 ${Math.round(input.sellerDutySharePct)}/${100 - Math.round(input.sellerDutySharePct)} · 調整後貢獻率 ${fmtNum(tariffRes.active.adjustedContributionRatePct, 2)}%（紅線 ${thresholds.minContributionRatePct}%）`
-          )}
-        </span>
+        <span class="diag-micro">${esc(scopeSummary)}</span>
       </div>`
+
+    const capDescEn = wp ? `<= ${fmtInt(maxAnnualRolls)} rolls/yr` : `<= ${thresholds.maxAnnualContainers} containers/yr`
+    const capDescZh = wp ? `≤ ${fmtInt(maxAnnualRolls)} 卷／年` : `≤ ${thresholds.maxAnnualContainers} 櫃`
 
     const noEligibleBanner =
       scoredBuyers.length > 0 && !topBuyer
         ? `<div class="diag-alert diag-alert--red" role="alert" data-diag-no-eligible>
             <strong>${t('No Eligible Priority Buyers Available', '無符合條件的優先推薦買家')}</strong>
             <p>${t(
-              `None of the ${scoredBuyers.length} buyers qualify for priority recommendation (${overCapCount} exceed <= ${thresholds.maxAnnualContainers} containers/yr cap or big-box guardrail; ${incompleteCount} missing required scoring evidence).`,
-              `目前篩選範圍共 ${scoredBuyers.length} 家買家，均不符合優先推薦門檻（${overCapCount} 家超過 SME 年量體上限 ≤ ${thresholds.maxAnnualContainers} 櫃或屬大型連鎖通路；${incompleteCount} 家缺少關鍵證據欄位尚未正式評分）。`
+              `None of the ${scoredBuyers.length} buyers qualify for priority recommendation (${overCapCount} exceed ${capDescEn} cap or enterprise guardrail; ${incompleteCount} missing required scoring evidence).`,
+              `目前篩選範圍共 ${scoredBuyers.length} 家買家，均不符合優先推薦門檻（${overCapCount} 家超過 SME 年量體上限 ${capDescZh} 或屬大型通路；${incompleteCount} 家缺少關鍵證據欄位尚未正式評分）。`
             )}</p>
           </div>`
         : ''
+
+    const fieldLabels = wp ? WALLPAPER_BUYER_FIELD_LABELS : BUYER_FIELD_LABELS
+    const pillarLabels = profile().buyerPillars.labels
 
     const cards = scoredBuyers
       .map((b) => {
         const role = b.channelRole
           ? ROLE_LABELS[b.channelRole] || [b.channelRole, b.channelRole]
           : ['Channel role pending', '通路角色待補']
-        const trend = b.chinaImportTrend
-          ? TREND_LABELS[b.chinaImportTrend] || [b.chinaImportTrend, b.chinaImportTrend]
-          : ['Trend pending', '趨勢待補']
         const tol = b.priceTolerance
           ? TOLERANCE_LABELS[b.priceTolerance] || [b.priceTolerance, b.priceTolerance]
           : ['Tolerance pending', '價格容忍度待補']
@@ -643,21 +1074,75 @@ export function createDiagnosticDesk(container, host) {
           : b.whaleWarning
             ? b.overCapacityCap
               ? t('Over SME Cap (Excluded)', '超量體上限・不優先推薦')
-              : t('Big-Box Risk (Excluded)', '大型連鎖壓價・不優先推薦')
-            : b.status === 'green'
-              ? t('Priority Target', '優先開發')
-              : b.status === 'yellow'
-                ? t('Secondary', '次要觀察')
-                : t('Low Fit', '暫緩')
+              : t('Big-Box / Mega Risk (Excluded)', '大型通路壓價・不優先推薦')
+            : wp && b.cadenceType === 'project'
+              ? t('Project Buyer — Track Milestones', '工程型買家・追蹤工程節點')
+              : b.status === 'green'
+                ? t('Priority Target', '優先開發')
+                : b.status === 'yellow'
+                  ? t('Secondary', '次要觀察')
+                  : t('Low Fit', '暫緩')
 
         const missingHtml = b.incomplete
           ? `<div class="diag-missing-box" data-diag-missing-fields="${esc(b.buyerId)}">
               <strong>${t('Missing required fields:', '待補關鍵欄位：')}</strong>
               ${b.missingFields
-                .map((f) => `<span class="diag-missing-chip">${esc(zh() ? BUYER_FIELD_LABELS[f]?.zh || f : BUYER_FIELD_LABELS[f]?.en || f)}</span>`)
+                .map((f) => `<span class="diag-missing-chip">${esc(zh() ? fieldLabels[f]?.zh || f : fieldLabels[f]?.en || f)}</span>`)
                 .join('')}
             </div>`
           : ''
+
+        let metricsHtml
+        if (wp) {
+          const cadenceLabel =
+            b.cadenceType === 'project'
+              ? t('Project-based (no fixed cycle)', '工程案型（無固定補貨週期）')
+              : b.cadenceType === 'recurring'
+                ? t('Recurring stockist', '常態返單通路')
+                : t('Pattern pending', '採購型態待補')
+          metricsHtml = `
+            <div class="diag-metrics-strip">
+              <div>
+                <small>${esc(zh() ? pillarLabels.switchingMotivation.zh : pillarLabels.switchingMotivation.en)}</small>
+                <strong>${b.breakdown.switchingMotivation !== null ? `${b.breakdown.switchingMotivation}/100` : t('Pending', '待補')}</strong>
+                <span>${b.switchingPressurePct !== null && b.switchingPressurePct !== undefined ? t(`Dye-lot / lead-time signal ${b.switchingPressurePct}%`, `交期／色差痛點 ${b.switchingPressurePct}%`) : t('Signal pending', '動機待補')}</span>
+              </div>
+              <div>
+                <small>${esc(zh() ? pillarLabels.supplyFit.zh : pillarLabels.supplyFit.en)}</small>
+                <strong>${b.breakdown.supplyFit !== null ? `${b.breakdown.supplyFit}/100` : t('Pending', '待補')}</strong>
+                <span>${b.estAnnualRolls !== null && b.estAnnualRolls !== undefined ? t(`~${fmtInt(b.estAnnualRolls)} rolls/yr`, `年約 ${fmtInt(b.estAnnualRolls)} 卷`) : t('Annual rolls pending', '年採購卷數待補')}${b.whaleWarning ? ` · ${t(`>${fmtInt(maxAnnualRolls)} cap`, `超上限 ${fmtInt(maxAnnualRolls)} 卷`)}` : ''}</span>
+              </div>
+              <div>
+                <small>${esc(zh() ? pillarLabels.longTermValue.zh : pillarLabels.longTermValue.en)}</small>
+                <strong>${b.breakdown.longTermValue !== null ? `${b.breakdown.longTermValue}/100` : t('Pending', '待補')}</strong>
+                <span>${esc(cadenceLabel)} · ${esc(t(tol[0], tol[1]))}</span>
+              </div>
+            </div>
+          `
+        } else {
+          const trend = b.chinaImportTrend
+            ? TREND_LABELS[b.chinaImportTrend] || [b.chinaImportTrend, b.chinaImportTrend]
+            : ['Trend pending', '趨勢待補']
+          metricsHtml = `
+            <div class="diag-metrics-strip">
+              <div>
+                <small>${t('Tariff-Pain Signal (40%)', '關稅痛點訊號（40%）')}</small>
+                <strong>${b.breakdown.tariffPain !== null ? `${b.breakdown.tariffPain}/100` : t('Pending', '待補')}</strong>
+                <span>${b.chinaImportSharePct !== null ? t(`China ${b.chinaImportSharePct}%`, `自中國大陸進口 ${b.chinaImportSharePct}%`) : t('China share pending', '自大陸占比待補')} · ${esc(t(trend[0], trend[1]))}</span>
+              </div>
+              <div>
+                <small>${t('SME Volume Fit (35%)', '量體適配度（35%）')}</small>
+                <strong>${b.breakdown.volumeFit !== null ? `${b.breakdown.volumeFit}/100` : t('Pending', '待補')}</strong>
+                <span>${b.estAnnualContainers !== null ? t(`~${b.estAnnualContainers} containers/yr`, `年約 ${b.estAnnualContainers} 櫃`) : t('Annual volume pending', '年採購量待補')}${b.whaleWarning ? ` · ${t(`>${thresholds.maxAnnualContainers} cap`, `超上限 ${thresholds.maxAnnualContainers} 櫃`)}` : ''}</span>
+              </div>
+              <div>
+                <small>${t('Reorder & Price Fit (25%)', '返單與價格容忍（25%）')}</small>
+                <strong>${b.breakdown.reorderPriceFit !== null ? `${b.breakdown.reorderPriceFit}/100` : t('Pending', '待補')}</strong>
+                <span>${b.avgReorderCycleDays !== null ? t(`Every ${b.avgReorderCycleDays}d`, `每 ${b.avgReorderCycleDays} 天返單`) : t('Cycle pending', '返單週期待補')} · ${esc(t(tol[0], tol[1]))}</span>
+              </div>
+            </div>
+          `
+        }
 
         return `
           <article class="diag-buyer-card${b.whaleWarning ? ' is-whale' : ''}${b.incomplete ? ' is-incomplete' : ''}" data-diag-buyer-id="${esc(b.buyerId)}">
@@ -673,24 +1158,7 @@ export function createDiagnosticDesk(container, host) {
             </div>
 
             ${missingHtml}
-
-            <div class="diag-metrics-strip">
-              <div>
-                <small>${t('Tariff-Pain Signal (40%)', '關稅痛點訊號（40%）')}</small>
-                <strong>${b.breakdown.tariffPain !== null ? `${b.breakdown.tariffPain}/100` : t('Pending', '待補')}</strong>
-                <span>${b.chinaImportSharePct !== null ? t(`China ${b.chinaImportSharePct}%`, `自中進口 ${b.chinaImportSharePct}%`) : t('China share pending', '自中占比待補')} · ${esc(t(trend[0], trend[1]))}</span>
-              </div>
-              <div>
-                <small>${t('SME Volume Fit (35%)', '量體適配度（35%）')}</small>
-                <strong>${b.breakdown.volumeFit !== null ? `${b.breakdown.volumeFit}/100` : t('Pending', '待補')}</strong>
-                <span>${b.estAnnualContainers !== null ? t(`~${b.estAnnualContainers} containers/yr`, `年約 ${b.estAnnualContainers} 櫃`) : t('Annual volume pending', '年採購量待補')}${b.whaleWarning ? ` · ${t(`>${thresholds.maxAnnualContainers} cap`, `超上限 ${thresholds.maxAnnualContainers} 櫃`)}` : ''}</span>
-              </div>
-              <div>
-                <small>${t('Reorder & Price Fit (25%)', '返單與價格容忍（25%）')}</small>
-                <strong>${b.breakdown.reorderPriceFit !== null ? `${b.breakdown.reorderPriceFit}/100` : t('Pending', '待補')}</strong>
-                <span>${b.avgReorderCycleDays !== null ? t(`Every ${b.avgReorderCycleDays}d`, `每 ${b.avgReorderCycleDays} 天返單`) : t('Cycle pending', '返單週期待補')} · ${esc(t(tol[0], tol[1]))}</span>
-              </div>
-            </div>
+            ${metricsHtml}
 
             <p class="diag-pitch-line">
               <b>${t('Next Step:', '處理建議：')}</b>
@@ -705,6 +1173,8 @@ export function createDiagnosticDesk(container, host) {
   }
 
   function renderReorderTab(ordersAvailable, buyersAvailable, reorders, scheduled, orderConflicts, missingPoRows, dateAnomalies, crossSell, safeRefDate) {
+    const sourceMeta = curSourceMeta()
+    const connectorMode = curConnectorMode()
     if (!ordersAvailable) {
       return `
         ${renderConflictBanner(orderConflicts)}
@@ -717,8 +1187,8 @@ export function createDiagnosticDesk(container, host) {
           </div>
           <p class="diag-micro">
             ${t(
-              'Strict data isolation is active: LocalFileProvider never mixes built-in demo orders into your imported session. Import an order CSV/JSON file in Tab 4 or restore the built-in demo.',
-              '已啟用嚴格資料隔離：本機匯入模式不會自動混入內建範例訂單。請至「4. 資料來源與 API 接口」匯入歷史出貨 CSV／JSON，或還原內建範例。'
+              'Strict data isolation is active: LocalFileProvider never mixes built-in demo orders or other industries into your imported session. Import an order CSV/JSON file in Tab 4 or restore the built-in demo.',
+              '已啟用嚴格資料隔離：本機匯入模式不會混入內建範例訂單或其他產業紀錄。請至「4. 資料來源與 API 接口」匯入歷史出貨 CSV／JSON，或還原內建範例。'
             )}
           </p>
           <div class="diag-btn-row">
@@ -728,7 +1198,7 @@ export function createDiagnosticDesk(container, host) {
       `
     }
 
-    const refModeHint = refDateManual
+    const refModeHint = refDateManualByIndustry[activeIndustry]
       ? t('Manual date', '手動調整')
       : connectorMode === 'mock'
         ? t('Fixed demo date', '示範固定基準日')
@@ -736,8 +1206,9 @@ export function createDiagnosticDesk(container, host) {
 
     const rows = reorders
       .map((r) => {
-        const badgeLabel =
-          r.priority === 'high'
+        const badgeLabel = r.isProjectMilestoneTrack
+          ? t('Project Buyer — Track Milestones', '工程型買家・追蹤工程節點')
+          : r.priority === 'high'
             ? t(`Overdue +${r.overdueDays}d`, `高優先・逾期 ${r.overdueDays} 天`)
             : r.priority === 'watch'
               ? t(`Due +${r.overdueDays}d`, `觀察・逾期 ${r.overdueDays} 天`)
@@ -749,16 +1220,21 @@ export function createDiagnosticDesk(container, host) {
         const scheduledNote = r.nextScheduledDate
           ? `<small class="diag-sched-hint">${t(`Scheduled shipment on ${r.nextScheduledDate} (excluded from history)`, `另有排程出貨 ${r.nextScheduledDate}（不影響逾期判斷）`)}</small>`
           : ''
-        const cycleLabel =
-          r.avgCycleDays !== null
+        const milestoneNote = r.milestoneGuidance
+          ? `<small class="diag-sched-hint" data-diag-project-milestone>${esc(zh() ? r.milestoneGuidance.zh : r.milestoneGuidance.en)}</small>`
+          : ''
+        const cycleLabel = r.isProjectMilestoneTrack
+          ? t('Project milestone (no fixed cycle)', '改追工程節點（無固定週期）')
+          : r.avgCycleDays !== null
             ? r.cycleEstimated
               ? t(`${r.avgCycleDays}d (est. from 1st ship)`, `${r.avgCycleDays} 天（首出貨日推估）`)
               : t(`${r.avgCycleDays}d (by orderDate)`, `${r.avgCycleDays} 天（依 PO 訂購日）`)
             : '—'
+        const qtyUnit = isWallpaper() ? t(' rolls', ' 卷') : ''
         return `
           <tr class="diag-reorder-row diag-reorder-row--${esc(r.status)}" data-diag-reorder-pair="${esc(r.buyerId)}::${esc(r.skuId)}">
-            <td><strong>${esc(r.buyerAlias)}</strong><small>${esc(r.productName)}</small>${scheduledNote}</td>
-            <td class="diag-num">${esc(r.lastShipDate)}<small>${t(`${r.daysSinceLastShip}d ago · Qty ${fmtInt(r.totalQuantity)}`, `距今 ${r.daysSinceLastShip} 天・累計 ${fmtInt(r.totalQuantity)}`)}</small></td>
+            <td><strong>${esc(r.buyerAlias)}</strong><small>${esc(r.productName)}</small>${milestoneNote}${scheduledNote}</td>
+            <td class="diag-num">${esc(r.lastShipDate)}<small>${t(`${r.daysSinceLastShip}d ago · Qty ${fmtInt(r.totalQuantity)}${qtyUnit}`, `距今 ${r.daysSinceLastShip} 天・累計 ${fmtInt(r.totalQuantity)}${qtyUnit}`)}</small></td>
             <td class="diag-num" data-diag-cycle>${esc(cycleLabel)}<small>${t(`${r.poCount} PO(s) / ${r.shipmentLineCount} line(s)`, `共 ${r.poCount} 張 PO・${r.shipmentLineCount} 筆明細`)}</small></td>
             <td class="diag-num" data-diag-overdue>${r.overdueDays > 0 ? `+${r.overdueDays}${t('d', ' 天')}` : '0'}</td>
             <td>${statusBadge(r.status, badgeLabel)}</td>
@@ -836,7 +1312,9 @@ export function createDiagnosticDesk(container, host) {
       ${renderMissingPoBanner(missingPoRows)}
       <section class="diag-card">
         <div class="diag-card-head">
-          <h3>${t(`PO-Based Historical Reorder Radar (<= ${safeRefDate} · Alert >= ${thresholds.overdueAlertDays}d)`, `跨 PO 歷史返單週期與逾期預警（基準日 ${safeRefDate} 前・逾期 ≥ ${thresholds.overdueAlertDays} 天高優先）`)}</h3>
+          <h3>${isWallpaper()
+            ? t(`PO-Based Reorder & Project-Milestone Radar (<= ${safeRefDate} · Alert >= ${thresholds.overdueAlertDays}d)`, `跨 PO 返單與工程節點雷達（基準日 ${safeRefDate} 前・逾期 ≥ ${thresholds.overdueAlertDays} 天高優先）`)
+            : t(`PO-Based Historical Reorder Radar (<= ${safeRefDate} · Alert >= ${thresholds.overdueAlertDays}d)`, `跨 PO 歷史返單週期與逾期預警（基準日 ${safeRefDate} 前・逾期 ≥ ${thresholds.overdueAlertDays} 天高優先）`)}</h3>
           <div class="diag-ref-wrap">
             <span class="diag-tag">${esc(sourceBadgeText(sourceMeta.orders))}</span>
             <label class="diag-ref-label">
@@ -875,10 +1353,18 @@ export function createDiagnosticDesk(container, host) {
   }
 
   function renderConnectorsTab(orderConflicts, missingPoRows, dateAnomalies) {
+    const connectorMode = curConnectorMode()
+    const sourceMeta = curSourceMeta()
+    const localImportState = curLocalImport()
+    const wp = isWallpaper()
+    const mockDesc = wp
+      ? t('2 UAE wallpaper SKUs, 5 synthetic buyers (rolls/yr), 6 historical PO lines.', '內建阿聯工程不織布與飯店寬幅壁紙 2 品項、5 家示範買家（卷／年）與 6 筆歷史訂單。')
+      : t('3 hardware SKUs, 6 synthetic US buyers, 17 shipment rows.', '內建套筒組／不鏽鋼螺絲／水龍頭 3 品項、6 家範例買家與 17 筆歷史出貨。')
+
     const modeCards = [
-      ['mock', t('MockProvider (Built-in Demo)', 'MockProvider（內建台灣五金銷美範例）'), t('3 hardware SKUs, 6 synthetic US buyers, 17 shipment rows.', '內建套筒組／不鏽鋼螺絲／水龍頭 3 品項、6 家範例買家與 17 筆歷史出貨。')],
-      ['local-file', t('LocalFileProvider (Strict CSV / JSON)', 'LocalFileProvider（嚴格本機匯入 CSV / JSON）'), t('Strict isolation: never mixes demo data, preserves multi-SKU/split PO lines, quarantines conflicts.', '嚴格隔離：不混入範例資料、支援同 PO 多品項與分批出貨，內容衝突隔離待人工核對。')],
-      ['external-api', t('ExternalAPIProvider (Adapter)', 'ExternalAPIProvider（外部 API 接口骨架）'), t('Standardized endpoints for Customs B/L, HTS Tariff, FX, and ERP.', '預留海關提單 B/L、關稅、匯率與 ERP／CRM 接入介面。')],
+      ['mock', wp ? t('MockProvider (UAE Wallpaper Demo)', 'MockProvider（內建阿聯壁紙工程範例）') : t('MockProvider (Built-in Demo)', 'MockProvider（內建台灣五金銷美範例）'), mockDesc],
+      ['local-file', t('LocalFileProvider (Strict CSV / JSON)', 'LocalFileProvider（嚴格本機匯入 CSV / JSON）'), t('Strict isolation per industry: never mixes demo data or other industries, quarantines conflicts & date anomalies.', '跨產業嚴格隔離：不混入範例資料或其他產業紀錄，支援同 PO 分批出貨並隔離異常。')],
+      ['external-api', t('ExternalAPIProvider (Adapter)', 'ExternalAPIProvider（外部 API 接口骨架）'), t('Standardized endpoints for Customs B/L, Duty Rates, FX, and ERP.', '預留海關提單 B/L、稅率、匯率與 ERP／CRM 接入介面。')],
     ]
       .map(
         ([id, title, desc]) => `
@@ -898,13 +1384,20 @@ export function createDiagnosticDesk(container, host) {
 
       <section class="diag-card diag-mt">
         <div class="diag-card-head">
-          <h3>${t('Active Dataset Provenance', '目前各模組資料來源標示')}</h3>
+          <h3>${t('Active Industry & Dataset Provenance', '目前產業與各模組資料來源標示')}</h3>
+          <span class="diag-tag" data-diag-active-industry-tag>${esc(zh() ? profile().label.zh : profile().label.en)} · v${esc(profile().version)}</span>
         </div>
         <div class="diag-provenance-grid">
-          <div><small>${t('SKU & Tariff Parameters', '產品與稅則參數')}</small><strong>${esc(sourceBadgeText(sourceMeta.products))}</strong></div>
+          <div><small>${t('SKU & Commercial Parameters', '產品與商業參數')}</small><strong>${esc(sourceBadgeText(sourceMeta.products))}</strong></div>
           <div><small>${t('Buyer Scoring Pool', '買家評分名單')}</small><strong data-diag-source="buyers">${esc(sourceBadgeText(sourceMeta.buyers))}</strong></div>
           <div><small>${t('Historical Orders', '歷史出貨紀錄')}</small><strong data-diag-source="orders">${esc(sourceBadgeText(sourceMeta.orders))}</strong></div>
         </div>
+        <p class="diag-micro diag-mt-sm">
+          ${t(
+            'Cross-industry isolation: Switching between Hardware Tools (USA) and Wallpaper & Building Materials (UAE) keeps imported files, buyers, and historical shipments strictly separate.',
+            '跨產業資料隔離：在「五金工具銷美」與「壁紙與建材・阿聯」之間切換時，匯入的買家與歷史訂單各自獨立，絕不把其他產業紀錄當成本案證據。'
+          )}
+        </p>
       </section>
 
       <div class="diag-two-col diag-mt">
@@ -939,8 +1432,8 @@ export function createDiagnosticDesk(container, host) {
           </div>
           <div class="diag-api-form">
             <label><span>MarketDataProvider Endpoint (B/L & Buyers)</span><input type="url" data-diag-api="marketEndpoint" value="${esc(apiSettings.marketEndpoint)}" placeholder="https://api.example.com/v1/market"></label>
-            <label><span>TariffRateProvider Endpoint (HTS / 301 / 232)</span><input type="url" data-diag-api="tariffEndpoint" value="${esc(apiSettings.tariffEndpoint)}" placeholder="https://api.example.com/v1/tariff"></label>
-            <label><span>FXRateProvider Endpoint (USD/TWD Spot)</span><input type="url" data-diag-api="fxEndpoint" value="${esc(apiSettings.fxEndpoint)}" placeholder="https://api.example.com/v1/fx/usd-twd"></label>
+            <label><span>TariffRateProvider Endpoint (Duty Schedule)</span><input type="url" data-diag-api="tariffEndpoint" value="${esc(apiSettings.tariffEndpoint)}" placeholder="https://api.example.com/v1/tariff"></label>
+            <label><span>FXRateProvider Endpoint (FX Spot)</span><input type="url" data-diag-api="fxEndpoint" value="${esc(apiSettings.fxEndpoint)}" placeholder="https://api.example.com/v1/fx"></label>
             <label><span>CustomerOrderProvider Endpoint (ERP / CRM)</span><input type="url" data-diag-api="ordersEndpoint" value="${esc(apiSettings.ordersEndpoint)}" placeholder="https://api.example.com/v1/orders"></label>
             <div class="diag-form-grid">
               <label><span>${t('Auth Header', '驗證標頭')}</span><input type="text" data-diag-api="authHeader" value="${esc(apiSettings.authHeader)}"></label>
@@ -964,10 +1457,11 @@ export function createDiagnosticDesk(container, host) {
   }
 
   function render() {
-    if (!initialized) return
+    if (!initializedByIndustry[activeIndustry]) return
     const {
       input,
       tariffResult,
+      reserveResult,
       buyersAvailable,
       ordersAvailable,
       scoredBuyers,
@@ -979,23 +1473,40 @@ export function createDiagnosticDesk(container, host) {
       crossSell,
       safeRefDate,
     } = computeSnapshot()
-    const fxRate = input.fxRateTwdPerUsd
+
+    const wp = isWallpaper()
+    const prof = profile()
+    const connectorMode = curConnectorMode()
+    const fxRate = wp ? 32 : input.fxRateTwdPerUsd
     const topBuyer = buyersAvailable ? pickTopEligibleBuyer(scoredBuyers) : null
     const whaleCount = scoredBuyers.filter((b) => b.whaleWarning && !b.incomplete).length
     const incompleteBuyerCount = scoredBuyers.filter((b) => b.incomplete).length
     const overdueCount = reorders.filter((r) => r.priority === 'high').length
-    const driverPair = DRIVER_LABELS[tariffResult.primaryErosionDriver] || DRIVER_LABELS.none
+    const projectTrackCount = reorders.filter((r) => r.isProjectMilestoneTrack).length
+
     const activeLabel =
       connectorMode === 'local-file'
         ? t('Local Import (Strict Isolation)', '本機匯入（嚴格隔離）')
         : connectorMode === 'external-api'
           ? t('External API Adapter', '外部 API 骨架')
-          : t('Built-in Demo (TW Hardware → US)', '內建範例（台灣五金銷美）')
+          : wp
+            ? t('Built-in Demo (UAE Wallpaper & Materials)', '內建範例（阿聯壁紙與建材）')
+            : t('Built-in Demo (TW Hardware → US)', '內建範例（台灣五金銷美）')
 
     const tabItems = [
-      ['tariff', t('1. Tariff & Contribution Risk', '1. 關稅與訂單貢獻風控')],
-      ['buyers', t('2. Buyer Scoring', '2. 買家轉單評分')],
-      ['reorder', t('3. Reorder & Cross-Sell', '3. 返單與跨客戶雷達')],
+      [
+        'tariff',
+        wp
+          ? t('1. Dye-Lot Reserve & Margin', '1. 同染批預留與訂單貢獻')
+          : t('1. Tariff & Contribution Risk', '1. 關稅與訂單貢獻風控'),
+      ],
+      ['buyers', wp ? t('2. Buyer Scoring (Rolls)', '2. 買家評分（卷數）') : t('2. Buyer Scoring', '2. 買家轉單評分')],
+      [
+        'reorder',
+        wp
+          ? t('3. Reorder & Project Milestones', '3. 返單與工程節點雷達')
+          : t('3. Reorder & Cross-Sell', '3. 返單與跨客戶雷達'),
+      ],
       ['connectors', t('4. Data & API Connectors', '4. 資料來源與 API 接口')],
     ]
       .map(
@@ -1005,10 +1516,25 @@ export function createDiagnosticDesk(container, host) {
       .join('')
 
     let bodyHtml = ''
-    if (activeTab === 'tariff') bodyHtml = renderTariffTab(input, tariffResult)
-    else if (activeTab === 'buyers') bodyHtml = renderBuyersTab(input, tariffResult, buyersAvailable, scoredBuyers, topBuyer)
-    else if (activeTab === 'reorder') bodyHtml = renderReorderTab(ordersAvailable, buyersAvailable, reorders, scheduled, orderConflicts, missingPoRows, dateAnomalies, crossSell, safeRefDate)
-    else bodyHtml = renderConnectorsTab(orderConflicts, missingPoRows, dateAnomalies)
+    if (activeTab === 'tariff') {
+      bodyHtml = wp ? renderWallpaperReserveTab(input, reserveResult) : renderTariffTab(input, tariffResult)
+    } else if (activeTab === 'buyers') {
+      bodyHtml = renderBuyersTab(input, tariffResult, reserveResult, buyersAvailable, scoredBuyers, topBuyer)
+    } else if (activeTab === 'reorder') {
+      bodyHtml = renderReorderTab(
+        ordersAvailable,
+        buyersAvailable,
+        reorders,
+        scheduled,
+        orderConflicts,
+        missingPoRows,
+        dateAnomalies,
+        crossSell,
+        safeRefDate
+      )
+    } else {
+      bodyHtml = renderConnectorsTab(orderConflicts, missingPoRows, dateAnomalies)
+    }
 
     const topBuyerKpiClass = !buyersAvailable ? 'yellow' : topBuyer ? topBuyer.status : 'red'
     const topBuyerKpiVal = !buyersAvailable
@@ -1019,7 +1545,7 @@ export function createDiagnosticDesk(container, host) {
     const topBuyerKpiFoot = !buyersAvailable
       ? t('Import buyer CSV/JSON to score', '請匯入買家資料（不混用範例）')
       : topBuyer
-        ? `${topBuyer.companyAlias}${whaleCount ? ` · ${t(`${whaleCount} over-cap flagged`, `${whaleCount} 家超限／大鯨魚預警`)}` : ''}${incompleteBuyerCount ? ` · ${t(`${incompleteBuyerCount} incomplete`, `${incompleteBuyerCount} 家待補`)}` : ''}`
+        ? `${topBuyer.companyAlias}${whaleCount ? ` · ${t(`${whaleCount} over-cap flagged`, `${whaleCount} 家超限預警`)}` : ''}${incompleteBuyerCount ? ` · ${t(`${incompleteBuyerCount} incomplete`, `${incompleteBuyerCount} 家待補`)}` : ''}`
         : incompleteBuyerCount && !whaleCount
           ? t(`${incompleteBuyerCount} buyer(s) missing required fields`, `${incompleteBuyerCount} 家買家缺關鍵欄位，暫不正式評分`)
           : t(`All ${scoredBuyers.length} ineligible (${whaleCount} over cap, ${incompleteBuyerCount} incomplete)`, `目前 ${scoredBuyers.length} 家均不符門檻（${whaleCount} 家超限・${incompleteBuyerCount} 家待補）`)
@@ -1029,27 +1555,43 @@ export function createDiagnosticDesk(container, host) {
     const overdueKpiFoot = !ordersAvailable
       ? t('Import orders CSV/JSON to analyze', '請匯入訂單資料（不混用範例）')
       : t(
-          `>= ${thresholds.overdueAlertDays}d overdue · ${buyersAvailable ? `${crossSell.length} cross-sell` : 'cross-sell paused'}${scheduled.length ? ` · ${scheduled.length} scheduled` : ''}`,
-          `逾期 ≥ ${thresholds.overdueAlertDays} 天 · ${buyersAvailable ? `${crossSell.length} 組交叉銷售` : '交叉銷售待匯入買家'}${scheduled.length ? ` · ${scheduled.length} 筆未來排程` : ''}`
+          `>= ${thresholds.overdueAlertDays}d overdue · ${buyersAvailable ? `${crossSell.length} cross-sell` : 'cross-sell paused'}${projectTrackCount ? ` · ${projectTrackCount} project-track` : ''}${scheduled.length ? ` · ${scheduled.length} scheduled` : ''}`,
+          `逾期 ≥ ${thresholds.overdueAlertDays} 天 · ${buyersAvailable ? `${crossSell.length} 組交叉銷售` : '交叉銷售待匯入買家'}${projectTrackCount ? ` · ${projectTrackCount} 家工程節點` : ''}${scheduled.length ? ` · ${scheduled.length} 筆未來排程` : ''}`
         )
 
-    container.innerHTML = `
-      <div class="diag-header">
-        <div>
-          <span class="diag-kicker">${t('PARAMETER-DRIVEN DIAGNOSTIC ENGINE', '參數驅動實戰診斷底座')} · ${esc(activeLabel)}</span>
-          <h2>${t('TradeRadar Diagnostic Desk', 'TradeRadar 實戰診斷引擎')}</h2>
-          <p class="diag-sub">${t(
-            'Synthetic demonstration data · Decision-maker thresholds and duty rates are editable defaults, not binding tax or pricing advice.',
-            '示範資料（未驗證商業成效）· 預設貢獻率紅線與關稅率均為負責人可自訂範例門檻，實際報關與定價須由海關與會計核對。'
-          )}</p>
-        </div>
-        <div class="diag-header-actions">
-          <button type="button" data-diag-reset-all>${t('Reset Parameters', '重設範例參數')}</button>
-          <button type="button" class="primary" data-diag-exit>${t('← Back to Lead Desk', '← 返回名單雷達')}</button>
-        </div>
-      </div>
+    const industryButtons = VALID_INDUSTRY_IDS.map((id) => {
+      const p = INDUSTRY_PROFILES[id]
+      const pressed = id === activeIndustry
+      return `<button type="button" class="diag-industry-btn" data-diag-industry="${esc(id)}" aria-pressed="${pressed}">
+        <strong>${esc(zh() ? p.label.zh : p.label.en)}</strong>
+        <small>${esc(zh() ? p.market.zh : p.market.en)} · ${esc(zh() ? p.pricingUnit.zh : p.pricingUnit.en)}</small>
+      </button>`
+    }).join('')
 
-      <section class="diag-kpi-grid" aria-label="${t('Key diagnostic indicators', '關鍵風控指標')}">
+    let firstTwoKpis
+    if (wp) {
+      const act = reserveResult.active
+      firstTwoKpis = `
+        <article class="diag-kpi diag-kpi--${esc(reserveResult.status)}">
+          <small>${t('Recognized Revenue / Contrib.', '可計收入／調整後貢獻率')}</small>
+          <strong class="diag-kpi-val" data-diag-kpi="margin">${money(act.recognizedRevenueUsd)}</strong>
+          <div class="diag-kpi-foot">
+            ${statusBadge(reserveResult.status, act.arrangement === 'buyer_commits' ? t('Buyer Commits', '買方承購') : t('Supplier Holds', '我方先備'))}
+            <span>${t('Sold contrib.:', '已售貢獻率：')} ${fmtNum(act.adjustedContributionRatePct, 2)}%</span>
+          </div>
+        </article>
+
+        <article class="diag-kpi diag-kpi--${act.inventoryTieUpUsd > 0 ? 'yellow' : 'green'}">
+          <small>${t('Reserve Inventory Tie-Up', '預留存貨資金占用')}</small>
+          <strong class="diag-kpi-val" data-diag-kpi="reserve">${money(act.inventoryTieUpUsd)}</strong>
+          <div class="diag-kpi-foot">
+            <span data-diag-kpi="reserve-note">${t('Outlay:', '生產墊款：')} <b>${money(reserveResult.totalMfgOutlayUsd)}</b> · ${t('Not realized loss', '非已實現損失')}</span>
+          </div>
+        </article>
+      `
+    } else {
+      const driverPair = DRIVER_LABELS[tariffResult.primaryErosionDriver] || DRIVER_LABELS.none
+      firstTwoKpis = `
         <article class="diag-kpi diag-kpi--${esc(tariffResult.status)}">
           <small>${t('Adjusted Contribution Rate', '調整後貢獻率')}</small>
           <strong class="diag-kpi-val" data-diag-kpi="margin">${fmtNum(tariffResult.active.adjustedContributionRatePct, 2)}%</strong>
@@ -1066,6 +1608,45 @@ export function createDiagnosticDesk(container, host) {
             <span data-diag-kpi="split-delta">${t('Split duty diff (hyp.):', '拆單假設差額：')} <b>${money(tariffResult.splitMode.totalDutyDeltaUsd, fxRate)}</b> · ${t('Est. seller saving:', '賣方預估節省：')} <b>${signedSaving(tariffResult.splitMode.sellerActualBenefitUsd, fxRate)}</b></span>
           </div>
         </article>
+      `
+    }
+
+    const capacityThresholdHtml = wp
+      ? `<label>
+          <span>${t('Max Rolls/yr', '年量體上限（卷）')}</span>
+          <input type="number" min="100" max="100000" step="100" data-diag-wp-threshold="maxAnnualRolls" value="${esc(maxAnnualRolls)}">
+        </label>`
+      : `<label>
+          <span>${t('Max Containers/yr', '年量體上限（櫃）')}</span>
+          <input type="number" min="1" max="500" step="1" data-diag-threshold="maxAnnualContainers" value="${esc(thresholds.maxAnnualContainers)}">
+        </label>`
+
+    const currencyButtons = prof.supportedDisplayCurrencies
+      .map(
+        (cur) =>
+          `<button type="button" class="diag-chip" data-diag-currency="${cur}" aria-pressed="${curCurrency() === cur}">${cur}</button>`
+      )
+      .join('')
+
+    container.innerHTML = `
+      <div class="diag-header">
+        <div>
+          <span class="diag-kicker">${t('CROSS-INDUSTRY DIAGNOSTIC ENGINE', '跨產業實戰診斷底座')} · ${esc(activeLabel)}</span>
+          <h2>${t('TradeRadar Diagnostic Desk', 'TradeRadar 實戰診斷引擎')}</h2>
+          <p class="diag-sub">${esc(zh() ? prof.dataSourceNote.zh : prof.dataSourceNote.en)}</p>
+        </div>
+        <div class="diag-header-actions">
+          <button type="button" data-diag-reset-all>${t('Reset Parameters', '重設範例參數')}</button>
+          <button type="button" class="primary" data-diag-exit>${t('← Back to Lead Desk', '← 返回名單雷達')}</button>
+        </div>
+      </div>
+
+      <section class="diag-industry-bar" role="group" aria-label="${t('Choose export industry', '選擇出口產業')}" data-diag-industry-bar>
+        ${industryButtons}
+      </section>
+
+      <section class="diag-kpi-grid" aria-label="${t('Key diagnostic indicators', '關鍵風控指標')}">
+        ${firstTwoKpis}
 
         <article class="diag-kpi diag-kpi--${esc(topBuyerKpiClass)}">
           <small>${t('Top Eligible SME Buyer', '優先推薦適配買家')}</small>
@@ -1094,13 +1675,9 @@ export function createDiagnosticDesk(container, host) {
           <span>${t('Overdue Alert (days)', '逾期預警（天）')}</span>
           <input type="number" min="1" max="365" step="1" data-diag-threshold="overdueAlertDays" value="${esc(thresholds.overdueAlertDays)}">
         </label>
-        <label>
-          <span>${t('Max Containers/yr', '年量體上限（櫃）')}</span>
-          <input type="number" min="1" max="500" step="1" data-diag-threshold="maxAnnualContainers" value="${esc(thresholds.maxAnnualContainers)}">
-        </label>
+        ${capacityThresholdHtml}
         <div class="diag-currency-pick" role="group" aria-label="${t('Display currency', '顯示幣別')}">
-          <button type="button" class="diag-chip" data-diag-currency="USD" aria-pressed="${displayCurrency === 'USD'}">USD</button>
-          <button type="button" class="diag-chip" data-diag-currency="TWD" aria-pressed="${displayCurrency === 'TWD'}">TWD</button>
+          ${currencyButtons}
         </div>
       </section>
 
@@ -1110,7 +1687,9 @@ export function createDiagnosticDesk(container, host) {
   }
 
   function applyInputChange(field, el) {
-    const target = workingInputs[selectedSkuId]
+    const working = workingInputsByIndustry[activeIndustry]
+    const skuId = selectedSkuByIndustry[activeIndustry]
+    const target = working[skuId]
     if (!target) return
     if (field === 'incoterm') {
       target.incoterm = el.value
@@ -1139,15 +1718,53 @@ export function createDiagnosticDesk(container, host) {
     }
   }
 
+  function applyWallpaperInputChange(field, el) {
+    const working = workingInputsByIndustry['wallpaper-ae']
+    const skuId = selectedSkuByIndustry['wallpaper-ae']
+    const target = working[skuId]
+    if (!target) return
+    const n = Number(el.value)
+    const candidate = { ...target, [field]: n }
+    const check = validateWallpaperReserveInput(candidate)
+    if (!check.valid) {
+      wallpaperValidationError = t(
+        `Invalid ${field}: ${check.errors.join('; ')}. Previous valid value kept.`,
+        `欄位輸入無效（${check.errors.join('；')}），已維持原有效數值。`
+      )
+      render()
+      container.querySelector(`[data-diag-wp-field="${field}"]`)?.focus({ preventScroll: true })
+      return
+    }
+    wallpaperValidationError = ''
+    target[field] = n
+    render()
+    container.querySelector(`[data-diag-wp-field="${field}"]`)?.focus({ preventScroll: true })
+  }
+
+  async function switchIndustry(nextIndustryId, { notifyHost = true } = {}) {
+    const id = normalizeIndustryId(nextIndustryId)
+    activeIndustry = id
+    wallpaperValidationError = ''
+    if (!initializedByIndustry[id]) {
+      await loadFromConnector(connectorModeByIndustry[id], id)
+    }
+    if (notifyHost && typeof host.onIndustryChange === 'function') {
+      host.onIndustryChange(id)
+    }
+    render()
+  }
+
   async function handleImportText(rawText, fileName = '') {
-    const parsed = parseLocalImport(rawText, 'auto')
+    const id = activeIndustry
+    const localImportState = localImportByIndustry[id]
+    const parsed = parseLocalImport(rawText, 'auto', { industryId: id })
     if (
       parsed.records.length === 0 &&
       parsed.conflicts.length === 0 &&
       parsed.missingPoRows.length === 0 &&
       parsed.dateAnomalies.length === 0
     ) {
-      localImportState = {
+      localImportByIndustry[id] = {
         ...localImportState,
         statusMsg: null,
         errors: parsed.errors.length ? parsed.errors : [t('No valid records found.', '找不到有效資料列。')],
@@ -1195,10 +1812,16 @@ export function createDiagnosticDesk(container, host) {
       `${partsEn.join(' · ')}. Unimported datasets remain paused.`,
       `${partsZh.join('；')}；未匯入模組維持停用，不混入內建範例。`
     )
-    refDateManual = false
-    await loadFromConnector('local-file')
+    refDateManualByIndustry[id] = false
+    await loadFromConnector('local-file', id)
     render()
   }
+
+  container.addEventListener('toggle', (e) => {
+    if (e.target?.hasAttribute?.('data-diag-first-time')) {
+      firstTimeOpen = Boolean(e.target.open)
+    }
+  }, true)
 
   container.addEventListener('click', async (e) => {
     const btn = e.target.closest('button')
@@ -1208,12 +1831,20 @@ export function createDiagnosticDesk(container, host) {
       host.onExit()
       return
     }
+    if (btn.dataset.diagIndustry) {
+      await switchIndustry(btn.dataset.diagIndustry)
+      container.querySelector(`[data-diag-industry="${activeIndustry}"]`)?.focus({ preventScroll: true })
+      return
+    }
     if (btn.hasAttribute('data-diag-reset-all')) {
-      workingInputs = {}
+      workingInputsByIndustry[activeIndustry] = {}
+      wallpaperValidationError = ''
       thresholds = { ...DEFAULT_OWNER_THRESHOLDS }
-      displayCurrency = 'USD'
-      refDateManual = false
-      await loadFromConnector(connectorMode === 'external-api' ? 'mock' : connectorMode)
+      maxAnnualRolls = DEFAULT_MAX_ANNUAL_ROLLS
+      displayCurrencyByIndustry[activeIndustry] = 'USD'
+      refDateManualByIndustry[activeIndustry] = false
+      const curMode = curConnectorMode()
+      await loadFromConnector(curMode === 'external-api' ? 'mock' : curMode, activeIndustry)
       render()
       return
     }
@@ -1223,20 +1854,40 @@ export function createDiagnosticDesk(container, host) {
       return
     }
     if (btn.dataset.diagSku) {
-      selectedSkuId = btn.dataset.diagSku
+      selectedSkuByIndustry[activeIndustry] = btn.dataset.diagSku
+      wallpaperValidationError = ''
       render()
       return
     }
-    if (btn.dataset.diagShare !== undefined) {
-      if (workingInputs[selectedSkuId]) {
-        workingInputs[selectedSkuId].sellerDutySharePct = Number(btn.dataset.diagShare)
+    if (btn.dataset.diagQuickFx !== undefined) {
+      const target = workingInputsByIndustry['hardware-us'][selectedSkuByIndustry['hardware-us']]
+      if (target) {
+        target.fxRateTwdPerUsd = Number(btn.dataset.diagQuickFx)
+        render()
+      }
+      return
+    }
+    if (btn.dataset.diagReserveMode) {
+      const target = workingInputsByIndustry['wallpaper-ae'][selectedSkuByIndustry['wallpaper-ae']]
+      if (target && ['buyer_commits', 'supplier_holds'].includes(btn.dataset.diagReserveMode)) {
+        target.reserveArrangement = btn.dataset.diagReserveMode
+        render()
+      }
+      return
+    }
+    if (btn.dataset.diagShare !== undefined || btn.dataset.diagQuickShare !== undefined) {
+      const target = workingInputsByIndustry['hardware-us'][selectedSkuByIndustry['hardware-us']]
+      if (target) {
+        target.sellerDutySharePct = Number(btn.dataset.diagShare ?? btn.dataset.diagQuickShare)
         render()
       }
       return
     }
     if (btn.dataset.diagCurrency) {
-      displayCurrency = btn.dataset.diagCurrency
-      render()
+      if (profile().supportedDisplayCurrencies.includes(btn.dataset.diagCurrency)) {
+        displayCurrencyByIndustry[activeIndustry] = btn.dataset.diagCurrency
+        render()
+      }
       return
     }
     if (btn.dataset.diagBuyerScope) {
@@ -1247,30 +1898,32 @@ export function createDiagnosticDesk(container, host) {
     if (btn.dataset.diagConnector) {
       const nextMode = btn.dataset.diagConnector
       if (nextMode === 'external-api') {
-        connectorMode = 'external-api'
-        sourceMeta = { products: 'external-api', buyers: 'external-api', orders: 'external-api' }
+        connectorModeByIndustry[activeIndustry] = 'external-api'
+        sourceMetaByIndustry[activeIndustry] = { products: 'external-api', buyers: 'external-api', orders: 'external-api' }
         apiProbeMessage = t(
           'ExternalAPIProvider adapter selected. Configure HTTPS endpoints below and run via an internal proxy or allowed CSP origin.',
           '已切換為 ExternalAPIProvider 接口骨架；請於下方填寫企業自有端點（實際跨網域連線須經內部代理伺服器或調整 CSP）。'
         )
         render()
       } else {
-        refDateManual = false
-        await loadFromConnector(nextMode)
+        refDateManualByIndustry[activeIndustry] = false
+        await loadFromConnector(nextMode, activeIndustry)
         render()
       }
       return
     }
     if (btn.hasAttribute('data-diag-load-sample-csv')) {
+      const csvText = isWallpaper() ? SAMPLE_WALLPAPER_ORDERS_CSV : SAMPLE_ORDERS_CSV
       const area = container.querySelector('[data-diag-paste-area]')
-      if (area) area.value = SAMPLE_ORDERS_CSV
-      await handleImportText(SAMPLE_ORDERS_CSV, 'sample-orders.csv')
+      if (area) area.value = csvText
+      await handleImportText(csvText, isWallpaper() ? 'sample-wallpaper-orders.csv' : 'sample-orders.csv')
       return
     }
     if (btn.hasAttribute('data-diag-load-sample-buyers')) {
+      const csvText = isWallpaper() ? SAMPLE_WALLPAPER_BUYERS_CSV : SAMPLE_BUYERS_CSV
       const area = container.querySelector('[data-diag-paste-area]')
-      if (area) area.value = SAMPLE_BUYERS_CSV
-      await handleImportText(SAMPLE_BUYERS_CSV, 'sample-buyers.csv')
+      if (area) area.value = csvText
+      await handleImportText(csvText, isWallpaper() ? 'sample-wallpaper-buyers.csv' : 'sample-buyers.csv')
       return
     }
     if (btn.hasAttribute('data-diag-apply-paste')) {
@@ -1279,9 +1932,9 @@ export function createDiagnosticDesk(container, host) {
       return
     }
     if (btn.hasAttribute('data-diag-reset-mock')) {
-      localImportState = { buyers: null, orders: null, fileName: '', statusMsg: null, errors: [], conflicts: [], missingPoRows: [], dateAnomalies: [] }
-      refDateManual = false
-      await loadFromConnector('mock')
+      localImportByIndustry[activeIndustry] = emptyImportState()
+      refDateManualByIndustry[activeIndustry] = false
+      await loadFromConnector('mock', activeIndustry)
       render()
       return
     }
@@ -1318,8 +1971,14 @@ export function createDiagnosticDesk(container, host) {
         thresholds = { ...thresholds, [keyName]: n }
         if (keyName === 'minContributionRatePct') thresholds.minNetMarginPct = n
         render()
-        const restored = container.querySelector(`[data-diag-threshold="${keyName}"]`)
-        restored?.focus({ preventScroll: true })
+        container.querySelector(`[data-diag-threshold="${keyName}"]`)?.focus({ preventScroll: true })
+      }
+    } else if (el.dataset.diagWpThreshold === 'maxAnnualRolls') {
+      const n = Number(el.value)
+      if (Number.isFinite(n) && n >= 100) {
+        maxAnnualRolls = Math.round(n)
+        render()
+        container.querySelector('[data-diag-wp-threshold="maxAnnualRolls"]')?.focus({ preventScroll: true })
       }
     }
   })
@@ -1328,10 +1987,23 @@ export function createDiagnosticDesk(container, host) {
     const el = e.target
     if (el.dataset.diagField) {
       applyInputChange(el.dataset.diagField, el)
+    } else if (el.dataset.diagWpField) {
+      applyWallpaperInputChange(el.dataset.diagWpField, el)
+    } else if (el.hasAttribute('data-diag-wp-spec')) {
+      const spec = WALLPAPER_ROLL_SPECS.find((s) => s.id === el.value)
+      const target = workingInputsByIndustry['wallpaper-ae'][selectedSkuByIndustry['wallpaper-ae']]
+      if (spec && target) {
+        target.specId = spec.id
+        target.rollWidthCm = spec.widthCm
+        target.rollLengthM = spec.lengthM
+        wallpaperValidationError = ''
+        render()
+        container.querySelector('[data-diag-wp-spec]')?.focus({ preventScroll: true })
+      }
     } else if (el.hasAttribute('data-diag-ref-date')) {
       if (isValidIsoCalendarDate(el.value)) {
-        referenceDate = el.value
-        refDateManual = true
+        refDateByIndustry[activeIndustry] = el.value
+        refDateManualByIndustry[activeIndustry] = true
         render()
         container.querySelector('[data-diag-ref-date]')?.focus({ preventScroll: true })
       }
@@ -1345,13 +2017,21 @@ export function createDiagnosticDesk(container, host) {
 
   return {
     async open(opts = null) {
-      if (!initialized) await loadFromConnector('mock')
+      const requestedIndustry =
+        opts && typeof opts === 'object' && opts.industry
+          ? normalizeIndustryId(opts.industry)
+          : activeIndustry
+      activeIndustry = requestedIndustry
+      if (!initializedByIndustry[activeIndustry]) {
+        await loadFromConnector(connectorModeByIndustry[activeIndustry], activeIndustry)
+      }
       if (opts && typeof opts === 'object') {
-        if (opts.skuId && workingInputs[opts.skuId]) {
-          selectedSkuId = opts.skuId
+        const working = workingInputsByIndustry[activeIndustry]
+        if (opts.skuId && working[opts.skuId]) {
+          selectedSkuByIndustry[activeIndustry] = opts.skuId
         }
-        const target = workingInputs[selectedSkuId]
-        if (target) {
+        const target = working[selectedSkuByIndustry[activeIndustry]]
+        if (target && activeIndustry === 'hardware-us') {
           const patch = { ...target, usWarehouseSplit: { ...target.usWarehouseSplit } }
           if (Number.isFinite(Number(opts.sellerDutySharePct))) {
             patch.sellerDutySharePct = Math.min(100, Math.max(0, Number(opts.sellerDutySharePct)))
@@ -1359,7 +2039,7 @@ export function createDiagnosticDesk(container, host) {
           if (Number.isFinite(Number(opts.fxRateTwdPerUsd)) && Number(opts.fxRateTwdPerUsd) > 0) {
             patch.fxRateTwdPerUsd = Number(opts.fxRateTwdPerUsd)
           }
-          workingInputs[selectedSkuId] = patch
+          working[selectedSkuByIndustry[activeIndustry]] = patch
         }
         if (opts.tab && ['tariff', 'buyers', 'reorder', 'connectors'].includes(opts.tab)) {
           activeTab = opts.tab
@@ -1371,8 +2051,11 @@ export function createDiagnosticDesk(container, host) {
     close() {
       container.hidden = true
     },
+    getIndustry() {
+      return activeIndustry
+    },
     refreshLanguage() {
-      if (!container.hidden && initialized) render()
+      if (!container.hidden && initializedByIndustry[activeIndustry]) render()
     },
   }
 }
