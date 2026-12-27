@@ -141,7 +141,9 @@ export default function About() {
                   transition={{ duration: 0.35, ease: "easeOut", delay: i * 0.05 }}
                   className="flex flex-col items-center gap-1.5 px-1 py-2 text-center"
                 >
-                  <span className="font-semibold">{s.value}</span>
+                  <span className="font-semibold" style={s.value === "NCCU" ? { fontFamily: "var(--font-sans)" } : undefined}>
+                    {s.value}
+                  </span>
                   <span className="text-[.8125rem] leading-snug text-ondark/85">{s.label}</span>
                 </motion.div>
               ))}
