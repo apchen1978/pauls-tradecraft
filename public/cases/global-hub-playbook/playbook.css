@@ -253,64 +253,7 @@ h2 {
   color: var(--muted);
 }
 
-/* 4-Layer Operating Grid */
-.layers-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 14px;
-}
-
-@media (min-width: 720px) {
-  .layers-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.layer-card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 20px 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.layer-num {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
-
-.layer-card h3 {
-  margin: 0;
-  font-size: 1.08rem;
-  line-height: 1.3;
-  color: var(--pine);
-}
-
-.layer-card p {
-  margin: 0;
-  font-size: 0.93rem;
-  color: var(--muted);
-}
-
-.layer-gate {
-  margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px dashed var(--line);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--pine);
-}
-
-/* Interactive Hub Gate Simulator */
-#simulator {
-  scroll-margin-top: 5rem;
-}
-
+/* Scenario tabs */
 .sim-shell {
   background: var(--card);
   border: 1px solid var(--line-strong);
@@ -580,7 +523,7 @@ h2 {
   }
 }
 
-.brief-col h3 {
+.brief-col h4 {
   margin: 0 0 8px;
   font-size: 12px;
   font-weight: 700;
@@ -593,6 +536,152 @@ h2 {
   margin: 0;
   font-size: 0.9rem;
   color: var(--muted);
+}
+
+/* From market entry to the monthly review */
+section[id] { scroll-margin-top: 5rem; }
+:focus-visible { outline: 3px solid #976019; outline-offset: 3px; }
+.lang-btn, .btn { min-height: 40px; }
+.eyebrow { color: #815914; font-size: .78rem; }
+.section-sub { max-width: 76ch; }
+.case-hero-copy h1 { line-height: 1.26; }
+.case-hero .ctas { margin-top: 18px; gap: 8px; }
+.case-hero .btn { padding: 10px 13px; }
+#cta-home, #radarLink, #reportAction {
+  display: inline-block;
+  font-size: .92rem;
+  padding-block: 10px;
+  font-weight: 650;
+  text-underline-offset: 4px;
+}
+#cta-home { margin-top: 6px; }
+.market-tools { display: flex; align-items: baseline; gap: 20px; }
+.market-tools details { flex: 1; }
+.fold, #report {
+  margin-top: 16px;
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+}
+.fold + .fold { border-top: none; margin-top: 0; }
+.fold summary, #report summary {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 2px;
+  color: var(--pine);
+  font-size: .96rem;
+  font-weight: 700;
+}
+.fold summary::-webkit-details-marker, #report summary::-webkit-details-marker { display: none; }
+.fold summary::after, #report summary::after {
+  content: "+";
+  margin-left: auto;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.fold[open] summary::after, #report details[open] summary::after { content: "−"; }
+.pairs, .org, .timeline { margin: 0; padding: 0; }
+.pairs div { display: grid; grid-template-columns: 25% 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+dt, .timeline h3 { font-weight: 700; color: var(--pine); }
+dd, .timeline p, #roleNote, .roles, #report p {
+  margin: 0;
+  color: var(--muted);
+  font-size: .93rem;
+}
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  list-style: none;
+  margin-top: 28px;
+}
+.timeline li { border-top: 1px solid var(--line-strong); padding: 16px 18px 0 0; position: relative; }
+.timeline li::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--pine);
+  box-shadow: 0 0 0 4px var(--bone);
+}
+.timeline li:last-child::before { background: var(--gold); }
+.timeline span { font-size: .82rem; color: #815914; font-weight: 700; }
+.timeline h3 { font-size: 1.02rem; margin: 4px 0; }
+.org {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  align-items: stretch;
+  margin: 18px 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.org div { padding: 18px 22px; text-align: center; position: relative; align-content: center; }
+.org div:nth-child(2) { background: var(--pine); }
+.org div:nth-child(2) dt { color: #ffdc7b; }
+.org div:nth-child(2) dd { color: white; }
+.org div + div::before {
+  content: "↔";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translate(-50%, -50%);
+  background: var(--card);
+  border: 1px solid var(--line);
+  width: 26px;
+  line-height: 26px;
+  border-radius: 50%;
+}
+.roles { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.roles th, .roles td { border-bottom: 1px solid var(--line); padding: 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.roles th { color: var(--pine); }
+.roles thead { background: var(--paper); }
+.roles th:first-child { width: 23%; }
+#roleNote { padding: 12px 0; }
+#report { margin-bottom: 8px; }
+#report details + details { border-top: 1px solid var(--line); }
+#report strong { width: 24%; flex-shrink: 0; }
+#report span { font-weight: 500; }
+#report p { padding: 0 20px 14px calc(24% + 12px); }
+#report details[open] { background: var(--paper); }
+#report details[open] summary { padding-inline: 10px; }
+#team-actions .sim-context { margin: 4px 0 12px; }
+#team-actions[open] { padding-bottom: 18px; }
+#simulator .brief-col h4, #simulator .sim-meta-block h4, #simulator .sim-tab-kicker { color: #815914; }
+#simulator .sim-tab[aria-selected="true"] .sim-tab-kicker { color: #ffdc7b; }
+#simulator .brief-col p { font-size: .94rem; }
+#simulator .sim-tab-title { font-size: .91rem; line-height: 1.46; }
+#simulator .sim-tab { font-family: inherit; }
+#simulator .brief-head { display: block; }
+#simulator .brief-head-title { font-size: 1.14rem; margin-top: 3px; }
+#simulator .sim-panel:focus-visible { outline-offset: -4px; }
+@media (max-width: 719px) {
+  .market-tools { display: block; }
+  .timeline { grid-template-columns: 1fr; padding-left: 6px; margin-top: 18px; }
+  .timeline li { border-top: none; border-left: 1px solid var(--line-strong); padding: 0 0 18px 20px; }
+  .timeline li:last-child { border-left-color: transparent; padding-bottom: 0; }
+  .timeline li::before { top: 8px; left: -6px; }
+  .timeline h3 { margin: 0 0 3px; }
+  .org { grid-template-columns: 1fr; }
+  .org div + div::before { content: "↕"; top: 0; left: 50%; }
+  .roles th, .roles td { padding: 9px 5px; font-size: .87rem; }
+  #report strong { width: 29%; }
+  #report p { padding-inline: 10px; }
+  #simulator .sim-panel { padding: 12px; }
+  #simulator .brief-col { padding: 12px 14px; }
+  #simulator .brief-head { padding: 14px; }
+  #simulator .sim-tabs { padding: 12px; }
+  #simulator .sim-tab { padding: 10px; }
+  .wrap { padding-top: 24px; }
+  section { margin-top: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
 
 /* Boundary & Footer */

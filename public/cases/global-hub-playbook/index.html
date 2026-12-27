@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>跨區業務中心怎麼從零開始？設點與採購實務｜Paul’s Tradecraft</title>
-  <meta name="description" content="海外詢價愈來愈多，何時值得設點？用 500 件印標背包的合成案例，拆解通路選擇、採購比價、付款條件與客訴處理，附一頁打樣費核准提案。" />
+  <title>跨區業務中心｜從第一張訂單到帶團隊營運 · Paul’s Tradecraft</title>
+  <meta name="description" content="從第一張海外訂單到在地團隊，透過合成案例看 90 天籌設、業務開發、採購授權、設點評估與營運月報。" />
   <link rel="canonical" href="https://paulstradecraft.com/cases/global-hub-playbook/" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="跨區業務中心，怎麼從零開始？｜設點與採購實務" />
-  <meta property="og:description" content="海外詢價愈來愈多，何時值得設點？用 500 件印標背包的合成案例，拆解通路選擇、採購比價、付款條件與客訴處理，附一頁打樣費核准提案。" />
+  <meta property="og:title" content="跨區業務中心｜從第一張訂單，帶出一支在地團隊" />
+  <meta property="og:description" content="從第一張海外訂單到在地團隊，透過合成案例看 90 天籌設、業務開發、採購授權、設點評估與營運月報。" />
   <meta property="og:url" content="https://paulstradecraft.com/cases/global-hub-playbook/" />
   <meta property="og:image" content="https://paulstradecraft.com/cases/global-hub-playbook/hero.webp" />
   <meta property="og:locale" content="zh_TW" />
@@ -21,13 +21,13 @@
   {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "Starting a Regional Sales Hub",
+    "headline": "Running a Regional Sales Hub",
     "name": "Global Hub Operating Playbook",
     "url": "https://paulstradecraft.com/cases/global-hub-playbook/",
     "inLanguage": ["zh-Hant", "en"],
     "author": { "@type": "Person", "name": "Paul Chen", "url": "https://paulstradecraft.com/" },
-    "about": ["Sales channels", "Supplier selection", "Payment terms", "Contract management"],
-    "description": "A worked example of how to assess a local presence, compare supplier quotes, review payment terms and resolve a quality complaint on a trial order for 500 branded backpacks."
+    "about": ["Sales channels", "Team leadership", "Sourcing", "Monthly operating review"],
+    "description": "A sample 90-day plan, team responsibilities, four order decisions and a monthly review for a regional sales hub."
   }
   </script>
   <link rel="alternate" hreflang="zh-Hant" href="https://paulstradecraft.com/cases/global-hub-playbook/">
@@ -53,75 +53,109 @@
   <main class="wrap">
     <section class="case-hero">
       <div class="case-hero-copy">
-        <p id="hero-eyebrow" class="eyebrow">跨區營運實務 · 從籌設到採購</p>
-        <h1 id="hero-h1">跨區業務中心，怎麼從零開始？</h1>
-        <p id="hero-lede" class="lede">海外客戶想訂 500 件印有商標的背包，問能不能趕上活動。工廠只給了預計出廠日。今天怎麼回客戶？誰來確認到貨時間？如果這樣的需求愈來愈多，值得派人常駐嗎？</p>
+        <p id="hero-eyebrow" class="eyebrow">跨區業務中心營運框架</p>
+        <h1 id="hero-h1">從第一張訂單，帶出一支在地團隊</h1>
+        <p id="hero-lede" class="lede">海外客戶想訂 500 件活動背包，還希望有人到場看樣。這一趟誰去？下次還得出差嗎？跟著台北總部和當地夥伴，看看團隊如何接單、分工，決定何時值得增員。</p>
         <div id="hero-pills" class="pillars" aria-label="Core pillars"></div>
         <div class="ctas">
-          <a id="cta-sim" class="btn btn-primary" href="#simulator">看這筆訂單怎麼處理 ↓</a>
-          <a id="cta-home" class="btn btn-secondary" href="/">回到作品集首頁</a>
+          <a id="cta-sim" class="btn btn-primary" href="#simulator">看決策示範 ↓</a>
+          <a id="ctaPlan" class="btn btn-secondary" href="#plan">看前 90 天</a>
+          <a id="ctaReport" class="btn btn-secondary" href="#monthly">看營運月報</a>
         </div>
+        <a id="cta-home" href="/">回到作品集首頁</a>
       </div>
       <img class="case-hero-art" src="/cases/global-hub-playbook/hero-800.webp" srcset="/cases/global-hub-playbook/hero-800.webp 800w, /cases/global-hub-playbook/hero.webp 1400w" sizes="(max-width:780px) 92vw, 340px" width="800" height="450" alt="" decoding="async" />
     </section>
 
-    <section aria-labelledby="layers-h2">
-      <div class="section-head">
-        <p id="layers-eyebrow" class="eyebrow">營運框架</p>
-        <h2 id="layers-h2">設點前，我會先問四個問題</h2>
-        <p id="layers-sub" class="section-sub"></p>
+    <section aria-labelledby="marketTitle">
+      <p class="eyebrow" id="marketLabel"></p>
+      <h2 id="marketTitle"></h2>
+      <p class="section-sub" id="marketLead"></p>
+      <div class="market-tools">
+        <details class="fold">
+          <summary id="marketMore"></summary>
+          <dl id="channels" class="pairs"></dl>
+        </details>
+        <a id="radarLink" href="/prototype/trade-radar/"></a>
       </div>
-      <div id="layers-grid" class="layers-grid"></div>
+    </section>
+
+    <section id="plan" aria-labelledby="planTitle">
+      <p id="planLabel" class="eyebrow"></p>
+      <h2 id="planTitle"></h2>
+      <ol id="phases" class="timeline"></ol>
+    </section>
+
+    <section aria-labelledby="teamTitle">
+      <p id="teamLabel" class="eyebrow"></p>
+      <h2 id="teamTitle"></h2>
+      <dl id="org" class="org"></dl>
+      <p class="section-sub" id="teamLead"></p>
+      <details class="fold">
+        <summary id="rolesMore"></summary>
+        <table class="roles" aria-labelledby="rolesMore">
+          <thead><tr id="roles-head"></tr></thead>
+          <tbody id="roles-body"></tbody>
+        </table>
+        <p id="roleNote"></p>
+      </details>
     </section>
 
     <section id="simulator" aria-labelledby="sim-h2">
       <div class="section-head">
-        <p id="sim-eyebrow" class="eyebrow">第一張訂單 · 情境演練</p>
-        <h2 id="sim-h2">一筆試單，四個決定</h2>
+        <p id="sim-eyebrow" class="eyebrow">04　試單與經營決策</p>
+        <h2 id="sim-h2">同一筆訂單，主管怎麼做決定？</h2>
         <p id="sim-sub" class="section-sub"></p>
       </div>
 
       <div class="sim-shell">
         <div id="sim-tabs" class="sim-tabs" role="tablist" aria-label="Operating scenarios"></div>
-        <div class="sim-panel" role="tabpanel">
-          <p id="sim-context" class="sim-context"></p>
-          <div class="sim-compare">
-            <div class="sim-box sim-box-risk">
-              <p id="label-risk" class="sim-box-label"></p>
-              <p id="sim-risk"></p>
+        <div class="sim-panel" id="scenario-panel" role="tabpanel" tabindex="0">
+          <div class="brief-card">
+            <div class="brief-head">
+              <span id="briefLabel" class="brief-head-tag"></span>
+              <h3 id="brief-title" class="brief-head-title"></h3>
             </div>
-            <div class="sim-box sim-box-ok">
-              <p id="label-play" class="sim-box-label"></p>
-              <ol id="sim-steps" class="sim-steps"></ol>
-            </div>
+            <div id="brief-grid" class="brief-grid"></div>
           </div>
-          <div class="sim-meta">
-            <div class="sim-meta-block">
-              <h4 id="label-handover"></h4>
-              <p id="sim-handover"></p>
+          <details id="investment-options" class="fold">
+            <summary id="investmentMore"></summary>
+            <dl id="investment" class="pairs"></dl>
+          </details>
+          <details class="fold" id="team-actions">
+            <summary id="stepsLabel"></summary>
+            <p id="sim-context" class="sim-context"></p>
+            <div class="sim-compare">
+              <div class="sim-box sim-box-risk">
+                <p id="label-risk" class="sim-box-label"></p>
+                <p id="sim-risk"></p>
+              </div>
+              <div class="sim-box sim-box-ok">
+                <p id="label-play" class="sim-box-label"></p>
+                <ol id="sim-steps" class="sim-steps"></ol>
+              </div>
             </div>
-            <div class="sim-meta-block">
-              <h4 id="label-proof"></h4>
-              <div id="sim-proofs" class="proof-links"></div>
+            <div class="sim-meta">
+              <div class="sim-meta-block">
+                <h4 id="label-handover"></h4>
+                <p id="sim-handover"></p>
+              </div>
+              <div class="sim-meta-block">
+                <h4 id="label-proof"></h4>
+                <div id="sim-proofs" class="proof-links"></div>
+              </div>
             </div>
-          </div>
+          </details>
         </div>
       </div>
     </section>
 
-    <section aria-labelledby="brief-h2">
-      <div class="section-head">
-        <p id="brief-eyebrow" class="eyebrow">總部決策摘要 · 合成示範</p>
-        <h2 id="brief-h2">總部這次要決定一件事</h2>
-        <p id="brief-sub" class="section-sub"></p>
-      </div>
-      <div class="brief-card">
-        <div class="brief-head">
-          <p id="brief-title" class="brief-head-title"></p>
-          <span id="brief-tag" class="brief-head-tag"></span>
-        </div>
-        <div id="brief-grid" class="brief-grid"></div>
-      </div>
+    <section id="monthly" aria-labelledby="reportTitle">
+      <p id="reportLabel" class="eyebrow"></p>
+      <h2 id="reportTitle"></h2>
+      <p id="reportLead" class="section-sub"></p>
+      <div id="report"></div>
+      <a id="reportAction" href="#simulator"></a>
     </section>
 
     <section aria-labelledby="boundary-eyebrow">
