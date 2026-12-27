@@ -109,3 +109,26 @@ for (const [lang, width] of [["zh", 390], ["en", 1440]]) {
     await expect(page.locator("#viewer-track")).toHaveAttribute("href", "/music-lounge/?lang=" + lang + "#" + take);
   });
 }
+
+test("Room 04 from the arts directory shows three tips and keeps the extra looks available", async ({ page }) => {
+  test.setTimeout(180000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?lang=zh&view=arts");
+  const entry = page.locator("#showcase a").filter({ hasText: "從 Room 04 上海·慢板開始" });
+  await expect(entry).toHaveAttribute("href", /\/cafe\/\?.*lang=zh/);
+  await page.goto(await entry.getAttribute("href"));
+  await expect(page.locator("#roomGuide")).toBeHidden();
+  await page.locator("#enter").click();
+  await expect(page.locator("#roomGuide")).toBeVisible();
+  await expect(page.locator("#guideTips li")).toHaveCount(3);
+  await expect(page.locator("#swapsTitle")).toBeVisible({ timeout: 120000 });
+  await page.locator("#swapsTitle").click();
+  await expect(page.locator("#swapGroups > .swap-group:visible")).toHaveCount(5);
+  const extra = page.locator(".swaps-more");
+  await expect(extra.locator(".swap-group:visible")).toHaveCount(0);
+  await extra.locator("summary").click();
+  await expect(extra.locator(".swap-group:visible")).toHaveCount(12);
+  await expect(extra.locator('[data-group="lounge"]').first()).toBeVisible();
+  await extra.locator("summary").click();
+  await expect(extra.locator(".swap-group:visible")).toHaveCount(0);
+});
