@@ -182,6 +182,8 @@ export default function Showcase() {
   const s = t.showcase;
   const items = s.items.map((item) => ({ ...item, href: withDemoLang(item.href, lang) }));
   const collection = items.find((item) => item.rooms)?.collection;
+  // Paul 2026-12-25 review: the rooms' marketing idea is the first sentence under the heading, not tucked inside the dark room panel.
+  const roomsLens = items.find((item) => item.rooms)?.lens;
 
   return (
     <section id="showcase" aria-labelledby="showcase-heading" className="scroll-mt-24 border-b border-line bg-white">
@@ -190,7 +192,8 @@ export default function Showcase() {
         <h2 id="showcase-heading" className="mt-4 max-w-[10em] text-[2.25rem] font-semibold leading-[1.1] tracking-[-0.03em] text-amber md:text-[3.5rem] max-[768px]:mt-1 max-[768px]:text-[1.875rem] max-[768px]:leading-[1.05]">
           {s.headline}
         </h2>
-        <p className="mt-5 max-w-[42ch] text-base leading-relaxed text-moss md:text-lg max-[768px]:mt-1 max-[768px]:max-w-none max-[768px]:text-[0.9375rem] max-[768px]:leading-[1.35]">{s.intro}</p>
+        {roomsLens ? <p data-lens className="mt-5 max-w-[46ch] text-base leading-snug text-ink md:text-lg max-[768px]:mt-1.5 max-[768px]:max-w-none max-[768px]:text-[0.9375rem]"><b className="mr-2 rounded-pill border border-amber/40 bg-amber/15 px-2 py-0.5 text-xs font-semibold text-gold">{s.lensLabel}</b>{roomsLens}</p> : null}
+        <p className="mt-3 max-w-[42ch] text-base leading-relaxed text-moss md:text-lg max-[768px]:mt-1 max-[768px]:max-w-none max-[768px]:text-[0.9375rem] max-[768px]:leading-[1.35]">{s.intro}</p>
         <p className="mt-4 max-w-[42ch] text-sm leading-relaxed text-moss md:text-base max-[768px]:mt-0.5 max-[768px]:max-w-none max-[768px]:leading-[1.35]">
           {s.startLabel}{" "}
           <a
@@ -230,7 +233,6 @@ export default function Showcase() {
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d3ad62] md:text-sm">{item.tag}</p>
                 <h3 className="mt-3 text-[2.25rem] font-normal leading-[1.15] tracking-[0.04em] md:text-[3.4rem]" style={{ fontFamily: '"Noto Serif TC","Songti TC",serif' }}>{item.title}</h3>
                 <p className="mt-4 max-w-[34em] text-[1.35rem] leading-[1.5] tracking-[0.06em] text-[#f2c48a] md:text-[1.9rem]">{item.hook}</p>
-                {item.lens ? <p data-lens className="mt-4 max-w-[40em] text-base leading-snug text-[#d3ad62]"><b className="mr-2 rounded-full border border-[#d3ad62]/50 px-2.5 py-0.5 text-xs font-semibold">{s.lensLabel}</b>{item.lens}</p> : null}
                 {/* Phones (Paul 2026-12-04, "vivid but comfortable"): the rooms sit in one sideways row and the next one peeks in, instead of four stacked screens. */}
                 <ul className="mx-auto mt-10 grid w-full max-w-[28rem] grid-cols-1 gap-12 md:mx-0 md:mt-14 md:max-w-none md:grid-cols-2 md:gap-9 lg:grid-cols-4 max-sm:max-w-none max-sm:relative max-sm:-mx-5 max-sm:scroll-px-5 max-sm:flex max-sm:w-auto max-sm:snap-x max-sm:snap-mandatory max-sm:gap-4 max-sm:overflow-x-auto max-sm:px-5 max-sm:pb-2 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
                   {item.rooms.map((room, roomIndex) => {
