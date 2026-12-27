@@ -4379,5 +4379,35 @@
         "sha256": "44fb55e89f91e0d7265eca7a33a65d30750a5a4c8023f690bcd59d1c9f944a92"
       }
     ]
+  },
+  {
+    "id": "sleeve-windows-at-the-bay",
+    "source": "public/gallery/assets/sleeve-windows-at-the-bay.webp",
+    "sourceSha256": "a5859ffe73d953801c2aefa1dbed87b43354450cfa73d28a44d33377a65a6006",
+    "derivatives": [
+      {
+        "file": "sleeve-windows-at-the-bay.webp",
+        "width": 1000,
+        "height": 1000,
+        "bytes": 300214,
+        "sha256": "a5859ffe73d953801c2aefa1dbed87b43354450cfa73d28a44d33377a65a6006"
+      },
+      {
+        "file": "sleeve-windows-at-the-bay-mobile.webp",
+        "width": 800,
+        "height": 800,
+        "bytes": 149310,
+        "sha256": "2400f0a9d67a925e9100ea14df7a180b78ff0a180c13a5a23ac70f8153b4bf2e",
+        "quality": 86
+      },
+      {
+        "file": "sleeve-windows-at-the-bay-thumb.webp",
+        "width": 480,
+        "height": 480,
+        "bytes": 41716,
+        "sha256": "ba2d8ab612c599c497d611cb412a3acde4e2f8cc148ba513a1b5ebc669215a3f",
+        "quality": 80
+      }
+    ]
   }
 ]

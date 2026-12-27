@@ -1,3 +1,4 @@
+import { bayWindows } from "/music-lounge/windows-at-the-bay.js?v=auto";
 import { landing } from "/music-lounge/lights-at-the-landing.js?v=auto";
 import { createFirstTrain, createRecording } from "/music-lounge/first-train.js?v=auto";
 import { createLightLeftOn } from "/music-lounge/a-light-left-on.js?v=auto";
@@ -20,14 +21,15 @@ import { createMorningMusic } from "./morning-score.js?v=auto"; // Morning Pour 
 import { createSundayWaltz } from "/music-lounge/sunday-waltz.js?v=auto"; // Sunday Waltz (週日華爾滋), shared with Rooms 01, 03 and 04
 import { createGoldenTideMusic } from "./golden-tide-score.js?v=auto"; // Golden Tide (金色潮汐), shared across all four rooms
 
-// Room 01's music: ten pieces, with the three recorded sides last.
+// Room 01's music: eleven pieces, with the four recorded sides last.
 export function createRoomMusic() {
   const night = createNightMusic(), day = createRoomSound(), morning = createMorningMusic(), waltz = createSundayWaltz(), golden = createGoldenTideMusic(), piano = createPiano();
-  const train = createFirstTrain(), light = createLightLeftOn(), ferry = createRecording(landing);
+  const train = createFirstTrain(), light = createLightLeftOn(), ferry = createRecording(landing), bayRecording = createRecording(bayWindows);
   let active = "day";
   return {
     start(track = 0, options = {}) {
-      night.stop(); day.stop(); morning.stop(); waltz.stop(); golden.stop(); train.stop(); light.stop(); ferry.stop();
+      night.stop(); day.stop(); morning.stop(); waltz.stop(); golden.stop(); train.stop(); light.stop(); ferry.stop(); bayRecording.stop();
+      if (track === 10) { active = "bayWindows"; return bayRecording.start(); }
       if (track === 9) { active = "ferry"; return ferry.start(); }
       if (track === 8) { active = "light"; return light.start(); }
       if (track === 7) { active = "train"; return train.start(); }
@@ -39,10 +41,11 @@ export function createRoomMusic() {
       if (track === 2) { active = "swing"; return day.start(3, false, { vinyl: false, fade: options.fade }); }
       active = "night"; return night.start(0, options);
     },
-    stop() { day.stop(); night.stop(); morning.stop(); waltz.stop(); golden.stop(); train.stop(); light.stop(); ferry.stop(); },
+    stop() { day.stop(); night.stop(); morning.stop(); waltz.stop(); golden.stop(); train.stop(); light.stop(); ferry.stop(); bayRecording.stop(); },
     next() { if (active === "night" || active === "groove") night.next(); },
-    tracks: () => ["晨曦", "追劇夜", "十里洋場", "午後上行", "早安咖啡", "週日華爾滋", "金色潮汐", "雨霽首班車", "留燈的人", landing.title],
+    tracks: () => ["晨曦", "追劇夜", "十里洋場", "午後上行", "早安咖啡", "週日華爾滋", "金色潮汐", "雨霽首班車", "留燈的人", landing.title, bayWindows.title],
     state() {
+      if (active === "bayWindows") return { ...bayRecording.state(), track: 10, group: "day", playlist: false };
       if (active === "ferry") return { ...ferry.state(), track: 9, group: "day", playlist: false };
       if (active === "light") return { ...light.state(), track: 8, group: "day", playlist: false };
       if (active === "train") return { ...train.state(), track: 7, group: "day", playlist: false };

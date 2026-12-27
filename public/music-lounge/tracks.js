@@ -1,3 +1,4 @@
+import { bayWindows } from "./windows-at-the-bay.js?v=auto";
 import { landing } from "./lights-at-the-landing.js?v=auto";
 import { firstTrain } from "./first-train.js?v=nylon1";
 import { lightLeftOn } from "./a-light-left-on.js?v=light1";
@@ -85,6 +86,12 @@ export const COPY = {
 };
 
 export const TRACKS = [
+  {
+    id: "windows-at-the-bay", title: { zh: bayWindows.title, en: bayWindows.titleEn }, recording: bayWindows.src,
+    engine: "recording", seconds: 197, rooms: ["Room 01", "Room 02", "Room 03", "Room 04"], home: "Room 03", cover: bayWindows.cover,
+    mood: { zh: "晚餐還在爐上，海灣對岸的燈已經亮了。", en: "Dinner is still on the stove. The lights are coming on across the bay." },
+    made: { zh: "木箱鼓輕敲一下，法國號唱出第一句，長笛接著回答。到了中段，鼓聲退開，讓大提琴說完一段話。最後，熟悉的旋律跟著小提琴回來。", en: "A soft tap on the cajón gives the horn its cue, and the flute answers. Halfway through, the drums step back for a cello solo. The opening tune returns with the violin." },
+  },
   {
     id: "lights-at-the-landing", title: { zh: landing.title, en: landing.titleEn }, recording: landing.src,
     engine: "recording", seconds: 185, rooms: ["Room 01", "Room 03", "Room 04"], cover: landing.cover,
