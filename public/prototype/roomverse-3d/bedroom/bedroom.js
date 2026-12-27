@@ -2825,21 +2825,81 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   loadGlb(new URL("./models/coffee-bar-v1.glb", import.meta.url).href).then((g) => {
     g.traverse((o) => { if (o.isMesh && barColours[o.material.name]) o.material.color.set(barColours[o.material.name]); });
     g.name = "coffee-bar"; g.position.set(-HW + .195, 0, .35 - .04 - .195); g.rotation.y = Math.PI / 2; root.add(g); // front looks east, like the TV unit
-    // The American coffee corner (Paul 2026-10-24; Americans keep beans in an opaque airtight canister and a clamped kraft bag, never in the fridge):
-    // the machine moves 8.5 cm towards the plant of the 39 cm top, a folded kraft bag stands on the free strip, and the matte graphite canister with a scoop on its lid sits on the open shelf below
-    // (where Paul circled the empty spot) (Codex batch 18 pictures). Local coordinates of the cabinet, top at 0.85 m.
-    const machine = g.getObjectByName("machine"); if (machine) machine.position.x += .085;
+    // Keep the machine and the full gusset of the coffee bag inside the 390 mm top.
+    const machine = g.getObjectByName("machine");
+    machine.position.x += .068;
     const corner = new THREE.Group(); corner.name = "coffee-corner"; g.add(corner);
-    const canMat = new THREE.MeshStandardMaterial({ color: "#3a3d42", roughness: .45, metalness: .55 }), lidMat = new THREE.MeshStandardMaterial({ color: "#8d9096", roughness: .4, metalness: .7 });
-    const can = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .17, 20), canMat); can.name = "coffee-canister"; can.position.set(-.06, .133 + .085, .04); can.castShadow = true; corner.add(can);
-    const lid = new THREE.Mesh(new THREE.CylinderGeometry(.052, .052, .018, 20), lidMat); lid.position.set(-.06, .133 + .179, .04); corner.add(lid);
-    const scoop = new THREE.Mesh(new THREE.BoxGeometry(.075, .006, .02), lidMat); scoop.position.set(-.06, .133 + .191, .04); scoop.rotation.y = .5; corner.add(scoop);
-    const kraft = new THREE.MeshStandardMaterial({ color: "#9a7048", roughness: .95 });
-    const bag = new THREE.Mesh(new THREE.BoxGeometry(.125, .205, .07), kraft); bag.name = "coffee-bag"; bag.position.set(-.115, .85 + .1025, .05); bag.rotation.y = -.6; bag.castShadow = true; corner.add(bag);
-    const bagFace = new THREE.Mesh(new THREE.PlaneGeometry(.142, .142 * 768 / 512), new THREE.MeshStandardMaterial({ roughness: .95, transparent: true, alphaTest: .3 })); bagFace.name = "coffee-bag-face"; bagFace.position.set(-.1356, .85 + .1065, .0801); bagFace.rotation.y = -.6; // the bag is turned towards the south (the corner camera), its face just in front of the box
-    corner.add(bagFace);
-    art("room02-canister-graphite-brush-v1.webp", { apply: (t) => { canMat.map = t; canMat.color.set("#ffffff"); canMat.needsUpdate = true; } });
-    art("room02-coffee-bag-front-v1.webp", { apply: (t) => { bagFace.material.map = t; bagFace.material.needsUpdate = true; } });
+    const put = (name, geo, material, x, y, z) => {
+      const item = new THREE.Mesh(geo, material);
+      item.name = name; item.position.set(x, y, z); item.castShadow = item.receiveShadow = true;
+      corner.add(item); return item;
+    };
+    // The shelf has 170 mm of usable height. Turn the foot and lid from the
+    // same centre, with a shallow steel measure balanced on its flat base.
+    const shelf = .135, canH = .129, lidH = .012;
+    const graphite = new THREE.MeshStandardMaterial({ color: "#43484f", roughness: .52, metalness: .35 });
+    const steel = new THREE.MeshStandardMaterial({ color: "#b9b2a0", roughness: .37, metalness: .54 });
+    const turn = (profile, n = 24) => new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), n);
+    const body = turn([[0, 0], [.044, 0], [.049, .002], [.05, .006], [.05, canH - .006], [.048, canH], [0, canH]]);
+    const can = put("coffee-canister", body, graphite, -.06, shelf, .06);
+    const cap = turn([[0, 0], [.049, 0], [.052, .002], [.052, .009], [.050, lidH], [0, lidH]]);
+    const lid = put("coffee-lid", cap, steel, can.position.x, shelf + canH, can.position.z);
+    const bowl = turn([[0, 0], [.009, 0], [.014, .003], [.017, .010], [.017, .013],
+      [.0155, .013], [.014, .007], [.010, .003], [0, .002]], 16).translate(-.019, 0, 0);
+    const handle = new THREE.BoxGeometry(.046, .0025, .009).translate(.019, .011, 0);
+    const scoop = put("coffee-scoop", mergeGeometries([bowl, handle]), steel, can.position.x, lid.position.y + lidH, can.position.z);
+    scoop.rotation.y = .5;
+    // Fold the kraft packet at the sides, round the full lower half and pinch
+    // the neck under the rolled closure. The original artwork follows that surface.
+    const packet = new THREE.BoxGeometry(1, 1, 1, 12, 10, 4);
+    const { position, uv, normal } = packet.attributes;
+    const colours = [], dye = new THREE.Color();
+    const sections = [0, .009, .032, .076, .114, .148, .17, .184, .188, .201, .205];
+    const depths = [.025, .029, .030, .030, .027, .02, .012, .004, .008, .008, .004];
+    for (let i = 0; i < position.count; i++) {
+      const u = position.getX(i) * 2, row = Math.round((position.getY(i) + .5) * 10), v = position.getZ(i) * 2;
+      const y = sections[row], edge = Math.abs(u), hip = Math.sin(Math.PI * y / .205);
+      const fold = (1 - Math.abs(v)) * edge ** 8 * Math.min(1, depths[row] / .021);
+      const wrinkle = .0015 * hip * Math.sin(19 * u + row * 1.7) * edge ** 3;
+      position.setXYZ(i, u * (.054 + hip * .003 - .009 * fold),
+        y + .002 * hip * Math.sin(u * 5 + row), v * (depths[row] * (1 - .14 * edge ** 4) + wrinkle));
+      const front = normal.getZ(i) > .9;
+      if (front) uv.setXY(i, .5 + u * .335, .055 + y / .205 * .874);
+      else uv.setXY(i, .22 + u * .035, .45 + y);
+      dye.setScalar((front ? 1 : .84) * (1 - .33 * fold - .11 * edge ** 6) * (row === 7 ? .62 : 1));
+      colours.push(dye.r, dye.g, dye.b);
+    }
+    packet.setAttribute("color", new THREE.Float32BufferAttribute(colours, 3));
+    packet.computeVertexNormals();
+    const kraft = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .91, color: "#bc9166" });
+    const bag = put("coffee-bag", packet, kraft, -.124, .85, .05); bag.rotation.y = -.29;
+    // The spring clip grips both sides of the fold.
+    const clip = new THREE.Mesh(mergeGeometries([
+      new THREE.BoxGeometry(.009, .021, .002).translate(0, .196, .0085),
+      new THREE.BoxGeometry(.009, .021, .002).translate(0, .196, -.0085),
+      new THREE.BoxGeometry(.009, .002, .018).translate(0, .206, 0),
+    ]), steel);
+    clip.name = "coffee-bag-clip"; bag.add(clip);
+    art("room02-canister-graphite-brush-v1.webp", { apply: (t) => { graphite.map = t; graphite.color.set("#ffffff"); graphite.needsUpdate = true; } });
+    art("room02-coffee-bag-front-v1.webp", { apply: (t) => { kraft.map = t; kraft.color.set("#ffffff"); kraft.needsUpdate = true; } });
+    // Sample the actual cabinet, including its imported origin and orientation.
+    g.updateWorldMatrix(true, true);
+    const bounds = obj => new THREE.Box3().setFromObject(obj, true);
+    const cabinet = g.getObjectByName("cabinet"), cabinetBox = bounds(cabinet);
+    const bagBox = bounds(bag), machineBox = bounds(machine), canBox = bounds(can), lidBox = bounds(lid), scoopBox = bounds(scoop);
+    const shelfRay = (item, y, sign) => {
+      const origin = item.getCenter(new THREE.Vector3()); origin.y = y;
+      return new THREE.Raycaster(origin, new THREE.Vector3(0, sign, 0)).intersectObject(cabinet, true)[0]?.point.y;
+    };
+    corner.userData.fit = {
+      bagSeatMm: 1000 * (bagBox.min.y - shelfRay(bagBox, 1.1, -1)),
+      machineGapMm: 1000 * (bagBox.min.z - machineBox.max.z),
+      cabinetMarginMm: 1000 * Math.min(cabinetBox.max.z - bagBox.max.z, machineBox.min.z - cabinetBox.min.z),
+      canSeatMm: 1000 * (canBox.min.y - shelfRay(canBox, .20, -1)),
+      lidSeatMm: 1000 * (lidBox.min.y - canBox.max.y),
+      scoopSeatMm: 1000 * (scoopBox.min.y - lidBox.max.y),
+      headroomMm: 1000 * (shelfRay(scoopBox, .20, 1) - scoopBox.max.y),
+    };
     render();
   }).catch(() => {});
   // Room 01's little robot has a cousin here: the same model, a soft blue belt, standing on the open floor in the middle of the lounge, where the coffee table was, turned towards the corner camera. (It first stood between the desk and the foot of the
@@ -3479,6 +3539,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
         return items.filter(([, b]) => boards.some((d) => b.min.y < d.max.y - .002 && b.max.y > d.min.y + .002)).map(([n]) => n);
       })(),
       posters: (() => { const b = new THREE.Box3().setFromObject(posters); return { set: posterSet, loaded: printMats.every((m) => !!m.map), min: b.min.toArray(), max: b.max.toArray() }; })(),
+      coffeeCornerFit: root.getObjectByName("coffee-corner")?.userData.fit,
       plant: (() => { const b = new THREE.Box3().setFromObject(plant); return { min: b.min.toArray(), max: b.max.toArray() }; })(),
       tvPanel: (() => { const b = new THREE.Box3().setFromObject(root.getObjectByName("tv-panel")); return { min: b.min.toArray(), max: b.max.toArray() }; })(),
       vinyl: (() => { const b = new THREE.Box3().setFromObject(vin), r = new THREE.Box3().setFromObject(record), sl = [], speakerGroup = vin.getObjectByName("vinyl-speakers"), speakerBounds = new THREE.Box3().setFromObject(speakerGroup), speakerMeshes = [];

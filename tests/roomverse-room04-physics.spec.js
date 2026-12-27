@@ -16,6 +16,13 @@ test("Room 04 audits registered support, joints, container walls and barriers", 
   const result = await page.evaluate(() => ({ info: window.__room04.info(), checks: window.__room04.physicsAudit() })); // the counts first: the audit builds every look
   expect(result.info.vertices).toBe(LEDGER.scene.vertices);
   expect(result.info.meshes).toBe(LEDGER.scene.meshes);
+  const pastry = result.info.windowPastryFit;
+  expect(pastry.bookGapMm).toBeGreaterThan(10);
+  expect(pastry.tableMarginMm).toBeGreaterThan(20);
+  for (const gap of [pastry.seatMm, pastry.forkMm]) {
+    expect(gap).toBeGreaterThanOrEqual(-1);
+    expect(gap).toBeLessThanOrEqual(.1);
+  }
   const { seats: pads, buttons, feet } = result.info.chesterfieldFit;
   expect(pads).toHaveLength(3);
   for (const seat of pads) {

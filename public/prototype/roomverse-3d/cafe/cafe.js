@@ -933,7 +933,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     cover: new THREE.MeshStandardMaterial({ color: 0x5c4630, roughness: 0.8 }),
     leaf: new THREE.MeshStandardMaterial({ color: 0x5f8a45, roughness: 0.78, side: THREE.DoubleSide }),
     leafDark: new THREE.MeshStandardMaterial({ color: 0x3f6a33, roughness: 0.8, side: THREE.DoubleSide }),
-    bloom: new THREE.MeshStandardMaterial({ color: 0xf3f1e6, roughness: 0.9 }),
+    bloom: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .88, side: THREE.DoubleSide }),
     soil: new THREE.MeshStandardMaterial({ color: 0x3a2a1e, roughness: 1 }),
     pot: (() => {
       const mat = new THREE.MeshStandardMaterial({ color: 0xf0ebe1, roughness: 0.44 });
@@ -1194,6 +1194,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const registerSupport = (name, kind, data) => auditEntries.push({ name, kind, ...data });
   const chesterfieldFit = { seats: [], buttons: [], feet: [], armLimits: [] };
   const loungeRug = { x: 2.25, y: .012, z: 1.48, width: 1.6, depth: 2.4 };
+  let windowPastryFit = null;
   let loungePlantFit = null;
   let loungeBackpackFit = null; // the backpack between the Lounge poufs: measured gaps, set once it loads
   const part = (key, geometry, { tile = 0.9, grain = "y" } = {}) => {
@@ -2686,21 +2687,85 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   windowTableBase.computeBoundingBox(); registerSupport("window-table-base-ground", "ground", { bottomY: windowTableBase.boundingBox.min.y });
   const tableTop = 0.74, tx = (dx) => SEAT.x + dx, tz = (dz) => SEAT.z + dz;
   // Crimson-red bistro ceramic cup & matching saucer echoing the red bentwood chairs and Chesterfield sofa.
-  ceramicCup({ x: tx(0.16), y: tableTop, z: tz(-0.06), scale: 1.2, coffee: true, tint: 0xc2221b });
+  ceramicCup({ x: tx(0.16), y: tableTop - .002 * 1.2, z: tz(-0.06), scale: 1.2, coffee: true, tint: 0xc2221b });
+  const pastryCentre = new THREE.Vector3(tx(.235), tableTop, tz(.114));
   // Plated golden butter croissant & antique-brass pastry fork beside the red cup on the enlarged 74 cm bistro table (same material batches, zero extra draw calls).
   {
-    const px = tx(0.18), pz = tz(0.16);
-    const dishProfile = [[0, 0.001], [0.044, 0.001], [0.048, 0], [0.052, 0.003], [0.070, 0.011], [0.072, 0.0135], [0.069, 0.014], [0.050, 0.007], [0.042, 0.0055], [0, 0.0055]].map(([r, y]) => new THREE.Vector2(r, y));
-    part("loungeDetail", colorize(new THREE.LatheGeometry(dishProfile, 14).translate(px, tableTop, pz), 0xf3ede0), { tile: 1 });
-    part("gold", new THREE.TorusGeometry(0.070, 0.0011, 4, 16).rotateX(Math.PI / 2).translate(px, tableTop + 0.0135, pz), { tile: 1 });
-    // Five-lobe curved flaky butter croissant seated on the plate well.
-    for (const [k, rx, ry, rz, tone] of [[-2, 0.014, 0.011, 0.012, 0xb8742e], [-1, 0.018, 0.015, 0.016, 0xc98438], [0, 0.022, 0.018, 0.020, 0xd49244], [1, 0.018, 0.015, 0.016, 0xc78236], [2, 0.014, 0.011, 0.012, 0xb5702b]]) {
-      const a = k * 0.42, cx2 = Math.sin(a) * 0.036, cz2 = -Math.cos(a) * 0.016 + 0.012;
-      part("loungeDetail", colorize(new THREE.SphereGeometry(1, 6, 5).scale(rx, ry, rz).rotateY(-a * 0.7).translate(px + cx2 - 0.004, tableTop + 0.0055 + ry * 0.82, pz + cz2 - 0.006), tone), { tile: 1 });
+    // Keep the whole plate off the open notebook, including the raised rim.
+    const { x: px, z: pz } = pastryCentre;
+    const dishProfile = [[0, 0.001], [0.044, 0.001], [0.048, 0], [0.052, 0.003], [0.070, 0.011], [0.072, 0.0135], [0.069, 0.014], [0.050, 0.007], [0.042, 0.0055], [.034, .0055], [.025, .0055], [.016, .0055], [.008, .0055], [0, 0.0055]].map(([r, y]) => new THREE.Vector2(r, y));
+    const plate = part("loungeDetail", colorize(new THREE.LatheGeometry(dishProfile, 32).translate(px, tableTop, pz), 0xf3ede0), { tile: 1 });
+    part("gold", new THREE.TorusGeometry(0.070, 0.0011, 5, 32).rotateX(Math.PI / 2).translate(px, tableTop + 0.0135, pz), { tile: 1 });
+    // A soft contact shade below the crescent and along the handle, baked into the china.
+    const china = plate.attributes;
+    for (let i = 0; i < china.position.count; i++) {
+      if (china.position.getY(i) < tableTop + .005) continue;
+      const x = china.position.getX(i) - px, z = china.position.getZ(i) - pz;
+      const underRoll = Math.exp(-((x / .041) ** 4 + ((z + .019 - .023 * (x / .045) ** 2) / .016) ** 2));
+      const underFork = Math.exp(-((x / .037) ** 4 + ((z - .030) / .005) ** 2));
+      const f = 1 - .54 * underRoll - .25 * underFork;
+      china.color.setXYZ(i, f * china.color.getX(i), f * china.color.getY(i), f * china.color.getZ(i));
     }
-    // Slim brass pastry fork resting along the front-right plate rim.
-    part("gold", rodGeometry([px - 0.022, tableTop + 0.012, pz + 0.044], [px + 0.048, tableTop + 0.015, pz + 0.022], 0.0016, 4), { tile: 1 });
-    for (const dt of [-0.004, 0, 0.004]) part("gold", rodGeometry([px + 0.046, tableTop + 0.015, pz + 0.022 + dt], [px + 0.062, tableTop + 0.016, pz + 0.017 + dt], 0.0009, 4), { tile: 1 });
+    // One crescent. The rolled layers wrap diagonally around a tapered
+    // section, with a toasted ridge, a paler exposed fold and a flat underside.
+    const pos = [], colours = [], idx = [], along = 42, around = 12;
+    const butter = new THREE.Color(0xffce78), crust = new THREE.Color(0x9b4319), tint = new THREE.Color();
+    const well = tableTop + dishProfile.at(-1).y;
+    for (let i = 0; i <= along; i++) {
+      const t = i / along, u = t * 2 - 1, arch = Math.sin(Math.PI * t);
+      for (let j = 0; j < around; j++) {
+        const theta = j * Math.PI * 2 / around, up = Math.sin(theta);
+        const phase = t * 14 * Math.PI + Math.cos(theta) * (1.1 - .8 * u) + .8 * Math.sin(t * 9);
+        const layer = Math.cos(phase) + .27 * Math.sin(2 * phase);
+        const radius = (.002 + .019 * arch ** .78) * (1 - .094 * layer);
+        const lift = .0045 + .0115 * arch + .002 * u * u;
+        pos.push(px + u * .045, well + Math.max(-.00035, lift + radius * up),
+          pz - .019 + .023 * u * u + radius * Math.cos(theta));
+        const bake = .44 + .20 * up - .26 * layer + .095 * Math.sin(3 * theta + 5 * u) + .06 * Math.sin(i * 31 + j * 17);
+        tint.copy(butter).lerp(crust, THREE.MathUtils.clamp(bake, .04, .96)).multiplyScalar(up < -.5 ? .62 : 1);
+        colours.push(tint.r, tint.g, tint.b);
+        const a = i * around + j, b = i * around + (j + 1) % around;
+        if (i) idx.push(a - around, a, b - around, a, b, b - around);
+      }
+    }
+    const end = along * around;
+    for (let j = 1; j < around - 1; j++) idx.push(0, j, j + 1, end, end + j + 1, end + j);
+    const pastry = new THREE.BufferGeometry();
+    pastry.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    pastry.setAttribute("color", new THREE.Float32BufferAttribute(colours, 3));
+    pastry.setIndex(idx); pastry.computeVertexNormals();
+    // Batch with this plate. Extending the distant pastry-case batch to the
+    // window would bring it into the phone's opening frustum.
+    part("loungeDetail", pastry);
+
+    // A curved handle bears in the well. The three tines meet the same bolster.
+    const handle = tubeGeometry([[-.049, .0116], [-.022, .0071], [.002, .0071], [.021, .0076]]
+      .map(([x, y]) => [px + x, tableTop + y, pz + .030]), .0017, 12, 6);
+    part("gold", handle);
+    part("gold", new THREE.BoxGeometry(.006, .002, .012).translate(px + .022, tableTop + .0076, pz + .030));
+    for (const dz of [-.0045, 0, .0045]) part("gold", rodGeometry(
+      [px + .024, tableTop + .0076, pz + .030 + dz], [px + .044, tableTop + .0115, pz + .030 + dz], .00085, 6));
+    plate.computeBoundingBox();
+    const radius = (plate.boundingBox.max.x - plate.boundingBox.min.x) / 2;
+    const support = new THREE.Mesh(plate, materials.loungeDetail);
+    const ray = new THREE.Raycaster(), point = new THREE.Vector3();
+    ray.ray.direction.set(0, -1, 0);
+    const seatGap = geometry => {
+      let gap = Infinity;
+      const p = geometry.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        point.fromBufferAttribute(p, i);
+        if (point.y > plate.boundingBox.max.y + .001) continue;
+        ray.ray.origin.set(point.x, tableTop + .08, point.z);
+        const hit = ray.intersectObject(support, false)[0];
+        if (hit) gap = Math.min(gap, point.y - hit.point.y);
+      }
+      return gap * 1000;
+    };
+    windowPastryFit = {
+      seatMm: seatGap(pastry), forkMm: seatGap(handle), radius,
+      tableMarginMm: (windowTableRadius - radius - Math.hypot(px - SEAT.x, pz - SEAT.z)) * 1000,
+    };
     addContactShadow(px, pz, 0.16, 0.16, tableTop + 0.0005);
     registerSupport("window-table-pastry-plate", "rest", { base: { x: px, y: tableTop, z: pz, radius: 0.052 }, surface: { shape: "circle", x: SEAT.x, z: SEAT.z, radius: windowTableRadius, y: tableTop } });
   }
@@ -2708,6 +2773,9 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   {
     const nx = tx(-0.04), nz = tz(0.12), yaw = 0.35;
     const cover = new THREE.BoxGeometry(0.34, 0.008, 0.23).translate(0, tableTop + 0.004, 0);
+    cover.computeBoundingBox();
+    const centre = pastryCentre.clone().sub(new THREE.Vector3(nx, 0, nz)).applyAxisAngle(new THREE.Vector3(0, 1, 0), -yaw);
+    windowPastryFit.bookGapMm = (cover.boundingBox.distanceToPoint(centre) - windowPastryFit.radius) * 1000;
     part("cover", place(cover, nx, nz, yaw), { tile: 1 });
     for (const side of [-1, 1]) {
       const pages = new THREE.BoxGeometry(0.155, 0.011, 0.205).rotateZ(side * 0.04).translate(side * 0.082, tableTop + 0.0135, 0);
@@ -2731,21 +2799,52 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     part("glass", new THREE.LatheGeometry([[0.0005, 0], [0.032, 0], [0.04, 0.05], [0.026, 0.1], [0.022, 0.14], [0.03, 0.155]].map((p) => new THREE.Vector2(p[0], p[1])), 20).translate(vx, tableTop, vz), { tile: 1 });
     part("water", new THREE.CylinderGeometry(0.036, 0.034, 0.06, 20).translate(vx, tableTop + 0.04, vz), { tile: 1 });
     let seed = 31; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    // The flower head grows around the end of its stem. Each four-petal
+    // floret starts just inside the dome, even when viewed from below.
+    const hydrangea = (x, y, z) => {
+      const centre = new THREE.Vector3(x, y + .016, z);
+      part("bloom", colorize(new THREE.SphereGeometry(.032, 10, 7).translate(...centre.toArray()), 0xdacdaa));
+      const positions = [], shades = [], indices = [];
+      const point = (p, hex) => {
+        positions.push(...p.toArray()); new THREE.Color(hex).toArray(shades, shades.length);
+      };
+      for (let k = 0; k < 15; k++) {
+        const az = k * 2.4, v = .99 - k * .082, r = Math.sqrt(1 - v * v);
+        const normal = new THREE.Vector3(r * Math.cos(az), v, r * Math.sin(az));
+        const base = centre.clone().addScaledVector(normal, .029);
+        const axis = new THREE.Vector3(-Math.sin(az), 0, Math.cos(az));
+        const hub = positions.length / 3;
+        point(base, 0xcda65e);
+        for (let j = 0; j < 4; j++) {
+          const dir = axis.clone().applyAxisAngle(normal, j * Math.PI / 2 + k);
+          const cross = new THREE.Vector3().crossVectors(normal, dir);
+          const start = positions.length / 3;
+          for (const [along, across, high] of [[.008, -.006, .005], [.015, -.005, .010], [.017, 0, .009], [.015, .005, .010], [.008, .006, .005]]) {
+            point(base.clone().addScaledVector(dir, along).addScaledVector(cross, across).addScaledVector(normal, high),
+              along < .01 ? 0xefdfb4 : 0xfff9ea);
+          }
+          for (let m = 0; m < 4; m++) indices.push(hub, start + m, start + m + 1);
+        }
+      }
+      const petals = new THREE.BufferGeometry();
+      petals.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      petals.setAttribute("color", new THREE.Float32BufferAttribute(shades, 3));
+      petals.setIndex(indices); petals.computeVertexNormals();
+      part("bloom", petals);
+    };
     for (let i = 0; i < 5; i++) {
-      const a = i * 1.26 + 0.4, lean = 0.05 + rnd() * 0.05, h = 0.2 + rnd() * 0.06;
-      const rootX = vx + 0.011 * Math.cos(a), rootZ = vz + 0.011 * Math.sin(a);
-      const bx = vx + Math.cos(a) * lean, bz = vz + Math.sin(a) * lean;
-      // Every stem rises inside the glass and leaves through the mouth (Paul 2026-11-17: a stem came out through the side of the vase): a point in the
-      // neck at r 12 mm (stem centre + radius 15.5 mm, inside the 22 mm neck) and one straight above it just over the rim, so the stem only bends
-      // towards its bloom above the glass. Same 8 segments, so no new vertices; no extra rnd() calls, so the blooms stay where they were.
-      const MOUTH_R = 0.012, mouthX = vx + MOUTH_R * Math.cos(a), mouthZ = vz + MOUTH_R * Math.sin(a), leafY = tableTop + 0.16 + i * 0.009;
-      part("leaf", tubeGeometry([[rootX, tableTop + 0.035, rootZ], [mouthX, tableTop + 0.14, mouthZ], [mouthX, tableTop + 0.167, mouthZ], [bx, tableTop + h, bz]], 0.0035, 8, 5), { tile: 1 });
-      for (let k = 0; k < 18; k++) { const b = new THREE.SphereGeometry(0.0085 + rnd() * 0.004, 6, 4);
-        b.scale(1, 0.58, 0.86); part("bloom", b.translate(bx + (rnd() - 0.5) * 0.085, tableTop + h + 0.018 + (rnd() - 0.2) * 0.05, bz + (rnd() - 0.5) * 0.085), { tile: 1 }); }
-      const leafX = mouthX + Math.cos(a) * 0.032, leafZ = mouthZ + Math.sin(a) * 0.032; // the leaf stalk starts on the stem just above the rim
-      part("leaf", rodGeometry([mouthX, leafY, mouthZ], [leafX, leafY, leafZ], 0.0018, 5), { tile: 1 });
-      const leaf = new THREE.SphereGeometry(0.036, 8, 4); leaf.scale(1, 0.12, 0.62);
-      part("leafDark", leaf.rotateY(a).translate(leafX + Math.cos(a) * 0.016, leafY, leafZ + Math.sin(a) * 0.016), { tile: 1 });
+      const a = i * 1.26 + .4, dx = Math.cos(a), dz = Math.sin(a);
+      const lean = .05 + rnd() * .05, h = .2 + rnd() * .06;
+      const at = (radius, rise) => [vx + radius * dx, tableTop + rise, vz + radius * dz];
+      const bloom = at(lean, h);
+      const stem = tubeGeometry([at(.011, .035), at(.012, .14), at(.012, .167), bloom], .0035, 8, 5);
+      part("leaf", stem, { tile: 1 });
+      hydrangea(...bloom);
+      const origin = stem.parameters.path.getPointAt(.73 + i * .032);
+      const tip = origin.clone().add(new THREE.Vector3(.026 * dx, .008, .026 * dz));
+      part("leaf", rodGeometry(origin.toArray(), tip.toArray(), .0018, 5), { tile: 1 });
+      const leaf = new THREE.SphereGeometry(.036, 8, 4).scale(1, .12, .62);
+      part("leafDark", leaf.rotateY(-a).translate(tip.x + dx * .016, tip.y, tip.z + dz * .016), { tile: 1 });
     }
   }
 
@@ -2766,9 +2865,11 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     registerSupport("window-sill-books", "rest", { base: { x: sillX, y: sillTop, z: sillZ, radius: 0.07 }, surface: { shape: "rect", x0: X0 - 0.11, x1: X0 + 0.07, z0: WINDOW.z0 - 0.06, z1: WINDOW.z1 + 0.06, y: sillTop } });
     // A 55 mm milk jug beside the cup: a turned ceramic body with a small loop handle.
     const jx = tx(0.24), jz = tz(-0.12);
-    const jugProfile = [[0, 0.001], [0.020, 0.001], [0.023, 0.005], [0.019, 0.013], [0.016, 0.060], [0.021, 0.068], [0.018, 0.073], [0.014, 0.070], [0.013, 0.062], [0.0145, 0.015], [0.018, 0.007], [0, 0.004]];
+    const jugProfile = [[0, 0.001], [0.020, 0], [0.023, 0.005], [0.019, 0.013], [0.016, 0.060], [0.021, 0.068], [0.018, 0.073], [0.014, 0.070], [0.013, 0.062], [0.0145, 0.015], [0.018, 0.007], [0, 0.004]];
     part("ceramic", new THREE.LatheGeometry(jugProfile.map(([r, h]) => new THREE.Vector2(r, h)), 20).translate(jx, tableTop, jz), { tile: 1 });
-    part("ceramic", new THREE.TorusGeometry(0.0125, 0.0022, 6, 14).rotateY(Math.PI / 2).translate(0.022, 0.040, 0).translate(jx, tableTop, jz), { tile: 1 });
+    const loop = tubeGeometry([[.015, .055, 0], [.030, .057, 0], [.035, .046, 0],
+      [.030, .032, 0], [.016, .024, 0]], .0025, 14, 6);
+    part("ceramic", loop.translate(jx, tableTop, jz), { tile: 1 });
     registerSupport("window-table-milk-jug", "rest", { base: { x: jx, y: tableTop, z: jz, radius: 0.03 }, surface: { shape: "circle", x: SEAT.x, z: SEAT.z, radius: windowTableRadius, y: tableTop } });
   }
 
@@ -6678,7 +6779,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
         partShiftLeft: partShift, // must be 0 once the room is built: a leftover counter-curve shift moves every wall frame away from its print
         recordPlayer: { widthMm: Math.round(RECORD.width * 1000), depthMm: Math.round(RECORD.depth * 1000), heightMm: Math.round(RECORD.height * 1000), xMm: Math.round(RECORD.x * 1000), zMm: Math.round(RECORD.z * 1000), vertices: platterPivot.children[0].geometry.attributes.position.count + armPivot.children[0].geometry.attributes.position.count, attached: platterPivot.parent === scene && armPivot.parent === scene, playing: recordPlaying },
         dripTower: { widthMm: Math.round(DRIP.width * 1000), depthMm: Math.round(DRIP.depth * 1000), heightMm: Math.round(DRIP.height * 1000), xMm: Math.round(DRIP.x * 1000), zMm: Math.round(DRIP.z * 1000), baseYmm: Math.round(DRIP.barTop * 1000), framePostsInBaseMm: 10, playing: dripPlaying },
-        chesterfieldFit, loungePlantFit, loungeBackpackFit, takeawayLidStock,
+        windowPastryFit, chesterfieldFit, loungePlantFit, loungeBackpackFit, takeawayLidStock,
         blockout,
       };
     },
