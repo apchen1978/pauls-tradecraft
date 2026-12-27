@@ -1,8 +1,9 @@
+import { CITY_PIECES } from "./city-pieces.js";
 // Paul approved this selection and the harbour pairing on 2026-10-20; the after-show scene was added on 2026-10-21.
 // Provenance and source-art records belong in docs/gallery/; visitor copy stays here.
 export const COLLECTION = {
   zh: {
-    title: "人機協作畫廊", subtitle: "87 幅畫作，從一個 idea，到一幅能停下來看的畫。",
+    title: "人機協作畫廊", subtitle: "151 幅畫作，從港口的第一束光，到十四座城市的日常。",
     skip: "跳至畫作", hint: "挑一幅，停下來看看。", home: "回到 Paul’s Tradecraft",
     pairTitle: "同一束晨光，兩種港口",
     pairNote: "帆船與貨櫃船，在想像中共享晨光。這是創作想像的對照，不是航運史考據。",
@@ -23,7 +24,7 @@ export const COLLECTION = {
     back: "回到 AI Lab", lounge: "去聽 Music Lounge", soundTitle: "畫的聲音", soundNote: "從清晨的列車，到夜裡的外灘。點開封面看大圖，或選一首歌來聽。", soundCta: "AI Music Lounge", lyricsTitle: "Lyrics Generator · 歌詞封面選集", lyricsNote: "歌詞創作工作室 3.0 的 27 首專屬封面，其中 14 幅同時展於各房間與唱片封套，13 幅為本區新收錄。", lyricsCta: "前往 Lyrics Generator 3.0 ↗", open: "放大欣賞：", close: "關閉大圖 ×", previous: "← 上一幅", next: "下一幅 →", made: "怎麼做出來的", viewInRoom: "到房間看這幅", zoomOpen: "放大", zoomOpenLabel: "放大檢視這幅畫", zoomIn: "放大", zoomOut: "縮小", zoomFit: "適合畫面", zoomClose: "關閉放大 ×", zoomHint: "雙擊畫面、拖曳或用兩指縮放，也可以用 ＋ ／ － 鍵。",
   },
   en: {
-    title: "The Human–AI Gallery", subtitle: "87 artworks, from a first idea to pictures worth pausing for.",
+    title: "The Human–AI Gallery", subtitle: "151 artworks, from first light at the harbour to everyday life in fourteen cities.",
     skip: "Skip to the paintings", hint: "Choose a picture. Stay a while.", home: "Back to Paul’s Tradecraft",
     pairTitle: "One Morning Light, Two Harbours",
     pairNote: "Sailing ships and container ships share an imagined morning. A creative pairing, rather than a study of shipping history.",
@@ -761,6 +762,7 @@ export const PIECES = [
     caption: {zh: "選擇供應商之前，先把眼前的證據看清楚。", en: "Look closely at the evidence before choosing a supplier."},
     made: {zh: "以真實感材質與工廠背景呈現品檢情境，作為供應商評級台的概念封面。", en: "Realistic materials and a factory backdrop evoke an imagined inspection for the Supplier Scorecard cover."},
   },
+  ...CITY_PIECES,
 ];
 
 // All 27 Lyrics Generator 3.0 song covers: 13 added above + 14 reused from existing gallery exhibitions.
