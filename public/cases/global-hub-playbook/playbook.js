@@ -1,317 +1,324 @@
 const COPY = {
   zh: {
-    docTitle: "從 0 到 1 建置跨區業務中心｜跨區營運與特助治理 · Paul's Tradecraft",
+    docTitle: "跨區業務中心怎麼從零開始？設點與採購實務｜Paul’s Tradecraft",
     crumbHome: "Paul's Tradecraft",
     crumbCurrent: "跨區業務中心營運框架",
-    eyebrow: "CROSS-BORDER OPERATING PLAYBOOK · 跨區營運與特助治理",
-    h1: "從 0 到 1 建置跨區業務中心",
-    lede:
-      "把一個新設的海外據點，做成總部看得見、管得住、接得上全球生意的業務中心。從實務經驗提煉的匿名治理框架：讓前線有速度、讓總部有視野、讓每一筆採購與報價承諾都在財務與證據的邊界內落地。",
+    eyebrow: "跨區營運實務 · 從籌設到採購",
+    h1: "跨區業務中心，怎麼從零開始？",
+    lede: "海外客戶想訂 500 件印有商標的背包，問能不能趕上活動。工廠只給了預計出廠日。今天怎麼回客戶？誰來確認到貨時間？如果這樣的需求愈來愈多，值得派人常駐嗎？",
     pills: [
-      "0 → 1 據點落地與團隊骨架",
-      "台北總部採購支援 × 跨區供應鏈對齊",
-      "業務行銷 × 財會風控 × AI 協作",
+      "合成案例 · 成效未驗證",
+      "台北總部與海外通路",
+      "企業禮贈品試單"
     ],
-    ctaSim: "操作特助決策沙盤 ↓",
+    ctaSim: "看這筆訂單怎麼處理 ↓",
     ctaHome: "回到作品集首頁",
-    layersEyebrow: "OPERATING ARCHITECTURE · 四層治理結構",
-    layersH2: "總部 ↔ 跨區中心的 4 層營運骨架",
-    layersSub:
-      "籌設跨區辦公室最容易失控的，不是單一業務做不出來，而是團隊、採購、財會與總部期待各自跑在不同的節奏上。",
+    layersEyebrow: "營運框架",
+    layersH2: "設點前，我會先問四個問題",
+    layersSub: "我會先挑一個市場，請現有團隊跟完一筆訂單，從詢價一路記到收款。再對照其他客戶的需求，找出哪些事經常需要人在現場，哪些事由總部處理就夠了。",
     layers: [
       {
-        num: "LAYER 01 · FOUNDATION",
-        title: "0→1 據點定位與團隊骨架",
-        body: "先定義據點不是被動接單的辦事處，而是能開發國際市場的 Global Business Hub。拆清前線業務、業務支援與供應鏈協調的權責邊界，讓團隊成長時仍接得起來。",
-        gate: "核心閘門：權責邊界與週報證據口徑先定，再放手擴編",
+        num: "01 · 市場與通路",
+        title: "哪些工作值得留在當地？",
+        body: "總部直接服務、找當地經銷商、自設團隊，三種做法各要花多少錢？比較回覆速度、能否到場看樣與處理客訴，再算人事、差旅、租金與通路費用。",
+        gate: "現有通路能做好，就繼續合作。若經常需要到場，再估算常駐能多接多少生意、節省多少費用。"
       },
       {
-        num: "LAYER 02 · HQ SOURCING",
-        title: "總部採購支援與跨區供應鏈對齊",
-        body: "解決「總部看規格與成本、產地供應商資訊不對稱」的落差。建立供應商初篩、打樣規格對齊、報價與交期確認的雙向流程，把口頭回報收斂成可追溯的單頁底稿。",
-        gate: "核心閘門：已確認事實與未驗證交期風險分欄呈報總部",
+        num: "02 · 分工與授權",
+        title: "誰能回覆，誰能承諾？",
+        body: "前線確認用途、數量和到貨地。採購查規格與產能，品保訂驗收標準，物流估到貨日，財務查付款風險。專案負責人彙整結果，依公司授權表送核。",
+        gate: "前線可先約定下次回覆時間。報價、交期和付款條件要由誰核准、誰能代理，都要事先寫清楚。"
       },
       {
-        num: "LAYER 03 · COMMERCIAL × FINANCE",
-        title: "業務開發、行銷敘事與財會風控",
-        body: "向外以產品敘事與品牌體驗開啟海外 B2B 對話；向內用會計思維把關毛利、現金流節奏與付款集中度——確保每一張簽下來的單，現金流都扛得住。",
-        gate: "核心閘門：利潤、現金流與付款條款同時過關，才對外承諾",
+        num: "03 · 採購與驗收",
+        title: "兩家工廠報的是同一件事嗎？",
+        body: "請兩家按同一版規格、數量、幣別和交貨地報價。先查必要條件，再比總成本、品質與交貨能力。下單時寫明簽樣版本、驗貨方式與不合格品處理辦法。",
+        gate: "樣品核准只涵蓋指定版本。換料、換廠或改交期，都要重新確認受影響的條件。"
       },
       {
-        num: "LAYER 04 · AI GOVERNANCE",
-        title: "AI 應用導入與人機責任邊界",
-        body: "不為了導入 AI 而堆疊工具，而是把重複的買家情報蒐集、報價試算初稿與資料整理交給 AI，將對外承諾、採購拍板與財務核准保留給人（Owner Gate）。",
-        gate: "核心閘門：低風險流程先試點，所有對外承諾一律由人簽核",
-      },
+        num: "04 · 收款與續單",
+        title: "這一單做完，還值得再接嗎？",
+        body: "接單前，分開看預估毛利與收款前最多要墊多少錢。交貨後，把實際成本、準時到貨、驗收結果和收款日逐項對回原先約定。",
+        gate: "續單前先查上次的差異有沒有解決。需要修正的地方，寫回下一份詢價單或付款條件。"
+      }
     ],
-    simEyebrow: "INTERACTIVE SIMULATOR · 特助決策沙盤",
-    simH2: "四個真實跨區難題，怎麼拆解與治理？",
-    simSub:
-      "點選下方任一營運情境，檢視常見失控點、特助／總監視角的拆解步驟，以及這個網站上對應的實作工具。",
-    labelRisk: "常見失控做法",
-    labelPlay: "特助／總監治理拆解",
-    labelHandover: "總部 ↔ 據點交接物",
-    labelProof: "站內對應實作（點擊可體驗）",
+    simEyebrow: "第一張訂單 · 情境演練",
+    simH2: "一筆試單，四個決定",
+    simSub: "「工廠已提供預計出廠日。我們正在核對簽樣期限和運送時間，會在今天下午 5 點（台北時間）前回覆進度。」這是我會先給客戶的答覆。選一個情境，看看接下來誰負責什麼。",
+    labelRisk: "容易漏掉的事",
+    labelPlay: "建議處理順序",
+    labelHandover: "交給下一位同事",
+    labelProof: "延伸練習",
     scenarios: [
       {
         id: "launch",
-        kicker: "情境 A · 0→1 落地",
-        tabTitle: "新據點第 1–90 天籌設",
-        context: "總部剛決定成立跨區業務中心，前線急著找客戶、招人，但流程全靠口頭，總部開始擔心失控。",
-        risk: "一上來就盲目衝業績、各自寫自己的報表；三個月後客戶名單散在業務手機裡，總部看不清哪些單真的能成、哪些只是口頭樂觀。",
+        kicker: "A · 籌設",
+        tabTitle: "要不要派人常駐？",
+        context: "當地經銷商帶來詢價，客戶希望有人到場一起看樣。這一單先請經銷商陪同，總部同時用 90 天觀察，這類需求有多頻繁。",
+        risk: "第一筆詢價足以安排一次看樣，卻還不能證明每月都有足夠的工作量支撐固定人事與租金。",
         steps: [
-          "第 1–30 天先立三條紅線：報價與付款核准權限、統一客戶／供應商紀錄格式、每週固定一頁決策匯報。",
-          "把「已開發名單、推進中機會、待總部支援事項」分開追蹤，避免前線報喜不報憂。",
-          "將業務開發拆成可交接的步驟，確保新人加入或跨區補位時，不用從頭猜上一手的進度。",
+          "前 30 天，總部指定窗口、試行預算和檢討日。訪談幾位買家，記下他們對看樣、報價和售後服務的要求。",
+          "第 31 至 60 天，追蹤經銷商與總部合作的情況。每次延誤都查原因。若卡在總部遲遲沒核價，先改核價流程。",
+          "第 61 至 90 天，比較三種方案。若需求持續、通路補不上，且預估增加的毛利與省下的費用足以負擔常駐成本，再提報增員。否則維持合作或停止試行。"
         ],
-        handover: "一份 90 天據點落地節奏表、權限邊界清單，與每週固定格式的進度追蹤底稿。",
+        handover: "把需求紀錄、各方案的成本和服務差距交給總部。若核准設點，先指定當地負責人和總部支援窗口，約定何時檢查回覆時間、準時到貨率與實際費用。",
         proofs: [
-          { label: "七頁看懂我怎麼做判斷", href: "/deck-viewer/" },
-          { label: "Pilot 追蹤器與證據頁", href: "/pilot-evidence/#tracker" },
-          { label: "我的工作方法", href: "/cases/how-i-run-ai-agents/" },
-        ],
+          { label: "用產品條件找買家", href: "/prototype/trade-radar/" },
+          { label: "評估一筆生意", href: "/prototype/trade-radar/deal/" }
+        ]
       },
       {
         id: "sourcing",
-        kicker: "情境 B · 採購協調",
-        tabTitle: "總部緊急跨區採購支援",
-        context: "台北總部需要跨區找供應商報價與打樣，但各家工廠報價口徑不一、交期與規格細節都在即時通訊裡來回傳話。",
-        risk: "只看最低單價就回報總部，漏掉包裝、驗貨標準、最小訂購量（MOQ）與交期緩衝；等要出貨才發現規格落差，兩邊互相推責。",
+        kicker: "B · 採購",
+        tabTitle: "哪一家值得打樣？",
+        context: "兩家工廠都能按圖印標。甲廠單價較低，報的是出廠價。乙廠報價含驗貨和送到客戶倉庫的費用。客戶還沒看過兩家的實樣。",
+        risk: "如果直接比單價，甲廠看似便宜。若漏算印標、驗貨或運費，選廠結果可能改變。出廠日也不能直接當作到倉日。",
         steps: [
-          "先統一詢價口徑：把規格、交期、付款條件、樣品與驗貨責任攤在同一個比對框架裡。",
-          "明確拆分「供應商書面確認的事實」與「仍待打樣／現場確認的未知風險」，不替工廠口頭擔保。",
-          "產出單頁供應商比較與風險摘要送交總部拍板，讓採購決定有據可查、也能快速換備案。",
+          "採購用同一份圖稿詢價，列明材質、印標位置與容許偏差、數量和到倉期限。請兩家寫明各項費用及報價有效期。",
+          "採購把 500 件的成本都算到同一座倉庫。已含費用不重算，缺價就標待補。品保先查工廠能否按規格生產，再決定請誰打樣。",
+          "打樣費核准後才能請工廠做樣品。等買方簽樣、工廠確認排程、物流核實運送時間，再連同付款條件送核。核准後才能下單並承諾到貨日。"
         ],
-        handover: "供應商多維度比價與條件檢核表（含風險紅旗與待確認清單），供總部核准簽核。",
+        handover: "附上兩份原始報價，列出送倉總成本、樣品版本、預計出廠日與到倉日。每個待確認項目都寫上負責人和回覆期限。",
         proofs: [
-          { label: "貿易交易工作台 (Trade Deal Desk)", href: "https://apchen1978.github.io/ai-trade-deal-desk-demo/", external: true },
-          { label: "第一櫃實務拆解 (First Container)", href: "/cases/first-container/" },
-        ],
+          { label: "比較供應商", href: "/prototype/supplier-scorecard/" },
+          { label: "釐清報價與運費分工", href: "/prototype/trade-radar/fob-or-cif/" }
+        ]
       },
       {
         id: "commercial",
-        kicker: "情境 C · 財會風控",
-        tabTitle: "海外大單簽約前評估",
-        context: "業務談下一張金額誘人的海外訂單，但對方要求拉長帳期，同時據點本身還有一筆資本支出正在評估。",
-        risk: "只看帳面毛利率就急著簽約，忽略現金流入時間差與同週期付款集中度；訂單愈大，短期現金流壓力反而愈危險。",
+        kicker: "C · 接單",
+        tabTitle: "客戶想晚付，能接嗎？",
+        context: "買方希望驗收後 30 天付款，工廠要求先付訂金。這段期間，總部還要支付另一批貨的尾款。",
+        risk: "即使這筆訂單有毛利，客戶一旦延後驗收，回款也會跟著延後。到兩筆貨款都要付的那天，帳上可能沒有足夠的現金。",
         steps: [
-          "先用「利潤 × 現金流」雙視角試算，看清帳面賺錢與實際資金回籠的時間落差。",
-          "檢查未來 7–30 天的付款集中高峰，確認這張單會不會把營運資金壓到警戒線。",
-          "將大額支出拆成現金、效益時間與證據三件事，提早整理好問題與財會／CPA 團隊對齊。",
+          "業務確認由誰驗收、驗收期限和爭議處理方式。財務核對客戶信用與可用額度。",
+          "按日期排出訂金、尾款、物流費與客戶回款，再試算買方延後付款時的最大資金缺口。把既有付款一起列入。",
+          "若超出可用資金或授信權限，提出預收訂金、分批交付並分批收款等替代方案。條件未核准前，只回覆預計確認時間。"
         ],
-        handover: "交易前毛利與現金流風險簡報（Deal Brief），以及給財會／會計師的會前事實清單。",
+        handover: "接單建議，並列原付款條件和替代方案，寫清楚各自的預估毛利、墊款高峰、核准人及最晚決定日。",
         proofs: [
-          { label: "Quote Lens：賺錢不等於現金夠用", href: "https://apchen1978.github.io/quote-lens-demo/", external: true },
-          { label: "付款集中度分析", href: "https://apchen1978.github.io/payment-concentration-demo/", external: true },
-          { label: "企業支出決策啟發", href: "https://apchen1978.github.io/sme-business-spending-insight-demo/", external: true },
-          { label: "商務決策工作台", href: "https://apchen1978.github.io/commercial-decision-desk/#mode-sample", external: true },
-        ],
+          { label: "試算備貨與收款落差", href: "/prototype/before-sailing/" },
+          { label: "檢查第一批訂單", href: "/prototype/trade-station/" }
+        ]
       },
       {
-        id: "ai",
-        kicker: "情境 D · AI 與行銷",
-        tabTitle: "導入 AI 與品牌敘事升級",
-        context: "公司想用 AI 加速海外開發、簡報與品牌呈現，但管理層擔心團隊各自亂用工具、產出空泛或誤把猜測當成事實。",
-        risk: "買了一堆帳號卻沒有工作流與驗證標準；AI 產出大量看似流暢、實則沒有證據支撐的開發信與報告，反而拉低品牌信任度。",
+        id: "afterSales",
+        kicker: "D · 交貨後",
+        tabTitle: "客訴還沒結案，能談續單嗎？",
+        context: "買方表示部分背包的印標位置有偏差，業務正在準備下一批提案。新接手的同事只看到一份寫著「已交貨」的週報。",
+        risk: "已簽收、已驗收和已收款是三個不同進度。若直接沿用上次規格，第二批可能重複同樣的問題。",
         steps: [
-          "先挑高重複、低風險的環節試點：海外買家初篩、公開情報整理、產品與空間敘事原型。",
-          "導入固定四步制：人類定義問題與邊界 → AI 並行草擬與整理 → 證據核對 → 人類拍板交付。",
-          "把高單價產品的溝通難題轉化為可體驗的數位展示（如 3D 空間與互動 Brief），讓行銷與業務共用同一套說服工具。",
+          "前線請買方提供批號、件數與照片，協助把有疑慮的貨分開。品保對照簽樣與驗貨紀錄，查明偏差範圍和原因。",
+          "可用 AI 整理去識別的往來紀錄，逐項附上原文和日期。經手人核對後，分開記錄驗收、補救安排及未收款項。",
+          "主管核准補救方案後，由前線和客戶確認。可以先談下一批需求，等雙方確認改善方式，再把印標位置、首件確認與複驗要求寫進新訂單。"
         ],
-        handover: "企業 AI 導入路線圖、人機責任邊界規範，以及可實際操作的行銷／業務原型。",
+        handover: "一份異常追蹤紀錄，列出責任人、回覆日、買方確認及結案依據。若仍未解決，續單提案須列明限制。",
         proofs: [
-          { label: "AI Lab：個人實作 × 企業治理 × 公司導入", href: "/ai-lab/" },
-          { label: "海外 B2B 客戶開發系統", href: "https://apchen1978.github.io/overseas-lead-discovery-demo/", external: true },
-          { label: "ROOMVERSE 3D 品牌空間敘事", href: "/#showcase" },
-        ],
-      },
+          { label: "從舊信找出未結事項", href: "/prototype/the-unanswered-email/" },
+          { label: "看哪些決定要由人核准", href: "/prototype/automation-shapes/" }
+        ]
+      }
     ],
-    briefEyebrow: "EXECUTIVE CADENCE · 特助匯報節奏",
-    briefH2: "給董事長與總部的「1 頁決策匯報」結構",
-    briefSub:
-      "跨區管理不需要每天開兩小時視訊會。把雜訊收斂成固定三欄，讓高層三分鐘看懂全局、只做真正需要他拍板的決定。",
-    briefTitle: "週／月跨區營運決策摘要（匿名結構示範）",
-    briefTag: "ONE-PAGE HQ BRIEF",
+    briefEyebrow: "總部決策摘要 · 合成示範",
+    briefH2: "總部這次要決定一件事",
+    briefSub: "回到選廠當天。這份摘要讓主管知道，今天花多少錢能保留什麼選擇。平時每週追蹤，遇到交期或費用超出授權，就立即提報。",
+    briefTitle: "500 件印標背包｜要不要花 160 美元，請兩家同時打樣？",
+    briefTag: "僅申請打樣費",
     briefCols: [
       {
-        title: "01 · Known Facts（已確認事實）",
-        body: "本週已驗證的海外買家推進、已完成打樣與書面報價的供應商清單、實際已入帳或已鎖定的關鍵節點。",
+        title: "01　兩家都能打樣",
+        body: "買方 7 天內要看樣。甲、乙兩廠打樣費各 80 美元，製作各需 5 天。兩廠都已書面確認，今天收到通知就能如期送樣。"
       },
       {
-        title: "02 · Risks & Unknowns（風險與未決項）",
-        body: "尚未書面確認的交期緩衝、帳期拉長對下月現金流的影響、或跨區採購仍待補齊的規格文件——不美化、不猜測。",
+        title: "02　只做一家的風險",
+        body: "只做一家可省 80 美元。萬一第 5 天發現印標不合格，再找另一家從頭打樣，就趕不上買方看樣。甲廠的送倉總成本也還沒確認。"
       },
       {
-        title: "03 · Decision Needed（需要總部拍板的 1 件事）",
-        body: "清楚列出 2 個可行選項、各自的成本／風險取捨與建議方向，讓董事長與總部團隊能快速做決定，而不是被動追問細節。",
-      },
+        title: "03　建議兩家同時做",
+        body: "請採購主管在今天下午 3 點（台北時間）前決定是否核准 160 美元打樣費。核准後才通知兩廠打樣，並向甲廠確認運費。選廠、量產和到貨日另行確認。"
+      }
     ],
-    boundaryEyebrow: "SCOPE & HONESTY · 邊界與說明",
-    boundaryP1:
-      "本頁為從跨區業務中心籌設、總部採購協調、業務行銷、財會風控與 AI 治理與決策支援實務中所提煉的匿名治理框架。為遵守商業保密與證據紀律，本頁不揭露任何特定企業名稱、客戶資訊或未經公開驗證之財務數字。",
-    boundaryP2:
-      "互動沙盤與匯報格式為結構示範，用於清楚呈現我的跨部門工作方式與決策邏輯；正式稅務、法務與合約條款仍由相應專業人士把關。",
+    boundaryEyebrow: "方法與適用範圍",
+    boundaryP1: "這是我整理跨區營運與採購工作的方式。背包訂單、金額與時程皆為合成示範，成效未驗證。90 天是這次試行的安排，實際長短取決於買方採購週期與可取得的資料。",
+    boundaryP2: "各公司可依規模調整分工與核准權限。AI 可協助整理紀錄，對客承諾、採購、授信和補償仍由獲授權的人員決定。設立據點前，另請當地專業人士確認聘僱、稅務與合約要求。",
     footerNote: "Paul's Tradecraft · 判斷在人，證據先行。",
     footerCta: "回到作品集",
-    footerMethod: "閱讀姊妹篇：品牌行銷與 GTM 轉譯框架",
+    footerMethod: "延伸閱讀｜品牌行銷與市場進入策略",
+    refsTitle: "參考資料與採用方式",
+    refsNote: "以下指引用來檢查通路選擇、供應商評估、付款風險和履約分工。公共採購的做法僅供企業設計流程時參考。"
   },
   en: {
-    docTitle: "Building a Global Business Hub from Zero · Paul's Tradecraft",
+    docTitle: "Starting a Regional Sales Hub | Local Presence and Sourcing | Paul’s Tradecraft",
     crumbHome: "Paul's Tradecraft",
     crumbCurrent: "Global Hub Operating Playbook",
-    eyebrow: "CROSS-BORDER OPERATING PLAYBOOK · DIRECTOR & SPECIAL ASSISTANT VIEW",
-    h1: "Building a Global Business Hub from Zero",
-    lede:
-      "Turning a newly launched regional office into a Global Business Hub that headquarters can see, govern, and scale—keeping frontline execution fast while holding sourcing, quoting, and AI adoption inside clear financial and evidence boundaries.",
+    eyebrow: "Cross-border operations · Setup and sourcing",
+    h1: "How would you start a regional sales hub?",
+    lede: "An overseas buyer wants 500 branded backpacks for an event. The factory has given us an estimated dispatch date. What can we tell the buyer today? Who checks the arrival date? If more requests come in, when would a local team make sense?",
     pills: [
-      "0 → 1 Regional Hub & Team Architecture",
-      "HQ Sourcing Support × Supply-Chain Alignment",
-      "BD & Marketing × Finance × AI Rollout",
+      "Illustrative case · Outcomes unverified",
+      "Taipei HQ and local partners",
+      "Corporate gifts"
     ],
-    ctaSim: "Explore the Executive Gate Simulator ↓",
+    ctaSim: "Follow the order ↓",
     ctaHome: "Back to Portfolio",
-    layersEyebrow: "OPERATING ARCHITECTURE · FOUR GOVERNANCE LAYERS",
-    layersH2: "The 4-Layer Operating Backbone Between HQ and a Regional Hub",
-    layersSub:
-      "New cross-border offices rarely stall from a lack of effort. They stall when frontline sales, sourcing, finance, and headquarters run on different clocks and assumptions.",
+    layersEyebrow: "Operating framework",
+    layersH2: "Four questions I ask before opening an office",
+    layersSub: "I start in one market and have the current team follow an order from inquiry to payment. I then compare that experience with what other buyers need. Which tasks regularly call for someone on site? Which can HQ handle?",
     layers: [
       {
-        num: "LAYER 01 · FOUNDATION",
-        title: "0→1 Hub Charter & Team Structure",
-        body: "Define the office not as a passive outpost, but as a Global Business Hub capable of independent international development. Set clear handoffs across frontline BD, sales support, and coordination roles before scaling headcount.",
-        gate: "Core Gate: Lock decision rights and weekly reporting standards before expanding.",
+        num: "01 · Sales channels",
+        title: "What needs a local presence?",
+        body: "Compare direct service from HQ, a local distributor and an in-house team. Look at response times, sample reviews and complaints alongside payroll, travel, rent and channel fees.",
+        gate: "Keep the existing channel if it works. If visits are frequent, estimate the extra business and savings a local hire could bring."
       },
       {
-        num: "LAYER 02 · HQ SOURCING",
-        title: "HQ Product Sourcing & Supply Alignment",
-        body: "Close the classic information gap between Taipei headquarters and regional suppliers. Standardize supplier screening, sample/spec confirmation, lead times, and terms into a single auditable brief.",
-        gate: "Core Gate: Separate confirmed supplier facts from unverified delivery risks.",
+        num: "02 · Authority",
+        title: "Who can make a commitment?",
+        body: "Sales confirms use, quantity and destination. Sourcing checks specifications and capacity. Quality sets acceptance criteria, logistics estimates arrival and finance checks credit. The project lead requests the necessary approvals.",
+        gate: "Sales can agree on the next update. Name the people and deputies who can approve prices, delivery dates and payment terms."
       },
       {
-        num: "LAYER 03 · COMMERCIAL × FINANCE",
-        title: "BD, Marketing Narrative & Financial Risk",
-        body: "Outwardly, translate product value into crisp brand storytelling and targeted B2B outreach. Inwardly, apply accounting discipline to margin, cash timing, and payment concentration before any commitment.",
-        gate: "Core Gate: Margin, cash flow, and payment terms must clear together.",
+        num: "03 · Sourcing",
+        title: "Do the quotes cover the same work?",
+        body: "Request the same specification, quantity, currency and delivery point. Check mandatory requirements before comparing total costs, quality and delivery capability. Record the approved sample version, inspection method and remedies in the purchase order.",
+        gate: "Approval covers that sample version. Recheck affected terms if the material, factory or schedule changes."
       },
       {
-        num: "LAYER 04 · AI GOVERNANCE",
-        title: "AI Rollout & Human Accountability",
-        body: "Deploy AI where it removes repetitive drag—buyer research, first-pass quote checks, and structured summaries—while keeping external commitments, sourcing sign-off, and financial decisions strictly human-owned.",
-        gate: "Core Gate: Pilot low-risk workflows first; every external commitment passes an Owner Gate.",
-      },
+        num: "04 · Payment and repeat orders",
+        title: "Would we take this order again?",
+        body: "Before accepting, estimate both gross profit and the peak cash needed before payment. After delivery, compare actual costs, arrival, acceptance and payment dates with the plan.",
+        gate: "Review unresolved issues before the next order. Update the next request for quotes or payment terms as needed."
+      }
     ],
-    simEyebrow: "INTERACTIVE SIMULATOR · EXECUTIVE GATE SANDBOX",
-    simH2: "How Four Real Cross-Border Dilemmas Are Governed",
-    simSub:
-      "Select any scenario below to compare common failure modes against the Director / Special Assistant operating play—and jump directly to the live tools built on this site.",
-    labelRisk: "Common Failure Mode",
-    labelPlay: "Director & Special Assistant Play",
-    labelHandover: "HQ ↔ Hub Handover Artifact",
-    labelProof: "Connected Proof-of-Work (Live)",
+    simEyebrow: "A trial order · Four scenarios",
+    simH2: "One order, four decisions",
+    simSub: "“The factory has shared an estimated dispatch date. We’re checking the deadline for sample approval and the transit time. I’ll update you by 5 pm Taipei time today.” Choose a scenario to see who follows up.",
+    labelRisk: "What can go wrong",
+    labelPlay: "How I would handle it",
+    labelHandover: "What to hand over",
+    labelProof: "Related exercises",
     scenarios: [
       {
-        id: "launch",
-        kicker: "SCENARIO A · 0→1 LAUNCH",
-        tabTitle: "First 90 Days of a New Hub",
-        context: "Headquarters approves a new regional hub. Frontline hires want to chase deals immediately, but informal updates leave HQ blind to real progress.",
-        risk: "Chasing top-line activity with scattered spreadsheets and chat threads; three months in, HQ cannot tell which opportunities are real versus optimistic talk.",
+        kicker: "A · Local presence",
+        tabTitle: "Do we need local staff?",
+        context: "A distributor brings in the inquiry. The buyer wants someone there to review samples. The distributor joins this review while HQ tracks how often this need arises over a 90-day trial.",
+        risk: "One visit is easy to justify. It tells us little about the recurring workload needed to pay for staff and rent.",
         steps: [
-          "Set three guardrails in Days 1–30: approval thresholds for price/terms, a shared account & supplier log, and a fixed one-page weekly brief.",
-          "Track pipeline, active blockers, and HQ support requests separately so frontline teams surface friction early.",
-          "Document repeatable workflows so new hires or HQ counterparts can pick up any thread without starting from zero.",
+          "Days 1–30. HQ names a lead, sets a budget and schedules a review. Ask several buyers what they expect for samples, quotes and after-sales service.",
+          "Days 31–60. Track handoffs between HQ and the distributor. Investigate delays. If quotes sit at HQ awaiting approval, fix that process first.",
+          "Days 61–90. Compare all three options. Propose a hire if demand persists, the channel cannot meet it and additional gross profit plus savings can cover the cost. Otherwise, keep the partner arrangement or end the trial."
         ],
-        handover: "A 90-day hub rollout cadence, approval-authority matrix, and standardized weekly evidence tracker.",
+        handover: "Give HQ a record of requests, costs and service gaps for each option. If the office is approved, name a local lead and an HQ contact. Set a date to review response times, on-time arrivals and actual costs.",
         proofs: [
-          { label: "7-Slide Judgment Deck", href: "/deck-viewer/" },
-          { label: "Pilot Tracker & Evidence", href: "/pilot-evidence/#tracker" },
-          { label: "How I Work", href: "/cases/how-i-run-ai-agents/#en" },
+          { label: "Explore buyer fit", href: "/prototype/trade-radar/" },
+          { label: "Assess a deal", href: "/prototype/trade-radar/deal/" }
         ],
+        id: "launch"
       },
       {
-        id: "sourcing",
-        kicker: "SCENARIO B · HQ SOURCING",
-        tabTitle: "Urgent Cross-Border Sourcing",
-        context: "Headquarters needs rapid regional sourcing and sampling, but supplier quotes use inconsistent terms and critical spec details are buried in chat messages.",
-        risk: "Forwarding the lowest unit price while missing packaging, QC criteria, MOQ, or lead-time buffers—triggering costly rework and finger-pointing right before shipment.",
+        kicker: "B · Sourcing",
+        tabTitle: "Whose samples should we order?",
+        context: "Both factories can print the logo from the artwork. Factory A quotes a lower price at the factory gate. B includes inspection and delivery to the buyer’s warehouse. The buyer has seen neither sample.",
+        risk: "Printing, inspection or freight can reverse the price ranking. The buyer needs to know when the goods will reach the warehouse.",
         steps: [
-          "Normalize every supplier quote onto one side-by-side matrix covering spec, MOQ, lead time, payment terms, and QC ownership.",
-          "Explicitly separate written supplier commitments from unverified assumptions still awaiting samples or factory checks.",
-          "Deliver a one-page sourcing comparison with clear red flags and a backup option for HQ sign-off.",
+          "Send both factories the same artwork. Specify fabric, logo placement and tolerance, quantity and required arrival date. Ask for itemized costs and quote expiry dates.",
+          "Compare the cost of all 500 units at the same warehouse. Count each charge once and flag missing prices. Quality checks each factory’s capabilities before the team chooses whom to sample.",
+          "Get sample fees approved first. Once the buyer approves the sample, the factory confirms production and logistics verifies transit time, submit the terms, including payment, for approval. Only then place the order and commit to arrival."
         ],
-        handover: "A normalized multi-supplier comparison sheet with explicit unknowns and risk flags for HQ approval.",
+        handover: "Attach both quotes. List total delivered costs, sample versions, dispatch and arrival estimates. Assign an owner and due date to each open question.",
         proofs: [
-          { label: "Trade Deal Desk", href: "https://apchen1978.github.io/ai-trade-deal-desk-demo/", external: true },
-          { label: "First Container Breakdown", href: "/cases/first-container/" },
+          { label: "Compare suppliers", href: "/prototype/supplier-scorecard/" },
+          { label: "Explore freight responsibilities", href: "/prototype/trade-radar/fob-or-cif/" }
         ],
+        id: "sourcing"
       },
       {
-        id: "commercial",
-        kicker: "SCENARIO C · FINANCE GATE",
-        tabTitle: "Pre-Commitment Deal Review",
-        context: "Sales lands a promising international order requesting extended payment terms, just as the office is weighing a significant operational spend.",
-        risk: "Approving on headline gross margin alone while overlooking cash-conversion lag and overlapping supplier payables—turning a big win into a liquidity squeeze.",
+        kicker: "C · Payment",
+        tabTitle: "Can we offer credit?",
+        context: "The buyer wants to pay 30 days after acceptance. The factory wants a deposit. HQ also owes a final payment on another shipment in the same period.",
+        risk: "This order may earn a gross profit. A delay in acceptance could still leave us short of cash when both supplier payments fall due.",
         steps: [
-          "Run a joint margin-and-cash check to see when cash leaves versus when receivables actually land.",
-          "Stress-test 7-to-30-day payment concentration peaks before locking in delivery or payment promises.",
-          "Structure major spend into cash, timing, and required evidence so Finance and CPAs start from complete facts.",
+          "Sales confirms who accepts the goods, the deadline for acceptance and how disputes are handled. Finance checks the buyer’s credit and available limit.",
+          "Map deposits, balances, freight and receipts by date. Include existing obligations and estimate the peak funding gap if the buyer pays late.",
+          "If available cash or credit limits fall short, propose a deposit or staged deliveries with matching payments. Until approved, give the buyer a date for an update."
         ],
-        handover: "A pre-commitment Deal & Cash Brief plus a structured pre-meeting fact sheet for Finance / CPA review.",
+        handover: "Compare the requested terms and alternatives. Show gross profit, peak cash needs, the approver and the last day for a decision.",
         proofs: [
-          { label: "Quote Lens (Profit vs. Cash)", href: "https://apchen1978.github.io/quote-lens-demo/", external: true },
-          { label: "Payment Concentration", href: "https://apchen1978.github.io/payment-concentration-demo/", external: true },
-          { label: "Business Spending Insight", href: "https://apchen1978.github.io/sme-business-spending-insight-demo/", external: true },
-          { label: "Commercial Decision Desk", href: "https://apchen1978.github.io/commercial-decision-desk/#mode-sample", external: true },
+          { label: "Review cash timing", href: "/prototype/before-sailing/" },
+          { label: "Check a first order", href: "/prototype/trade-station/" }
         ],
+        id: "commercial"
       },
       {
-        id: "ai",
-        kicker: "SCENARIO D · AI & GTM",
-        tabTitle: "Controlled AI & GTM Upgrade",
-        context: "Leadership wants AI to accelerate international outreach and brand presentation, without unverified claims or ad-hoc tool sprawl hurting credibility.",
-        risk: "Buying licenses without workflow governance—producing fluent but ungrounded emails and decks that erode buyer trust.",
+        kicker: "D · After delivery",
+        tabTitle: "Can we discuss a repeat order?",
+        context: "The buyer reports misplaced logos on some bags. Sales is preparing a repeat proposal. A new colleague sees only “delivered” in the weekly report.",
+        risk: "Receipt, acceptance and payment are separate milestones. Reusing the specification without checking the complaint could repeat the defect.",
         steps: [
-          "Start with bounded, high-leverage pilots: overseas buyer qualification, public-evidence briefs, and interactive product storytelling.",
-          "Enforce a 4-step operating rhythm: human problem framing → AI drafting → evidence verification → human sign-off.",
-          "Turn complex, high-value products into interactive web experiences (such as 3D spaces and guided briefs) shared by both marketing and sales.",
+          "Sales collects lot numbers, quantities and photos. Quality checks the approved sample and inspection records and asks for suspect lots to be set aside while the team investigates.",
+          "AI can organize redacted correspondence with source excerpts and dates. A colleague verifies each entry and records acceptance, remedies and unpaid amounts separately.",
+          "An authorized manager approves the remedy and sales confirms it with the buyer. Discuss future needs now. Agree on corrective action before recording logo position, first-piece approval and reinspection in the new order."
         ],
-        handover: "An enterprise AI rollout path, human-in-the-loop governance rules, and working GTM/BD prototypes.",
+        handover: "Track the owner, reply date, buyer confirmation and evidence of resolution. Flag any unresolved limits in the repeat proposal.",
         proofs: [
-          { label: "AI Lab (Practice · Governance · Rollout)", href: "/ai-lab/" },
-          { label: "Overseas Lead Discovery", href: "https://apchen1978.github.io/overseas-lead-discovery-demo/?lang=en", external: true },
-          { label: "ROOMVERSE 3D Brand Spaces", href: "/#showcase" },
+          { label: "Find open items in past emails", href: "/prototype/the-unanswered-email/" },
+          { label: "Review human approvals", href: "/prototype/automation-shapes/" }
         ],
-      },
+        id: "afterSales"
+      }
     ],
-    briefEyebrow: "EXECUTIVE CADENCE · REPORTING TO HQ",
-    briefH2: "The 1-Page Decision Brief for the Chairman & HQ",
-    briefSub:
-      "Effective cross-border governance does not require two-hour daily status calls. Distilling noise into three fixed blocks lets executives scan reality in three minutes and act on what truly requires their sign-off.",
-    briefTitle: "Weekly / Monthly Hub Decision Summary (Anonymized Template)",
-    briefTag: "ONE-PAGE HQ BRIEF",
+    briefEyebrow: "HQ decision brief · Illustrative example",
+    briefH2: "One decision for HQ today",
+    briefSub: "Back to the day we choose samples. What does the extra cost buy us? Review progress weekly and escalate any timing or cost outside the team’s authority immediately.",
+    briefTitle: "500 branded backpacks | Spend US$160 to sample both factories?",
+    briefTag: "Sample fees only",
     briefCols: [
       {
-        title: "01 · Known Facts",
-        body: "Verified buyer movement, suppliers with written quotes and confirmed samples, and locked operational milestones from the past cycle.",
+        title: "01　Both can deliver samples",
+        body: "The buyer needs samples within seven days. Each factory quotes US$80 and five days for production. Both have confirmed in writing that samples will arrive on time if commissioned today."
       },
       {
-        title: "02 · Risks & Unknowns",
-        body: "Unconfirmed lead-time buffers, cash-flow pressure from extended terms, or missing spec documents—reported plainly without spin.",
+        title: "02　The risk of sampling one",
+        body: "Choosing one saves US$80. If the logo fails inspection on day five, starting over at the other factory will miss the review. We still need A’s total delivered cost."
       },
       {
-        title: "03 · Decision Needed from HQ",
-        body: "One concrete decision framed as 2 clear options with explicit cost/risk tradeoffs and a recommendation—never raw noise dumped upward.",
-      },
+        title: "03　Sample both in parallel",
+        body: "Ask the sourcing manager to decide on US$160 by 3 pm Taipei time today. Sourcing will commission samples after approval and confirm A’s freight cost. Supplier selection, production and the delivery date require separate decisions."
+      }
     ],
-    boundaryEyebrow: "SCOPE & HONESTY",
-    boundaryP1:
-      "This page presents an anonymized operating framework distilled from hands-on cross-border hub setup, HQ sourcing coordination, BD/marketing, financial risk review, and AI management decision support. In keeping with confidentiality and evidence discipline, no specific company names, client identities, or unverified financial metrics are disclosed.",
-    boundaryP2:
-      "The interactive scenarios and brief template are structural demonstrations of how I organize cross-functional decisions. Formal tax, legal, and contractual sign-off always remains with qualified professionals.",
+    boundaryEyebrow: "Scope and references",
+    boundaryP1: "This is how I organize cross-border operations and sourcing. The order, amounts and timeline are illustrative. Outcomes are unverified. The trial lasts 90 days in this example. Adapt it to the buying cycle and the evidence available.",
+    boundaryP2: "Adjust roles and approval limits to the business. AI can help organize records. Authorized staff decide on commitments, purchases, credit and compensation. Consult local specialists on employment, taxes and contracts before opening an office.",
     footerNote: "Paul's Tradecraft · Judgment defines the boundary. Evidence determines action.",
     footerCta: "Back to the portfolio",
-    footerMethod: "Companion Playbook: Brand & B2B GTM",
-  },
+    footerMethod: "Related reading · Brand and go-to-market strategy",
+    refsTitle: "Sources and how they apply",
+    refsNote: "These guides inform channel selection, supplier evaluation, payment risk and contract management. Public procurement guidance is included as a process reference for businesses."
+  }
 };
+
+const REFERENCES = [
+  {
+    href: "https://www.trade.gov/sales-channels",
+    zh: "美國商務部國際貿易署｜比較直銷與經銷通路",
+    en: "U.S. International Trade Administration · Sales Channels"
+  },
+  {
+    href: "https://asq.org/quality-resources/supplier-quality",
+    zh: "美國品質學會｜如何評估供應商的品質、成本與交付能力",
+    en: "American Society for Quality · Supplier Quality Management"
+  },
+  {
+    href: "https://www.trade.gov/report/trade-finance-guide",
+    zh: "美國商務部國際貿易署｜付款方式與出口商的資金風險",
+    en: "U.S. International Trade Administration · Trade Finance Guide"
+  },
+  {
+    href: "https://www.procurement.govt.nz/guides/guide-to-procurement/manage-the-contract/creating-a-contract-management-plan/",
+    zh: "紐西蘭政府採購指引｜履約分工、績效追蹤與異常處理",
+    en: "New Zealand Government Procurement · Creating a Contract Management Plan"
+  }
+];
 
 function getInitialLang() {
   const params = new URLSearchParams(window.location.search);
@@ -486,6 +493,18 @@ function renderPage() {
   document.getElementById("boundary-eyebrow").textContent = t.boundaryEyebrow;
   document.getElementById("boundary-p1").textContent = t.boundaryP1;
   document.getElementById("boundary-p2").textContent = t.boundaryP2;
+  document.getElementById("refs-title").textContent = t.refsTitle;
+  document.getElementById("refs-note").textContent = t.refsNote;
+  const references = document.getElementById("refs-links");
+  references.replaceChildren();
+  for (const ref of REFERENCES) {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = ref.href;
+    link.textContent = ref[currentLang];
+    item.appendChild(link);
+    references.appendChild(item);
+  }
 
   document.getElementById("footer-note").textContent = t.footerNote;
   document.getElementById("footer-cta").textContent = t.footerCta;
