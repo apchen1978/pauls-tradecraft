@@ -42,6 +42,7 @@ body:has(#performance[open]){overflow:hidden}
   #performance header,.history-body,.history-checks{padding:14px}
   .history-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
   #performance .history-switch button{padding:6px;font-size:13px;min-height:60px;overflow-wrap:anywhere}
+  #performance:lang(en) .history-switch button{padding-inline:2px;letter-spacing:-.02em}
   #history-verdict{padding:12px;margin:12px 0}
   .batch{gap:4px}
   .history-body footer button{flex:1 1 auto}

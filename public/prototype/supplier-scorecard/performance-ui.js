@@ -1,4 +1,4 @@
-import { assess, example, clean, followUp } from "./performance.js?v=auto";
+import { assess, reviewFlags, example, clean, followUp } from "./performance.js?v=auto";
 import { gateStatus } from "./model.js?v=auto";
 
 const key = "supplier-scorecard.performance.v1";
@@ -6,13 +6,17 @@ const ids = ["A","B","C"];
 const $ = id => document.getElementById(id);
 
 export function setupPerformance(suppliers, onChange) {
-  const records = {};
+  const records = { pendingClosure: {} };
   let saved = null;
   let writable = true;
   try {
     saved = localStorage.getItem(key);
     const data = JSON.parse(saved || "{}");
-    for (const id of ids) if (assess(data[id])) records[id] = data[id];
+    for (const id of ids) {
+      if (!assess(data[id])) continue;
+      records[id] = data[id];
+      if (data.pendingClosure?.[id] === true) records.pendingClosure[id] = true;
+    }
   } catch { writable = false; }
 
   const dialog = $("performance");
@@ -22,9 +26,9 @@ export function setupPerformance(suppliers, onChange) {
     const units = [t("逾期天數","Days late"),t("不良率 %","Defects %"),t("未結客訴數","Open cases")];
     const issues = [t("最新一批不良率超過 2%","Latest defect rate above 2%"),t("連兩批遲交","Two late batches in a row"),t("仍有未結客訴","Complaints still open")];
     const keys = ["quality","late","complaints"];
-    const held = ids.filter(id => assess(records[id])?.length);
+    const held = ids.filter(id => reviewFlags(records, id)?.length);
     const summary = ids.filter(id => records[id]).map(id =>
-      id + " · " + (assess(records[id]).map(k=>issues[keys.indexOf(k)]).join(" / ") || t("未觸發警示","No alerts"))).join("　");
+      id + " · " + (reviewFlags(records, id).map(k=>issues[keys.indexOf(k)]).join(" / ") || t("未觸發警示","No alerts"))).join("　");
     $("history-open").innerHTML = `<span><small>${t("履約回顧　／　示範資料","PERFORMANCE REVIEW　/　SAMPLE DATA")}</small>
       <strong>${t("連兩批遲交，下一筆還交給它嗎？","Two late deliveries. Would you order again?")}</strong>
       ${summary ? "<span>"+summary+"</span>" : ""}</span><b>${t("看最近三批","Review 3 batches")} ↗</b>`;
@@ -35,14 +39,19 @@ export function setupPerformance(suppliers, onChange) {
     $("history-open").onclick = () => {
       let id = held[0] ?? leader ?? "A";
       const drafts = {};
+      const pending = new Set(ids.filter(key => reviewFlags(records, key)?.includes("complaints")));
       dialog.innerHTML = `<header><div><small>${t("履約回顧　／　示範資料","PERFORMANCE REVIEW　/　SAMPLE DATA")}</small>
         <h2 id="performance-heading">${t("下一筆還交給這家嗎？","Would you trust them with the next order?")}</h2></div>
         <button id="history-close" type="button" aria-label="${t("關閉","Close")}">×</button></header>
         <div class="history-body"><div class="history-switch"></div>
         <div id="history-verdict" role="status"></div>
         <div class="history-grid"><section><h3>${t("最近三批，從左到右","Last three batches, oldest first")}</h3>
-        <p>${t("準時填 0，客訴只算未結案。新增一批會移出最早一批，覆核後才保存。","Use 0 for on time. Count open complaints only. Adding a batch drops the oldest from this draft.")}</p>
+        <p>${t("準時填 0。新增一批會移出最早一批，未結客訴仍保留。","Enter 0 for on time. Adding a batch drops the oldest batch but keeps open complaints.")}</p>
         <div id="history-inputs"></div>
+        <label id="history-closure" class="review-check" hidden>
+          <input type="checkbox" id="history-resolved">
+          ${t("我已核對這家工廠先前的客訴，確認全部結案。","I checked this supplier’s earlier complaints and confirmed all are closed.")}
+        </label>
         <button id="history-roll">${t("新增一批","Add batch")}</button>
         <button id="history-clean">${t("試試改善後","Try improved results")}</button>
         <button id="history-reset">${t("還原範例","Reset example")}</button></section>
@@ -50,7 +59,7 @@ export function setupPerformance(suppliers, onChange) {
         <div id="history-tasks"></div>
         <p>${t("示範警示條件：最近兩批都遲交、最新一批不良率超過 2%，或任一批客訴未結案。符合一項就先暫緩。","Sample policy: pause for two consecutive late deliveries, over 2% defects on the latest batch, or any unresolved complaint.")}</p>
         </section></div>
-        <footer><p>${t("只保存目前這家最近三批，取代本機舊紀錄。只影響示範選廠，不改分數、不驗證資格、不送出採購單。","Replace this supplier’s three batches in this browser. Demo decisions only. Scores and eligibility stay unchanged. No order is sent.")}</p>
+        <footer><p>${t("覆核後只在本機保存這家最近三批及客訴待確認狀態。只影響示範選廠，不改分數、不驗證資格、不送出採購單。","Save only this supplier’s last three batches and pending complaint status in this browser. Demo decisions only. Scores and eligibility stay unchanged. No order is sent.")}</p>
         <button id="history-remove">${t("移除此廠紀錄","Remove records")}</button>
         <button id="history-apply">${t("已覆核，帶入下次選廠 →","Reviewed · Use for next selection →")}</button>
         <p id="history-error" role="alert"></p></footer></div>`;
@@ -59,9 +68,13 @@ export function setupPerformance(suppliers, onChange) {
         const input = $("batch-"+batch+"-"+i);
         return input.validity.valid ? input.valueAsNumber : NaN;
       }));
+      const resolved = $("history-resolved");
+      const canConfirm = rows => pending.has(id) && rows.every(row => row[2] === 0);
+      const needsClosure = rows => canConfirm(rows) && !resolved.checked;
       function update() {
         const rows = read();
-        const flags = assess(rows);
+        const flags = assess(rows, needsClosure(rows));
+        $("history-closure").hidden = !flags || !canConfirm(rows);
         $("history-roll").disabled = !flags;
         for (const [i, row] of rows.entries()) {
           const highlight = [i > 0 && flags?.includes("late"), i === 2 && flags?.includes("quality"), row[2] > 0];
@@ -83,13 +96,16 @@ export function setupPerformance(suppliers, onChange) {
           : flags.length ? t("先暫緩下單，等改善證據","Hold orders pending corrective action")
           : id === leader ? t("維持原主廠建議","Keep the current lead recommendation")
           : t("回到原評級，不自動升為主廠","Keep the original assessment");
-        const reason = flags.map(k=>issues[keys.indexOf(k)]).join(" · ");
+        const reason = flags.map(k => k === "complaints" && needsClosure(rows)
+          ? t("先前客訴尚未確認結案","Earlier complaints still need closure confirmation")
+          : issues[keys.indexOf(k)]).join(" · ");
         box.dataset.hold = String(!eligible || !!flags.length);
         box.innerHTML = `<strong>${id} · ${title}</strong><p>${!eligible ? t("先核對資格文件，履約良好也不能補足認證。","Verify eligibility documents. Good performance cannot replace certification. ") : ""}${reason || t("三項均未觸發示範警示。","No performance alerts.")}</p>`;
         $("history-tasks").innerHTML = flags.map(k=>`<p><b>${issues[keys.indexOf(k)]}</b>${followUp([k],lang)}</p>`).join("") ||
           `<p>${eligible ? t("向工廠確認下一批的可供數量和排程。","Confirm available capacity and delivery dates.") : t("先向工廠索取有效認證與適用廠址。","Request current certificates and covered sites.")}</p>`;
       }
       function fill(rows) {
+        resolved.checked = false;
         units.forEach((_,i)=>rows.forEach((r,j)=>$("batch-"+j+"-"+i).value = r[i]));
         update();
       }
@@ -110,8 +126,12 @@ export function setupPerformance(suppliers, onChange) {
       function commit(remove) {
         const rows = read();
         if (!remove && !assess(rows)) return;
-        const next = {...records};
+        if (remove && reviewFlags(records, id)?.includes("complaints") &&
+            !window.confirm(t("移除這家工廠的示範紀錄會清除客訴警示，不代表結案。確定移除？","Removing this supplier’s demo records clears the alert without closing complaints. Remove records?"))) return;
+        const next = {...records, pendingClosure: {...records.pendingClosure}};
         if (remove) delete next[id]; else next[id] = rows;
+        if (!remove && needsClosure(rows)) next.pendingClosure[id] = true;
+        else delete next.pendingClosure[id];
         try {
           if (localStorage.getItem(key) !== saved) throw Error();
           const raw = JSON.stringify(next);
@@ -121,17 +141,23 @@ export function setupPerformance(suppliers, onChange) {
           $("history-error").textContent = t("無法保存或另一分頁已更新。請重新載入核對。","Storage failed or another tab saved changes. Reload to check.");
           return;
         }
+        records.pendingClosure = next.pendingClosure;
         if (remove) delete records[id]; else records[id] = rows;
         dialog.close();
         onChange();
         $("hero-primary").closest(".default-answer").scrollIntoView({block:"center"});
       }
       select(id);
-      inputs.oninput = update;
+      inputs.oninput = () => {
+        resolved.checked = false;
+        update();
+      };
+      resolved.onchange = update;
       $("history-close").onclick = ()=>dialog.close();
       $("history-roll").onclick = () => {
         const rows = read();
         if (!assess(rows)) return;
+        if (rows[0][2] > 0) pending.add(id);
         fill([rows[1],rows[2],["","",""]]);
         $("batch-2-0").focus();
       };
