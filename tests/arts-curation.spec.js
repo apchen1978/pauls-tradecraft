@@ -88,3 +88,24 @@ for (const lang of ["zh", "en"]) {
     await landed("showcase-short-film");
   });
 }
+
+for (const [lang, width] of [["zh", 390], ["en", 1440]]) {
+  test("Huangpu at Dusk returns to the alternate take without autoplay " + lang, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const take = "bund-swing-no-trumpet";
+    const painting = "room04-shanghai-river-evening";
+    await page.goto("/gallery/?lang=" + lang + "#" + painting);
+    await page.locator("#viewer-track").click();
+    const row = page.locator("#" + take);
+    await expect(row).toBeInViewport();
+    await expect(page.locator('[aria-pressed="true"].play-button')).toHaveCount(0);
+    await row.locator(".play-button").click();
+    await expect(page.locator("#player-status")).toHaveText(lang === "zh" ? "播放中" : "Playing", { timeout: 20000 });
+    await expect(page.locator(".play-button[aria-pressed=true]")).toHaveCount(1);
+    await page.locator("#player-stop").click();
+    await expect(row.locator(".play-button")).toHaveAttribute("aria-pressed", "false");
+    await row.locator("a.painting-link").click();
+    await expect(page.locator("#viewer-title")).toHaveText(lang === "zh" ? "黃浦江傍晚" : "Huangpu at Dusk");
+    await expect(page.locator("#viewer-track")).toHaveAttribute("href", "/music-lounge/?lang=" + lang + "#" + take);
+  });
+}

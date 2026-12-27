@@ -679,6 +679,14 @@ function makeVersionRow(track) {
   status.className = "track-status";
   status.setAttribute("role", "status");
   statuses.set(track.id, status);
+  const artwork = coverArt.get(track.id);
+  if (artwork) {
+    const link = document.createElement("a");
+    link.className = "painting-link";
+    link.href = "/gallery/?lang=" + lang + "#" + artwork;
+    link.textContent = lang === "en" ? "View cover in Gallery" : "到畫廊看封面";
+    text.append(link);
+  }
   row.append(text, actions, status);
   return row;
 }

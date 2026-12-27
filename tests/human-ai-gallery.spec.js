@@ -476,16 +476,9 @@ for (const [lang, width] of [["zh", 390], ["en", 1440]]) {
     await page.goto("/music-lounge/?lang=" + lang);
     for (const piece of PIECES.filter(item => item.track)) {
       const card = page.locator("#" + piece.track);
-      if (await card.evaluate((el) => el.classList.contains("version-row"))) {
-        // A second take now sits under its track's 「其他版本」 (Paul 2026-12-26 「每組留一首」): the painting's listen link still opens that take's row.
-        await page.goto("/gallery/?lang=" + lang + "#" + piece.id);
-        await expect(page.locator("#viewer-title")).toHaveText(piece.title[lang]);
-        await page.locator("#viewer-track").click();
-        await expect(card).toBeInViewport();
-        await page.goto("/music-lounge/?lang=" + lang);
-        continue;
-      }
-      const link = card.locator("a.track-cover");
+      const version = await card.evaluate((el) => el.classList.contains("version-row"));
+      if (version) await card.locator("xpath=ancestor::details[1]/summary").click();
+      const link = card.locator(version ? "a.painting-link" : "a.track-cover");
       await expect(link).toHaveAttribute("href", "/gallery/?lang=" + lang + "#" + piece.id);
       await link.click();
       await expect(page.locator("#viewer-title")).toHaveText(piece.title[lang]);
@@ -493,7 +486,7 @@ for (const [lang, width] of [["zh", 390], ["en", 1440]]) {
       await loaded(page);
       await page.locator("#viewer-track").click();
       await expect(card).toBeInViewport();
-      await expect(page.locator(".track-card.is-live")).toHaveCount(0);
+      await expect(page.locator(".track-card.is-live, .version-row.is-live")).toHaveCount(0);
     }
     await expect(page.locator("#brooklyn-windowsill .painting-link")).toHaveAttribute("href", "/gallery/?lang=" + lang + "#brooklyn-blue-hour");
     await page.locator("#golden-tide a.track-cover").click();
