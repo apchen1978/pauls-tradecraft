@@ -1,13 +1,14 @@
+import {validScenario} from './terms.js?v=auto'
 import {validTerms} from './model.js?v=auto'
 
 const textField=(s,required=true)=>typeof s==='string'&&s.length<=360&&(!required||!!s.trim())
 
-// Only this subset of an Australian rule may leave Radar. Legacy AU rows have no caseId.
+// Only this subset of one rule may leave Radar. Legacy AU rows have no caseId.
 export function briefForMia(row){
-  if(!row||row.caseId!==undefined||!validTerms(row.cut,row.share))return null
+  if(!row||(row.caseId===undefined?!validTerms(row.cut,row.share):!validScenario(row)))return null
   const {when,check,hold,question,cut,share}=row
   if(![when,check,hold].every(s=>textField(s))||!textField(question,false))return null
-  return {when,check,hold,question,cut,share}
+  return {when,check,hold,question,...(row.caseId?{caseId:row.caseId,mode:row.mode,value:row.value}:{cut,share})}
 }
 
 export function reviewForMia(data){
@@ -18,8 +19,9 @@ export function reviewForMia(data){
 export function startMia(row,language,onState){
   const brief=briefForMia(row)
   if(!brief){onState('invalid');return}
-  const origin=location.origin==='http://127.0.0.1:49731'?'http://127.0.0.1:49732':'https://apchen1978.github.io'
+  const origin=location.origin==='http://127.0.0.1:49741'?'http://127.0.0.1:49742':'https://apchen1978.github.io'
   const url=origin+(origin.startsWith('https:')?'/well-said':'')+'/codex/mia.html?lang='+(language==='en'?'en':'zh')
+  const target=url+(brief.caseId?'&buyer='+brief.caseId:'')
   let popup,port,deadline,monitor,done=false
   const stop=()=>{
     if(done)return
@@ -62,7 +64,7 @@ export function startMia(row,language,onState){
   }
   try{
     // The popup needs an opener for this single handshake. The page uses no-referrer.
-    popup=window.open(url,'_blank')
+    popup=window.open(target,'_blank')
     if(!popup){finish('blocked');return}
     window.addEventListener('message',ready)
     window.addEventListener('pagehide',cancel)
