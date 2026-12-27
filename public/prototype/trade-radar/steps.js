@@ -1,6 +1,7 @@
 // The answer first: who to look for, the first question and why, then one thing to do next. Reads and presses
 // what is already on the page; owns no terms and no scores.
-import {easyTop} from './easy.js?v=1'
+import {easyTop} from './easy.js?v=auto'
+import {verdictHtml} from './first-look.js?v=auto'
 
 const steps=[['Product','選產品'],['Supply terms','改條件'],['First company','看先找誰'],['Buyer practice','和買家練習']]
 
@@ -56,13 +57,14 @@ export function renderSteps(host,card,state){
   const f=state.fit, moved=f&&f.was!=null&&f.was!==f.ok, n=moved?`${f.was} → ${f.ok}`:f?.ok
   const count=f?`<span class="ans-fit${moved?' is-moved':''}">${t(`<b>${n}</b> of ${f.of} tested fit`,`試算 ${f.of} 家，符合 <b>${n}</b> 家`)}<i aria-hidden="true">${Array.from({length:f.of},(_,i)=>`<u class="${i<f.ok?'on':moved&&i<f.was?'lost':''}"></u>`).join('')}</i></span>`:''
   const answer=lead?
-      cell('ans-who',`<span>${t(`${p(g.item)}: look for`,`${p(g.item)}，先找`)}</span>${count}`,`<strong>${esc(lead.name)}</strong><span class="ans-tags"><span class="ans-where">${esc(lead.where)}</span><span>${esc(lead.role)}</span>${easy?'':`<span class="ans-tier" data-tier="${esc(lead.tier)}">${esc(lead.tier)} · ${esc(lead.tierText)}</span>`}</span>`)
+      cell('ans-who',`<span>${t(`${p(g.item)}: look for`,`${p(g.item)}，先找`)}</span>${count}`,`<strong>${esc(lead.name)}</strong><span class="ans-tags"><span class="ans-where">${esc(lead.where)}</span><span>${esc(lead.role)}</span>${easy?'':`<span class="ans-tier" data-tier="${esc(lead.tier)}">${esc(lead.tier)} · ${esc(lead.tierText)}</span>`}<span class="ans-sample">${t('Sample company','示範企業')}</span></span>`)
       +cell('ans-ask',t('First question','第一句問')+`<button type="button" class="quick-card" aria-haspopup="dialog" hidden>${t('View card','看商機卡')} ↗</button>`,esc(lead.ask))
       +cell('ans-why',t('Why','為什麼'),(easy?state.brief:state.why)||esc(state.fits))
+      +(easy?verdictHtml(state.verdict,zh):'')
       +(easy?cell('ans-peek',state.peek?esc(state.peek.name):t('And the others?','別家呢？'),state.peek?esc(state.peek.text):t('Press a dot on the radar to see why it sits there.','點雷達上的圓點，看它為什麼排在那裡。')):'')
     :cell('ans-who',`<span>${t(`${p(g.item)}: look for`,`${p(g.item)}，先找`)}</span>${state.complete?count:''}`,`<strong>${state.complete?t('Nobody yet','目前沒有合適的對象'):t('Not ready','還不能判斷')}</strong>`)
       +cell('ans-ask',t('Next','下一步'),state.complete?t('It is fine to hold. Change one term, or keep the lead and wait. Do not quote yet.','可以先暫緩。改一項條件，或先留著線索，暫時不要報價。'):t('Hold for now. Fill in the missing number first.','先暫緩，把空白的數字補上。'))
-      +(state.why?cell('ans-why',t('Why','為什麼'),state.why):'')
+      +(state.why?cell('ans-why',t('Why','為什麼'),state.why):'')+(easy?verdictHtml(state.verdict,zh):'')
   const html=`${easy?easyTop(market,zh,done.has(2)):''}<ol>${steps.map((s,i)=>{const n=i+1,on=n===now;return `<li class="${done.has(n)?'is-done':''}${on?' is-now':''}"><button type="button" data-step="${n}"${on?' aria-current="step"':''}><i aria-hidden="true">${done.has(n)&&!on?'✓':n}</i><span>${p(s)}</span>${done.has(n)?`<span class="sr">${t('done','已完成')}</span>`:''}</button></li>`}).join('')}</ol>
     <dl role="status">${answer}</dl>
     <div class="ans-do">${easy&&act==='try'?(market==='au'?`<button type="button" data-step-do="trial">${t('Compare the cost of 700 extras','多做 700 件，成本差多少？')}</button>`:''):`<button type="button" data-step-do="${act}">${text}</button>`}${now===5?`<small>${t('One full round done.','走完一輪了。')}</small><a class="ans-more" href="deal/?lang=${zh?'zh':'en'}">${t('Or: what comes first with this client?','或接著看：這筆生意先做哪一件')} →</a>`:`<small>${act==='talk'&&separatePractice?t('Practice buyer differs from the recommendation. ','練習對象與上方推薦不同。'):''}${t('Trial assumptions, not confirmed by any buyer.','試算假設，未經買方確認。')}</small>`}</div>`

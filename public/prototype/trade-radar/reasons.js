@@ -18,6 +18,25 @@ const pairs={
   days:(r,o)=>[[`waits at most ${r.days} days`,`最多等 ${r.days} 天`],[`you need ${o.days}`,`的交期要 ${o.days} 天`]],
   audit:()=>[['needs a factory audit','要驗廠報告'],['yours is not confirmed','還沒確認有報告']]
 }
+// What would have to change on your side for this route to fit again. Read from the same row and gaps.
+const back={
+  lid:r=>({stock:['offer the stock black lid','改用現貨黑蓋'],lids:['make the extra lids only','改成只多做蓋'],bottle:['make matched sets','改成整瓶同色']})[r.method],
+  width:r=>{const w=r.widths.filter(x=>x!=='both');return [`can also supply ${w.join(' or ')} cm`,`也能供 ${w.join(' 或 ')} 公分`]},
+  moq:r=>{const [cap,en,zh]=r.kind?[r.cap,...(r.kind==='fabric'?['m','直米']:['pcs','片'])]:[r.qty,...(r.widths?['rolls','卷']:['pcs','件'])];return [`bring the minimum down to ${count(cap)} ${en}`,`把起訂量降到 ${count(cap)} ${zh}`]},
+  form:r=>r.caps.fabric&&!r.caps.finished?['also sell fabric','也賣布料']:['also sell finished curtains','也賣做好的窗簾'],
+  spares:r=>r.needs.spares==='with'?['ship spare parts with the goods','備品跟貨一起出']:['offer spare parts','能補備品'],
+  fire:()=>['have a fire report','有防火報告'],
+  wash:()=>['have a wash report','有洗滌報告'],
+  test:()=>['have a wheel and handle test','有輪子和拉桿的測試'],
+  size:()=>['make a carry-on size','做成登機尺寸'],
+  mix:()=>['allow mixed colours','可以混色'],
+  price:r=>[`bring the price to US$${r.cap}`,`把出廠價降到 US$${r.cap}`],
+  days:r=>[`deliver within ${r.days} days`,`把交期縮到 ${r.days} 天`],
+  audit:()=>['have a confirmed factory audit','確認有驗廠報告']
+}
+const pickKnown=route=>(route?.gaps??[]).filter(k=>pairs[k])
+export const needs=(route,offer,zh)=>pickKnown(route).map(k=>pairs[k](route,offer)[0][zh?1:0]).join(zh?'，':' and ')
+export const regain=(route,zh)=>pickKnown(route).map(k=>back[k](route)[zh?1:0]).join(zh?'，而且':' and ')
 export function unmet(route,offer,zh){
   const both=(route?.gaps??[]).filter(k=>pairs[k]).map(k=>pairs[k](route,offer))
   if(!both.length) return ''

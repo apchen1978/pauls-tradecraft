@@ -13,7 +13,8 @@ import { forgetDoors } from './doors.js?v=2'
 import { renderSteps, bindSteps, markStep, forgetSteps, startTalk, triedMarkets } from './steps.js?v=5'
 import { startView, easyWanted, setView, forgetView, renderEasyMore, bindEasy } from './easy.js?v=auto'
 import { renderDial, slideRows, pointAt } from './radar-dial.js?v=2'
-import { unmet } from './reasons.js?v=1'
+import { unmet, needs, regain } from './reasons.js?v=auto'
+import { renderPitch, renderRealRun, keepAnswerInView } from './first-look.js?v=auto'
 import { askOf } from './next-answer.js?v=2'
 import { renderDossier, bindDossier, resetDossier } from './dossier.js?v=2'
 import { associate } from './associate.js?v=8'
@@ -337,6 +338,7 @@ function shell() {
     <a id="playStories" href="play/?lang=${lang()}"><img alt="" src="story-xiaoqing/door.webp" width="28" height="28"><span>${t('Play stories','玩故事')}</span></a>
     <button id="guideOpen" aria-haspopup="dialog" aria-controls="guide">${t('Guide','導覽')}</button></div>`
   placePick()
+  renderPitch($('pitch'),zh,markets.length)
   updateResume()
   const codeZh={ae:'阿聯',de:'德國',us:'美國',sg:'新加坡',jp:'日本',uk:'英國',au:'澳洲'}
   const shortNames={ae:'Wallpaper',de:'Curtains',us:'Luggage',sg:'Pack',jp:'Pet bowl',uk:'Umbrella',au:'Bottle'}
@@ -771,7 +773,11 @@ function terms() {
     const abroad=id==='sg'&&lead&&!lead.id.startsWith('sg')
     const moved=abroad?t(' This case also compares the UAE, so the first company is there.',' 本案同時比較阿聯，所以第一家在阿聯。'):''
     const riskLine=id==='au'&&lead?flaskRisk(t):''
-    leads.set(id,{complete:uk||!!routes,why:riskLine?[why,riskLine].filter(Boolean).join(' '):why&&why+moved,brief:riskLine||brief&&brief+moved,fit:fit&&{...fit,was},
+    // Every tested company, with what stands between it and your terms. The same rows and gaps the ranking used.
+    const verdict={total:rows.length,routes:id==='sg',rows:(tested??[]).map(r=>{const row=rows.find(x=>x.id===r.buyer);return {
+      name:r.buyer?nameOf(r.buyer)===r.buyer?r.company:nameOf(r.buyer):`${r.market[zh?0:1]} · ${r.name[zh?0:1]}`,mark:row?initials(row):'',ok:!r.gaps.length,lead:!!lead&&(r.buyer?r.buyer===lead.id:r.id===(lead.id.startsWith('sg')?'sg':'ae')),
+      needs:needs(r,offerNow(),zh),regain:regain(r,zh),cap:r.gaps.join()==='moq'?r.qty??r.cap:null}})}
+    leads.set(id,{verdict,complete:uk||!!routes,why:riskLine?[why,riskLine].filter(Boolean).join(' '):why&&why+moved,brief:riskLine||brief&&brief+moved,fit:fit&&{...fit,was},
       fits:uk?t('Its catalogue already pairs umbrellas with backpacks. The supply choice does not change the ranking.','它的型錄已經把傘和背包配成套組。供貨方式不影響排名。'):t('It fits every term you set.','符合你設定的每一項條件。')+moved,
       lead:lead?{id:lead.id,name:lead.name,where:label(lead.country),role:label(types[lead.type]),tier:tier(lead.score),tierText:tierText(tier(lead.score)),ask:firstAsk(id,lead)}:null})
   }
@@ -801,7 +807,9 @@ function terms() {
   else $('results').closest('.grid').after(followUp)
   const relay = $('orderRelay')
   const anchor = easy ? $('cardLaunch') : followUp
-  if(anchor.nextElementSibling!==relay)anchor.after(relay)
+  const run = $('realRun')
+  if(anchor.nextElementSibling!==run)anchor.after(run,relay)
+  renderRealRun(run,{zh,on:easy})
   showRelay(relay,{id:guided&&applied&&lead&&!paused?id:null,zh,scope:flaskScope()})
   renderFollowUp(followUp, {
     market: guided && applied ? id : null, lead, t, esc,
@@ -1385,7 +1393,7 @@ const stepActs={
   next(){void run(preset((markets.findIndex(m=>m.id===deskMarket())+1)%markets.length))}
 }
 bindSteps($('steps'),stepActs)
-bindEasy($('steps'),quickTerms.set)
+bindEasy($('steps'),(term,value)=>{quickTerms.set(term,value);keepAnswerInView($('steps'))})
 $('list').addEventListener('pointerover',e=>pointAt(e.target.closest('.lead')?.querySelector('[data-open]').dataset.open))
 $('list').addEventListener('pointerleave',()=>pointAt(null))
 // On a phone the talk is far below the list, so offer the way back while the steps are out of sight.
