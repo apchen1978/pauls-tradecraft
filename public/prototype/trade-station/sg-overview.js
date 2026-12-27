@@ -12,7 +12,7 @@ export function sgOverview(c, { zh, relay, invalidOffer, headline, approvalNote,
   const loss = current < 0
   const priceIssue = issue === 'loss' || issue === 'quantity'
   const fundingLoss = toolResults.profit?.balance < 0
-  const reviewRequired = step.key === 'done' && (toolResults.desk || c.sgPayment)
+  const reviewRequired = step.key === 'done' && !c.sgFactory && !c.sgPending && !c.sgChecks && (toolResults.desk || c.sgPayment)
   const action = !priceIssue && fundingLoss ? t('計入資金成本會虧損，先重談','Hold the quote. Funding turns this into a loss.')
     : reviewRequired ? t('請負責人覆核試談條件','Review the proposed terms before committing')
     : issue === 'quantity' ? t('先確認工廠能否接小單','Check the minimum order first')
