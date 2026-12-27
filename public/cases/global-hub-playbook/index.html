@@ -55,14 +55,18 @@
       <div class="case-hero-copy">
         <p id="hero-eyebrow" class="eyebrow">跨區業務中心營運框架</p>
         <h1 id="hero-h1">從第一張訂單，帶出一支在地團隊</h1>
-        <p id="hero-lede" class="lede">海外客戶想訂 500 件活動背包，還希望有人到場看樣。這一趟誰去？下次還得出差嗎？跟著台北總部和當地夥伴，看看團隊如何接單、分工，決定何時值得增員。</p>
+        <p id="hero-lede" class="lede">只有一次出差機會，新人還沒開單，團隊又想增員。如果你負責這個市場，會先做哪個決定？選一題試試，做完選擇再看分析。</p>
         <div id="hero-pills" class="pillars" aria-label="Core pillars"></div>
-        <div class="ctas">
-          <a id="cta-sim" class="btn btn-primary" href="#simulator">看決策示範 ↓</a>
-          <a id="ctaMarket" class="btn btn-secondary" href="#market">選市場 ↓</a>
-          <a id="ctaReport" class="btn btn-secondary" href="#monthly">看營運月報</a>
+        <div class="decision-links">
+          <a id="ctaMarket" data-number="01" href="#market">選市場</a>
+          <a id="ctaCoach" data-number="02" href="#coach">帶團隊</a>
+          <a id="ctaHire" data-number="03" href="#hire">算損益</a>
         </div>
-        <a id="cta-home" href="/">回到作品集首頁</a>
+        <div class="quick-links">
+          <a id="cta-sim" href="#simulator">試單決策</a>
+          <a id="ctaReport" href="#monthly">營運月報</a>
+          <a id="cta-home" href="/">回到作品集首頁</a>
+        </div>
       </div>
       <img class="case-hero-art" src="/cases/global-hub-playbook/hero-800.webp" srcset="/cases/global-hub-playbook/hero-800.webp 800w, /cases/global-hub-playbook/hero.webp 1400w" sizes="(max-width:780px) 92vw, 340px" width="800" height="450" alt="" decoding="async" />
     </section>
@@ -113,6 +117,7 @@
       <div class="sim-shell">
         <div id="sim-tabs" class="sim-tabs" role="tablist" aria-label="Operating scenarios"></div>
         <div class="sim-panel" id="scenario-panel" role="tabpanel" tabindex="0">
+          <div id="pay" class="exercise" hidden></div>
           <div class="brief-card">
             <div class="brief-head">
               <span id="briefLabel" class="brief-head-tag"></span>
@@ -120,7 +125,6 @@
             </div>
             <div id="brief-grid" class="brief-grid"></div>
           </div>
-          <div id="pay" class="exercise" hidden></div>
           <a id="hireJump" href="#hire"></a>
           <details id="investment-options" class="fold">
             <summary id="investmentMore"></summary>
