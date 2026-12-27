@@ -43,7 +43,7 @@ export default function TradeRadarFeature() {
               {en ? "Where could your product sell next? Explore markets, then verify buyers." : "手上的產品，下一步賣往哪裡？先找方向，再查證買家。"}
             </p>
             <p className="text-pretty text-sm leading-relaxed text-ondark lg:text-base">
-              {en ? "From wallpaper to insulated bottles for Australia, check buyer evidence and export a one-page executive brief. In The Counteroffer, practise follow-up questions on seven buyer messages and save your rules in My Trade Playbook." : "從壁紙到澳洲白馬保溫瓶，查核買家線索，匯出一頁主管簡報。走進《談判的第二步》，從七封買方來信練習追問，把自己的談判準則收進 My Trade Playbook。"}
+              {en ? "From wallpaper to insulated bottles for Australia, verify leads and export a one-page executive brief. In The Counteroffer, choose one of seven buyers, negotiate in Well Said and refine your rules in My Trade Playbook." : "從壁紙到澳洲白馬保溫瓶，查證買家、匯出一頁主管簡報。在《談判的第二步》選一位買家，到 Well Said 用英文談五回合，再把修訂的準則收進 My Trade Playbook。"}
             </p>
           </div>
           <ResultStrip
