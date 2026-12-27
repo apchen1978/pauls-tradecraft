@@ -433,4 +433,171 @@ test.describe('TradeRadar Parameter-Driven Diagnostic Engine', () => {
       })
     }
   }
+
+  test('P12 Batch 2 Codex Round 1 guardrails: async cross-industry file-import race (orders & buyers), per-industry reset isolation, roll dimension bounds, clean wallpaper copy, and keyboard focus restoration', async ({ page }) => {
+    const errors = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text())
+    })
+
+    // Simulate slow File.prototype.text() to reproduce async cross-industry import race deterministically
+    await page.addInitScript(() => {
+      const origText = File.prototype.text
+      File.prototype.text = function delayedText() {
+        return new Promise((resolve, reject) => {
+          setTimeout(() => {
+            origText.call(this).then(resolve, reject)
+          }, 300)
+        })
+      }
+    })
+
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/prototype/trade-radar/?lang=zh&mode=engine')
+    const desk = page.locator('#diagnosticEngine')
+    await expect(desk).toBeVisible()
+
+    // --- 1. P1: Bidirectional async file-import race (Wallpaper Orders -> Hardware, then Hardware Buyers -> Wallpaper) ---
+    await desk.locator('[data-diag-industry="wallpaper-ae"]').click()
+    await desk.locator('[data-diag-tab="connectors"]').click()
+
+    const wpOrderCsv = [
+      'orderId,orderDate,buyerId,buyerAlias,skuId,productName,specGroup,shipDate,quantity,unitPriceUsd,specNotes',
+      'AE-RACE-1,2026-07-01,ae-race-b1,Race Wallpaper Co.,ae-nonwoven-project-roll,Non-Woven Project Wallpaper,UAE-NonWoven-53cm-Project,2026-07-10,110,30,53cm x 10m race test',
+    ].join('\n')
+
+    await desk.locator('[data-diag-file-input]').setInputFiles({
+      name: 'wp-orders-race.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(wpOrderCsv, 'utf8'),
+    })
+    // Immediately switch to Hardware BEFORE delayed file.text() resolves!
+    await desk.locator('[data-diag-industry="hardware-us"]').click()
+    await page.waitForTimeout(550)
+
+    // Hardware MUST stay on its own mock orders (zero wallpaper bleed!)
+    await desk.locator('[data-diag-tab="reorder"]').click()
+    await expect(desk.locator('.diag-panel')).not.toContainText('Race Wallpaper Co.')
+    await expect(desk.locator('.diag-panel')).toContainText('Heartland Tool Supply')
+    await expect(desk.locator('[data-diag-kpi="overdue"]')).toHaveText('3')
+
+    // Switching back to Wallpaper shows the async-imported Wallpaper order cleanly inside Wallpaper!
+    await desk.locator('[data-diag-industry="wallpaper-ae"]').click()
+    await expect(desk.locator('.diag-panel')).toContainText('Race Wallpaper Co.')
+    await desk.locator('[data-diag-tab="connectors"]').click()
+    await desk.locator('[data-diag-reset-mock]').click()
+
+    // Reverse direction: start slow Hardware Buyers upload, immediately switch to Wallpaper!
+    await desk.locator('[data-diag-industry="hardware-us"]').click()
+    await desk.locator('[data-diag-tab="connectors"]').click()
+    const hwBuyerCsv = [
+      'buyerId,companyAlias,region,channelRole,chinaImportSharePct,chinaImportTrend,estAnnualContainers,avgReorderCycleDays,categoryOverlapPct,priceTolerance,skuTags,specGroups',
+      'hw-race-b1,Race Hardware Supply,US Midwest,regional_wholesaler,70,declining,10,60,92,high,socket-wrench-set,CRV-HandTools-Pro',
+    ].join('\n')
+    await desk.locator('[data-diag-file-input]').setInputFiles({
+      name: 'hw-buyers-race.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(hwBuyerCsv, 'utf8'),
+    })
+    await desk.locator('[data-diag-industry="wallpaper-ae"]').click()
+    await page.waitForTimeout(550)
+
+    // Wallpaper Buyers MUST stay clean (zero hardware buyer bleed!)
+    await desk.locator('[data-diag-tab="buyers"]').click()
+    await expect(desk.locator('.diag-panel')).not.toContainText('Race Hardware Supply')
+    await expect(desk.locator('.diag-panel')).toContainText('Saffron Arch Interiors')
+
+    // Switching back to Hardware shows the async-imported Hardware buyer cleanly inside Hardware!
+    await desk.locator('[data-diag-industry="hardware-us"]').click()
+    await expect(desk.locator('.diag-panel')).toContainText('Race Hardware Supply')
+    await desk.locator('[data-diag-tab="connectors"]').click()
+    await desk.locator('[data-diag-reset-mock]').click()
+
+    // --- 2. P1: Per-industry Reset isolation (Wallpaper cap 1200 survives Hardware reset & vice versa) ---
+    await desk.locator('[data-diag-industry="wallpaper-ae"]').click()
+    await desk.locator('[data-diag-tab="buyers"]').click()
+    await desk.locator('[data-diag-wp-threshold="maxAnnualRolls"]').fill('1200')
+    await desk.locator('[data-diag-wp-threshold="maxAnnualRolls"]').dispatchEvent('input')
+    await desk.locator('[data-diag-threshold="minContributionRatePct"]').fill('25')
+    await desk.locator('[data-diag-threshold="minContributionRatePct"]').dispatchEvent('input')
+    await expect(desk.locator('[data-diag-kpi="topBuyer"]')).toHaveText('無符合條件')
+
+    await desk.locator('[data-diag-industry="hardware-us"]').click()
+    await desk.locator('.diag-header [data-diag-reset-all]').click()
+    await expect(desk.locator('[data-diag-threshold="maxAnnualContainers"]')).toHaveValue('24')
+    await expect(desk.locator('[data-diag-threshold="minContributionRatePct"]')).toHaveValue('15')
+
+    await desk.locator('[data-diag-industry="wallpaper-ae"]').click()
+    await expect(desk.locator('[data-diag-wp-threshold="maxAnnualRolls"]')).toHaveValue('1200')
+    await expect(desk.locator('[data-diag-threshold="minContributionRatePct"]')).toHaveValue('25')
+    await expect(desk.locator('[data-diag-kpi="topBuyer"]')).toHaveText('無符合條件')
+
+    // Restore Wallpaper and verify clean copy (P2: zero hardware/container wording on Wallpaper Buyers tab in ZH & EN)
+    await desk.locator('.diag-header [data-diag-reset-all]').click()
+    await expect(desk.locator('[data-diag-wp-threshold="maxAnnualRolls"]')).toHaveValue('5000')
+    await expect(desk.locator('.diag-panel')).not.toContainText(/五金|櫃數|containers/i)
+    await page.locator('#language').click()
+    await expect(desk.locator('.diag-panel')).not.toContainText(/hardware|containers/i)
+    await page.locator('#language').click()
+
+    // --- 3. P2: Unified roll width/length bounds (10..300 cm, 1..100 m) retain previous valid value ---
+    await desk.locator('[data-diag-tab="tariff"]').click()
+    const widthInput = desk.locator('[data-diag-wp-field="rollWidthCm"]')
+    const lengthInput = desk.locator('[data-diag-wp-field="rollLengthM"]')
+
+    await widthInput.fill('301')
+    await widthInput.dispatchEvent('change')
+    await expect(desk.locator('[data-diag-wp-error]')).toBeVisible()
+    await expect(widthInput).toHaveValue('53')
+
+    await widthInput.fill('9')
+    await widthInput.dispatchEvent('change')
+    await expect(desk.locator('[data-diag-wp-error]')).toBeVisible()
+    await expect(widthInput).toHaveValue('53')
+
+    await widthInput.fill('300')
+    await widthInput.dispatchEvent('change')
+    await expect(desk.locator('[data-diag-wp-error]')).toHaveCount(0)
+    await expect(widthInput).toHaveValue('300')
+
+    await lengthInput.fill('101')
+    await lengthInput.dispatchEvent('change')
+    await expect(desk.locator('[data-diag-wp-error]')).toBeVisible()
+    await expect(lengthInput).toHaveValue('10')
+
+    await lengthInput.fill('0.5')
+    await lengthInput.dispatchEvent('change')
+    await expect(desk.locator('[data-diag-wp-error]')).toBeVisible()
+    await expect(lengthInput).toHaveValue('10')
+
+    await lengthInput.fill('100')
+    await lengthInput.dispatchEvent('change')
+    await expect(desk.locator('[data-diag-wp-error]')).toHaveCount(0)
+    await expect(lengthInput).toHaveValue('100')
+
+    // --- 4. P2: Keyboard focus restoration on Reset & Tab switching + Tab / Shift+Tab navigation ---
+    const headerReset = desk.locator('.diag-header [data-diag-reset-all]')
+    await headerReset.focus()
+    await page.keyboard.press('Enter')
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('data-diag-reset-all'))).toBe('')
+    expect(await page.evaluate(() => Boolean(document.activeElement?.closest('.diag-header')))).toBe(true)
+
+    await page.keyboard.press('Tab')
+    expect(await page.evaluate(() => document.activeElement?.hasAttribute('data-diag-exit'))).toBe(true)
+    await page.keyboard.press('Shift+Tab')
+    expect(await page.evaluate(() => document.activeElement?.hasAttribute('data-diag-reset-all'))).toBe(true)
+
+    const buyersTab = desk.locator('[data-diag-tab="buyers"]')
+    await buyersTab.focus()
+    await page.keyboard.press('Enter')
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('data-diag-tab'))).toBe('buyers')
+
+    await page.keyboard.press('Tab')
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('data-diag-tab'))).toBe('reorder')
+    await page.keyboard.press('Shift+Tab')
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('data-diag-tab'))).toBe('buyers')
+
+    expect(errors).toEqual([])
+  })
 })

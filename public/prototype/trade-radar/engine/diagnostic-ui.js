@@ -45,6 +45,7 @@ import {
 } from './industry-profiles.js?v=auto'
 import {
   DEFAULT_MAX_ANNUAL_ROLLS,
+  WALLPAPER_BOUNDS,
   WALLPAPER_BUYER_FIELD_LABELS,
   WALLPAPER_DEMO_REFERENCE_DATE,
   WALLPAPER_ROLE_LABELS,
@@ -179,6 +180,14 @@ export function createDiagnosticDesk(container, host) {
     'hardware-us': false,
     'wallpaper-ae': false,
   }
+  const loadSeqByIndustry = {
+    'hardware-us': 0,
+    'wallpaper-ae': 0,
+  }
+  const thresholdsByIndustry = {
+    'hardware-us': { ...DEFAULT_OWNER_THRESHOLDS },
+    'wallpaper-ae': { ...DEFAULT_OWNER_THRESHOLDS },
+  }
 
   let apiSettings = loadExternalApiSettings()
   let apiProbeMessage = null
@@ -187,8 +196,11 @@ export function createDiagnosticDesk(container, host) {
   let wallpaperValidationError = ''
   let firstTimeOpen = false
 
-  /** @type {import('../services/dataConnectors/interfaces.js').OwnerThresholds} */
-  let thresholds = { ...DEFAULT_OWNER_THRESHOLDS }
+  const curThresholds = () => thresholdsByIndustry[activeIndustry]
+  const restoreFocus = (selector) => {
+    if (!selector) return
+    container.querySelector(selector)?.focus({ preventScroll: true })
+  }
 
   const zh = () => Boolean(host.getZh())
   const t = (en, cn) => (zh() ? cn : en)
@@ -216,12 +228,19 @@ export function createDiagnosticDesk(container, host) {
 
   async function loadFromConnector(mode = curConnectorMode(), industryId = activeIndustry) {
     const id = normalizeIndustryId(industryId)
+    const seq = ++loadSeqByIndustry[id]
     connectorModeByIndustry[id] = mode
     const bundle = resolveConnector(mode, {
       industryId: id,
       localData: localImportByIndustry[id],
       apiSettings,
     })
+    const [prodList, buyerList, orderList] = await Promise.all([
+      bundle.market.listProducts(),
+      bundle.market.listBuyers(),
+      bundle.orders.listOrders(),
+    ])
+    if (seq !== loadSeqByIndustry[id]) return
     sourceMetaByIndustry[id] = bundle.sourceMeta || { products: mode, buyers: mode, orders: mode }
     if (!refDateManualByIndustry[id]) {
       refDateByIndustry[id] =
@@ -229,11 +248,6 @@ export function createDiagnosticDesk(container, host) {
           ? bundle.defaultReferenceDate || (id === 'wallpaper-ae' ? WALLPAPER_DEMO_REFERENCE_DATE : DEMO_REFERENCE_DATE)
           : todayIsoDate()
     }
-    const [prodList, buyerList, orderList] = await Promise.all([
-      bundle.market.listProducts(),
-      bundle.market.listBuyers(),
-      bundle.orders.listOrders(),
-    ])
     productsByIndustry[id] = prodList
     buyersByIndustry[id] = buyerList
     ordersByIndustry[id] = orderList
@@ -262,6 +276,7 @@ export function createDiagnosticDesk(container, host) {
 
   function computeSnapshot() {
     const input = currentInput()
+    const thresholds = curThresholds()
     const sourceMeta = curSourceMeta()
     const localState = curLocalImport()
     const connectorMode = curConnectorMode()
@@ -397,6 +412,7 @@ export function createDiagnosticDesk(container, host) {
   }
 
   function renderHardwareQuickCard(input, res) {
+    const thresholds = curThresholds()
     const fxRate = input.fxRateTwdPerUsd
     const baseInput = curProducts().find((p) => p.skuId === input.skuId) || input
     const baseRes = evaluateTariffMargin(baseInput, thresholds)
@@ -888,12 +904,12 @@ export function createDiagnosticDesk(container, host) {
 
             <label>
               <span>${t('Roll Width (cm)', '卷寬（cm）')}</span>
-              <input type="number" min="10" max="300" step="0.1" data-diag-wp-field="rollWidthCm" value="${esc(input.rollWidthCm)}">
+              <input type="number" min="${WALLPAPER_BOUNDS.minRollWidthCm}" max="${WALLPAPER_BOUNDS.maxRollWidthCm}" step="0.1" data-diag-wp-field="rollWidthCm" value="${esc(input.rollWidthCm)}">
             </label>
 
             <label>
               <span>${t('Roll Length (linear m)', '卷長（直米／m）')}</span>
-              <input type="number" min="1" max="100" step="0.1" data-diag-wp-field="rollLengthM" value="${esc(input.rollLengthM)}">
+              <input type="number" min="${WALLPAPER_BOUNDS.minRollLengthM}" max="${WALLPAPER_BOUNDS.maxRollLengthM}" step="0.1" data-diag-wp-field="rollLengthM" value="${esc(input.rollLengthM)}">
             </label>
           </div>
 
@@ -999,6 +1015,7 @@ export function createDiagnosticDesk(container, host) {
   }
 
   function renderBuyersTab(input, tariffRes, reserveRes, buyersAvailable, scoredBuyers, topBuyer) {
+    const thresholds = curThresholds()
     const sourceMeta = curSourceMeta()
     if (!buyersAvailable) {
       return `
@@ -1026,8 +1043,8 @@ export function createDiagnosticDesk(container, host) {
 
     const scopeSummary = wp
       ? t(
-          `Source: ${sourceBadgeText(sourceMeta.buyers)} · Volume unit: rolls/yr (cap <= ${fmtInt(maxAnnualRolls)} rolls/yr, not comparable to containers) · Universal demo weights 40/35/25`,
-          `資料來源：${sourceBadgeText(sourceMeta.buyers)} · 量體單位：卷／年（上限 ≤ ${fmtInt(maxAnnualRolls)} 卷／年，不與五金櫃數換算比較）· 沿用示範權重 40 / 35 / 25`
+          `Source: ${sourceBadgeText(sourceMeta.buyers)} · Volume unit: rolls/yr (cap <= ${fmtInt(maxAnnualRolls)} rolls/yr) · Universal demo weights 40/35/25`,
+          `資料來源：${sourceBadgeText(sourceMeta.buyers)} · 量體單位：卷／年（年承接上限 ≤ ${fmtInt(maxAnnualRolls)} 卷／年）· 沿用示範權重 40 / 35 / 25`
         )
       : t(
           `Source: ${sourceBadgeText(sourceMeta.buyers)} · Extra tariff ${input.extraDutyPct}% · Share ${Math.round(input.sellerDutySharePct)}/${100 - Math.round(input.sellerDutySharePct)} · Contribution ${fmtNum(tariffRes.active.adjustedContributionRatePct, 2)}% (Redline ${thresholds.minContributionRatePct}%)`,
@@ -1173,6 +1190,7 @@ export function createDiagnosticDesk(container, host) {
   }
 
   function renderReorderTab(ordersAvailable, buyersAvailable, reorders, scheduled, orderConflicts, missingPoRows, dateAnomalies, crossSell, safeRefDate) {
+    const thresholds = curThresholds()
     const sourceMeta = curSourceMeta()
     const connectorMode = curConnectorMode()
     if (!ordersAvailable) {
@@ -1475,6 +1493,7 @@ export function createDiagnosticDesk(container, host) {
     } = computeSnapshot()
 
     const wp = isWallpaper()
+    const thresholds = curThresholds()
     const prof = profile()
     const connectorMode = curConnectorMode()
     const fxRate = wp ? 32 : input.fxRateTwdPerUsd
@@ -1754,8 +1773,8 @@ export function createDiagnosticDesk(container, host) {
     render()
   }
 
-  async function handleImportText(rawText, fileName = '') {
-    const id = activeIndustry
+  async function handleImportText(rawText, fileName = '', targetIndustry = activeIndustry) {
+    const id = normalizeIndustryId(targetIndustry)
     const localImportState = localImportByIndustry[id]
     const parsed = parseLocalImport(rawText, 'auto', { industryId: id })
     if (
@@ -1772,7 +1791,7 @@ export function createDiagnosticDesk(container, host) {
         missingPoRows: [],
         dateAnomalies: [],
       }
-      render()
+      if (activeIndustry === id) render()
       return
     }
     if (parsed.kind === 'orders') {
@@ -1814,7 +1833,7 @@ export function createDiagnosticDesk(container, host) {
     )
     refDateManualByIndustry[id] = false
     await loadFromConnector('local-file', id)
-    render()
+    if (activeIndustry === id) render()
   }
 
   container.addEventListener('toggle', (e) => {
@@ -1833,30 +1852,41 @@ export function createDiagnosticDesk(container, host) {
     }
     if (btn.dataset.diagIndustry) {
       await switchIndustry(btn.dataset.diagIndustry)
-      container.querySelector(`[data-diag-industry="${activeIndustry}"]`)?.focus({ preventScroll: true })
+      restoreFocus(`[data-diag-industry="${activeIndustry}"]`)
       return
     }
     if (btn.hasAttribute('data-diag-reset-all')) {
-      workingInputsByIndustry[activeIndustry] = {}
-      wallpaperValidationError = ''
-      thresholds = { ...DEFAULT_OWNER_THRESHOLDS }
-      maxAnnualRolls = DEFAULT_MAX_ANNUAL_ROLLS
-      displayCurrencyByIndustry[activeIndustry] = 'USD'
-      refDateManualByIndustry[activeIndustry] = false
-      const curMode = curConnectorMode()
-      await loadFromConnector(curMode === 'external-api' ? 'mock' : curMode, activeIndustry)
-      render()
+      const id = activeIndustry
+      const resetFocusSel = btn.closest('.diag-header')
+        ? '.diag-header [data-diag-reset-all]'
+        : '.diag-quick-card [data-diag-reset-all]'
+      workingInputsByIndustry[id] = {}
+      thresholdsByIndustry[id] = { ...DEFAULT_OWNER_THRESHOLDS }
+      if (id === 'wallpaper-ae') {
+        maxAnnualRolls = DEFAULT_MAX_ANNUAL_ROLLS
+        wallpaperValidationError = ''
+      }
+      displayCurrencyByIndustry[id] = 'USD'
+      refDateManualByIndustry[id] = false
+      const curMode = connectorModeByIndustry[id]
+      await loadFromConnector(curMode === 'external-api' ? 'mock' : curMode, id)
+      if (activeIndustry === id) {
+        render()
+        restoreFocus(resetFocusSel)
+      }
       return
     }
     if (btn.dataset.diagTab) {
       activeTab = btn.dataset.diagTab
       render()
+      restoreFocus(`[data-diag-tab="${activeTab}"]`)
       return
     }
     if (btn.dataset.diagSku) {
       selectedSkuByIndustry[activeIndustry] = btn.dataset.diagSku
-      wallpaperValidationError = ''
+      if (activeIndustry === 'wallpaper-ae') wallpaperValidationError = ''
       render()
+      restoreFocus(`[data-diag-sku="${btn.dataset.diagSku}"]`)
       return
     }
     if (btn.dataset.diagQuickFx !== undefined) {
@@ -1864,6 +1894,7 @@ export function createDiagnosticDesk(container, host) {
       if (target) {
         target.fxRateTwdPerUsd = Number(btn.dataset.diagQuickFx)
         render()
+        restoreFocus(`[data-diag-quick-fx="${btn.dataset.diagQuickFx}"]`)
       }
       return
     }
@@ -1872,14 +1903,18 @@ export function createDiagnosticDesk(container, host) {
       if (target && ['buyer_commits', 'supplier_holds'].includes(btn.dataset.diagReserveMode)) {
         target.reserveArrangement = btn.dataset.diagReserveMode
         render()
+        restoreFocus(`[data-diag-reserve-mode="${btn.dataset.diagReserveMode}"]`)
       }
       return
     }
     if (btn.dataset.diagShare !== undefined || btn.dataset.diagQuickShare !== undefined) {
+      const isQuick = btn.dataset.diagQuickShare !== undefined
+      const val = btn.dataset.diagShare ?? btn.dataset.diagQuickShare
       const target = workingInputsByIndustry['hardware-us'][selectedSkuByIndustry['hardware-us']]
       if (target) {
-        target.sellerDutySharePct = Number(btn.dataset.diagShare ?? btn.dataset.diagQuickShare)
+        target.sellerDutySharePct = Number(val)
         render()
+        restoreFocus(isQuick ? `[data-diag-quick-share="${val}"]` : `[data-diag-share="${val}"]`)
       }
       return
     }
@@ -1887,55 +1922,72 @@ export function createDiagnosticDesk(container, host) {
       if (profile().supportedDisplayCurrencies.includes(btn.dataset.diagCurrency)) {
         displayCurrencyByIndustry[activeIndustry] = btn.dataset.diagCurrency
         render()
+        restoreFocus(`[data-diag-currency="${btn.dataset.diagCurrency}"]`)
       }
       return
     }
     if (btn.dataset.diagBuyerScope) {
       buyerScope = btn.dataset.diagBuyerScope
       render()
+      restoreFocus(`[data-diag-buyer-scope="${btn.dataset.diagBuyerScope}"]`)
       return
     }
     if (btn.dataset.diagConnector) {
+      const id = activeIndustry
       const nextMode = btn.dataset.diagConnector
       if (nextMode === 'external-api') {
-        connectorModeByIndustry[activeIndustry] = 'external-api'
-        sourceMetaByIndustry[activeIndustry] = { products: 'external-api', buyers: 'external-api', orders: 'external-api' }
+        connectorModeByIndustry[id] = 'external-api'
+        sourceMetaByIndustry[id] = { products: 'external-api', buyers: 'external-api', orders: 'external-api' }
         apiProbeMessage = t(
           'ExternalAPIProvider adapter selected. Configure HTTPS endpoints below and run via an internal proxy or allowed CSP origin.',
           '已切換為 ExternalAPIProvider 接口骨架；請於下方填寫企業自有端點（實際跨網域連線須經內部代理伺服器或調整 CSP）。'
         )
         render()
+        restoreFocus(`[data-diag-connector="${nextMode}"]`)
       } else {
-        refDateManualByIndustry[activeIndustry] = false
-        await loadFromConnector(nextMode, activeIndustry)
-        render()
+        refDateManualByIndustry[id] = false
+        await loadFromConnector(nextMode, id)
+        if (activeIndustry === id) {
+          render()
+          restoreFocus(`[data-diag-connector="${nextMode}"]`)
+        }
       }
       return
     }
     if (btn.hasAttribute('data-diag-load-sample-csv')) {
-      const csvText = isWallpaper() ? SAMPLE_WALLPAPER_ORDERS_CSV : SAMPLE_ORDERS_CSV
+      const id = activeIndustry
+      const csvText = id === 'wallpaper-ae' ? SAMPLE_WALLPAPER_ORDERS_CSV : SAMPLE_ORDERS_CSV
       const area = container.querySelector('[data-diag-paste-area]')
       if (area) area.value = csvText
-      await handleImportText(csvText, isWallpaper() ? 'sample-wallpaper-orders.csv' : 'sample-orders.csv')
+      await handleImportText(csvText, id === 'wallpaper-ae' ? 'sample-wallpaper-orders.csv' : 'sample-orders.csv', id)
+      if (activeIndustry === id) restoreFocus('[data-diag-load-sample-csv]')
       return
     }
     if (btn.hasAttribute('data-diag-load-sample-buyers')) {
-      const csvText = isWallpaper() ? SAMPLE_WALLPAPER_BUYERS_CSV : SAMPLE_BUYERS_CSV
+      const id = activeIndustry
+      const csvText = id === 'wallpaper-ae' ? SAMPLE_WALLPAPER_BUYERS_CSV : SAMPLE_BUYERS_CSV
       const area = container.querySelector('[data-diag-paste-area]')
       if (area) area.value = csvText
-      await handleImportText(csvText, isWallpaper() ? 'sample-wallpaper-buyers.csv' : 'sample-buyers.csv')
+      await handleImportText(csvText, id === 'wallpaper-ae' ? 'sample-wallpaper-buyers.csv' : 'sample-buyers.csv', id)
+      if (activeIndustry === id) restoreFocus('[data-diag-load-sample-buyers]')
       return
     }
     if (btn.hasAttribute('data-diag-apply-paste')) {
+      const id = activeIndustry
       const area = container.querySelector('[data-diag-paste-area]')
-      await handleImportText(area?.value || '', 'pasted-input')
+      await handleImportText(area?.value || '', 'pasted-input', id)
+      if (activeIndustry === id) restoreFocus('[data-diag-apply-paste]')
       return
     }
     if (btn.hasAttribute('data-diag-reset-mock')) {
-      localImportByIndustry[activeIndustry] = emptyImportState()
-      refDateManualByIndustry[activeIndustry] = false
-      await loadFromConnector('mock', activeIndustry)
-      render()
+      const id = activeIndustry
+      localImportByIndustry[id] = emptyImportState()
+      refDateManualByIndustry[id] = false
+      await loadFromConnector('mock', id)
+      if (activeIndustry === id) {
+        render()
+        restoreFocus('[data-diag-reset-mock]')
+      }
       return
     }
     if (btn.hasAttribute('data-diag-save-api')) {
@@ -1951,12 +2003,14 @@ export function createDiagnosticDesk(container, host) {
         '接口端點已儲存於目前分頁暫存（金鑰僅存於記憶體）。'
       )
       render()
+      restoreFocus('[data-diag-save-api]')
       return
     }
     if (btn.hasAttribute('data-diag-clear-key')) {
       clearSessionApiKey()
       apiProbeMessage = t('API key cleared from memory.', '已從記憶體清除 API 金鑰。')
       render()
+      restoreFocus('[data-diag-clear-key]')
     }
   })
 
@@ -1968,17 +2022,18 @@ export function createDiagnosticDesk(container, host) {
       const n = Number(el.value)
       if (Number.isFinite(n) && n >= 0) {
         const keyName = el.dataset.diagThreshold
-        thresholds = { ...thresholds, [keyName]: n }
-        if (keyName === 'minContributionRatePct') thresholds.minNetMarginPct = n
+        const nextThresholds = { ...curThresholds(), [keyName]: n }
+        if (keyName === 'minContributionRatePct') nextThresholds.minNetMarginPct = n
+        thresholdsByIndustry[activeIndustry] = nextThresholds
         render()
-        container.querySelector(`[data-diag-threshold="${keyName}"]`)?.focus({ preventScroll: true })
+        restoreFocus(`[data-diag-threshold="${keyName}"]`)
       }
     } else if (el.dataset.diagWpThreshold === 'maxAnnualRolls') {
       const n = Number(el.value)
       if (Number.isFinite(n) && n >= 100) {
         maxAnnualRolls = Math.round(n)
         render()
-        container.querySelector('[data-diag-wp-threshold="maxAnnualRolls"]')?.focus({ preventScroll: true })
+        restoreFocus('[data-diag-wp-threshold="maxAnnualRolls"]')
       }
     }
   })
@@ -1998,20 +2053,21 @@ export function createDiagnosticDesk(container, host) {
         target.rollLengthM = spec.lengthM
         wallpaperValidationError = ''
         render()
-        container.querySelector('[data-diag-wp-spec]')?.focus({ preventScroll: true })
+        restoreFocus('[data-diag-wp-spec]')
       }
     } else if (el.hasAttribute('data-diag-ref-date')) {
       if (isValidIsoCalendarDate(el.value)) {
         refDateByIndustry[activeIndustry] = el.value
         refDateManualByIndustry[activeIndustry] = true
         render()
-        container.querySelector('[data-diag-ref-date]')?.focus({ preventScroll: true })
+        restoreFocus('[data-diag-ref-date]')
       }
     } else if (el.hasAttribute('data-diag-file-input')) {
       const file = el.files?.[0]
       if (!file) return
+      const targetIndustry = activeIndustry
       const text = await file.text()
-      await handleImportText(text, file.name)
+      await handleImportText(text, file.name, targetIndustry)
     }
   })
 

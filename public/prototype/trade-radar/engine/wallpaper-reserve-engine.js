@@ -16,6 +16,13 @@ const clamp = (n, min, max) => Math.min(max, Math.max(min, n))
 export const WALLPAPER_DEMO_REFERENCE_DATE = '2026-12-28'
 export const DEFAULT_MAX_ANNUAL_ROLLS = 5000
 
+export const WALLPAPER_BOUNDS = Object.freeze({
+  minRollWidthCm: 10,
+  maxRollWidthCm: 300,
+  minRollLengthM: 1,
+  maxRollLengthM: 100,
+})
+
 /**
  * Independent synthetic project reserve case from AG-P12.md (P12-C):
  * - Base order: 100 rolls @ US$30/roll, mfg cost US$18/roll
@@ -276,11 +283,23 @@ export function validateWallpaperReserveInput(input) {
   if (!isFiniteNum(input.unitMfgCostUsd) || input.unitMfgCostUsd < 0) {
     errors.push('unitMfgCostUsd must be >= 0')
   }
-  if (!isFiniteNum(input.rollWidthCm) || input.rollWidthCm <= 0) {
-    errors.push('rollWidthCm must be > 0')
+  if (
+    !isFiniteNum(input.rollWidthCm) ||
+    input.rollWidthCm < WALLPAPER_BOUNDS.minRollWidthCm ||
+    input.rollWidthCm > WALLPAPER_BOUNDS.maxRollWidthCm
+  ) {
+    errors.push(
+      `rollWidthCm must be between ${WALLPAPER_BOUNDS.minRollWidthCm} and ${WALLPAPER_BOUNDS.maxRollWidthCm} cm`
+    )
   }
-  if (!isFiniteNum(input.rollLengthM) || input.rollLengthM <= 0) {
-    errors.push('rollLengthM must be > 0')
+  if (
+    !isFiniteNum(input.rollLengthM) ||
+    input.rollLengthM < WALLPAPER_BOUNDS.minRollLengthM ||
+    input.rollLengthM > WALLPAPER_BOUNDS.maxRollLengthM
+  ) {
+    errors.push(
+      `rollLengthM must be between ${WALLPAPER_BOUNDS.minRollLengthM} and ${WALLPAPER_BOUNDS.maxRollLengthM} m`
+    )
   }
   if (input.reserveArrangement && !['buyer_commits', 'supplier_holds'].includes(input.reserveArrangement)) {
     errors.push('reserveArrangement must be buyer_commits or supplier_holds')

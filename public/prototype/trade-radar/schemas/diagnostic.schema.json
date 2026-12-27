@@ -134,8 +134,8 @@
         "reserveQty": { "type": "integer", "minimum": 0 },
         "unitPriceUsd": { "type": "number", "exclusiveMinimum": 0 },
         "unitMfgCostUsd": { "type": "number", "minimum": 0 },
-        "rollWidthCm": { "type": "number", "exclusiveMinimum": 0 },
-        "rollLengthM": { "type": "number", "exclusiveMinimum": 0 },
+        "rollWidthCm": { "type": "number", "minimum": 10, "maximum": 300 },
+        "rollLengthM": { "type": "number", "minimum": 1, "maximum": 100 },
         "reserveArrangement": { "type": "string", "enum": ["buyer_commits", "supplier_holds"] }
       }
     }

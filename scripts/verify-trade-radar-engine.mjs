@@ -554,13 +554,23 @@ test('P12-C — UAE Wallpaper dye-lot reserve math (100+10 @ US$30/US$18), zero 
   assert.equal(res.supplierHolds.netCashAfterProductionUsd, 1020)
   assert.equal(res.approvalStatus, 'pending_written_confirmation')
 
-  // Quantity & roll dimension validation rejects invalid inputs
+  // Quantity & roll dimension validation rejects invalid inputs and enforces UI-aligned min/max bounds
   assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, baseOrderQty: 0 }).valid, false)
   assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, baseOrderQty: 10.5 }).valid, false)
   assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, reserveQty: -1 }).valid, false)
   assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, rollWidthCm: 0 }).valid, false)
+  assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, rollWidthCm: 9.9 }).valid, false)
+  assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, rollWidthCm: 10 }).valid, true)
+  assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, rollWidthCm: 300 }).valid, true)
+  assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, rollWidthCm: 301 }).valid, false)
   assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, rollLengthM: -5 }).valid, false)
+  assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, rollLengthM: 0.9 }).valid, false)
+  assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, rollLengthM: 1 }).valid, true)
+  assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, rollLengthM: 100 }).valid, true)
+  assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, rollLengthM: 101 }).valid, false)
   assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, unitPriceUsd: 0 }).valid, false)
+  assert.throws(() => evaluateWallpaperReserve({ ...DEFAULT_WALLPAPER_CASE, rollWidthCm: 301 }))
+  assert.throws(() => evaluateWallpaperReserve({ ...DEFAULT_WALLPAPER_CASE, rollLengthM: 101 }))
 })
 
 test('P12-A/C — UAE Wallpaper buyer scoring (rolls/yr), project-milestone cadence, and cross-industry data isolation', async () => {
