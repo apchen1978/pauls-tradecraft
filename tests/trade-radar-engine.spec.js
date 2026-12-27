@@ -600,4 +600,108 @@ test.describe('TradeRadar Parameter-Driven Diagnostic Engine', () => {
 
     expect(errors).toEqual([])
   })
+
+  test('P12 Batch 2 Codex Round 2 guardrails: same-industry async import ordering (stale A never overwrites B, reset invalidates pending A, buyers & orders coexist)', async ({ page }) => {
+    const errors = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text())
+    })
+
+    // Deterministic per-filename delay on File.prototype.text()
+    await page.addInitScript(() => {
+      const origText = File.prototype.text
+      File.prototype.text = function delayedByName() {
+        const delayMs = this.name.includes('slow-') ? 400 : 30
+        return new Promise((resolve, reject) => {
+          setTimeout(() => {
+            origText.call(this).then(resolve, reject)
+          }, delayMs)
+        })
+      }
+    })
+
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/prototype/trade-radar/?lang=zh&mode=engine&industry=wallpaper-ae')
+    const desk = page.locator('#diagnosticEngine')
+    await expect(desk).toBeVisible()
+    await desk.locator('[data-diag-tab="connectors"]').click()
+
+    // --- 1. Counter-example 1: Slow old orders A starts before fast new orders B -> B MUST stay, A MUST NOT overwrite B ---
+    const oldOrdersCsv = [
+      'orderId,orderDate,buyerId,buyerAlias,skuId,productName,specGroup,shipDate,quantity,unitPriceUsd,specNotes',
+      'AE-OLD-A,2026-06-01,ae-old,Old Order A Co.,ae-nonwoven-project-roll,Non-Woven Project Wallpaper,UAE-NonWoven-53cm-Project,2026-06-15,100,30,53cm x 10m old A',
+    ].join('\n')
+    const newOrdersCsv = [
+      'orderId,orderDate,buyerId,buyerAlias,skuId,productName,specGroup,shipDate,quantity,unitPriceUsd,specNotes',
+      'AE-NEW-B,2026-09-01,ae-new,New Order B Co.,ae-nonwoven-project-roll,Non-Woven Project Wallpaper,UAE-NonWoven-53cm-Project,2026-09-15,150,30,53cm x 10m new B',
+    ].join('\n')
+
+    await desk.locator('[data-diag-file-input]').setInputFiles({
+      name: 'slow-orders-a.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(oldOrdersCsv, 'utf8'),
+    })
+    await desk.locator('[data-diag-file-input]').setInputFiles({
+      name: 'fast-orders-b.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(newOrdersCsv, 'utf8'),
+    })
+
+    // Wait until both fast B (30ms) and slow A (400ms) have resolved
+    await page.waitForTimeout(700)
+    await desk.locator('[data-diag-tab="reorder"]').click()
+    await expect(desk.locator('.diag-panel')).toContainText('New Order B Co.')
+    await expect(desk.locator('.diag-panel')).not.toContainText('Old Order A Co.')
+
+    // --- 2. Counter-example 2: Slow orders A starts, user clicks "還原內建範例" before A finishes -> stays on built-in demo ---
+    await desk.locator('[data-diag-tab="connectors"]').click()
+    await desk.locator('[data-diag-file-input]').setInputFiles({
+      name: 'slow-orders-reset.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(oldOrdersCsv, 'utf8'),
+    })
+    await desk.locator('[data-diag-reset-mock]').click()
+    await expect(desk.locator('[data-diag-source="orders"]')).toContainText('內建範例')
+
+    // Wait past the slow file delay to confirm A never resurrects local-import mode
+    await page.waitForTimeout(700)
+    await expect(desk.locator('[data-diag-source="orders"]')).toContainText('內建範例')
+    await desk.locator('[data-diag-tab="reorder"]').click()
+    await expect(desk.locator('.diag-panel')).toContainText('Saffron Arch Interiors')
+    await expect(desk.locator('.diag-panel')).not.toContainText('Old Order A Co.')
+
+    // --- 3. Normal coexistence: slow Buyers A + fast Orders B MUST NOT cancel each other ---
+    await desk.locator('[data-diag-tab="connectors"]').click()
+    const buyersACsv = [
+      'buyerId,companyAlias,region,channelRole,switchingPressurePct,supplyFitTrend,estAnnualRolls,specMatchPct,priceTolerance,cadenceType,skuTags,specGroups',
+      'ae-co-b1,Coexist Decor LLC,Dubai,regional_decor_distributor,76,active,2200,92,high,recurring,ae-nonwoven-project-roll,UAE-NonWoven-53cm-Project',
+    ].join('\n')
+    const ordersBCsv = [
+      'orderId,orderDate,buyerId,buyerAlias,skuId,productName,specGroup,shipDate,quantity,unitPriceUsd,specNotes',
+      'AE-CO-1,2026-08-01,ae-co-b1,Coexist Decor LLC,ae-nonwoven-project-roll,Non-Woven Project Wallpaper,UAE-NonWoven-53cm-Project,2026-08-15,120,30,53cm x 10m coexist',
+    ].join('\n')
+
+    await desk.locator('[data-diag-file-input]').setInputFiles({
+      name: 'slow-buyers-a.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(buyersACsv, 'utf8'),
+    })
+    await desk.locator('[data-diag-file-input]').setInputFiles({
+      name: 'fast-orders-b.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(ordersBCsv, 'utf8'),
+    })
+
+    await page.waitForTimeout(700)
+    await expect(desk.locator('[data-diag-source="orders"]')).toContainText('本機匯入')
+    await expect(desk.locator('[data-diag-source="buyers"]')).toContainText('本機匯入')
+
+    await desk.locator('[data-diag-tab="buyers"]').click()
+    await expect(desk.locator('.diag-panel')).toContainText('Coexist Decor LLC')
+    await desk.locator('[data-diag-tab="reorder"]').click()
+    await expect(desk.locator('.diag-panel')).toContainText('Coexist Decor LLC')
+
+    expect(errors).toEqual([])
+  })
 })

@@ -184,6 +184,18 @@ export function createDiagnosticDesk(container, host) {
     'hardware-us': 0,
     'wallpaper-ae': 0,
   }
+  const importEpochByIndustry = {
+    'hardware-us': 0,
+    'wallpaper-ae': 0,
+  }
+  const importSeqByIndustry = {
+    'hardware-us': 0,
+    'wallpaper-ae': 0,
+  }
+  const lastAppliedImportSeqByIndustry = {
+    'hardware-us': { orders: 0, buyers: 0 },
+    'wallpaper-ae': { orders: 0, buyers: 0 },
+  }
   const thresholdsByIndustry = {
     'hardware-us': { ...DEFAULT_OWNER_THRESHOLDS },
     'wallpaper-ae': { ...DEFAULT_OWNER_THRESHOLDS },
@@ -197,6 +209,28 @@ export function createDiagnosticDesk(container, host) {
   let firstTimeOpen = false
 
   const curThresholds = () => thresholdsByIndustry[activeIndustry]
+  const beginImportToken = (industryId) => {
+    const id = normalizeIndustryId(industryId)
+    return {
+      industryId: id,
+      epoch: importEpochByIndustry[id],
+      seq: ++importSeqByIndustry[id],
+    }
+  }
+  const invalidatePendingImports = (industryId) => {
+    const id = normalizeIndustryId(industryId)
+    importEpochByIndustry[id] += 1
+    lastAppliedImportSeqByIndustry[id] = { orders: 0, buyers: 0 }
+  }
+  const isImportTokenFresh = (token, kind = null) => {
+    if (!token) return true
+    const id = token.industryId
+    if (token.epoch !== importEpochByIndustry[id]) return false
+    if (kind === 'orders' || kind === 'buyers') {
+      return token.seq > lastAppliedImportSeqByIndustry[id][kind]
+    }
+    return true
+  }
   const restoreFocus = (selector) => {
     if (!selector) return
     container.querySelector(selector)?.focus({ preventScroll: true })
@@ -1773,10 +1807,14 @@ export function createDiagnosticDesk(container, host) {
     render()
   }
 
-  async function handleImportText(rawText, fileName = '', targetIndustry = activeIndustry) {
-    const id = normalizeIndustryId(targetIndustry)
+  async function handleImportText(rawText, fileName = '', targetIndustry = activeIndustry, importToken = null) {
+    const id = normalizeIndustryId(importToken?.industryId || targetIndustry)
+    const token = importToken || beginImportToken(id)
+    if (!isImportTokenFresh(token)) return
     const localImportState = localImportByIndustry[id]
     const parsed = parseLocalImport(rawText, 'auto', { industryId: id })
+    const kind = parsed.kind === 'buyers' ? 'buyers' : 'orders'
+    if (!isImportTokenFresh(token, kind)) return
     if (
       parsed.records.length === 0 &&
       parsed.conflicts.length === 0 &&
@@ -1794,7 +1832,8 @@ export function createDiagnosticDesk(container, host) {
       if (activeIndustry === id) render()
       return
     }
-    if (parsed.kind === 'orders') {
+    lastAppliedImportSeqByIndustry[id][kind] = token.seq
+    if (kind === 'orders') {
       localImportState.orders = parsed.records
       localImportState.conflicts = parsed.conflicts
       localImportState.missingPoRows = parsed.missingPoRows
@@ -1805,8 +1844,8 @@ export function createDiagnosticDesk(container, host) {
     localImportState.fileName = fileName || 'pasted-data'
     localImportState.errors = parsed.errors
 
-    const partsZh = [`已載入 ${parsed.records.length} 筆${parsed.kind === 'orders' ? '有效出貨明細' : '買家資料'}`]
-    const partsEn = [`Loaded ${parsed.records.length} valid ${parsed.kind === 'orders' ? 'order line(s)' : 'buyer record(s)'}`]
+    const partsZh = [`已載入 ${parsed.records.length} 筆${kind === 'orders' ? '有效出貨明細' : '買家資料'}`]
+    const partsEn = [`Loaded ${parsed.records.length} valid ${kind === 'orders' ? 'order line(s)' : 'buyer record(s)'}`]
     if (parsed.exactDuplicates?.length) {
       partsZh.push(`略過 ${parsed.exactDuplicates.length} 列完全重複`)
       partsEn.push(`${parsed.exactDuplicates.length} exact duplicate(s) collapsed`)
@@ -1833,7 +1872,7 @@ export function createDiagnosticDesk(container, host) {
     )
     refDateManualByIndustry[id] = false
     await loadFromConnector('local-file', id)
-    if (activeIndustry === id) render()
+    if (activeIndustry === id && isImportTokenFresh(token)) render()
   }
 
   container.addEventListener('toggle', (e) => {
@@ -1936,6 +1975,7 @@ export function createDiagnosticDesk(container, host) {
       const id = activeIndustry
       const nextMode = btn.dataset.diagConnector
       if (nextMode === 'external-api') {
+        invalidatePendingImports(id)
         connectorModeByIndustry[id] = 'external-api'
         sourceMetaByIndustry[id] = { products: 'external-api', buyers: 'external-api', orders: 'external-api' }
         apiProbeMessage = t(
@@ -1945,6 +1985,7 @@ export function createDiagnosticDesk(container, host) {
         render()
         restoreFocus(`[data-diag-connector="${nextMode}"]`)
       } else {
+        if (nextMode === 'mock') invalidatePendingImports(id)
         refDateManualByIndustry[id] = false
         await loadFromConnector(nextMode, id)
         if (activeIndustry === id) {
@@ -1981,6 +2022,7 @@ export function createDiagnosticDesk(container, host) {
     }
     if (btn.hasAttribute('data-diag-reset-mock')) {
       const id = activeIndustry
+      invalidatePendingImports(id)
       localImportByIndustry[id] = emptyImportState()
       refDateManualByIndustry[id] = false
       await loadFromConnector('mock', id)
@@ -2065,9 +2107,9 @@ export function createDiagnosticDesk(container, host) {
     } else if (el.hasAttribute('data-diag-file-input')) {
       const file = el.files?.[0]
       if (!file) return
-      const targetIndustry = activeIndustry
+      const token = beginImportToken(activeIndustry)
       const text = await file.text()
-      await handleImportText(text, file.name, targetIndustry)
+      await handleImportText(text, file.name, token.industryId, token)
     }
   })
 
