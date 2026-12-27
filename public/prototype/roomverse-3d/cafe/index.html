@@ -42,7 +42,7 @@
       .guide-tips { display:flex; flex-wrap:wrap; gap:2px 22px; padding:0 88px 0 1.1em; }
     }
     /* Inside the room, the who-did-what box and the guide card take some height, so the 3D view gives a little back and the time-of-day buttons stay on the first screen. */
-    .room-in .room { height:min(70vh, 720px, calc(100dvh - 22.5rem)); min-height:min(440px, calc(100dvh - 22.5rem)); }
+    .room-in .room:not(.is-immersive) { height:min(70vh, 720px, calc(100dvh - 22.5rem)); min-height:min(440px, calc(100dvh - 22.5rem)); }
     .split-box { list-style:none; margin:0 0 6px; padding:4px 10px; border-left:3px solid var(--brick); background:#f3ece1; color:var(--ink); font:13px/1.4 system-ui,"Noto Sans TC",sans-serif; display:flex; flex-wrap:wrap; gap:0 18px; max-width:820px; }
     .split-box a { color:var(--brick); font-weight:700; text-underline-offset:3px; }
     .lead { margin:0; max-width:820px; color:var(--muted); font-size:clamp(14px,1.5vw,17px); line-height:1.65; }
@@ -123,7 +123,7 @@
       #portfolioHome, #otherRooms { font-size:13px; padding:7px 10px; }
       .intro { padding:4px 14px 12px; }
       .room { margin:0 8px; height:clamp(360px,100vw,450px); min-height:360px; border-radius:14px; }
-      .room-in .room { height:clamp(330px,100vw - 36px,450px); min-height:330px; }
+      .room-in .room:not(.is-immersive) { height:clamp(330px,100vw - 36px,450px); min-height:330px; }
       .view-buttons { right:0; flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; overscroll-behavior-inline:contain; scrollbar-width:none; padding-right:10px; touch-action:pan-x; }
       .view-buttons.has-more::after { content:"›"; position:absolute; inset:0 0 0 auto; display:flex; align-items:center; justify-content:flex-end; box-sizing:border-box; width:30px; padding-right:5px; pointer-events:none; background:linear-gradient(90deg,transparent,rgba(58,42,31,.9)); color:#fff; font:700 18px/1 system-ui,sans-serif; }
       .view-scroll-hint { position:absolute; z-index:4; top:62px; right:10px; padding:5px 9px; border-radius:999px; background:#3a2a1fe8; color:#fff; font:600 12px/1.2 system-ui,sans-serif; pointer-events:none; }
