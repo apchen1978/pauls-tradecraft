@@ -107,7 +107,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 3
+          fetch-depth: 12
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -119,13 +119,24 @@ jobs:
           mkdir -p before/prototype/supplier-scorecard
           cp -r public/prototype/supplier-scorecard/. before/prototype/supplier-scorecard/
           cp public/seo-lang.js public/radar-return.js before/
-          for file in performance.js performance-ui.js; do
+          for file in performance.js performance-ui.js styles.css performance.css; do
             git show bd56dffc8662c8359566b4332a07e294402473d8:public/prototype/supplier-scorecard/$file > before/prototype/supplier-scorecard/$file
           done
           python3 -m http.server 8787 -d before --bind 127.0.0.1 &
           node --input-type=module <<'JS'
           import {chromium,expect} from '@playwright/test';
           const browser=await chromium.launch({channel:'chrome'});
+          for (const [width,height] of [[390,844],[393,659]]) {
+            const p=await browser.newPage({viewport:{width,height}});
+            await p.goto('http://127.0.0.1:8787/prototype/supplier-scorecard/?lang=en');
+            await p.evaluate(()=>document.fonts.ready);
+            for(const sel of ['#round-skip','[data-pick=C]']){
+              const b=await p.locator(sel).boundingBox();
+              console.log("BASELINE", width, height, sel, b.y+b.height);
+            }
+            await p.screenshot({path:'supplier-before/entry-en-'+width+'.png'});
+            await p.close();
+          }
           for (const lang of ['zh','en']) for(const width of [390,1440]){
             const p=await browser.newPage({viewport:{width,height:width===390?844:900},hasTouch:width===390});
             await p.goto('http://127.0.0.1:8787/prototype/supplier-scorecard/?lang='+lang);
@@ -151,6 +162,26 @@ jobs:
           JS
       - name: Supplier Scorecard regression tests
         run: npx playwright test tests/supplier-scorecard.spec.js --workers=1 --retries=0 --reporter=line --output=supplier-after
+      - name: Check final phone layout
+        if: always()
+        run: |
+          python3 -m http.server 8788 -d public --bind 127.0.0.1 &
+          node --input-type=module <<'JS'
+          import {chromium} from '@playwright/test';
+          const browser=await chromium.launch({channel:'chrome'});
+          for (const [width,height] of [[390,844],[393,659]]) {
+            const p=await browser.newPage({viewport:{width,height}});
+            await p.goto('http://127.0.0.1:8788/prototype/supplier-scorecard/?lang=en');
+            await p.evaluate(()=>document.fonts.ready);
+            for(const sel of ['#round-skip','[data-pick=C]']){
+              const b=await p.locator(sel).boundingBox();
+              console.log("REVISED", width, height, sel, b.y+b.height);
+            }
+            await p.screenshot({path:'supplier-after/entry-en-'+width+'.png'});
+            await p.close();
+          }
+          await browser.close();
+          JS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -158,4 +189,5 @@ jobs:
           path: |
             supplier-before/*.png
             supplier-after/**/complaint-*.png
+            supplier-after/entry-*.png
           retention-days: 3
