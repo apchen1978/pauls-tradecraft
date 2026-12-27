@@ -1,4 +1,5 @@
 import { SG, caseFile, matchesBaseline, currentRevision } from './sg-order.js?v=auto'
+import { fulfilmentDialog, fulfilmentPanel, reviewStatus, clearFactory, setFactory } from './sg-fulfilment.js?v=auto'
 import { openTool, toolsPanel } from './sg-tools.js?v=auto'
 import { sgOverview } from './sg-overview.js?v=auto'
 import { renderReview } from './review.js?v=auto'
@@ -42,6 +43,7 @@ let orderId, fxEstimate
 let toolResults = {}
 
 function recheckTerms() {
+  delete c.sgChecks
   toolResults = {}
   fxEstimate = null
   c.choices.closed = []
@@ -53,6 +55,7 @@ function recheckTerms() {
 function applyTerms(tool, proposal, value) {
   if (proposal.qty !== c.inputs.qty.v || proposal.price !== c.inputs.price.v ||
       proposal.payment !== (c.sgPayment ?? 'pending')) recheckTerms()
+  if (proposal.qty !== c.inputs.qty.v) clearFactory(c)
   c.inputs.qty = {v:proposal.qty,basis:'yours',note:''}
   c.inputs.price = {v:proposal.price,basis:'yours',note:''}
   c.sgPayment = proposal.payment
@@ -65,6 +68,10 @@ function applyTerms(tool, proposal, value) {
 let relay=null, writeOff=false, invalidOffer=false
 
 function nextOrder() {
+  if(shown===SG.id) {
+    clearFactory(c)
+    delete c.sgChecks
+  }
   toolResults = {}
   relay=null
   invalidOffer=false
@@ -134,6 +141,9 @@ function productionCompare(){
 
 function headline(){
   const n=next(c),x=n.x
+  if (shown===SG.id && n.key==='done' && (c.sgFactory || c.sgPending || c.sgChecks)) {
+    return [reviewStatus(c,zh), t('由負責人確認放行。','Manager release required.')]
+  }
   return {
     pick:()=>{const r=ranked(c)[0];return [t(`先問 ${r.x.name}`,`Ask ${r.x.name} first`),r.why.length?t(`${c.companies.length} 家裡，它只差 ${r.why.length} 題沒有答案。`,`Of ${c.companies.length} companies, it has the fewest open questions: ${r.why.length}.`):t('五題都有答案，可以聯絡。','All five questions have an answer. You can contact them.')]},
     ask:()=>[t(`先別報價，先問 ${x.name}：${x.ask}`,`No quote yet. Ask ${x.name}: ${x.ask}`),t(`還差 ${n.why.length} 題：${missing(n.why)}。`,`${n.why.length} still unknown: whether it ${missing(n.why)}.`)],
@@ -201,6 +211,14 @@ function draw(keep){
     <details class="sources"><summary>${t('這個案子怎麼跑出來的','How this case was made')}</summary><p>${esc(c.run.date)}${t('，',', ')}${esc(c.run.by)}${t('。','.')} ${c.run.searches?t(`搜尋 ${c.run.searches} 次，逐頁讀了 ${c.run.pages} 頁，其他來自搜尋摘要。`,`${c.run.searches} searches and ${c.run.pages} pages read in full. The rest comes from search summaries.`):''}</p><p><i class="b-found">${say2(BASIS.found)}</i> ${t('有來源','has a source')}　<i class="b-assumed">${say2(BASIS.assumed)}</i> ${t('還沒有人確認','nobody has confirmed it')}　<i class="b-yours">${say2(BASIS.yours)}</i> ${t('由你決定','your call')}</p><ol>${c.sources.filter(s=>s.id!=='masked').map(s=>`<li><a target="_blank" rel="noopener noreferrer" href="${esc(s.url)}">${esc(s.title)}</a> <small>${esc(s.kind)}</small></li>`).join('')}</ol></details>`
   if (shown === SG.id) {
     $('.sg-overview dl').insertAdjacentHTML('afterend',toolsPanel(c,zh,toolResults))
+    $('#sg-tools').insertAdjacentHTML('beforeend',fulfilmentPanel(c,zh))
+    for (const link of document.querySelectorAll('article .more a[href*="supplier-scorecard"],article .more a[href*="commercial-pack"]')) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.dataset.flow = link.href.includes('supplier-scorecard') ? 'supplier' : 'pack'
+      button.textContent = link.querySelector('strong').textContent
+      link.replaceWith(button)
+    }
     for (const link of document.querySelectorAll('article .more a[href*="trade-profit-navigator-demo"]')) {
       const button = document.createElement('button')
       button.type = 'button'
@@ -240,6 +258,25 @@ function go(s){
 $('#app').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b) return
   const d=b.dataset
+  if(d.flow && shown===SG.id) {
+    const current = c
+    return fulfilmentDialog(c,zh,d.flow, value=>{
+      if (c!==current) return false
+      if (d.flow==='supplier') {
+        if (value.pending) {
+          clearFactory(c)
+          c.sgPending=value.pending
+        } else if (!setFactory(c,value)) return false
+        recheckTerms()
+      } else {
+        const docs = new Set(c.open.map(o=>o.id))
+        c.choices.closed = value.filter(id=>docs.has(id))
+        c.sgChecks = value.filter(id=>!docs.has(id))
+      }
+      draw()
+      return true
+    })
+  }
   if(d.tool && shown===SG.id) {
     return openTool(d.tool,c,zh,(proposal,value)=>applyTerms(d.tool,proposal,value))
   }
@@ -253,7 +290,13 @@ $('#app').addEventListener('click',async e=>{
     try {
       const saved=snapshot(c,orderId)
       if(relay) saved.relay={offer:relay.cut,scene:relay.scene}
-      if(shown===SG.id) { saved.revision=SG.revision; saved.payment=c.sgPayment }
+      if(shown===SG.id) {
+        saved.revision=SG.revision
+        saved.payment=c.sgPayment
+        saved.pending=c.sgPending
+        saved.factory=c.sgFactory
+        saved.checks=c.sgChecks
+      }
       await rememberStation(lot,saved)
       await sendLot(lot, zh ? 'zh' : 'en')
     } catch {
@@ -265,8 +308,13 @@ $('#app').addEventListener('click',async e=>{
   if(d.stop) return go(d.stop)
   if(shown===SG.id && ((d.pick==='route' && d.v!==c.choices.route) ||
     (d.co && c.companies[d.co].name!==c.choices.company))) {
+    clearFactory(c)
     recheckTerms()
     if(d.co) delete c.sgPayment
+  }
+  if(shown===SG.id && d.pick==='sample' && d.v!==c.choices.sample) {
+    c.choices.closed=c.choices.closed.filter(id=>id!=='logo')
+    delete c.sgChecks
   }
   if(d.co || d.pick) {fxEstimate = null;writeOff=false}
   if(d.co){c.choices.company=c.companies[d.co].name;reconcile(c);return draw(`[data-co="${d.co}"]`)}
@@ -283,7 +331,10 @@ $('#app').addEventListener('change',e=>{
   if(bad){x.value=val(c,k);return say(k==='qty'?t('數量要是 1 以上的整數。','The quantity must be a whole number of 1 or more.'):t('請填 0 以上的數字。','Enter a number of 0 or more.'))}
   fxEstimate = null
   if(v!==(k==='goods'?goodsPrice(c):val(c,k))) {
-    if(shown===SG.id) recheckTerms()
+    if(shown===SG.id) {
+      if (k==='qty'||k==='goods') clearFactory(c)
+      recheckTerms()
+    }
     c.inputs[k]={v,basis:'yours',note:k==='price'||k==='qty'?'':t('你改過的數字','You changed this')}
   }
   draw(`[data-in="${k}"]`)
@@ -340,6 +391,14 @@ async function show(name,keep,entry=false){
       const restored = record && compatible && restore(x, record)
       if (restored) {
         if (name===SG.id && ['pending','advance','net30','net90'].includes(record.state.payment)) restored.sgPayment=record.state.payment
+        if (name===SG.id) {
+          restored.sgPending=record.state.pending
+          if (record.state.factory) {
+            restored.sgFactory=record.state.factory
+            route(restored).makeDays=restored.sgFactory.days
+          }
+          restored.sgChecks=record.state.checks
+        }
         orderId = record.state.orderId
         const result = record.result
         fxEstimate = Number.isFinite(result?.fx) && Number.isFinite(result?.profit) ? result : {}
@@ -380,7 +439,13 @@ $('#lang').onclick=async()=>{
   // Same case in the other language, with everything the visitor has decided so far.
   await show(name,x=>{
     const at=old.companies.findIndex(y=>y.name===old.choices.company)
-    if (name===SG.id) x.sgPayment=old.sgPayment
+    if (name===SG.id) {
+      x.sgPayment=old.sgPayment
+      x.sgChecks=old.sgChecks
+      x.sgPending=old.sgPending
+      x.sgFactory=old.sgFactory
+      if (old.sgFactory) x.routes.find(r=>r.id===old.choices.route).makeDays=old.sgFactory.days
+    }
     x.choices={...old.choices,company:at<0?null:x.companies[at].name}
     if(approved(old)) setApproval(x,true)
     x.companies.forEach((y,i)=>{for(const k of ['buyer','category','imports','asia','source']) y[k]=old.companies[i][k]})

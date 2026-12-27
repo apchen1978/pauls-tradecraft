@@ -1,0 +1,38 @@
+#sg-flow{width:min(94vw,780px);max-height:92dvh;overscroll-behavior:contain;border:0;padding:0;border-radius:18px;background:#faf7ef;color:#173b34;box-shadow:0 20px 70px #06161050}
+#sg-flow::backdrop{background:#071e1cbe}
+body:has(#sg-flow[open]){overflow:hidden}
+#sg-flow header{position:sticky;top:0;display:flex;flex-wrap:nowrap;justify-content:space-between;padding:16px 24px;gap:10px;background:#143f37;color:white;z-index:1}
+#sg-flow header div{display:block;margin:0}
+#sg-flow header small{color:#f0ce91}
+#sg-flow h2{font:700 25px/1.4 Georgia,"Songti TC",serif;margin:0}
+#sg-flow header button{background:transparent;color:white;flex:0 0 44px;font-size:22px;padding:0}
+.flow-body{padding:8px 24px 20px;font-variant-numeric:tabular-nums}
+.flow-body p{margin:10px 0;font-size:14px;color:#51655f}
+.flow-body .flow-order{font-weight:650;color:#765021;font-size:16px}
+#sg-flow select{width:100%;min-height:44px;display:block;border:1px solid #99aea5;background:white;border-radius:9px;padding:7px 10px;font:inherit;color:inherit;margin:5px 0 12px}
+.flow-options,.flow-impact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.flow-options div{display:grid;gap:5px;padding:13px 10px;border:1px solid #d4d5c9;border-radius:12px;background:white;font-size:14px}
+.flow-options .lead{background:#e0efe5;border-color:#7baa94}
+.flow-options :is(.hold,.gate){color:#8b421f;background:#fae8d9}
+.flow-verdict{margin:12px 0;padding:10px 14px;border-left:3px solid #c19a53;background:#f5ebd6;font-size:15px;font-weight:600}
+.flow-impact{color:#fff8ea;background:#17473f;border-radius:13px;padding:16px 18px;grid-template-columns:2fr 1fr 1fr;font-size:14px;overflow-wrap:anywhere}
+.flow-impact b{display:block;color:#f8d596;font:600 20px/1.5 Georgia,serif}
+.flow-work>.flow-impact{display:block;font-size:17px}
+#sg-flow [data-proof]{width:100%;color:#17473f;background:#fff;border:1px solid #17473f;font-weight:700}
+#sg-flow .flow-proof{color:#863b20;font-weight:700}
+#sg-flow .flow-apply{background:#15473e;color:white;font-weight:700;width:100%;min-height:50px}
+#sg-flow .flow-apply:disabled{background:#e5e1d8;color:#645f51;cursor:default}
+#sg-flow fieldset{margin:12px 0;min-width:0;border:1px solid #c7d1c7;border-radius:10px;background:white;padding:6px 14px}
+#sg-flow legend{font-weight:bold;color:#23584b}
+#sg-flow fieldset label{display:flex;align-items:center;gap:10px;font-weight:400;padding:8px 0;min-height:44px;cursor:pointer}
+#sg-flow fieldset label+label{border-top:1px solid #eee9df}
+#sg-flow input[type=checkbox]{flex:0 0 19px;margin:0;min-height:19px;height:19px;accent-color:#14473c}
+@media(max-width:620px){
+ #sg-flow header{padding:12px 14px}
+ .flow-body{padding:6px 14px 14px}
+ .flow-options div{padding:8px 6px;font-size:13px;overflow-wrap:anywhere}
+ .flow-options{gap:5px}
+ .flow-impact{grid-template-columns:1fr 1fr;gap:5px;padding:12px}
+ .flow-impact span:first-child{grid-column:1/-1}
+ .flow-impact b{font-size:18px}
+}

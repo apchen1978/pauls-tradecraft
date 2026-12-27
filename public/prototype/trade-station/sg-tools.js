@@ -16,8 +16,11 @@ export function preview(c,qty,price,payment) {
   if (!Number.isSafeInteger(qty) || qty<1 || qty>1e6 || !Number.isFinite(price) ||
       price<=0 || price>1e7 || Math.abs(price*100-Math.round(price*100))>1e-6 ||
       !Object.hasOwn(terms,payment)) return null
-  const lot=money(c,{qty,price})
+  const resized = c.sgFactory && qty!==c.inputs.qty.v
+  const base = resized ? {...c,inputs:{...c.inputs,goods:c.sgFactory.previous}} : c
+  const lot=money(base,{qty,price})
   const timing=days(c)
+  if (resized) timing.total+=c.sgFactory.previousDays-c.sgFactory.days
   const shipDays=timing.total-c.inputs.seaDays.v
   return {qty,price,payment,moq:c.product.moq,cost:lot.cost,sales:lot.sales,
     goods:lot.lines[0][1],shipDays,arrivalDays:timing.total}
