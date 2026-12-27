@@ -100,3 +100,62 @@ jobs:
           npx playwright test tests/trade-radar.spec.js --reporter=line
       - name: TradeRadar deal identity and repeat orders
         run: npx playwright test tests/deal-card.spec.js tests/deal-snapshot.spec.js --reporter=line
+
+  supplier-closure-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chrome
+      - name: Reproduce the previous decision and capture the old dialog
+        run: |
+          mkdir -p before/prototype/supplier-scorecard
+          cp -r public/prototype/supplier-scorecard/. before/prototype/supplier-scorecard/
+          cp public/seo-lang.js public/radar-return.js before/
+          for file in performance.js performance-ui.js; do
+            git show bd56dffc8662c8359566b4332a07e294402473d8:public/prototype/supplier-scorecard/$file > before/prototype/supplier-scorecard/$file
+          done
+          python3 -m http.server 8787 -d before --bind 127.0.0.1 &
+          node --input-type=module <<'JS'
+          import {chromium,expect} from '@playwright/test';
+          const browser=await chromium.launch({channel:'chrome'});
+          for (const lang of ['zh','en']) for(const width of [390,1440]){
+            const p=await browser.newPage({viewport:{width,height:width===390?844:900},hasTouch:width===390});
+            await p.goto('http://127.0.0.1:8787/prototype/supplier-scorecard/?lang='+lang);
+            await p.click('#history-open');
+            await p.click('#history-clean');
+            await p.fill('#batch-0-2','1');
+            await p.click('#history-apply');
+            const lead=p.locator('#hero-primary');
+            const hold=lang==='zh'?'履約待複核':'On hold';
+            await expect(lead).toContainText(hold);
+            await p.click('#history-open');
+            await p.click('#history-roll');
+            for(const [i,v] of ['0','0.5','0'].entries())await p.fill('#batch-2-'+i,v);
+            await p.locator('#performance').evaluate(d=>d.scrollTop=0);
+            await p.screenshot({path:'supplier-before/complaint-'+lang+'-'+width+'.png'});
+            await p.click('#history-apply');
+            await p.reload();
+            await expect(lead).not.toContainText(hold);
+            await expect(lead).toContainText('A ·');
+            await p.close();
+          }
+          await browser.close();
+          JS
+      - name: Supplier Scorecard regression tests
+        run: npx playwright test tests/supplier-scorecard.spec.js --workers=1 --retries=0 --reporter=line --output=supplier-after
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: complaint-review
+          path: |
+            supplier-before/*.png
+            supplier-after/**/complaint-*.png
+          retention-days: 3
