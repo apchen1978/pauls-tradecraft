@@ -16,7 +16,10 @@ const pairs={
   mix:()=>[['needs mixed colours in one order','要同一單能混色'],['you do not allow that now','現在不能混色']],
   price:(r,o)=>[[`pays at most US$${r.cap}`,`最高出 US$${r.cap}`],[`your price is US$${o.price}`,`的出廠價是 US$${o.price}`]],
   days:(r,o)=>[[`waits at most ${r.days} days`,`最多等 ${r.days} 天`],[`you need ${o.days}`,`的交期要 ${o.days} 天`]],
-  audit:()=>[['needs a factory audit','要驗廠報告'],['yours is not confirmed','還沒確認有報告']]
+  audit:()=>[['needs a factory audit','要驗廠報告'],['yours is not confirmed','還沒確認有報告']],
+  capacity:r=>[[`orders roughly ${r.containers} containers/yr (above your ${r.maxContainers}-container SME cap)`,`年採購約 ${r.containers} 櫃（超過中小廠 ${r.maxContainers} 櫃承接上限）`],['volume and terms require manual review first','量體與條件須先交負責人覆核']],
+  dutyShare:()=>[['has medium price tolerance and fits FOB / 0% seller duty share best','價格容忍度偏中，較適合 FOB 或買方自理關稅'],['your trial absorbs half or more of the duty','現在的試算由賣方分攤一半以上關稅']],
+  margin:r=>[[`needs terms above your ${r.minFloorPct}% contribution floor`,`需要維持在 ${r.minFloorPct}% 貢獻率底線以上`],[`your current duty/FX setting leaves ${Number(r.contributionPct).toFixed(2)}%`,`目前的關稅或匯率設定只剩 ${Number(r.contributionPct).toFixed(2)}%`]]
 }
 // What would have to change on your side for this route to fit again. Read from the same row and gaps.
 const back={
@@ -32,7 +35,10 @@ const back={
   mix:()=>['allow mixed colours','可以混色'],
   price:r=>[`bring the price to US$${r.cap}`,`把出廠價降到 US$${r.cap}`],
   days:r=>[`deliver within ${r.days} days`,`把交期縮到 ${r.days} 天`],
-  audit:()=>['have a confirmed factory audit','確認有驗廠報告']
+  audit:()=>['have a confirmed factory audit','確認有驗廠報告'],
+  capacity:r=>[`verify capacity and payment terms above ${r.maxContainers} containers/yr with management`,`由負責人另核超過 ${r.maxContainers} 櫃的產能與帳期風險`],
+  dutyShare:()=>['quote FOB / 0% seller duty share','改報 FOB 或賣方 0% 關稅分攤'],
+  margin:()=>['lower seller duty share to 0% or adjust price for FX','調降賣方關稅分攤或依匯率重算報價']
 }
 const pickKnown=route=>(route?.gaps??[]).filter(k=>pairs[k])
 export const needs=(route,offer,zh)=>pickKnown(route).map(k=>pairs[k](route,offer)[0][zh?1:0]).join(zh?'，':' and ')

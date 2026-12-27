@@ -13,7 +13,8 @@ const guides={
   sg:{firm:'Quay Trail',item:['This backpack','這只背包'],term:['#moq','500'],try:['Try: MOQ 500','試試：起訂量 500'],name:['Marcus Tan','Marcus Tan'],art:'tan',box:'backpackRehearsal',ask:['Is that leaving your factory, or arriving at my warehouse in Singapore?','是出廠，還是到我新加坡的倉庫？']},
   jp:{firm:'Pebble Paw Select',item:['This pet bowl','這個水碗'],term:['#petMoq','300'],try:['Try: MOQ 300','試試：起訂量 300'],name:['Haruka Sato','佐藤 遥'],art:'sato',box:'petRehearsal',ask:['could you confirm the minimum per colour and the restock lead time?','可以先確認每色最低量和補貨時間嗎？']},
   uk:{firm:'Alder Quay Gifts',item:['This umbrella','這把傘'],term:['[data-umbrella-supply]','made'],try:['Try: a new umbrella','試試：新做整把傘'],name:['Eleanor Shaw','Eleanor Shaw'],art:'shaw',box:'umbrellaRehearsal',ask:['How would you handle two samples?','兩份樣品，您打算怎麼安排？']},
-  au:{firm:'Wattle Dispatch',item:['This bottle','這款保溫瓶'],term:['#flaskRoute','lids'],try:['Try: bank lids only','試試：只多做蓋'],name:['Mia Lawson','Mia Lawson'],art:'lawson',box:'flaskRehearsal',ask:['If the client changes its brand colour next year, whose lids are they?','如果明年客戶換了品牌色，舊蓋算誰的？']}
+  au:{firm:'Wattle Dispatch',item:['This bottle','這款保溫瓶'],term:['#flaskRoute','lids'],try:['Try: bank lids only','試試：只多做蓋'],name:['Mia Lawson','Mia Lawson'],art:'lawson',box:'flaskRehearsal',ask:['If the client changes its brand colour next year, whose lids are they?','如果明年客戶換了品牌色，舊蓋算誰的？']},
+  'tools-us':{firm:'Heartland Tool Supply',item:['These Taiwan-made tools','這款 MIT 五金工具'],term:['#toolsDutyShare','0'],try:['Try: FOB / 0% duty share','試試：買方自理關稅（0%）'],name:['Dave Miller','Dave Miller'],art:'miller',box:'toolsRehearsal',ask:['Can your Taiwan factory hold US$28 DDP and split the import duty 50/50?','你們台灣廠能守住 DDP US$28，並且把進口關稅對半分攤嗎？']}
 }
 export const teasers=Object.fromEntries(Object.entries(guides).map(([k,g])=>[k,g.ask]))
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])

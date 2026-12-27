@@ -7,12 +7,13 @@ const names={
   us:[['#luggageSpares','Spare parts','備品'],['#luggageSize','Carry-on size','登機尺寸'],['#luggageTest','Test report','測試報告']],
   sg:[['#moq','MOQ','起訂量','pcs','件'],['#price','Ex-works price US$','出廠價 US$'],['#days','Lead time','交期','days','天'],['#audit','Factory audit','工廠稽核']],
   jp:[['#petMoq','MOQ','起訂量','pcs','件'],['#petMixed','Mixed colours','可混色']],
-  uk:[['[data-umbrella-supply]','Supply','供貨方式']]
+  uk:[['[data-umbrella-supply]','Supply','供貨方式']],
+  'tools-us':[['#toolsDutyShare','Seller duty share','賣方分攤關稅'],['#toolsFx','FX TWD/USD','模擬匯率']]
 }
-const resets={au:'[data-flask-reset]',ae:'[data-wall-preset=standard]',de:'[data-curtain-preset=both]',us:'[data-luggage-preset=ready]',sg:'[data-example="0"]',jp:'[data-pet-reset]',uk:'[data-umbrella-supply=unsure]'}
+const resets={au:'[data-flask-reset]',ae:'[data-wall-preset=standard]',de:'[data-curtain-preset=both]',us:'[data-luggage-preset=ready]',sg:'[data-example="0"]',jp:'[data-pet-reset]',uk:'[data-umbrella-supply=unsure]','tools-us':'[data-tools-reset]'}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
 
-let shown='', known=null, base=null, change=null, last=0
+let shown='', currentMarket='', known=null, base=null, change=null, last=0
 export function forgetChange(){known=base=change=null}
 export const termsChanged=()=>!!change?.edited.length
 
@@ -39,10 +40,11 @@ function say(f,raw,zh){
 // and how many companies fitted before that change (null when nothing changed).
 export function renderTerms(host,state){
   const {market,desk,zh}=state, t=(en,cn)=>zh?cn:en
-  if(!market||!desk){host.hidden=true;host.innerHTML='';shown='';forgetChange();return {now:'',why:'',brief:''}}
+  if(!market||!desk){host.hidden=true;host.innerHTML='';shown='';currentMarket='';forgetChange();return {now:'',why:'',brief:''}}
   if(shown!==market+zh){
-    if(!shown.startsWith(market)) forgetChange()
+    if(currentMarket!==market) forgetChange()
     shown=market+zh
+    currentMarket=market
     host.innerHTML=`<summary><b>${t('Supply terms','供貨條件')}</b><span class="terms-now"></span></summary><div class="terms-body"></div>
       <button type="button" class="terms-jump" data-terms-jump>${t('See the trial and the buyer','看試算與買家')} ↓</button>`
   }
@@ -115,6 +117,6 @@ export function bindTerms(host,jump){
       el.value=value
       el.dispatchEvent(new Event('input',{bubbles:true}))
     },
-    reset(){host.querySelector(resets[shown.slice(0,2)])?.click()}
+    reset(){host.querySelector(resets[currentMarket])?.click()}
   }
 }

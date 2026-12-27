@@ -1,7 +1,7 @@
 // Local snapshot only. No company records, contact details or customer storage are read here.
-const photos={au:'flask',us:'carryon',de:'curtain',uk:'umbrella',jp:'bowl',ae:'wallpaper',sg:'backpack'}
-const destinations={au:['澳洲','Australia'],us:['美國','USA'],de:['德國','Germany'],uk:['英國','UK'],jp:['日本','Japan'],ae:['阿聯','UAE'],sg:['新加坡／阿聯','Singapore / UAE']}
-const products={au:['保溫瓶','Insulated bottle'],us:['登機箱','Carry-on'],de:['遮光窗簾','Curtains'],uk:['摺疊傘','Umbrellas'],jp:['寵物摺疊水碗','Pet bowls'],ae:['壁紙','Wallpaper'],sg:['旅行背包','Backpacks']}
+const photos={au:'flask',us:'carryon',de:'curtain',uk:'umbrella',jp:'bowl',ae:'wallpaper',sg:'backpack','tools-us':'tools'}
+const destinations={au:['澳洲','Australia'],us:['美國','USA'],de:['德國','Germany'],uk:['英國','UK'],jp:['日本','Japan'],ae:['阿聯','UAE'],sg:['新加坡／阿聯','Singapore / UAE'],'tools-us':['美國','USA']}
+const products={au:['保溫瓶','Insulated bottle'],us:['登機箱','Carry-on'],de:['遮光窗簾','Curtains'],uk:['摺疊傘','Umbrellas'],jp:['寵物摺疊水碗','Pet bowls'],ae:['壁紙','Wallpaper'],sg:['旅行背包','Backpacks'],'tools-us':['MIT 五金工具','Taiwan-made Tools']}
 const evidence={
  au:['查瓶蓋起訂量與餘貨承購文件。','Check lid minimums and written commitments for surplus stock.'],
  us:['核對保固頁適用型號、備品責任及郵資。','Check eligible models, spare parts and who pays postage.'],
@@ -9,7 +9,8 @@ const evidence={
  uk:['分開核對傘和背包的樣品、批樣人及交期。','Check both samples, their approvers and separate delivery dates.'],
  ae:['核對同款卷寬、底材與用途，查清誰能引進新系列。','Check roll width, backing and use for the same item. Verify range approval.'],
  jp:['核對材質、混色起訂量及買方的補貨方式。','Verify material, mixed-colour minimums and how the buyer reorders.'],
- sg:['分清本地加印與海外採購，確認核樣人和到貨日。','Separate printing from overseas buying. Verify sample approval and arrival date.']
+ sg:['分清本地加印與海外採購，確認核樣人和到貨日。','Separate printing from overseas buying. Verify sample approval and arrival date.'],
+ 'tools-us':['請美國報關行核對台灣製造（MIT）HTS 8204.12.00 實際稅率與進口商身分。','Verify actual Taiwan-origin HTS 8204.12.00 duty and Importer of Record with a US customs broker.']
 }
 // A stop condition is a question to verify, not a finding about the buyer.
 function pauseAt({id,spares,supply,gift},L){
@@ -26,10 +27,12 @@ function pauseAt({id,spares,supply,gift},L){
   case 'sg':return L('若首批低於起訂量，先取得低量核准。','Get an exception before accepting a trial below the minimum.')
   case 'uk':return gift==='stock'?L('若現貨不符指定配件，先不承諾加印。','Hold printing if the stock item lacks the requested trim.'):
     L('兩件樣品的確認日未定，先不承諾整套到貨日。','Do not promise joint delivery before both approvals are scheduled.')
+  case 'tools-us':return L('若調整後貢獻率低於 15% 底線，或進口商與實際稅率未核清，先不報 DDP。','Hold any DDP quote if contribution falls below the 15% floor or Importer of Record and actual HTS duty remain unverified.')
  }
 }
 
 function secondQuestion(id,gift,L){
+ if(id==='tools-us')return L('若台幣匯率波動超過 2%，這份報價是改用 FOB 還是設匯率調整條款？','If TWD moves beyond 2%, should we quote FOB Taiwan or set an FX adjustment clause?')
  if(id==='au')return L('首批過後，後續提貨日及付款條件由誰核准？','Who approves future releases and payment terms?')
  if(id==='uk'){
   if(gift==='stock')return L('現貨原本就有指定滾邊和拉鍊傘套嗎？','Does the stock item already have the trim and zipped sleeve?')

@@ -11,6 +11,27 @@ const day=(t,v)=>t(`${n(v)} days`,`${n(v)} 天`)
 // Each door: ask (heading), fields [key, English, 中文, example, step, minimum], solve(values, re, t) -> {answer, why, rows},
 // next: where the same question continues. re is what the buyer reacted to, so the sum uses the visitor's own terms.
 export const doors={
+  'tools-us':{
+    ask:()=>['At 500 sets, how much does a TWD move or duty split leave?','500 組試單，關稅分攤和台幣升值後還留多少？'],
+    fields:[['price','DDP price, US$','DDP 單價 US$',28,.5,1],['share','Seller duty share, %','賣方關稅分攤 %',50,10,0],['fx','FX rate, TWD/USD','模擬匯率 台幣／美元',32,.5,20]],
+    solve({price,share,fx},re,t){
+      const mfg=(13.5+1.2)*32/fx, duty=Math.max(0,price-1.5)*0.24*(share/100)
+      const perUnit=price-(mfg+1.5+3.8+duty), rate=(perUnit/price)*100, lot=perUnit*500
+      return {
+        bad:rate<15,
+        answer:t(`Contribution ${rate.toFixed(2)}% (${usd(lot,0)} on 500 sets)`,`調整後貢獻率 ${rate.toFixed(2)}%（500 組約 ${usd(lot,0)}）`),
+        why:rate<15
+          ?t('Below the 15% floor (example). Lower seller duty share or reprice before quoting DDP; verify actual HTS 8204.12.00 rate for Taiwan origin.','已低於 15% 紅線（示範）。報 DDP 前先調降賣方關稅分攤或改報 FOB，並核實台灣產地 HTS 8204.12.00 稅率。')
+          :t('Above the 15% floor at this setting (example). Confirm Importer of Record and TWD/USD validity before locking a DDP quote.','目前設定守住 15% 紅線（示範）。鎖定 DDP 前仍須核對進口商身分與匯率效期。'),
+        rows:[
+          [t('Effective TWD costs (at FX '+n(fx,1)+')','台幣鎖定成本折美金（匯率 '+n(fx,1)+'）'),usd(mfg,2)],
+          [t('Seller duty share (24% demo rate)','賣方分攤關稅（24% 示範稅率）'),usd(duty,2)],
+          [t('Est. order contribution (500 sets)','預估訂單貢獻（500 組示範）'),usd(lot,2),rate<15]
+        ]
+      }
+    },
+    next:{en:'Test US warehouse split, screws, faucets and CSV import in the full engine.',zh:'到實戰診斷引擎連同螺絲、水龍頭與 CSV 匯入完整試算。',name:['Diagnostic Engine','實戰診斷引擎'],href:l=>`/prototype/trade-radar/?lang=${l}&mode=engine`}
+  },
   au:{
     ask:()=>['What does a colour change put at risk?','換品牌色時，有多少成本沒有承購保障？'],
     fields:[['unit','Finished bottle USD','整瓶美元',6,.01,.01],['lid','Extra lid USD','單蓋美元',.8,.01,.01]],
@@ -96,7 +117,7 @@ export const doors={
   }
 }
 // The same product in TradeRadar Station, where one case runs from the first question to the ship.
-export const stationCase={jp:'jp-pet-bowl',de:'de-curtain',ae:'ae-wallpaper',us:'us-carryon',sg:'sg-backpack',uk:'uk-umbrella',au:'au-flask'}
+export const stationCase={jp:'jp-pet-bowl',de:'de-curtain',ae:'ae-wallpaper',us:'us-carryon',sg:'sg-backpack',uk:'uk-umbrella',au:'au-flask','tools-us':'us-tools'}
 const ENGLISH='https://apchen1978.github.io/well-said/codex/negotiation.html'
 
 // Changed numbers last for this visit, per product, and never leave the page.

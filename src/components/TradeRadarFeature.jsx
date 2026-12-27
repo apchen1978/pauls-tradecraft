@@ -36,14 +36,14 @@ export default function TradeRadarFeature() {
             <h2 id="trade-radar-title" className="text-2xl font-semibold leading-tight lg:text-3xl">
               {en ? "TradeRadar" : "TradeRadar 海外商機雷達"}
             </h2>
-            <p className="text-sm text-sky-100/85">{en ? "Seven products · Sample data · No live search" : "七款產品 · 示範資料 · 非即時企業搜尋"}</p>
+            <p className="text-sm text-sky-100/85">{en ? "Eight products · Sample data · No live search" : "八款產品 · 示範資料 · 非即時企業搜尋"}</p>
           </div>
           <div className="space-y-1 md:space-y-1.5">
             <p className="text-balance text-lg font-semibold leading-snug lg:text-xl">
               {en ? "Where could your product sell next? Explore markets, then verify buyers." : "手上的產品，下一步賣往哪裡？先找方向，再查證買家。"}
             </p>
             <p className="text-pretty text-sm leading-relaxed text-ondark lg:text-base">
-              {en ? "From wallpaper to insulated bottles for Australia, verify leads and export a one-page executive brief. In The Counteroffer, choose one of seven buyers, negotiate in Well Said and refine your rules in My Trade Playbook." : "從壁紙到澳洲白馬保溫瓶，查證買家、匯出一頁主管簡報。在《談判的第二步》選一位買家，到 Well Said 用英文談五回合，再把修訂的準則收進 My Trade Playbook。"}
+              {en ? "From wallpaper and insulated bottles for Australia to Taiwan-made (MIT) hardware tools for the US, verify leads and export a one-page executive brief. In The Counteroffer, choose one of eight buyers, negotiate in Well Said and refine your rules in My Trade Playbook." : "從壁紙、澳洲白馬保溫瓶到台灣製造（Made in Taiwan，MIT）五金工具銷美，查證買家、匯出一頁主管簡報。在《談判的第二步》選一位買家，到 Well Said 用英文談五回合，再把修訂的準則收進 My Trade Playbook。"}
             </p>
           </div>
           <ResultStrip

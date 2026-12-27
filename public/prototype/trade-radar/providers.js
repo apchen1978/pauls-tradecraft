@@ -8,6 +8,7 @@ export const types = {
 }
 export const sizes = ['1–49','50–249','250+']
 import {flaskMarket} from './flask-routes.js?v=auto'
+import {toolsMarket, toolsRecords} from './tools-routes.js?v=auto'
 export const markets = [
   {
     id:'ae', country:['United Arab Emirates','阿拉伯聯合大公國'], aliases:['UAE','阿聯酋','阿聯','杜拜','Dubai'],
@@ -169,6 +170,7 @@ export const markets = [
     },
   },
   flaskMarket,
+  toolsMarket,
 ]
 export const channels = {
   trade:['Dealer network','經銷網'], hotel:['Hotel projects','飯店專案'], online:['Online store','網路商店'],
@@ -204,7 +206,7 @@ const profiles = [
   ['contractor',0,'hotel',0.6,null,['fair'],'core'],
 ]
 export const scenarioBuyers = {sg:'sg0',ae:'pack-ae0',audit:'pack-ae0'}
-const records = markets.filter(m=>m.id!=='jp').flatMap(m => {
+const records = markets.filter(m=>m.id!=='jp'&&m.id!=='tools-us').flatMap(m => {
   const rows = profiles.map(([type,size,channel,signal,inbox,refs,range],i) => {
     const id = m.id + i
     const domain = m.names[i].toLowerCase().replaceAll(' ','') + '.example'
@@ -255,6 +257,8 @@ for(const {buyer:id,company:name,type,title:channel,observation,next:entry,use} 
     signal:0.6,contact:meta.inbox ? meta.inbox+'@'+domain : null,
     evidence:meta.refs.map(key=>({label:sources[key],ref:domain+'/'+key}))})
 }
+
+records.push(...toolsRecords)
 
 export const norm = s => String(s ?? '').normalize('NFKC').trim().toLowerCase()
 const terms = s => norm(s).split(/[,，、;；/]+/).map(norm).filter(Boolean)

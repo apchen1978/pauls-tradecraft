@@ -6,7 +6,7 @@ import {samples} from '../public/prototype/trade-station/lot.js'
 
 const sample=id=>JSON.parse(readFileSync(new URL('../public/prototype/trade-station/cases/'+id+'.json',import.meta.url),'utf8'))
 const radar='/prototype/trade-radar/'
-test('All seven cases reprice the unit to cents before extending the lot',()=>{
+test('All eight cases reprice the unit to cents before extending the lot',()=>{
   for(const [id] of samples)for(const cut of ['0','5','10']){
     const c=sample(id),before=structuredClone(c)
     const {unit,offer}=quote(c,cut)
@@ -69,12 +69,14 @@ for(const [lang,width] of [['zh',390],['en',1440]]){
 test('Rapid switching keeps the right artwork, language, sample price and route',async({page})=>{
   await page.setViewportSize({width:390,height:844})
   await page.goto(radar+'?view=full&lang=en')
-  for(const [i,id] of ['ae-wallpaper','de-curtain','us-carryon','sg-backpack','jp-pet-bowl','uk-umbrella','au-flask'].entries()){
+  for(const [i,id] of ['ae-wallpaper','de-curtain','us-carryon','sg-backpack','jp-pet-bowl','uk-umbrella','au-flask','us-tools'].entries()){
     await page.click('[data-market="'+i+'"]')
     await page.click('[data-cut="10"]')
     await expect(page.locator('.re-go')).toHaveAttribute('href',new RegExp('case='+id+'&stop=make&offer=10'))
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
   }
+  await page.click('[data-market="6"]')
+  await page.click('[data-cut="10"]')
   await page.click('#language')
   await expect(page.locator('.re-go')).toHaveAttribute('href',/lang=zh.*offer=10.*scene=bottle-first/)
   await page.click('.re-go')

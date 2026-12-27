@@ -7,7 +7,8 @@ const root='/prototype/trade-radar/'
 const cases=[
   ['ae','Layla','US$108','US$108'],['de','Jens','261.9 cm','266.75 cm'],
   ['us','Ray','US$140','US$40'],['sg','Marcus','0','400'],
-  ['jp','Sato','450','300'],['uk','Eleanor','54','47']
+  ['jp','Sato','450','300'],['uk','Eleanor','54','47'],
+  ['tools-us','Dave','17.21%','14.63%']
 ]
 
 test('Independent assumptions, boundaries and scripted follow-ups',()=>{
@@ -18,6 +19,8 @@ test('Independent assumptions, boundaries and scripted follow-ups',()=>{
   expect(evaluate('us',1,0,en).metric).toBe('US$0')
   expect(evaluate('ae',0,2,en).delta).toBe('Budget left US$14')
   expect(evaluate('sg',2,500,en).metric).toBe('0')
+  expect(evaluate('tools-us',0,50,en).metric).toBe('17.21%')
+  expect(evaluate('tools-us',2,50,en).metric).toBe('12.77%')
   for(const [id] of cases){
     const c=brief(id,en)
     c.lines.forEach((line,i)=>expect(match(c,line[2])).toBe(String(i)))
@@ -68,18 +71,18 @@ for(const lang of ['zh','en'])for(const width of [390,1440]){
     }
     await page.goto(root+'negotiation/?lang='+lang)
     await page.click('#library')
-    await expect(page.locator('#entries article')).toHaveCount(7)
+    await expect(page.locator('#entries article')).toHaveCount(8)
     await expect(page.locator('#exportText')).toHaveValue(/US\$585/)
     await expect(page.locator('#exportText')).toHaveValue(/266\.75 cm/)
     await page.click('[data-format="agent"]')
     await expect(page.locator('#exportText')).not.toHaveValue(/266\.75 cm|US\$585/)
     await page.locator('[data-replay]').first().click()
-    await expect(page.locator('#casePick')).toHaveValue('uk')
-    await expect(page.locator('#outcome strong')).toContainText('47')
+    await expect(page.locator('#casePick')).toHaveValue('tools-us')
+    await expect(page.locator('#outcome strong')).toContainText('14.63%')
     await page.fill('#question','personal draft')
     await page.selectOption('#casePick','au')
     await expect(page.locator('#question')).toHaveValue('')
-    await page.selectOption('#casePick','uk')
+    await page.selectOption('#casePick','tools-us')
     await page.click('#lang')
     await expect(page.locator('#question')).toHaveValue('personal draft')
     expect(page.url()).not.toContain('personal')

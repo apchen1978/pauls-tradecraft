@@ -3,6 +3,7 @@ import { storageKey as followUpKey } from './follow-up.js?v=auto'
 import {openCard} from './opportunity.js?v=auto'
 import {showRelay} from './relay.js?v=auto'
 import {flaskDesk, resetFlask, clearFlaskBuyer, flaskScope, flaskAssumption, flaskRisk, exploreFlask} from './flask.js?v=auto'
+import {toolsDesk, resetTools, clearToolsBuyer, toolsScope, toolsAssumption, toolsRisk, toolsOffer} from './tools.js?v=auto'
 import {openTrial, researchTask} from './trial.js?v=auto'
 import { freightCase, sampleTerms } from './freight.js?v=3'
 import { openResearch, recentCount } from './research.js?v=47'
@@ -54,7 +55,7 @@ const diagnosticDesk = $('diagnosticEngine')
     })
   : null
 
-async function setDiagnosticMode(on) {
+async function setDiagnosticMode(on, opts = null) {
   diagnosticOpen = Boolean(on)
   document.body.classList.toggle('diag-active', diagnosticOpen)
   const toggleBtn = $('diagnosticOpen')
@@ -66,7 +67,8 @@ async function setDiagnosticMode(on) {
   else u.searchParams.delete('mode')
   try { history.replaceState(null, '', u.pathname + u.search + u.hash) } catch {}
   if (diagnosticOpen) {
-    await diagnosticDesk?.open()
+    const syncOpts = opts || (deskMarket() === 'tools-us' ? { skuId: 'socket-wrench-set', ...toolsOffer() } : null)
+    await diagnosticDesk?.open(syncOpts)
   } else {
     diagnosticDesk?.close()
   }
@@ -107,7 +109,9 @@ const state = id=>pool[id] ?? {status:'new',checks:[]}
 // A lid approval cannot cover another production method or a different order commitment.
 const getChecks = id=>{
   const saved=state(id),checks=normalizeChecks(saved.checks)
-  return id.startsWith('au')&&saved.flaskScope!==flaskScope()?checks.filter(k=>k!=='terms'):checks
+  if(id.startsWith('au')&&saved.flaskScope!==flaskScope()) return checks.filter(k=>k!=='terms')
+  if(id.startsWith('hw-')&&saved.toolsScope!==toolsScope()) return checks.filter(k=>k!=='terms')
+  return checks
 }
 const ids = tab=>Object.keys(pool).filter(id=>pool[id][tab] && (tab==='out'|| !pool[id].out))
 const titles = ['all','star','short','out']
@@ -133,7 +137,8 @@ const curtain = markets.findIndex(m=>m.id==='de')
 const umbrella = markets.findIndex(m=>m.id==='uk')
 const flask = markets.findIndex(m=>m.id==='au')
 const luggage = markets.findIndex(m=>m.id==='us')
-let supplyRows=null, petRows=null, wallRows=null, curtainRows=null, luggageRows=null, flaskRows=null, refreshVersion=0
+const toolsMarketIdx = markets.findIndex(m=>m.id==='tools-us')
+let supplyRows=null, petRows=null, wallRows=null, curtainRows=null, luggageRows=null, flaskRows=null, toolsRows=null, refreshVersion=0
 const matchesPreset = i => Object.entries(preset(i)).every(([k,v])=>k==='limit'||query[k]===v)
 // In the walkthrough the buyer list opens at step 4 (Buyer), or earlier on request.
 let listOpen=params.get('task')!=='P'
@@ -176,6 +181,15 @@ function mountFlask(){
     flaskRows=next
     if(view==='all'){selected=undefined;void refresh()}
   },ids('out'))
+}
+function mountTools(){
+  const host=$('toolsDesk')
+  host.hidden=query.product!==markets[toolsMarketIdx].product[0]
+  if(host.hidden){host.replaceChildren();toolsRows=null;clearToolsBuyer()}
+  else toolsRows=toolsDesk(host,zh,next=>{
+    toolsRows=next
+    if(view==='all'){selected=undefined;void refresh()}
+  },ids('out'),opts=>{ void setDiagnosticMode(true, opts) })
 }
 function mountLuggage() {
   const host=$('luggageDesk')
@@ -343,6 +357,7 @@ function shell() {
   mountUmbrella()
   mountLuggage()
   mountFlask()
+  mountTools()
   document.documentElement.lang=zh?'zh-Hant':'en'
   document.title = t('TradeRadar · Overseas Lead Discovery | Paul’s Tradecraft', 'TradeRadar · 海外商機雷達 | Paul’s Tradecraft')
   $('home').href='/?lang='+lang()+'#trade-radar'
@@ -372,20 +387,20 @@ function shell() {
   placePick()
   renderPitch($('pitch'),zh,markets.length)
   updateResume()
-  const codeZh={ae:'阿聯',de:'德國',us:'美國',sg:'新加坡',jp:'日本',uk:'英國',au:'澳洲'}
-  const shortNames={ae:'Wallpaper',de:'Curtains',us:'Luggage',sg:'Pack',jp:'Pet bowl',uk:'Umbrella',au:'Bottle'}
-  const art={ae:'wallpaper',de:'curtain',us:'carryon',sg:'backpack',jp:'bowl',uk:'umbrella',au:'flask'}
+  const codeZh={ae:'阿聯',de:'德國',us:'美國',sg:'新加坡',jp:'日本',uk:'英國',au:'澳洲','tools-us':'美國'}
+  const shortNames={ae:'Wallpaper',de:'Curtains',us:'Luggage',sg:'Pack',jp:'Pet bowl',uk:'Umbrella',au:'Bottle','tools-us':'Tools'}
+  const art={ae:'wallpaper',de:'curtain',us:'carryon',sg:'backpack',jp:'bowl',uk:'umbrella',au:'flask','tools-us':'tools'}
   renderGuide($('guide'),zh,!supply.hidden&&walking,walkFour,markets,markets.find((m,i)=>matchesPreset(i))?.id,async i=>{
     await run(preset(i))
     $('markets').querySelector(`[data-market="${i}"]`)?.focus({preventScroll:true})
   })
   gate()
   const grid=document.querySelector('.grid')
-  if(listOpen)grid.after(supply,$('petDesk'),$('wallDesk'),$('curtainDesk'),$('umbrellaDesk'),$('luggageDesk'),$('flaskDesk'))
-  else $('listGate').before(supply,$('petDesk'),$('wallDesk'),$('curtainDesk'),$('umbrellaDesk'),$('luggageDesk'),$('flaskDesk'))
+  if(listOpen)grid.after(supply,$('petDesk'),$('wallDesk'),$('curtainDesk'),$('umbrellaDesk'),$('luggageDesk'),$('flaskDesk'),$('toolsDesk'))
+  else $('listGate').before(supply,$('petDesk'),$('wallDesk'),$('curtainDesk'),$('umbrellaDesk'),$('luggageDesk'),$('flaskDesk'),$('toolsDesk'))
   $('markets').setAttribute('aria-label',t('Sample searches','示範搜尋'))
   $('markets').innerHTML=markets.map((m,i)=>`<button data-market="${i}" aria-pressed="${JSON.stringify(query)===JSON.stringify(preset(i))}">
-    <img src="${art[m.id]}-800.webp?v=${art[m.id] === 'backpack' ? 5 : ['jp','de'].includes(m.id) ? 4 : ['us','uk'].includes(m.id) ? 3 : 2}" alt="" width="80" height="60"><b>${zh?codeZh[m.id]:m.id==='ae'?'UAE':m.id.toUpperCase()}</b><span><span class="long-label">${label(m.product)}</span><span class="compact-label">${zh?label(m.product):shortNames[m.id]}</span><small>${label(m.country)}</small></span>${icon('arrow')}</button>`).join('')
+    <img src="${art[m.id]}-800.webp?v=${art[m.id] === 'backpack' ? 5 : ['jp','de'].includes(m.id) ? 4 : ['us','uk'].includes(m.id) ? 3 : 2}" alt="" width="80" height="60"><b>${zh?codeZh[m.id]:m.id==='ae'?'UAE':m.id==='tools-us'?'USA':m.id.toUpperCase()}</b><span><span class="long-label">${label(m.product)}</span><span class="compact-label">${zh?label(m.product):shortNames[m.id]}</span><small>${label(m.country)}</small></span>${icon('arrow')}</button>`).join('')
   $('marketsHint').textContent=t(`← Swipe · ${markets.length} products →`,`← 左右滑動 · ${markets.length} 款產品 →`)
   // Keep the chosen market in view when the strip scrolls sideways.
   const strip=$('markets'), chosen=strip.querySelector('[aria-pressed=true]')
@@ -442,9 +457,10 @@ function tools() {
   const isCurtain=!$('curtainDesk').hidden
   const isLuggage=!$('luggageDesk').hidden
   const isFlask=!$('flaskDesk').hidden
-  const noDesk=$('supplyDesk').hidden && !isPet && !isWall && !isCurtain && !isLuggage && !isFlask
-  const applied=isPet?matchesPreset(pet):isWall?matchesPreset(wall):isCurtain?matchesPreset(curtain):isLuggage?matchesPreset(luggage):isFlask?matchesPreset(flask):linksSupply()
-  const activeRows=isPet?petRows:isWall?wallRows:isCurtain?curtainRows:isLuggage?luggageRows:isFlask?flaskRows:supplyRows
+  const isTools=!$('toolsDesk').hidden
+  const noDesk=$('supplyDesk').hidden && !isPet && !isWall && !isCurtain && !isLuggage && !isFlask && !isTools
+  const applied=isPet?matchesPreset(pet):isWall?matchesPreset(wall):isCurtain?matchesPreset(curtain):isLuggage?matchesPreset(luggage):isFlask?matchesPreset(flask):isTools?matchesPreset(toolsMarketIdx):linksSupply()
+  const activeRows=isPet?petRows:isWall?wallRows:isCurtain?curtainRows:isLuggage?luggageRows:isFlask?flaskRows:isTools?toolsRows:supplyRows
   const scope=noDesk?'':view!=='all' ? t('Saved lists use the search-based score.','儲存名單顯示搜尋匹配度。') :
     !applied ? t('This ranking uses only the search filters, not your supply terms.','此排名只依搜尋條件，未套用你的供貨條件') :
     !activeRows ? t('Complete the supply terms to apply them to this ranking. Until then, results use the search filters only.','填妥供貨條件後才會套用；目前只依搜尋條件排名。') :
@@ -559,6 +575,7 @@ function currentTrialAssumption(effectiveProduct) {
   const curtainHost = $('curtainDesk')
   if (curtainHost && !curtainHost.hidden && prodCanon === markets[curtain].product[0]) return curtainAssumption(t)
   if(!$('flaskDesk').hidden && prodCanon===markets[flask].product[0]) return flaskAssumption(t)
+  if(!$('toolsDesk').hidden && prodCanon===markets[toolsMarketIdx].product[0]) return toolsAssumption(t)
   const luggageHost = $('luggageDesk')
   if (luggageHost && !luggageHost.hidden && prodCanon === markets[luggage].product[0]) return luggageAssumption(t)
   const supplyHost = $('supplyDesk')
@@ -732,7 +749,7 @@ const comparePicks=()=>{
   const all=visible.map(r=>r.id), kept=comparePick?.filter(id=>all.includes(id))
   return kept??all.slice(0,4)
 }
-const deskHosts={ae:'wallDesk',de:'curtainDesk',us:'luggageDesk',sg:'supplyDesk',jp:'petDesk',uk:'umbrellaDesk',au:'flaskDesk'}
+const deskHosts={ae:'wallDesk',de:'curtainDesk',us:'luggageDesk',sg:'supplyDesk',jp:'petDesk',uk:'umbrellaDesk',au:'flaskDesk','tools-us':'toolsDesk'}
 // The visitor's own list loads only when asked for.
 let ownList
 async function openMyList(){
@@ -753,7 +770,7 @@ function launchTrial(event,manual){
 }
 const jumpToTerms=()=>{const k=deskMarket();if(k)(k==='sg'?$('supplyDesk').querySelector('.supply'):$(deskHosts[k])).scrollIntoView()}
 // The answer card asks the same first question as the product's desk, so each company has one first question.
-const deskQuestion={ae:'wall',de:'curtain',us:'luggage',sg:'pack',jp:'pet',uk:'umbrella',au:'flask'}
+const deskQuestion={ae:'wall',de:'curtain',us:'luggage',sg:'pack',jp:'pet',uk:'umbrella',au:'flask','tools-us':'tools'}
 const firstAsk=(id,lead)=>{const q=askOf(deskQuestion[id]);return q&&(!q.company||q.company===lead.name)?q.ask[zh?1:0]:approach(lead)}
 // The company panel, the side-by-side view and the brief use that same question for the company the desk names,
 // or, when the desk names none (the umbrella desk), for the company the answer card puts first.
@@ -788,7 +805,7 @@ function updateCardLink(id,lead,route,fit){
 
 function terms() {
   const id=deskMarket(), uk=id==='uk'
-  const routes=id==='sg'?supplyRows:id==='jp'?petRows:id==='ae'?wallRows:id==='de'?curtainRows:id==='us'?luggageRows:id==='au'?flaskRows:null
+  const routes=id==='sg'?supplyRows:id==='jp'?petRows:id==='ae'?wallRows:id==='de'?curtainRows:id==='us'?luggageRows:id==='au'?flaskRows:id==='tools-us'?toolsRows:null
   const applied=view==='all'&&(id==='sg'?linksSupply():id?matchesPreset(markets.findIndex(m=>m.id===id)):false)
   const gone=ids('out'), top=[...rows].sort(byFit)[0]
   // The list already carries the recommendation. Without one, hold, unless it was excluded or never modelled.
@@ -804,7 +821,7 @@ function terms() {
   if(applied) {
     const abroad=id==='sg'&&lead&&!lead.id.startsWith('sg')
     const moved=abroad?t(' This case also compares the UAE, so the first company is there.',' 本案同時比較阿聯，所以第一家在阿聯。'):''
-    const riskLine=id==='au'&&lead?flaskRisk(t):''
+    const riskLine=id==='au'&&lead?flaskRisk(t):id==='tools-us'?toolsRisk(t):''
     // Every tested company, with what stands between it and your terms. The same rows and gaps the ranking used.
     const verdict={total:rows.length,routes:id==='sg',rows:(tested??[]).map(r=>{const row=rows.find(x=>x.id===r.buyer);return {
       name:r.buyer?nameOf(r.buyer)===r.buyer?r.company:nameOf(r.buyer):`${r.market[zh?0:1]} · ${r.name[zh?0:1]}`,mark:row?initials(row):'',ok:!r.gaps.length,lead:!!lead&&(r.buyer?r.buyer===lead.id:r.id===(lead.id.startsWith('sg')?'sg':'ae')),
@@ -825,7 +842,7 @@ function terms() {
   const order=[...rows].map(r=>r.id+r.score).join()
   if(peek&&(peek.order!==order||peek.id===leads.get(id)?.lead?.id)) peek=null
   const dot=easy&&peek&&rows.find(r=>r.id===peek.id)
-  const paused=gone.includes({ae:'ae1',de:'de8',us:'us8',sg:'sg0',jp:'pet0',uk:'uk0',au:'au0'}[id])
+  const paused=gone.includes({ae:'ae1',de:'de8',us:'us8',sg:'sg0',jp:'pet0',uk:'uk0',au:'au0','tools-us':'hw-b1'}[id])
   renderSteps($('steps'),$('buyerCard'),{market:guided?id:null,zh,...leads.get(id),easy,fromStory:applied&&params.get('product')===id&&params.get('story')===({de:'xiu',uk:'qing',us:'zhe'})[id],peek:dot?{name:dot.name,text:dotSays(dot,routes)}:null,
     paused})
   renderDial($('steps'),guided?{market:id,focus:{uk:.85}[id],zh,lead:leads.get(id)?.lead?.id??null,
@@ -889,7 +906,7 @@ function render() {
 }
 async function refresh() {
   const version=++refreshVersion
-  const modelled=view==='all'?(linksSupply()?supplyRows:matchesPreset(pet)?petRows:matchesPreset(wall)?wallRows:matchesPreset(curtain)?curtainRows:matchesPreset(luggage)?luggageRows:matchesPreset(flask)?flaskRows:null):null
+  const modelled=view==='all'?(linksSupply()?supplyRows:matchesPreset(pet)?petRows:matchesPreset(wall)?wallRows:matchesPreset(curtain)?curtainRows:matchesPreset(luggage)?luggageRows:matchesPreset(flask)?flaskRows:matchesPreset(toolsMarketIdx)?toolsRows:null):null
   // An excluded company cannot stay the recommendation, so the list follows the desk to the next route.
   const routes=modelled?.filter(r=>!r.buyer||!ids('out').includes(r.buyer))??null
   const cfg=lensConfig(lens)
@@ -967,6 +984,7 @@ function changeLead(id,action,status) {
   if(action==='out' && !$('curtainDesk').hidden) mountCurtain()
   if(action==='out' && !$('umbrellaDesk').hidden) mountUmbrella()
   if(action==='out' && !$('flaskDesk').hidden) mountFlask()
+  if(action==='out' && !$('toolsDesk').hidden) mountTools()
   if(action==='out' && !$('luggageDesk').hidden) mountLuggage()
   if(view!=='all' || action==='out') $('drawer').close()
   return refresh()
@@ -982,6 +1000,10 @@ function toggleCheck(id,checkKey) {
   if(id.startsWith('au')){
     if(checks.includes('terms'))next.flaskScope=flaskScope()
     else delete next.flaskScope
+  }
+  if(id.startsWith('hw-')){
+    if(checks.includes('terms'))next.toolsScope=toolsScope()
+    else delete next.toolsScope
   }
   if(checks.length) next.checks=checks
   else delete next.checks
@@ -1011,7 +1033,7 @@ function shareUrl(){
   }
   if(!listOpen) u.searchParams.set('task','P')
   const market=markets.find(m=>m.product.includes(query.product)&&m.country.includes(query.country))
-  if(market&&['jp','uk','de','us','sg','au'].includes(market.id)) u.searchParams.set('product',market.id)
+  if(market&&['jp','uk','de','us','sg','au','tools-us'].includes(market.id)) u.searchParams.set('product',market.id)
   return u.href
 }
 async function copyShareText(text){
@@ -1337,7 +1359,7 @@ document.addEventListener('click',async e=>{
     zh=!zh
     const jpActive=query.product===markets[pet].product[0]
     const nextSearch='?lang='+lang()+
-      (!entry.hidden?'&case='+scene:!listOpen?'&task=P':jpActive?'&product=jp'+(handoffScenario?'&handoff='+handoffScenario:''):query.product===markets[curtain].product[0]?'&product=de':matchesPreset(flask)?'&product=au':matchesPreset(umbrella)?'&product=uk':query.product===markets[luggage].product[0]?'&product=us':matchesPreset(backpack)?'&product=sg':'')
+      (!entry.hidden?'&case='+scene:!listOpen?'&task=P':jpActive?'&product=jp'+(handoffScenario?'&handoff='+handoffScenario:''):query.product===markets[curtain].product[0]?'&product=de':matchesPreset(flask)?'&product=au':matchesPreset(toolsMarketIdx)?'&product=tools-us':matchesPreset(umbrella)?'&product=uk':query.product===markets[luggage].product[0]?'&product=us':matchesPreset(backpack)?'&product=sg':'')
     history.replaceState(null,'',nextSearch)
     shell()
     await refresh()
@@ -1356,6 +1378,7 @@ document.addEventListener('click',async e=>{
     resetUmbrella()
     resetLuggage()
     resetFlask()
+    resetTools()
     showRelay($('orderRelay'),{id:null})
     forgetSteps()
     forgetDoors()
@@ -1474,6 +1497,7 @@ if(params.get('product')==='us'&&!params.has('task')){
   if(params.get('story')==='zhe')resetLuggage(params.get('spares'))
 }
 if((params.get('product')==='au'||params.get('trial')==='au'||params.get('research')==='au')&&!params.has('task'))query=draft=preset(flask)
+if(params.get('product')==='tools-us'&&!params.has('task'))query=draft=preset(toolsMarketIdx)
 if(params.get('product')==='sg'&&!params.has('task'))query=draft=preset(backpack)
 if(params.get('task')==='P' && query.product!==markets[backpack].product[0]) query=draft=preset(backpack)
 shell()

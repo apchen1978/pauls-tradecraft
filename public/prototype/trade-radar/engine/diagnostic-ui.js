@@ -1344,8 +1344,27 @@ export function createDiagnosticDesk(container, host) {
   })
 
   return {
-    async open() {
+    async open(opts = null) {
       if (!initialized) await loadFromConnector('mock')
+      if (opts && typeof opts === 'object') {
+        if (opts.skuId && workingInputs[opts.skuId]) {
+          selectedSkuId = opts.skuId
+        }
+        const target = workingInputs[selectedSkuId]
+        if (target) {
+          const patch = { ...target, usWarehouseSplit: { ...target.usWarehouseSplit } }
+          if (Number.isFinite(Number(opts.sellerDutySharePct))) {
+            patch.sellerDutySharePct = Math.min(100, Math.max(0, Number(opts.sellerDutySharePct)))
+          }
+          if (Number.isFinite(Number(opts.fxRateTwdPerUsd)) && Number(opts.fxRateTwdPerUsd) > 0) {
+            patch.fxRateTwdPerUsd = Number(opts.fxRateTwdPerUsd)
+          }
+          workingInputs[selectedSkuId] = patch
+        }
+        if (opts.tab && ['tariff', 'buyers', 'reorder', 'connectors'].includes(opts.tab)) {
+          activeTab = opts.tab
+        }
+      }
       container.hidden = false
       render()
     },

@@ -9,7 +9,8 @@ const cases={
   sg:[SG.id,'backpack','tan','Marcus','要趕上活動，改空運的差額誰吸收？','If we need air freight for the event, who covers the difference?'],
   jp:['jp-pet-bowl','bowl','sato','Haruka','三色都要上架。每色的起訂量也算過了嗎？','Have you checked the minimum for each of the three colours?'],
   uk:['uk-umbrella','umbrella','shaw','Eleanor','傘跟背包一起交。哪一份樣品要先簽？','One delivery for bags and umbrellas. Which sample needs approval first?'],
-  au:['au-flask','flask','lawson','Mia','明年換了品牌色，剩下的蓋子誰買單？','If our brand colour changes, who pays for the spare lids?']
+  au:['au-flask','flask','lawson','Mia','明年換了品牌色，剩下的蓋子誰買單？','If our brand colour changes, who pays for the spare lids?'],
+  'tools-us':['us-tools','tools','miller','Dave','若這批 500 組改談 FOB 或對半分攤關稅，降價後還剩多少？','If we adjust price or split duty on 500 sets, what margin is left?']
 }
 const scenarios=['bottle','lids','stock']
 const orders=['forecast','first','annual']

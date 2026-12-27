@@ -1,0 +1,279 @@
+{
+ "schema": "trade-case/1",
+ "id": "us-tools",
+ "title": "MIT 五金工具，賣到美國",
+ "run": {
+  "date": "2026-12-28",
+  "by": "台灣製造（Made in Taiwan，MIT）合成範例，未宣稱官方標章或已核發產地證明。數量為試算起訂量，非已成立訂單。"
+ },
+ "product": {
+  "name": "42 件鉻釩鋼套筒扳手組（MIT 示範）",
+  "spec": "CIF 美西未含美國關稅與境內倉派（與診斷引擎 DDP US$28 分開計價，避免重複扣稅）· 500 組試算起訂量",
+  "unit": "組",
+  "image": "../trade-radar/tools-1200.webp",
+  "moq": 500
+ },
+ "market": {
+  "name": "美國",
+  "port": "長灘港",
+  "currency": "美元",
+  "radar": "tools-us"
+ },
+ "inputs": {
+  "qty": {
+   "v": 500,
+   "basis": "assumed",
+   "note": "示範起訂量，非買方已下單數量。"
+  },
+  "price": {
+   "v": 22,
+   "basis": "yours",
+   "note": "CIF 長灘港示範價（未含美國進口關稅與境內倉派，避免與 DDP US$28 重複扣稅）。"
+  },
+  "goods": {
+   "v": 13.5,
+   "basis": "assumed",
+   "note": "示範製造成本，工廠正式報價待核。"
+  },
+  "packing": {
+   "v": 1.2,
+   "basis": "assumed",
+   "note": "出口前包裝與內陸費用示範假設，須由負責人員另核。"
+  },
+  "cbmPerUnit": {
+   "v": 0.01,
+   "basis": "assumed",
+   "note": "每組吹塑盒外箱材積示範假設，須由負責人員另核。"
+  },
+  "freightPerCbm": {
+   "v": 150,
+   "basis": "assumed",
+   "note": "海運與保險示範假設，須向貨代實報。"
+  },
+  "papers": {
+   "v": 180,
+   "basis": "assumed",
+   "note": "出口報關與文件費示範假設，須另核。"
+  },
+  "test": {
+   "v": 250,
+   "basis": "assumed",
+   "note": "扭力與硬度測試預備金，適用標準待買方確認。"
+  },
+  "shelf": {
+   "v": 79.99,
+   "basis": "assumed",
+   "note": "僅供美國零售價反推參考，不代表已驗證需求。"
+  },
+  "tax": {
+   "v": 8,
+   "basis": "assumed",
+   "note": "美國州銷售稅試算參考，實際依銷售州別另核。"
+  },
+  "shopShare": {
+   "v": 40,
+   "basis": "assumed",
+   "note": "通路毛利示範假設，須由負責人員另核。"
+  },
+  "importerShare": {
+   "v": 25,
+   "basis": "assumed",
+   "note": "批發進口商空間示範假設，須由負責人員另核。"
+  },
+  "duty": {
+   "v": 9,
+   "basis": "assumed",
+   "note": "僅作零售反推敏感度假設，並非台灣產品銷美現行法定稅率，須由美國報關行核對 HTS 8204.12.00。"
+  },
+  "fx": {
+   "v": 1,
+   "basis": "assumed",
+   "note": "報價與零售同以美元計價；台幣升值影響另於實戰診斷引擎試算。"
+  },
+  "approveDays": {
+   "v": 5,
+   "basis": "assumed",
+   "note": "示範假設，須由負責人員另核。"
+  },
+  "seaDays": {
+   "v": 20,
+   "basis": "assumed",
+   "note": "台灣至美西海運天數示範假設，不含美國清關延誤。"
+  }
+ },
+ "companies": [
+  {
+   "name": "區域批發商 A",
+   "role": "中西部五金批發",
+   "buyer": "PARTIAL",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "UNKNOWN",
+   "facts": [
+    {
+     "t": "線索顯示年採購量約 10 櫃、自中國大陸進口占比下滑；採購權與關稅分攤條件待查。",
+     "src": "masked"
+    }
+   ],
+   "ask": "若以 FOB 或 DDP 試單，美國進口商由哪一方掛名？"
+  },
+  {
+   "name": "專業承包商通路 B",
+   "role": "西北岸工具經銷",
+   "buyer": "PARTIAL",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "UNKNOWN",
+   "facts": [
+    {
+     "t": "涵蓋手工具與不鏽鋼扣件，返單節奏較快；新供應商准入與簽核窗口待核。",
+     "src": "masked"
+    }
+   ],
+   "ask": "手工具與螺絲是否由同一位採購主管核准？"
+  },
+  {
+   "name": "五大湖批發通路 C",
+   "role": "區域五金通路",
+   "buyer": "PARTIAL",
+   "category": "STRONG",
+   "imports": "UNKNOWN",
+   "asia": "UNKNOWN",
+   "source": "YES",
+   "barrier": "UNKNOWN",
+   "facts": [
+    {
+     "t": "價格容忍度中等、年量體約 16 櫃，轉單急迫性待核實。",
+     "src": "masked"
+    }
+   ],
+   "ask": "比價基準是台灣 FOB 還是美國到倉 DDP？"
+  }
+ ],
+ "contact": {
+  "say": [
+   "台灣製造（Made in Taiwan，MIT）合成示範案例，主打 42 件鉻釩鋼套筒扳手組。",
+   "500 組為試算起訂量，先區分 FOB／CIF 與 DDP 報價基礎。",
+   "關稅稅率須由美國報關行依 HTS 8204.12.00 核實。"
+  ],
+  "ways": [
+   {
+    "id": "site",
+    "name": "查品類採購窗口",
+    "note": "確認手工具新廠審批與進口商身分。"
+   },
+   {
+    "id": "broker",
+    "name": "同步報關行核稅",
+    "note": "把台灣產地稅率與買方轉單線索分開核對。"
+   }
+  ]
+ },
+ "sample": {
+  "pack": [
+   "42 件鉻釩鋼套筒扳手組樣品（深色吹塑盒）",
+   "扭力／硬度檢查紀錄與公英制規格表",
+   "FOB 與 DDP 雙欄條件對照表（附效期與匯率前提）"
+  ],
+  "ways": [
+   {
+    "id": "answer",
+    "name": "先核進口商與報價基礎",
+    "note": "確認買方要 FOB 還是 DDP。"
+   },
+   {
+    "id": "send",
+    "name": "寄整組樣品",
+    "note": "先核樣品費、運費與評測時程。"
+   }
+  ]
+ },
+ "routes": [
+  {
+   "id": "plain",
+   "name": "無品牌現成盒裝",
+   "means": "標準深色吹塑盒、雷射刻字規格",
+   "setup": 0,
+   "perUnit": 0,
+   "mouldDays": 0,
+   "sampleDays": 5,
+   "makeDays": 24,
+   "note": "示範假設，需由負責人員另核。",
+   "src": "masked"
+  },
+  {
+   "id": "label",
+   "name": "現成盒加印買方彩套",
+   "means": "既有吹塑盒搭客製紙套與條碼",
+   "setup": 350,
+   "perUnit": 0.4,
+   "mouldDays": 0,
+   "sampleDays": 9,
+   "makeDays": 28,
+   "note": "示範假設，需由負責人員另核。",
+   "src": "masked"
+  },
+  {
+   "id": "new",
+   "name": "新開客製工具盒模具",
+   "means": "專屬吹塑盒模具與客製配置",
+   "setup": 3200,
+   "perUnit": 1.1,
+   "mouldDays": 25,
+   "sampleDays": 14,
+   "makeDays": 36,
+   "note": "示範假設，需由負責人員另核。",
+   "src": "masked"
+  }
+ ],
+ "open": [
+  {
+   "id": "terms",
+   "stop": "deal",
+   "t": "核對報價基礎（FOB／DDP）、關稅分攤與進口商身分",
+   "who": "買方與財務"
+  },
+  {
+   "id": "fx",
+   "stop": "deal",
+   "t": "確認報價效期與台幣匯率調整區間",
+   "who": "負責人與業務"
+  },
+  {
+   "id": "spec",
+   "stop": "make",
+   "t": "確認公英制配置、扭力測試標準與彩套校樣",
+   "who": "買方與工廠"
+  },
+  {
+   "id": "customs",
+   "stop": "ship",
+   "t": "核實 HTS 8204.12.00 實際稅率與台灣產地文件",
+   "who": "美國報關行與船務"
+  }
+ ],
+ "ship": {
+  "facts": []
+ },
+ "choices": {
+  "company": null,
+  "contact": null,
+  "sample": null,
+  "route": "label",
+  "closed": [],
+  "approved": false
+ },
+ "sources": [
+  {
+   "id": "masked",
+   "title": "示範五金通路檔案，公開版隱去真實企業",
+   "kind": "已匿名",
+   "url": "https://paulstradecraft.com/prototype/trade-radar/?product=tools-us"
+  }
+ ],
+ "masked": true
+}
