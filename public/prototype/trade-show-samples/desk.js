@@ -62,6 +62,7 @@
     const payments = t.opts.map((opt,i)=>`<button data-pay="${i}" aria-pressed="${order.pay===i}" ${!n && i!==2?'disabled':''}>${opt}</button>`).join('');
     root.innerHTML = `
       <div class="desk-top"><span>${t.demo}</span><a href="#chain-h">${t.skip}</a></div>
+      ${zh ? '<a class="longer" href="/prototype/seven-days/"><b>展後七天</b><span>八張名片、一筆運費，看一週後誰會回信</span><i aria-hidden="true">→</i></a>' : ''}
       <h1>${t.heading}</h1>
       <div class="workspace">
         <div class="walnut">
