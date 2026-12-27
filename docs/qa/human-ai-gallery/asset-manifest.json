@@ -4409,5 +4409,36 @@
         "quality": 80
       }
     ]
+  },
+  {
+    "id": "room01-taipei-golden-hour-rain",
+    "source": "docs/gallery/sources/room01-taipei-golden-hour-rain.jpg",
+    "sourceSha256": "5df7ea1a0895c6e276626c185b652acb221164637994aa547635a48c3911619e",
+    "derivatives": [
+      {
+        "file": "room01-taipei-golden-hour-rain.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 139186,
+        "sha256": "d157abc17a6ad59aaf733ff66db01123b631faee101ef4797b64f527931240e3",
+        "quality": 94
+      },
+      {
+        "file": "room01-taipei-golden-hour-rain-mobile.webp",
+        "width": 800,
+        "height": 450,
+        "bytes": 54026,
+        "sha256": "0053af573695e2d1faac4920e5f75140edee96da254c51803123d3593e0b84c1",
+        "quality": 91
+      },
+      {
+        "file": "room01-taipei-golden-hour-rain-thumb.webp",
+        "width": 480,
+        "height": 270,
+        "bytes": 22718,
+        "sha256": "0d6143c5a3d54e32128ee7b45983cbe6ed59fb42f013b6921b74ab768f2dc0c8",
+        "quality": 89
+      }
+    ]
   }
 ]

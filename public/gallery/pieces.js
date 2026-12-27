@@ -3,7 +3,7 @@ import { CITY_PIECES } from "./city-pieces.js";
 // Provenance and source-art records belong in docs/gallery/; visitor copy stays here.
 export const COLLECTION = {
   zh: {
-    title: "人機協作畫廊", subtitle: "176 幅畫作，從港口的第一束光，到十七座城市的日常。",
+    title: "人機協作畫廊", subtitle: "177 幅畫作，從港口的第一束光，到十七座城市的日常。",
     skip: "跳至畫作", hint: "挑一幅，停下來看看。", home: "回到 Paul’s Tradecraft",
     pairTitle: "同一束晨光，兩種港口",
     pairNote: "帆船與貨櫃船，在想像中共享晨光。這是創作想像的對照，不是航運史考據。",
@@ -25,7 +25,7 @@ export const COLLECTION = {
     back: "回到 AI Lab", lounge: "去聽 Music Lounge", soundTitle: "畫的聲音", soundNote: "從清晨的列車，到夜裡的外灘。點開封面看大圖，或選一首歌來聽。", soundCta: "AI Music Lounge", lyricsTitle: "Lyrics Generator · 歌詞封面選集", lyricsNote: "歌詞創作工作室 3.0 的 13 幅新封面。另有 14 幅已在上面各區展出。", lyricsCta: "前往 Lyrics Generator 3.0 ↗", open: "放大欣賞：", close: "關閉大圖 ×", previous: "← 上一幅", next: "下一幅 →", made: "怎麼做出來的", viewInRoom: "到房間看這幅", zoomOpen: "放大", zoomOpenLabel: "放大檢視這幅畫", zoomIn: "放大", zoomOut: "縮小", zoomFit: "適合畫面", zoomClose: "關閉放大 ×", zoomHint: "雙擊畫面、拖曳或用兩指縮放，也可以用 ＋ ／ － 鍵。",
   },
   en: {
-    title: "The Human–AI Gallery", subtitle: "176 artworks, from first light at the harbour to everyday life in seventeen cities.",
+    title: "The Human–AI Gallery", subtitle: "177 artworks, from first light at the harbour to everyday life in seventeen cities.",
     skip: "Skip to the paintings", hint: "Choose a picture. Stay a while.", home: "Back to Paul’s Tradecraft",
     pairTitle: "One Morning Light, Two Harbours",
     pairNote: "Sailing ships and container ships share an imagined morning. A creative pairing, rather than a study of shipping history.",
@@ -199,6 +199,15 @@ export const PIECES = [
     alt: { zh: "紅色林鐵列車沿著雨後彎軌穿過山林，軌旁長著蕨類。", en: "A red forest railway train rounds a rain-darkened curve through mountain woodland and ferns." },
     caption: { zh: "Room 01 沙發上方的掛畫，畫的是想像中的阿里山林鐵一景。", en: "The painting above the Room 01 sofa: an imagined Alishan Forest Railway scene." },
     made: { zh: "Paul 選了林中版本。AI 參考阿里山林鐵的紅色柴油機關車，畫出雨後彎軌與山林。", en: "Paul chose the woodland version. AI used Alishan’s red diesel locomotives as a reference for the train on the rain-darkened curve." },
+  },
+  {
+    id: "room01-taipei-golden-hour-rain", date: "2026-12-27", frame: "pale-oak", width: 1280, height: 720,
+    filmRoom: "01",
+    image: "assets/room01-taipei-golden-hour-rain.webp", imageSmall: "assets/room01-taipei-golden-hour-rain-mobile.webp", thumbnail: "assets/room01-taipei-golden-hour-rain-thumb.webp",
+    title: { zh: "台北客廳・光與雨", en: "Taipei Living Room · Golden Hour & Rain" },
+    alt: { zh: "左側是深藍底金色片名，右側的橡木沙發上放著紅色、花紋與深色抱枕，牆上掛著森林列車畫。", en: "Gold lettering on navy beside an oak sofa with red, patterned and dark cushions beneath a forest railway print." },
+    caption: { zh: "新版《台北客廳》的影片封面。午後的光照亮小沙發，牆上的火車正要駛進林間。", en: "Cover for the new Taipei Living Room film. Afternoon light falls across the sofa as a train heads into the woods in the print above." },
+    made: { zh: "取景自 ROOMVERSE 的 3D 虛擬客廳，以新橡木側沙發和三只抱枕為主景，左側配上深藍底與金色片名。", en: "A view of the new oak side sofa and three cushions in the virtual ROOMVERSE 3D living room, paired with a gold title on navy." },
   },
   {
     id: "room02-la-coast-collection", date: "2026-10-23", frame: "pale-oak", width: 1200, height: 1600,
