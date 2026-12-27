@@ -346,7 +346,14 @@ test("Room 02 sofa is procedural, keeps the five covers and pillow anchors, and 
 test("lived-in details: posters hang above the TV inside the wall, the plant stands clear of desk and TV", async ({ page }) => {
   await enter(page);
   await page.waitForFunction(() => window.__bedroom.info().posters.loaded);
-  let { posters, plant, tvPanel, work, lounge } = await page.evaluate(() => window.__bedroom.info());
+  await page.waitForFunction(() => window.__bedroom.info().coffeeCornerFit);
+  const { posters, plant, tvPanel, work, lounge, coffeeCornerFit } = await page.evaluate(() => window.__bedroom.info());
+  for (const key of ["bagSeatMm", "canSeatMm", "lidSeatMm", "scoopSeatMm"]) {
+    expect(Math.abs(coffeeCornerFit[key]), key).toBeLessThan(1);
+  }
+  expect(coffeeCornerFit.cabinetMarginMm).toBeGreaterThan(4);
+  expect(coffeeCornerFit.machineGapMm).toBeGreaterThan(5);
+  expect(coffeeCornerFit.headroomMm).toBeGreaterThan(10);
   expect(posters.set).toBe("C");
   expect(posters.min[1]).toBeGreaterThan(1.4); // over the desk, well above the monitor
   expect(posters.min[2]).toBeGreaterThan(work.desk.min[2] - .1); expect(posters.max[2]).toBeLessThan(work.desk.max[2] + .1); // within the desk's length

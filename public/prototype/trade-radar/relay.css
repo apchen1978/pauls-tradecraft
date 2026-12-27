@@ -1,0 +1,53 @@
+/* The quote scene uses the same case and amount on either side of the handoff. */
+#orderRelay:not([hidden]) {
+  display:grid;grid-template-columns:34% minmax(0,1fr);width:min(1120px,100%);margin:20px auto;
+  background:#102e30;color:#fffaf0;overflow:hidden;border-radius:16px;box-shadow:0 10px 28px -18px #061c27a6;
+}
+#orderRelay [hidden]{display:none}
+.re-shot {display:grid;position:relative;align-items:end;isolation:isolate;background:#102931}
+.re-shot>img {position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center 24%}
+.re-shot::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(165deg,transparent 12%,#03171864 43%,#041819ed 80%)}
+.re-shot>div {padding:32px}
+#orderRelay small,.re-prices small {display:block;font:650 12px/1.5 system-ui;letter-spacing:.12em;color:#f1cd8a;text-transform:uppercase}
+.re-shot p {font:500 clamp(20px,2vw,27px)/1.5 Georgia,"PMingLiU",serif;text-wrap:pretty;margin:8px 0 18px}
+.re-shot span {display:flex;align-items:center;gap:10px;color:#f7ebd7;font-size:14px}
+.re-shot span img {border-radius:50%;border:1px solid #efd199}
+.re-case {padding:28px 34px}
+#orderRelay .re-case h2 {font:500 clamp(24px,2.2vw,32px)/1.35 Georgia,"PMingLiU",serif;color:inherit;margin:6px 0}
+#orderRelay p:not(.re-shot p) {color:#cbdbd5;font-size:14px;line-height:1.6}
+.re-pick {display:flex;gap:8px;margin:18px 0}
+#orderRelay button,.re-stress button {min-height:44px;border-radius:7px;border:1px solid #a4bcaf70;background:transparent;color:inherit;padding:6px 19px;font:600 15px system-ui}
+#orderRelay button:is([aria-pressed=true],:hover),.re-stress button:is([aria-pressed=true],:hover) {color:#133537;background:#efd099}
+#orderRelay :focus-visible,.re-stress button:focus-visible {outline:3px solid #ffdb8a;outline-offset:3px}
+.re-grid {display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px;border-block:1px solid #deebdd3b;padding:13px 0;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.re-grid span {font-size:13px;color:#cbd9d7}
+.re-grid b {display:block;font:500 clamp(19px,1.83vw,26px)/1.45 Georgia,serif}
+.re-grid div:last-child b {color:#ffd696}
+#orderRelay .re-go {margin-top:10px;min-height:44px;display:inline-flex;align-items:center;color:#f8cf8f;text-decoration:underline;text-underline-offset:5px}
+#orderRelay .re-negotiate {min-height:44px;padding:8px 14px;margin:12px 14px 0 0;border-radius:7px;background:#efd099;color:#113838;font-size:14px;text-decoration:none}
+#orderRelay .re-negotiate:hover {background:#ffe1a7}
+.re-receipt {display:flex;align-items:center;flex-wrap:wrap;gap:12px 36px;padding:18px 24px;margin:12px 0 22px;color:#fcf6e8;background:#103938;border-radius:12px;font-size:15px}
+.re-prices span {display:block;font-size:14px;margin-top:8px}
+.re-prices b {display:block;font:500 24px/1.4 Georgia,"PMingLiU",serif}
+.re-stress .re-decision {color:#fff8e9;font-weight:600}
+.re-stress {flex:1 1 360px}
+.re-stress p {color:#d1e2db;font-size:14px;line-height:1.5;margin:4px 0}
+.re-stress button {margin:5px 14px 5px 0;font-size:14px}
+.re-stress b {display:inline-block;color:#ffda96;font:600 19px/1.35 Georgia,"PMingLiU",serif}
+.re-frames {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-radius:10px;overflow:hidden;background:#103938}
+.head .re-frames img {border-radius:0;height:auto;aspect-ratio:1;object-fit:cover}
+.head .re-frames img:first-child {object-position:50% 22%}
+@media(max-width:600px){.re-frames {order:-1;max-width:340px}}
+@media(max-width:760px){
+  #orderRelay:not([hidden]) {grid-template-columns:100%}
+  .re-shot {min-height:174px}
+  .re-shot>img {object-position:center top}
+  .re-shot::before {background:linear-gradient(135deg,#071d21cd,#06182086 68%,#06182042)}
+  .re-shot>div,.re-case,.re-receipt {padding:18px}
+  .re-shot p {font-size:21px;margin:6px 0 10px}
+  .re-grid {grid-template-columns:1fr 1fr}
+  .re-grid>div:first-child {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+  #orderRelay button {flex:auto;padding:6px}
+  .re-pick {margin:12px 0}
+}
+@media print {#orderRelay:not([hidden]),.re-receipt{display:none}}

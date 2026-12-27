@@ -86,7 +86,8 @@ a.track-cover:is(:hover,:focus-visible)::after { background: var(--gold); color:
   min-height: 44px; min-width: 0; max-width: 100%; padding: 0 12px; border-radius: 5px;
   border: 1px solid #ddc9a555; background: #1a2831; color: var(--paper);
 }
-#featured-note { font-size: 13px; flex-basis: 100%; }
+#featured-note, .voice-note { font-size: 13px; flex-basis: 100%; margin: 0; color: var(--dim); }
+#featured-list #featured-note { grid-row: 4; margin-top: 18px; }
 .track-actions, .room-tags, .foot-links { flex-wrap: wrap; }
 #featured-list .track-actions { grid-row: 3; margin-top: 20px; }
 #featured-list .liner { grid-row: 5; margin-top: 8px; }
@@ -114,6 +115,17 @@ details[open] summary::before { content: "−"; }
 .room-block { display: flex; gap: 12px; flex-wrap: wrap; align-items: baseline; }
 .room-tags, .notes a { color: var(--gold); }
 
+/* Paul 2026-12-26: the other take of a track sits inside that track's card. */
+.versions { font-size: 15px; margin-top: 2px; width: 100%; }
+.versions ul { list-style: none; margin: 4px 0 8px; padding: 0; }
+.version-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 0; border-top: 1px solid var(--line); scroll-margin-block: 18px; }
+.version-row > div:first-child { flex: 1 1 160px; min-width: 0; }
+.version-row h4 { margin: 2px 0 0; font-size: 17px; font-weight: 600; }
+.version-row .duration { display: block; float: none; margin: 0; color: var(--dim); font-size: 13px; }
+.version-row .track-mood { margin-top: 4px; color: var(--dim); }
+.version-row .track-actions { margin-top: 0; display: flex; gap: 8px; }
+.version-row.is-live h4, .version-row:target h4 { color: var(--gold); }
+.liner .voice-pick { width: 100%; margin: 10px 0 4px; }
 /* The three listening shortcuts stay separate from the playback queue. */
 .listening-picks {
   display: grid; grid-template-columns: auto repeat(3, minmax(0,1fr)); align-items: center;
@@ -200,7 +212,8 @@ html[lang="en"] .sessions-note [lang="en"] { display: inline; }
   #featured-list .track-mood { font-size: 15px; margin: 0; line-height: 1.65; }
   .voice-pick { margin: 14px 0 0; gap: 4px 10px; }
   .voice-pick select { padding: 0 7px; }
-  #featured-note { font-size: 12px; }
+  #featured-note, .voice-note { font-size: 12px; }
+  #featured-list #featured-note { margin-top: 12px; }
   #featured-list .track-actions { gap: 6px 12px; margin-top: 14px; }
   #featured-list .play-button { min-height: 46px; padding: 0 20px; }
   .listening-picks { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin-block: 22px 40px; }

@@ -1,4 +1,5 @@
 import { renderReview } from './review.js?v=auto'
+import { startRelay, stationScene, frameScene } from '../trade-radar/relay.js?v=auto'
 import { snapshot, restore } from './review-model.js?v=auto'
 import { samples, validLot, sendLot, rememberStation, takeReturn, costs as LINE } from './lot.js?v=auto'
 import { approved, setApproval, reconcile, STOPS, val, check, ranked, picked, blocking, route, money, breakEven, ceiling, days, compareRoutes, openItems, next, short, goodsPrice } from './case.js?v=auto'
@@ -35,8 +36,11 @@ const MORE={
 }
 let c,stop='find',shown=''
 let orderId, fxEstimate
+let relay=null, writeOff=false
 
 function nextOrder() {
+  relay=null
+  writeOff=false
   orderId = crypto.randomUUID()
   fxEstimate = null
   c.choices.closed = []
@@ -164,6 +168,11 @@ function draw(keep){
     <nav aria-label="${t('六站','Six stops')}">${STOPS.map((s,k)=>`<button type="button" data-stop="${s}" aria-current="${s===stop?'step':'false'}" class="${settled(s)?'is-done':''}"><i>${settled(s)?'✓':k+1}</i>${say2(NAME[s])}</button>`).join('')}</nav>
     <article data-at="${stop}"><div class="head"><h2 tabindex="-1"><small>${t('目前位置 · ','Viewing · ')}${t(`第 ${i+1} 站`,`Stop ${i+1}`)} · ${say2(NAME[stop])}</small>${say2(ASKS[stop])}</h2><img src="${PIC[stop]}" alt="" width="800" height="356" loading="lazy"></div>${VIEW[stop]()}<div class="more"><b>${t('想看深一點','Look closer')}</b>${MORE[stop](l).map(([href,name,what])=>`<a href="${href}"${href.startsWith('https')?' target="_blank" rel="noopener noreferrer"':''}><strong>${name} ${href.startsWith('https')?'↗':'→'}</strong><span>${what}</span></a>`).join('')}</div><footer>${i?arrow(STOPS[i-1],-1):'<span></span>'}${i<5?arrow(STOPS[i+1],1):''}</footer></article>
     <details class="sources"><summary>${t('這個案子怎麼跑出來的','How this case was made')}</summary><p>${esc(c.run.date)}${t('，',', ')}${esc(c.run.by)}${t('。','.')} ${c.run.searches?t(`搜尋 ${c.run.searches} 次，逐頁讀了 ${c.run.pages} 頁，其他來自搜尋摘要。`,`${c.run.searches} searches and ${c.run.pages} pages read in full. The rest comes from search summaries.`):''}</p><p><i class="b-found">${say2(BASIS.found)}</i> ${t('有來源','has a source')}　<i class="b-assumed">${say2(BASIS.assumed)}</i> ${t('還沒有人確認','nobody has confirmed it')}　<i class="b-yours">${say2(BASIS.yours)}</i> ${t('由你決定','your call')}</p><ol>${c.sources.filter(s=>s.id!=='masked').map(s=>`<li><a target="_blank" rel="noopener noreferrer" href="${esc(s.url)}">${esc(s.title)}</a> <small>${esc(s.kind)}</small></li>`).join('')}</ol></details>`
+  if(stop==='make'&&relay){
+    const head=$('#app article .head')
+    frameScene(head,shown)
+    head.insertAdjacentHTML('afterend',stationScene(c,relay,zh,writeOff))
+  }
   for(const x of document.querySelectorAll('[data-grow]')) x.style.flexGrow=x.dataset.grow
   renderReview($('#review-host'), { c, id: shown, zh, orderId, fx: fxEstimate, startNext: nextOrder })
   if(keep) document.querySelector(keep)?.focus({preventScroll:true})
@@ -181,11 +190,17 @@ function go(s){
 $('#app').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b) return
   const d=b.dataset
+  if(b.hasAttribute('data-scrap')){
+    writeOff=!writeOff
+    return draw('[data-scrap]')
+  }
   if(b.id==='lot-open'){
     b.disabled=true
     const lot = currentLot()
     try {
-      await rememberStation(lot, snapshot(c, orderId))
+      const saved=snapshot(c,orderId)
+      if(relay) saved.relay={offer:relay.cut,scene:relay.scene}
+      await rememberStation(lot,saved)
       await sendLot(lot, zh ? 'zh' : 'en')
     } catch {
       b.disabled=false
@@ -194,7 +209,7 @@ $('#app').addEventListener('click',async e=>{
     return
   }
   if(d.stop) return go(d.stop)
-  if(d.co || d.pick) fxEstimate = null
+  if(d.co || d.pick) {fxEstimate = null;writeOff=false}
   if(d.co){c.choices.company=c.companies[d.co].name;reconcile(c);return draw(`[data-co="${d.co}"]`)}
   if(d.ans){picked(c)[d.ans]=d.ans==='category'?(d.v==='YES'?'STRONG':'WEAK'):d.ans==='source'?(d.v==='YES'?'YES':'UNKNOWN'):d.v;return draw(`[data-co="${c.companies.indexOf(picked(c))}"]`)}
   if(d.pick){c.choices[d.pick]=d.v;reconcile(c);draw(`[data-pick="${d.pick}"][data-v="${d.v}"]`)}
@@ -204,6 +219,7 @@ $('#app').addEventListener('change',e=>{
   if(x.dataset.close){const s=new Set(c.choices.closed);x.checked?s.add(x.dataset.close):s.delete(x.dataset.close);c.choices.closed=[...s];return draw(`[data-close="${x.dataset.close}"]`)}
   if('approved' in x.dataset){setApproval(c,x.checked);return draw('[data-approved]')}
   const k=x.dataset.in;if(!k) return
+  writeOff=false
   const v=Number(x.value),bad=x.value.trim()===''||!Number.isFinite(v)||v<0||(k==='qty'&&(!Number.isInteger(v)||v<1||v>1e6))
   if(bad){x.value=val(c,k);return say(k==='qty'?t('數量要是 1 以上的整數。','The quantity must be a whole number of 1 or more.'):t('請填 0 以上的數字。','Enter a number of 0 or more.'))}
   fxEstimate = null
@@ -212,9 +228,11 @@ $('#app').addEventListener('change',e=>{
 })
 
 const mark=name=>{shown=name;for(const b of document.querySelectorAll('[data-case]')){const on=name===b.dataset.case||name==='local-'+b.dataset.case;b.setAttribute('aria-pressed',String(on));if(on) b.parentElement.scrollLeft=b.offsetLeft-b.parentElement.offsetLeft-16}}
-function load(x, at, name = '', keepOrder = false) {
+function load(x, at, name = '', keepOrder = false, context=null) {
   const bad = check(x)
   if (bad.length) throw Error(bad.slice(0,3).join(', '))
+  relay=context
+  writeOff=false
   if (!keepOrder) {
     orderId = crypto.randomUUID()
     fxEstimate = null
@@ -244,13 +262,14 @@ $('#print').onclick=()=>{
 }
 
 const file=name=>`cases/${name}${zh?'':'.en'}.json?v=1`
-async function show(name,keep){
+async function show(name,keep,entry=false){
   try {
     const r = await fetch(file(name))
     if (!r.ok) throw Error()
     const x = await r.json()
     if (keep) keep(x)
     const at = keep ? stop : params.get('stop') === 'make' && name === params.get('case') ? 'make' : undefined
+    const incoming=entry && name===x.id && !location.hash
     if (!keep && location.hash.startsWith('#resume-')) {
       const record = await takeReturn(location.hash, name)
       history.replaceState(null, '', location.pathname + location.search)
@@ -259,12 +278,17 @@ async function show(name,keep){
         orderId = record.state.orderId
         const result = record.result
         fxEstimate = Number.isFinite(result?.fx) && Number.isFinite(result?.profit) ? result : {}
-        load(restored, 'make', name, true)
+        const saved=record.state.relay
+        const context=saved&&startRelay(structuredClone(x),new URLSearchParams({
+          case:name,stop:'make',offer:saved.offer,...(saved.scene?{scene:saved.scene}:{})
+        }))
+        load(restored, 'make', name, true,context)
         return
       }
       say(t('暫存已失效，已開啟原始範例。','Draft unavailable. Showing the original sample.'))
     }
-    load(x, at, name, Boolean(keep))
+    const context=keep?relay:incoming?startRelay(x,params):null
+    load(x, at, name, Boolean(keep),context)
   }
   catch{mark('');$('#app').innerHTML=`<p>${t('這個案件檔打不開。','This case did not open.')} <a href="./?lang=${zh?'zh':'en'}">${t('看示範案件','See the sample cases')}</a></p>`}
 }
@@ -318,7 +342,7 @@ $('#go').onclick=async e=>{if(!f.reportValidity()) return
 
 const want=params.get('case')??'',priv=want.startsWith('local-')
 words()
-await show(/^[a-z0-9-]{1,60}$/.test(want)?want:'jp-pet-bowl')
+await show(/^[a-z0-9-]{1,60}$/.test(want)?want:'jp-pet-bowl',null,true)
 
 if (fxEstimate) $('#review-host').scrollIntoView({ block: 'start' })
 else if (params.get('stop') === 'make' && stop === 'make') locate()

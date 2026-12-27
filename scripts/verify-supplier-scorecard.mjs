@@ -300,7 +300,7 @@ test("a fixed score cannot promote a conditional leader, even without rank-chang
   }
 });
 
-import { applyHistory, assess, clean, example } from "../public/prototype/supplier-scorecard/performance.js";
+import { applyHistory, assess, clean, example, reviewFlags } from "../public/prototype/supplier-scorecard/performance.js";
 
 test("three batches are validated and each performance trigger works independently", () => {
   assert.deepEqual(assess(clean()), []);
@@ -333,4 +333,37 @@ test("a hold never promotes a runner-up or clears an eligibility gate", () => {
   assert.deepEqual(applyHistory(pending, {C:clean()}).pendingEvidence, pending.pendingEvidence);
   assert.equal(applyHistory(decide(stable, suppliers), {B:example()}).backup, null);
   assert.equal(applyHistory(decide(stable, suppliers), {A:example()}).performanceHold, "A");
+});
+
+test("earlier complaints survive a clean window and never override other holds or eligibility", () => {
+  const lots = clean();
+  lots[0][2] = 1;
+  assert.deepEqual(reviewFlags({A:lots}, "A"), ["complaints"]);
+  const rows = [lots[1], lots[2], [0, 2, 0]];
+  const saved = freeze({A:rows, B:clean(), C:clean(), pendingClosure:{A:true}});
+  assert.deepEqual(assess(rows), []);
+  assert.deepEqual(reviewFlags(saved, "A"), ["complaints"]);
+  assert.deepEqual(reviewFlags(saved, "B"), []);
+  assert.deepEqual(assess(example(), true), ["quality", "late", "complaints"]);
+  assert.equal(assess([], true), null);
+  const initial = decide(stable, suppliers);
+  const held = applyHistory(initial, saved);
+  assert.equal(held.primary, null);
+  assert.equal(held.performanceHold, "A");
+  assert.deepEqual(held.ranking, initial.ranking);
+  assert.deepEqual(held.backup, initial.backup);
+  const second = applyHistory(decide(trial, suppliers), saved);
+  assert.equal(second.primary.id, "B");
+  assert.equal(second.backup, null);
+  assert.equal(second.trial, null);
+  const conditional = decide(price, suppliers);
+  const blocked = applyHistory(conditional, {...saved, pendingClosure:{C:true}});
+  assert.equal(blocked.trial, null);
+  assert.deepEqual(blocked.pendingEvidence, conditional.pendingEvidence);
+  const closed = {...saved, pendingClosure:{}};
+  assert.deepEqual(applyHistory(conditional, closed), conditional);
+  assert.deepEqual(applyHistory(initial, closed), initial);
+  const lateAndDefective = [[0,0,0],[1,0,0],[1,2.01,0]];
+  assert.deepEqual(assess(lateAndDefective), ["quality","late"]);
+  assert.equal(applyHistory(initial, {...closed, A:lateAndDefective}).performanceHold, "A");
 });

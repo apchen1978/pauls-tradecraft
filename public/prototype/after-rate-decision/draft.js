@@ -49,6 +49,7 @@ export async function reviewLot(language,apply,skip){
       <small>${t('貿易雷達站　/　第 5 站　·　示範草稿','TRADERADAR STATION　/　05　·　SAMPLE DRAFT')}</small>
       <h1>${t('核對第一批訂單','Review the first lot')}</h1>
       <p>${source}</p>
+      ${lot.id==='au-flask'?`<p>${t('這張單按黑蓋基準試算。未計額外備蓋或報廢損失，若要納入，請先與主管核對再手填成本。','Black-lid baseline only. Extra lids and write-offs are excluded. Confirm any adjustment with a manager before entering costs manually.')}</p>`:''}
       <div class="lot-money">
         <div>${t('營收','Sales')} · USD<strong>${fmt(lot.sales)}</strong>${fmt(lot.qty)} × USD ${fmt(lot.price)}</div>
         <div>${t('已列首批成本','Included first-lot costs')} · USD<strong>${fmt(lot.cost)}</strong>${t('已含一次性費用','Setup included')}</div>
