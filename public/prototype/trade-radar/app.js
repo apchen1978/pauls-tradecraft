@@ -323,7 +323,7 @@ function shell() {
   $('homeLabel').textContent=t('Back to portfolio','回到作品集')
   $('mode').textContent=tr('demo')
   $('toSteps').textContent=t('↑ Steps','↑ 回到步驟')
-  $('findOpen').textContent=t('Find your own buyers','找自己的客戶')
+  $('findOpen').textContent=t('Use my own product','換成我的產品')
   $('findOpen').href='find/?lang='+(zh?'zh':'en')
   clearTimeout(shareTimer)
   $('share')?.classList.remove('is-copied')

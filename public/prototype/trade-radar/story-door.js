@@ -22,5 +22,5 @@ const say=()=>{const zh=root.lang!=='en',name=zh?'秀琴姐的雷達':'Xiuqin’
   const find=document.getElementById('findCard');find.href='find/?lang='+(zh?'zh':'en')
   find.querySelector('b').textContent=zh?'換一個詞，就能找你的客戶':'Change one word, find your buyers'
   find.querySelector('i').textContent=zh?'把產品換成你的，複製，貼給你平常用的 AI。不用金鑰。':'Put in your product, copy it, and paste it into the AI you already use. No key needed.'
-  find.querySelector('em').textContent=zh?'試試看 →':'Try it →'}
+  find.querySelector('em').textContent=zh?'換成我的產品 →':'Use my own product →'}
 say();new MutationObserver(say).observe(root,{attributes:true,attributeFilter:['lang']})

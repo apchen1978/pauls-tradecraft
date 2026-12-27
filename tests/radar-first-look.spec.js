@@ -48,7 +48,11 @@ test("the real search keeps its numbers, date and disclosure, and stays out of t
   await expect(run.locator(".rr-tally b")).toHaveText(["8", "8", "1", "0"]);
   await expect(run).toContainText("2026 年 12 月 24 日");
   await expect(run).toContainText("成效未驗證");
+  await expect(run).toContainText("如果你供的是台灣茶，這家先暫緩");
+  await expect(run.locator(".rr-src a").first()).toHaveAttribute("href", "https://japanesetea.sg/to-suppliers/");
   await run.locator(".fl-ways a").nth(1).click();
+  await expect(page.locator("#tea-run .hold")).toHaveCount(1);
+  await expect(page.locator("#tea-run .hold")).toContainText("先暫緩");
   await expect(page.locator("#tea-run")).toBeInViewport();
   await expect(page.locator("#tea-run .tally b")).toHaveText(["8", "8", "1", "0"]);
   await page.goto(`${R}?lang=zh&view=full`);
@@ -56,3 +60,13 @@ test("the real search keeps its numbers, date and disclosure, and stays out of t
   await expect(page.locator("#realRun")).toBeHidden();
   await expect(page.locator("#pitch")).toBeHidden();
 });
+
+for (const [lang, name, hold] of [["zh", "換成我的產品", "如果你供的是台灣茶，這家先暫緩"], ["en", "Use my own product", "If your tea is from Taiwan, put this one on hold"]]) {
+  test(`one name for the way to your own product · ${lang}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(url("ae", lang));
+    for (const at of ["#findOpen", "#pitch a", "#realRun .rr-go", "#findCard em"]) await expect(page.locator(at)).toContainText(name);
+    await expect(page.locator("#realRun")).toContainText(hold);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
+}

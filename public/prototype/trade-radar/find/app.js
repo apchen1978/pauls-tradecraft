@@ -45,7 +45,7 @@ function draw(){
   ${desk.own()}
   <section class="run" id="tea-run"><h2>${t('真的試過：茶葉，賣到新加坡','A real try: tea to Singapore')}</h2>
     <p>${t('2026 年 12 月 24 日，我們選了「茶葉、新加坡」，複製這段話，貼給 DeepSeek。這是其中三家：','On 24 December 2026 we chose tea and Singapore, copied the text and pasted it into DeepSeek. Three of the companies it found:')}</p>
-    <ol>${RUN.map(r=>`<li><h3>${r.name}</h3><p>${r.what[zh?0:1]} <a href="${r.href}" target="_blank" rel="noopener noreferrer">${t('看原網頁','See the page')} ↗</a></p><p class="q">${t('先問：','Ask first: ')}<strong>${r.ask[zh?0:1]}</strong></p></li>`).join('')}</ol>
+    <ol>${RUN.map(r=>`<li><h3>${r.name}</h3><p>${r.what[zh?0:1]} <a href="${r.href}" target="_blank" rel="noopener noreferrer">${t('看原網頁','See the page')} ↗</a></p><p class="q">${t('先問：','Ask first: ')}<strong>${r.ask[zh?0:1]}</strong></p>${r.hold?`<p class="hold">${r.hold[zh?0:1]}</p>`:''}</li>`).join('')}</ol>
     <h3 class="checkh">${t('AI 說的，我們也打開網頁查過','We opened the pages it cited')}</h3>
     <ul class="tally">${TALLY.map(([n,x],i)=>`<li class="n${i}"><b>${n}</b><span>${x[zh?0:1]}</span></li>`).join('')}</ul>
     <p class="note">${t('有賣茶，不代表會跟你買。這些公司和我們沒有合作，也沒有人聯絡過他們。「先問」那一句是我們改寫的。另有一個備用的名錄網頁打不開，沒有查到。試完以後，上面那段話又改過幾句。','Selling tea does not mean they will buy from you. We have no ties with these companies and nobody has contacted them. The “ask first” lines are in our words. One extra directory page would not open, so we could not check it. The text above has been improved since this run.')}</p></section>

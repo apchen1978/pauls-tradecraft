@@ -70,7 +70,7 @@ export function renderEasyMore(host,{zh,on,tried,total,names}){
   const html=(tried.length?`<section class="ez-notes" aria-labelledby="ezNotes"><h2 id="ezNotes">${t('Worth keeping','記住這幾句')}</h2>
       <ul>${tried.map(k=>`<li><small>${esc(names[k])}</small><b>${esc(pick(cases[k].keep,zh))}</b></li>`).join('')}</ul>
       <p>${left?t(`From sample data. ${left} more ${left===1?'product':'products'} to try, one line each.`,`來自示範資料。還有 ${left} 款可以試，每款留一句。`)
-        :`${t('From sample data. All seven tried. ','來自示範資料。七款都試過了。')}<a href="find/?lang=${zh?'zh':'en'}">${t('Now with your own product','換成你的產品')} →</a>`}</p></section>`:'')
+        :`${t('From sample data. All seven tried. ','來自示範資料。七款都試過了。')}<a href="find/?lang=${zh?'zh':'en'}">${t('Use my own product','換成我的產品')} →</a>`}</p></section>`:'')
     +`<button type="button" class="ez-full" data-view="full"><b>${t('Open the standard version','打開標準版')}</b><span>${t('The whole list, every supply term, checks and exports','完整名單、所有供貨條件、查核和匯出')}</span></button>`
   if(host.dataset.html!==html){host.dataset.html=html;host.innerHTML=html}
 }

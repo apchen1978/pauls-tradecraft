@@ -51,11 +51,11 @@ export function renderRealRun(host,{zh,on}){
       <h2 id="realRunTitle">${t('AI found eight companies. Why not email them all today?','AI 找到八家公司，為什麼還不能直接寄開發信？')}</h2>
       <p>${t('We asked: who in Singapore might buy our tea?','我們問的是：茶葉賣到新加坡，可以找誰？')}</p></div>
     <ul class="rr-tally">${TALLY.map(([n,x])=>`<li><b>${n}</b><span>${esc(x[zh?0:1])}</span></li>`).join('')}</ul>
-    <div class="rr-turn"><p><b>${t('The one that welcomes suppliers only takes tea from Japan.','唯一公開歡迎供應商的那家，只收日本產的茶。')}</b>
-      ${t('If yours is from Taiwan, a close match on paper is still a new decision.','你賣的如果是台灣茶，產品再相近，也要重新判斷。')}</p>
+    <div class="rr-turn"><p><b>${t('If your tea is from Taiwan, put this one on hold.','如果你供的是台灣茶，這家先暫緩。')}</b>
+      ${t('Tealife is the only one of the eight that openly welcomes suppliers, and its page says the tea must come from Japan. Send no samples or quotes. Move to the next company, and look again if that rule changes or you add tea from Japan.','八家裡只有 Tealife 公開歡迎供應商，但它寫明茶要日本產。先別寄樣、別報價，把時間留給下一家。哪天它放寬產地，或你也供日本茶，再回來談。')}</p>
       <p class="rr-src">${t('Three of the pages we opened: ','打開看過的網頁，其中三家：')}${RUN.map(r=>`<a href="${r.href}" target="_blank" rel="noopener noreferrer">${esc(r.name)} ↗</a>`).join('')}</p>
       <div class="fl-ways"><a class="rr-go" href="find/?lang=${l}">${t('Use my own product','換成我的產品')} →</a><a href="find/?lang=${l}#tea-run">${t('Read the full record','看完整紀錄')}</a></div>
-      <small>${t('Run with DeepSeek on 24 December 2026. No ties with these companies, and nobody has contacted them. Not proof of sales.','2026 年 12 月 24 日用 DeepSeek 查。和這些公司沒有合作，也沒有人聯絡過他們。成效未驗證。')}</small></div>`)
+      <small>${t('Run with DeepSeek on 24 December 2026. Tealife’s supplier page read again on 27 December. This rests on public pages only, and terms can change, so check the page before you act. No ties with these companies, and nobody has contacted them. Not proof of sales.','2026 年 12 月 24 日用 DeepSeek 查，12 月 27 日再看過 Tealife 的供應商頁。只依公開網頁判斷，條件可能會變，行動前請再看一次。和這些公司沒有合作，也沒有人聯絡過他們。成效未驗證。')}</small></div>`)
 }
 
 // On a phone a choice can push the next step off the screen. Bring the whole answer back, once it has been redrawn.
