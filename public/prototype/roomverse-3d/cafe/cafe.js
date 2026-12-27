@@ -2674,10 +2674,11 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   };
   chair(SEAT.x - 0.22, SEAT.z + 0.62, Math.PI - 0.30);
   chair(SEAT.x + 0.56, SEAT.z - 0.14, -Math.PI / 2 - 0.28);
-  // Table: a generous 74 cm oak bistro top with a rounded edge on a black cast-iron pedestal (Paul 2026-12-27: enlarged from 60 cm so notebook, vase, red cup and jug sit comfortably).
+  // Table: a generous 74 cm oak bistro top with a rounded edge and slim antique-brass wrap rim on a black cast-iron pedestal.
   const windowTableRadius = 0.37;
   part("oak", place(new THREE.CylinderGeometry(windowTableRadius, windowTableRadius, 0.03, 48).translate(0, 0.725, 0), SEAT.x, SEAT.z), { tile: 0.9 });
   part("oak", place(new THREE.TorusGeometry(windowTableRadius, 0.0105, 8, 48).rotateX(Math.PI / 2).translate(0, 0.725, 0), SEAT.x, SEAT.z), { tile: 0.9 });
+  part("gold", place(new THREE.TorusGeometry(windowTableRadius + 0.0082, 0.0042, 5, 32).rotateX(Math.PI / 2).translate(0, 0.725, 0), SEAT.x, SEAT.z), { tile: 1 });
   part("iron", place(new THREE.LatheGeometry([[0.0005, 0.7], [0.04, 0.7], [0.026, 0.64], [0.02, 0.4], [0.034, 0.12], [0.06, 0.05], [0.0005, 0.05]].map((p) => new THREE.Vector2(p[0], p[1])), 24), SEAT.x, SEAT.z), { tile: 1 });
   // Paul 2026-12-11: the base was a flat black disc (a 2 cm cylinder) that read as a hole in the rug. It is now a cast-iron foot: a rolled rim, a shoulder and a low dome up to the column,
   // turned from one profile (same 23 cm radius, same 0 floor line, 5 cm tall at the column).
@@ -2686,6 +2687,23 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const tableTop = 0.74, tx = (dx) => SEAT.x + dx, tz = (dz) => SEAT.z + dz;
   // Crimson-red bistro ceramic cup & matching saucer echoing the red bentwood chairs and Chesterfield sofa.
   ceramicCup({ x: tx(0.16), y: tableTop, z: tz(-0.06), scale: 1.2, coffee: true, tint: 0xc2221b });
+  // Plated golden butter croissant & antique-brass pastry fork beside the red cup on the enlarged 74 cm bistro table (same material batches, zero extra draw calls).
+  {
+    const px = tx(0.18), pz = tz(0.16);
+    const dishProfile = [[0, 0.001], [0.044, 0.001], [0.048, 0], [0.052, 0.003], [0.070, 0.011], [0.072, 0.0135], [0.069, 0.014], [0.050, 0.007], [0.042, 0.0055], [0, 0.0055]].map(([r, y]) => new THREE.Vector2(r, y));
+    part("loungeDetail", colorize(new THREE.LatheGeometry(dishProfile, 14).translate(px, tableTop, pz), 0xf3ede0), { tile: 1 });
+    part("gold", new THREE.TorusGeometry(0.070, 0.0011, 4, 16).rotateX(Math.PI / 2).translate(px, tableTop + 0.0135, pz), { tile: 1 });
+    // Five-lobe curved flaky butter croissant seated on the plate well.
+    for (const [k, rx, ry, rz, tone] of [[-2, 0.014, 0.011, 0.012, 0xb8742e], [-1, 0.018, 0.015, 0.016, 0xc98438], [0, 0.022, 0.018, 0.020, 0xd49244], [1, 0.018, 0.015, 0.016, 0xc78236], [2, 0.014, 0.011, 0.012, 0xb5702b]]) {
+      const a = k * 0.42, cx2 = Math.sin(a) * 0.036, cz2 = -Math.cos(a) * 0.016 + 0.012;
+      part("loungeDetail", colorize(new THREE.SphereGeometry(1, 6, 5).scale(rx, ry, rz).rotateY(-a * 0.7).translate(px + cx2 - 0.004, tableTop + 0.0055 + ry * 0.82, pz + cz2 - 0.006), tone), { tile: 1 });
+    }
+    // Slim brass pastry fork resting along the front-right plate rim.
+    part("gold", rodGeometry([px - 0.022, tableTop + 0.012, pz + 0.044], [px + 0.048, tableTop + 0.015, pz + 0.022], 0.0016, 4), { tile: 1 });
+    for (const dt of [-0.004, 0, 0.004]) part("gold", rodGeometry([px + 0.046, tableTop + 0.015, pz + 0.022 + dt], [px + 0.062, tableTop + 0.016, pz + 0.017 + dt], 0.0009, 4), { tile: 1 });
+    addContactShadow(px, pz, 0.16, 0.16, tableTop + 0.0005);
+    registerSupport("window-table-pastry-plate", "rest", { base: { x: px, y: tableTop, z: pz, radius: 0.052 }, surface: { shape: "circle", x: SEAT.x, z: SEAT.z, radius: windowTableRadius, y: tableTop } });
+  }
   // An open notebook (two page blocks tilted into a shallow V on a dark cover) and a pen lying across it.
   {
     const nx = tx(-0.04), nz = tz(0.12), yaw = 0.35;
@@ -4738,13 +4756,19 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
         part("loungeDetail", colorize(new THREE.CylinderGeometry(0.31, 0.30, 0.038, 32).translate(tx, 0.431, z), 0x6f7b75));
         // A hairline brass inlay follows the upper edge and makes the slim top read as a finished object.
         part("gold", new THREE.TorusGeometry(0.307, 0.0018, 4, 32).rotateX(Math.PI / 2).translate(tx, 0.445, z), { tile: 1 });
-      } else disc(surface, tx, 0.431, z, 0.31, 0.038, 0.30);
+      } else {
+        disc(surface, tx, 0.431, z, 0.31, 0.038, 0.30);
+        // Matching brushed-brass edge inlay & pedestal brass collar rings tie the marble table to the Chesterfield & smoked-sage table.
+        part("gold", new THREE.TorusGeometry(0.308, 0.0020, 4, 28).rotateX(Math.PI / 2).translate(tx, 0.446, z), { tile: 1 });
+      }
       if (surface === "stone") {
         const tableBase = disc("oakDeep", tx, 0.022, z, 0.183, 0.022);
         tableBase.computeBoundingBox(); registerSupport("lounge-stone-table-base-ground", "ground", { bottomY: tableBase.boundingBox.min.y, floorY: 0.012, tolerance: 0.006 });
         registerSupport("lounge-stone-table-column-top", "embed", { tip: { x: tx, y: 0.218 + 0.401 / 2, z },
           surface: { shape: "circle", x: tx, z, radius: 0.30, y: 0.431 - 0.038 / 2 } });
         disc("oak", tx, 0.218, z, 0.082, 0.401, 0.106);
+        part("gold", new THREE.TorusGeometry(0.109, 0.0045, 4, 24).rotateX(Math.PI / 2).translate(tx, 0.036, z), { tile: 1 });
+        part("gold", new THREE.TorusGeometry(0.085, 0.0040, 4, 24).rotateX(Math.PI / 2).translate(tx, 0.409, z), { tile: 1 });
         for (let i = 0; i < 16; i++) {
           const a = i * Math.PI / 8;
           part("oakDeep", rodGeometry([tx + 0.107 * Math.cos(a), 0.037, z + 0.107 * Math.sin(a)],
@@ -4758,6 +4782,9 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
           const tableLeg = part("oakDeep", rodGeometry([tx + 0.19 * Math.cos(a), 0.012, z + 0.19 * Math.sin(a)],
             [tx + 0.108 * Math.cos(a), 0.418, z + 0.108 * Math.sin(a)], 0.022));
           tableLeg.computeBoundingBox(); registerSupport(`lounge-oak-table-leg-${i}-ground`, "ground", { bottomY: tableLeg.boundingBox.min.y, floorY: 0.012, tolerance: 0.006 });
+          // Antique-brass foot ferrule echoing the Chesterfield sofa and cognac leather club chair.
+          part("gold", rodGeometry([tx + 0.19 * Math.cos(a), 0.013, z + 0.19 * Math.sin(a)],
+            [tx + 0.181 * Math.cos(a), 0.056, z + 0.181 * Math.sin(a)], 0.0232, 8));
         }
       }
       // Different things on the two tables (Paul: two identical sets look fake). Marble table: a tablet turned a little and a card holder. Oak table: a closed notebook with a
@@ -4811,6 +4838,16 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
         tabletRef.at = { x: tx - 0.064, top: 0.4565 + 0.0065, z: z - 0.056, yaw: 0.32, tableTop: 0.45 };
         yawBox("oakDeep", 0.098, 0.012, 0.068, tx - 0.04, 0.456, z + 0.131, -0.18);
         yawBox("paper", 0.091, 0.008, 0.062, tx - 0.04, 0.462, z + 0.131, -0.18);
+        // Brass-footed amber votive candle holder on the marble table (between tablet and stoneware canister).
+        {
+          const vx = tx + 0.02, vz = z - 0.20;
+          part("gold", new THREE.CylinderGeometry(0.030, 0.032, 0.008, 12).translate(vx, 0.454, vz), { tile: 1 });
+          detail(new THREE.CylinderGeometry(0.026, 0.022, 0.052, 12, 1, true).translate(vx, 0.484, vz), 0xb86e2b);
+          detail(new THREE.CylinderGeometry(0.021, 0.020, 0.036, 10).translate(vx, 0.476, vz), 0xf6ebd2);
+          detail(new THREE.CylinderGeometry(0.0014, 0.0014, 0.009, 4).translate(vx, 0.498, vz), 0x2b2018);
+          part("gold", new THREE.TorusGeometry(0.026, 0.0014, 4, 12).rotateX(Math.PI / 2).translate(vx, 0.510, vz), { tile: 1 });
+          registerSupport("lounge-stone-table-votive", "rest", { base: { x: vx, y: 0.45, z: vz, radius: 0.032 }, surface: { shape: "circle", x: tx, y: 0.45, z, radius: 0.31 } });
+        }
       } else {
         ceramicCup({ x: tx - 0.135, y: 0.45, z: z - 0.1, scale: 1.05, coffee: true, latte: true });
         const bookX = tx + 0.06, bookZ = z + 0.01, bookYaw = -0.42;
@@ -4846,14 +4883,34 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
           });
         }
         yawBox("black", 0.07, 0.008, 0.138, tx + 0.15, 0.454, z + 0.145, 0.55, 0.008);
+        // Plated caramelized canelé & berry tartlet with slim brass fork on the smoked-sage Lounge table (clear of latte, notebook, phone & armchair arm).
+        {
+          const px = tx - 0.17, pz = z + 0.06;
+          const platePts = [[0, 0.001], [0.042, 0.001], [0.046, 0], [0.050, 0.003], [0.066, 0.010], [0.068, 0.012], [0.065, 0.0125], [0.048, 0.006], [0.040, 0.005], [0, 0.005]].map(([r, y]) => new THREE.Vector2(r, y));
+          detail(new THREE.LatheGeometry(platePts, 14).translate(px, 0.45, pz), 0xf2ece0);
+          part("gold", new THREE.TorusGeometry(0.066, 0.0010, 4, 16).rotateX(Math.PI / 2).translate(px, 0.462, pz), { tile: 1 });
+          // Fluted caramelized Bordeaux canelé.
+          detail(new THREE.CylinderGeometry(0.014, 0.018, 0.032, 10).translate(px - 0.016, 0.455 + 0.016, pz - 0.010), 0x5c2d14);
+          detail(new THREE.CylinderGeometry(0.011, 0.014, 0.004, 10).translate(px - 0.016, 0.455 + 0.033, pz - 0.010), 0x7a4220);
+          // Golden-crust berry tartlet with cream filling & 3 ruby berries.
+          detail(new THREE.CylinderGeometry(0.020, 0.017, 0.013, 10).translate(px + 0.018, 0.455 + 0.0065, pz + 0.008), 0xc78b46);
+          detail(new THREE.CylinderGeometry(0.017, 0.017, 0.003, 10).translate(px + 0.018, 0.455 + 0.0135, pz + 0.008), 0xf6eedb);
+          for (const [bx2, bz2, colHex] of [[-0.006, -0.004, 0xa81c28], [0.006, -0.003, 0x8f1622], [0.000, 0.006, 0x3b2c5c]]) {
+            detail(new THREE.SphereGeometry(0.0052, 6, 4).translate(px + 0.018 + bx2, 0.455 + 0.018, pz + 0.008 + bz2), colHex);
+          }
+          part("gold", rodGeometry([px - 0.032, 0.460, pz + 0.036], [px + 0.034, 0.462, pz + 0.044], 0.0014, 4), { tile: 1 });
+          registerSupport("lounge-oak-table-pastry-plate", "rest", { base: { x: px, y: 0.45, z: pz, radius: 0.048 }, surface: { shape: "circle", x: tx, y: 0.45, z, radius: 0.31 } });
+        }
       }
     }
 
     const sx = 2.18, sz = 2.34;
     disc("oak", sx, 0.512, sz, 0.165, 0.036);
+    part("gold", new THREE.TorusGeometry(0.165, 0.0016, 4, 24).rotateX(Math.PI / 2).translate(sx, 0.528, sz), { tile: 1 });
     const sideTableBase = disc("oakDeep", sx, 0.023, sz, 0.11, 0.022);
     sideTableBase.computeBoundingBox(); registerSupport("lounge-side-table-base-ground", "ground", { bottomY: sideTableBase.boundingBox.min.y, floorY: 0.012, tolerance: 0.006 });
     disc("oakDeep", sx, 0.26, sz, 0.022, 0.48);
+    part("gold", new THREE.TorusGeometry(0.025, 0.0032, 4, 16).rotateX(Math.PI / 2).translate(sx, 0.036, sz), { tile: 1 });
     // Three magazines under the phone (Paul, 2026-11-16: a little everyday life on the side table): paper bodies in the paper batch, the covers one small mesh with a printed picture.
     const MAG = { w: 0.2, d: 0.26, t: 0.006 }, magTop = 0.530 + 3 * MAG.t, MAG_YAW = [0.12, -0.18, 0.34], coverPlanes = [];
     MAG_YAW.forEach((yaw, i) => {
