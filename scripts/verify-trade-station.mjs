@@ -246,3 +246,17 @@ test('SG rejects stale or ambiguous offers and retains legacy version-one links'
   const c=each(SG.id)
   assert.equal(startRelay(c,new URLSearchParams('case=sg-backpack&stop=make&offer=5')).unit,19.48)
 })
+
+import {preview as sgToolPreview} from '../public/prototype/trade-station/sg-tools.js'
+
+test('SG cross-site preview reprices from the current route and sends only sample figures',()=>{
+  const c=each('sg-backpack')
+  const before=structuredClone(c)
+  assert.deepEqual(sgToolPreview(c,300,19.48,'pending'),{
+    qty:300,price:19.48,payment:'pending',moq:200,cost:5880,sales:5844,goods:4500,shipDays:46,arrivalDays:58
+  })
+  assert.equal(sgToolPreview(c,500,20.5,'advance').goods,7000)
+  for(const args of [[0,20,'pending'],[300,19.485,'advance'],[200,20,'signed'],[1.5,20,'net90']])
+    assert.equal(sgToolPreview(c,...args),null)
+  assert.deepEqual(c,before)
+})

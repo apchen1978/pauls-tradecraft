@@ -5,16 +5,22 @@ const usd = n => (n < 0 ? '−' : '') + 'US$' + Math.abs(n).toLocaleString('en-U
   minimumFractionDigits: 2, maximumFractionDigits: 2
 })
 
-export function sgOverview(c, { zh, relay, invalidOffer, headline, approvalNote, escape }) {
+export function sgOverview(c, { zh, relay, invalidOffer, headline, approvalNote, escape, toolResults }) {
   const t = (cn,en) => zh ? cn : en
   const order = overview(c)
   const { quantity, unitPrice, current, timing, issue, step } = order
   const loss = current < 0
   const priceIssue = issue === 'loss' || issue === 'quantity'
-  const action = issue === 'quantity' ? t('先確認工廠能否接小單','Check the minimum order first')
+  const fundingLoss = toolResults.profit?.balance < 0
+  const reviewRequired = step.key === 'done' && (toolResults.desk || c.sgPayment)
+  const action = !priceIssue && fundingLoss ? t('計入資金成本會虧損，先重談','Hold the quote. Funding turns this into a loss.')
+    : reviewRequired ? t('請負責人覆核試談條件','Review the proposed terms before committing')
+    : issue === 'quantity' ? t('先確認工廠能否接小單','Check the minimum order first')
     : loss ? t('先別答應，這個價會賠','Hold the quote. This price loses money.')
     : headline[0]
-  const why = issue === 'quantity'
+  const why = !priceIssue && fundingLoss ? t('試談較早收款，再試算一次。','Ask for earlier payment and recalculate.')
+    : reviewRequired ? t('核對買方書面、付款保障與交期。','Check written terms, payment security and delivery.')
+    : issue === 'quantity'
     ? t(`離起訂量還差 ${number(order.minimum - quantity)} 件。先問工廠小量加價多少。`,
         `Short of the minimum by ${number(order.minimum - quantity)} units. Ask the factory for a small-lot price.`)
     : loss ? t(`依已列成本，每件 ${usd(order.breakEvenPrice)} 才能打平。先重談單價，再確認最晚到貨日。`,
@@ -33,7 +39,7 @@ export function sgOverview(c, { zh, relay, invalidOffer, headline, approvalNote,
     [t('已列成本','Listed costs'),usd(order.cost)],
     [t('打樣到抵達','Sample to arrival'),number(timing.total)+t(' 天',' days')]
   ]
-  const target = priceIssue ? 'deal' : step.stop
+  const target = priceIssue || fundingLoss || reviewRequired ? 'deal' : step.stop
   const open = order.outstanding.map(o=>`<li><button type="button" data-stop="${o.stop}">
     <strong>${escape(o.t)} ↗</strong><span>${escape(o.who)}</span></button></li>`).join('')
   const times = {

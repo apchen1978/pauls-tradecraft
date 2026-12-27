@@ -1,4 +1,5 @@
 import { SG, caseFile, matchesBaseline, currentRevision } from './sg-order.js?v=auto'
+import { openTool, toolsPanel } from './sg-tools.js?v=auto'
 import { sgOverview } from './sg-overview.js?v=auto'
 import { renderReview } from './review.js?v=auto'
 import { startRelay, stationScene, frameScene } from '../trade-radar/relay.js?v=auto'
@@ -38,9 +39,33 @@ const MORE={
 }
 let c,stop='find',shown=''
 let orderId, fxEstimate
+let toolResults = {}
+
+function recheckTerms() {
+  toolResults = {}
+  fxEstimate = null
+  c.choices.closed = []
+  const previous = approved(c)
+  setApproval(c,false)
+  c.choices.recheck = previous
+}
+
+function applyTerms(tool, proposal, value) {
+  if (proposal.qty !== c.inputs.qty.v || proposal.price !== c.inputs.price.v ||
+      proposal.payment !== (c.sgPayment ?? 'pending')) recheckTerms()
+  c.inputs.qty = {v:proposal.qty,basis:'yours',note:''}
+  c.inputs.price = {v:proposal.price,basis:'yours',note:''}
+  c.sgPayment = proposal.payment
+  toolResults[tool] = value
+  draw()
+  const section = $('#sg-tools')
+  section.querySelector('[data-tool="'+tool+'"]').focus({preventScroll:true})
+  section.scrollIntoView({block:'center'})
+}
 let relay=null, writeOff=false, invalidOffer=false
 
 function nextOrder() {
+  toolResults = {}
   relay=null
   invalidOffer=false
   writeOff=false
@@ -165,7 +190,7 @@ const arrow=(s,dir)=>`<button type="button" data-stop="${s}">${dir<0?'← ':''}$
 function draw(keep){
   const n=next(c),[h,why]=headline(),m=money(c),i=STOPS.indexOf(stop),l=zh?'zh':'en'
   const summary = shown === SG.id ? sgOverview(c, {
-    zh, relay, invalidOffer, headline:[h,why], approvalNote, escape:esc
+    zh, relay, invalidOffer, headline:[h,why], approvalNote, escape:esc, toolResults
   }) : `<section class="answer"><div class="say"><small>${esc(c.title)} · ${t('全案下一步','Next for this case')}</small><h1>${esc(h)}</h1><p>${esc(why)}</p>${c.choices.recheck?`<p class="review-note" role="status">${approvalNote()}</p>`:''}${n.stop!==stop?`<button type="button" class="gold" data-stop="${n.stop}">${t(`到第 ${STOPS.indexOf(n.stop)+1} 站處理`,`Go to stop ${STOPS.indexOf(n.stop)+1}`)}</button>`:''}</div>
     <img src="${esc(c.product.image)}" alt="${esc(c.product.name)}" width="1200" height="900">
     <dl><div><dt>${t(m.left<0?'第一批會賠':'第一批剩下',m.left<0?'First order loses':'First order leaves')}</dt><dd>${usd(Math.abs(m.left))}</dd></div><div><dt>${t('打樣到抵達','Sample to arrival')}</dt><dd>${days(c).total} ${t('天','days')}</dd></div><div><dt>${t('還沒有答案','Still open')}</dt><dd>${openItems(c).length} ${t('件事','items')}</dd></div></dl></section>`
@@ -175,6 +200,14 @@ function draw(keep){
     <article data-at="${stop}"><div class="head"><h2 tabindex="-1"><small>${t('目前位置 · ','Viewing · ')}${t(`第 ${i+1} 站`,`Stop ${i+1}`)} · ${say2(NAME[stop])}</small>${say2(ASKS[stop])}</h2><img src="${PIC[stop]}" alt="" width="800" height="356" loading="lazy"></div>${VIEW[stop]()}<div class="more"><b>${t('想看深一點','Look closer')}</b>${MORE[stop](l).map(([href,name,what])=>`<a href="${href}"${href.startsWith('https')?' target="_blank" rel="noopener noreferrer"':''}><strong>${name} ${href.startsWith('https')?'↗':'→'}</strong><span>${what}</span></a>`).join('')}</div><footer>${i?arrow(STOPS[i-1],-1):'<span></span>'}${i<5?arrow(STOPS[i+1],1):''}</footer></article>
     <details class="sources"><summary>${t('這個案子怎麼跑出來的','How this case was made')}</summary><p>${esc(c.run.date)}${t('，',', ')}${esc(c.run.by)}${t('。','.')} ${c.run.searches?t(`搜尋 ${c.run.searches} 次，逐頁讀了 ${c.run.pages} 頁，其他來自搜尋摘要。`,`${c.run.searches} searches and ${c.run.pages} pages read in full. The rest comes from search summaries.`):''}</p><p><i class="b-found">${say2(BASIS.found)}</i> ${t('有來源','has a source')}　<i class="b-assumed">${say2(BASIS.assumed)}</i> ${t('還沒有人確認','nobody has confirmed it')}　<i class="b-yours">${say2(BASIS.yours)}</i> ${t('由你決定','your call')}</p><ol>${c.sources.filter(s=>s.id!=='masked').map(s=>`<li><a target="_blank" rel="noopener noreferrer" href="${esc(s.url)}">${esc(s.title)}</a> <small>${esc(s.kind)}</small></li>`).join('')}</ol></details>`
   if (shown === SG.id) {
+    $('.sg-overview dl').insertAdjacentHTML('afterend',toolsPanel(c,zh,toolResults))
+    for (const link of document.querySelectorAll('article .more a[href*="trade-profit-navigator-demo"]')) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.dataset.tool = 'profit'
+      button.textContent = t('用這筆背包訂單試算利潤','Check this backpack order’s margin')
+      link.replaceWith(button)
+    }
     const back = document.createElement('button')
     back.type = 'button'
     back.className = 'sg-return'
@@ -207,6 +240,9 @@ function go(s){
 $('#app').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b) return
   const d=b.dataset
+  if(d.tool && shown===SG.id) {
+    return openTool(d.tool,c,zh,(proposal,value)=>applyTerms(d.tool,proposal,value))
+  }
   if(b.hasAttribute('data-scrap')){
     writeOff=!writeOff
     return draw('[data-scrap]')
@@ -217,7 +253,7 @@ $('#app').addEventListener('click',async e=>{
     try {
       const saved=snapshot(c,orderId)
       if(relay) saved.relay={offer:relay.cut,scene:relay.scene}
-      if(shown===SG.id) saved.revision=SG.revision
+      if(shown===SG.id) { saved.revision=SG.revision; saved.payment=c.sgPayment }
       await rememberStation(lot,saved)
       await sendLot(lot, zh ? 'zh' : 'en')
     } catch {
@@ -227,6 +263,11 @@ $('#app').addEventListener('click',async e=>{
     return
   }
   if(d.stop) return go(d.stop)
+  if(shown===SG.id && ((d.pick==='route' && d.v!==c.choices.route) ||
+    (d.co && c.companies[d.co].name!==c.choices.company))) {
+    recheckTerms()
+    if(d.co) delete c.sgPayment
+  }
   if(d.co || d.pick) {fxEstimate = null;writeOff=false}
   if(d.co){c.choices.company=c.companies[d.co].name;reconcile(c);return draw(`[data-co="${d.co}"]`)}
   if(d.ans){picked(c)[d.ans]=d.ans==='category'?(d.v==='YES'?'STRONG':'WEAK'):d.ans==='source'?(d.v==='YES'?'YES':'UNKNOWN'):d.v;return draw(`[data-co="${c.companies.indexOf(picked(c))}"]`)}
@@ -241,7 +282,10 @@ $('#app').addEventListener('change',e=>{
   const v=Number(x.value),bad=x.value.trim()===''||!Number.isFinite(v)||v<0||(k==='qty'&&(!Number.isInteger(v)||v<1||v>1e6))
   if(bad){x.value=val(c,k);return say(k==='qty'?t('數量要是 1 以上的整數。','The quantity must be a whole number of 1 or more.'):t('請填 0 以上的數字。','Enter a number of 0 or more.'))}
   fxEstimate = null
-  if(v!==(k==='goods'?goodsPrice(c):val(c,k))) c.inputs[k]={v,basis:'yours',note:k==='price'||k==='qty'?'':t('你改過的數字','You changed this')}
+  if(v!==(k==='goods'?goodsPrice(c):val(c,k))) {
+    if(shown===SG.id) recheckTerms()
+    c.inputs[k]={v,basis:'yours',note:k==='price'||k==='qty'?'':t('你改過的數字','You changed this')}
+  }
   draw(`[data-in="${k}"]`)
 })
 
@@ -252,6 +296,7 @@ function load(x, at, name = '', keepOrder = false, context=null) {
   relay=context
   writeOff=false
   if (!keepOrder) {
+    toolResults = {}
     orderId = crypto.randomUUID()
     fxEstimate = null
   }
@@ -294,6 +339,7 @@ async function show(name,keep,entry=false){
       const compatible = name !== SG.id || record?.state?.revision === SG.revision
       const restored = record && compatible && restore(x, record)
       if (restored) {
+        if (name===SG.id && ['pending','advance','net30','net90'].includes(record.state.payment)) restored.sgPayment=record.state.payment
         orderId = record.state.orderId
         const result = record.result
         fxEstimate = Number.isFinite(result?.fx) && Number.isFinite(result?.profit) ? result : {}
@@ -334,6 +380,7 @@ $('#lang').onclick=async()=>{
   // Same case in the other language, with everything the visitor has decided so far.
   await show(name,x=>{
     const at=old.companies.findIndex(y=>y.name===old.choices.company)
+    if (name===SG.id) x.sgPayment=old.sgPayment
     x.choices={...old.choices,company:at<0?null:x.companies[at].name}
     if(approved(old)) setApproval(x,true)
     x.companies.forEach((y,i)=>{for(const k of ['buyer','category','imports','asia','source']) y[k]=old.companies[i][k]})
