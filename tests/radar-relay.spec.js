@@ -73,6 +73,16 @@ test('Rapid switching keeps the right artwork, language, sample price and route'
     await page.click('[data-market="'+i+'"]')
     await page.click('[data-cut="10"]')
     await expect(page.locator('.re-go')).toHaveAttribute('href',new RegExp('case='+id+'&stop=make&offer=10'))
+    if(id==='us-tools'){
+      await expect(page.locator('.re-terms')).toContainText('CIF US$22')
+      await expect(page.locator('.re-terms')).toContainText('DDP US$28')
+      await expect(page.locator('.re-terms')).toContainText('Cost scopes differ')
+      await page.click('#language')
+      await expect(page.locator('.re-terms')).toContainText('CIF US$22')
+      await expect(page.locator('.re-terms')).toContainText('DDP US$28')
+      await expect(page.locator('.re-terms')).toContainText('成本範圍不同')
+      await page.click('#language')
+    }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
   }
   await page.click('[data-market="6"]')

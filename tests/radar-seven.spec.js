@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test'
 import {evaluate,validScenario} from '../public/prototype/trade-radar/negotiation/terms.js'
+import {evaluateToolsOffer} from '../public/prototype/trade-radar/tools-routes.js'
 import {brief} from '../public/prototype/trade-radar/negotiation/briefs.js'
 import {match} from '../public/prototype/trade-radar/negotiation/scene.js'
 
@@ -21,6 +22,10 @@ test('Independent assumptions, boundaries and scripted follow-ups',()=>{
   expect(evaluate('sg',2,500,en).metric).toBe('0')
   expect(evaluate('tools-us',0,50,en).metric).toBe('17.21%')
   expect(evaluate('tools-us',2,50,en).metric).toBe('12.77%')
+  for(const [m,fx] of [[0,32],[1,30.5],[2,29.5]]) for(const share of [0,25,50,75,100]){
+    const engine=evaluateToolsOffer({sellerDutySharePct:share,fxRateTwdPerUsd:fx})
+    expect(evaluate('tools-us',m,share,en).metric).toBe(engine.active.adjustedContributionRatePct.toFixed(2)+'%')
+  }
   for(const [id] of cases){
     const c=brief(id,en)
     c.lines.forEach((line,i)=>expect(match(c,line[2])).toBe(String(i)))

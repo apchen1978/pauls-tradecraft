@@ -564,7 +564,7 @@ test('Synthetic buyer responses change the decision without changing commercial 
   await page.locator('.fo-breakdown summary').click()
   await expect(page.locator('.fo-breakdown')).toContainText('100/100')
   await page.locator('[data-case=desk]').click()
-  await expect(page.locator('#markets button')).toHaveCount(7)
+  await expect(page.locator('#markets button')).toHaveCount(8)
 })
 
 test('A manager can challenge the profile, adjust cash and capacity, then reuse the rules',async({page})=>{

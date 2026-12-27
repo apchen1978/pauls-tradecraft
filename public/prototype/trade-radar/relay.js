@@ -99,7 +99,11 @@ export function showRelay(host,{id,zh,scope}){
     const cap=parseScene(scene)
     const quantity=offer.qty.toLocaleString('en-US')
     const basis=t('同品項的獨立示範單，不沿用買家或供貨承諾。','Separate sample for this product. No buyer or commitment is carried over.')
-    get('.re-terms').textContent=id==='sg'?SG.code+' · v'+SG.revision+' · '+basis:cap?t('黑蓋首批為比較基準。另帶入蓋色與承購情境，未核准下單。','Black-lid reference lot. Lid and commitment scenario shown separately. No order approved.'):basis
+    const toolsBasis=t(
+      '雷達站採 CIF US$22（不含美國進口關稅與美倉派送）；診斷引擎採 DDP US$28（含關稅分攤與美倉費用），兩者成本範圍不同，不沿用買家或供貨承諾。',
+      'TradeRadar Station uses CIF US$22 (excluding US import duty & US local handling); Diagnostic Engine uses DDP US$28 (including duty share & US warehouse/dispatch). Cost scopes differ; no buyer or commitment is carried over.'
+    )
+    get('.re-terms').textContent=id==='sg'?SG.code+' · v'+SG.revision+' · '+basis:id==='tools-us'?toolsBasis:cap?t('黑蓋首批為比較基準。另帶入蓋色與承購情境，未核准下單。','Black-lid reference lot. Lid and commitment scenario shown separately. No order approved.'):basis
     for(const button of controls.children)button.setAttribute('aria-pressed',String(button.dataset.cut===state.cut))
     const cell=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`
     const left=offer.left
