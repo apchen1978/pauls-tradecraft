@@ -4440,5 +4440,35 @@
         "quality": 89
       }
     ]
+  },
+  {
+    "id": "room01-taipei-window-101",
+    "source": "docs/gallery/sources/room01-taipei-window-101.webp",
+    "sourceSha256": "8ae4192ba5419ea89111f914d050378071d23610be17138085e6bd848f376779",
+    "derivatives": [
+      {
+        "file": "room01-taipei-window-101.webp",
+        "width": 1800,
+        "height": 858,
+        "bytes": 258986,
+        "sha256": "8ae4192ba5419ea89111f914d050378071d23610be17138085e6bd848f376779"
+      },
+      {
+        "file": "room01-taipei-window-101-mobile.webp",
+        "width": 800,
+        "height": 381,
+        "bytes": 87028,
+        "sha256": "2834619dc52c1079128ef5c3c24fa67319ab906077aa4ce9a1fdf05826e5bcdd",
+        "quality": 91
+      },
+      {
+        "file": "room01-taipei-window-101-thumb.webp",
+        "width": 480,
+        "height": 229,
+        "bytes": 30764,
+        "sha256": "25df5813c9cbee49d02946b1621641ed7a736d33a0e9acc575940d7f25e19812",
+        "quality": 89
+      }
+    ]
   }
 ]

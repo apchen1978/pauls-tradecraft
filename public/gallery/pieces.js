@@ -3,7 +3,7 @@ import { CITY_PIECES } from "./city-pieces.js";
 // Provenance and source-art records belong in docs/gallery/; visitor copy stays here.
 export const COLLECTION = {
   zh: {
-    title: "人機協作畫廊", subtitle: "177 幅畫作，從港口的第一束光，到十七座城市的日常。",
+    title: "人機協作畫廊", subtitle: "178 幅畫作，從港口的第一束光，到十七座城市的日常。",
     skip: "跳至畫作", hint: "挑一幅，停下來看看。", home: "回到 Paul’s Tradecraft",
     pairTitle: "同一束晨光，兩種港口",
     pairNote: "帆船與貨櫃船，在想像中共享晨光。這是創作想像的對照，不是航運史考據。",
@@ -25,7 +25,7 @@ export const COLLECTION = {
     back: "回到 AI Lab", lounge: "去聽 Music Lounge", soundTitle: "畫的聲音", soundNote: "從清晨的列車，到夜裡的外灘。點開封面看大圖，或選一首歌來聽。", soundCta: "AI Music Lounge", lyricsTitle: "Lyrics Generator · 歌詞封面選集", lyricsNote: "歌詞創作工作室 3.0 的 13 幅新封面。另有 14 幅已在上面各區展出。", lyricsCta: "前往 Lyrics Generator 3.0 ↗", open: "放大欣賞：", close: "關閉大圖 ×", previous: "← 上一幅", next: "下一幅 →", made: "怎麼做出來的", viewInRoom: "到房間看這幅", zoomOpen: "放大", zoomOpenLabel: "放大檢視這幅畫", zoomIn: "放大", zoomOut: "縮小", zoomFit: "適合畫面", zoomClose: "關閉放大 ×", zoomHint: "雙擊畫面、拖曳或用兩指縮放，也可以用 ＋ ／ － 鍵。",
   },
   en: {
-    title: "The Human–AI Gallery", subtitle: "177 artworks, from first light at the harbour to everyday life in seventeen cities.",
+    title: "The Human–AI Gallery", subtitle: "178 artworks, from first light at the harbour to everyday life in seventeen cities.",
     skip: "Skip to the paintings", hint: "Choose a picture. Stay a while.", home: "Back to Paul’s Tradecraft",
     pairTitle: "One Morning Light, Two Harbours",
     pairNote: "Sailing ships and container ships share an imagined morning. A creative pairing, rather than a study of shipping history.",
@@ -208,6 +208,15 @@ export const PIECES = [
     alt: { zh: "左側是深藍底金色片名，右側的橡木沙發上放著紅色、花紋與深色抱枕，牆上掛著森林列車畫。", en: "Gold lettering on navy beside an oak sofa with red, patterned and dark cushions beneath a forest railway print." },
     caption: { zh: "新版《台北客廳》的影片封面。午後的光照亮小沙發，牆上的火車正要駛進林間。", en: "Cover for the new Taipei Living Room film. Afternoon light falls across the sofa as a train heads into the woods in the print above." },
     made: { zh: "取景自 ROOMVERSE 的 3D 虛擬客廳，以新橡木側沙發和三只抱枕為主景，左側配上深藍底與金色片名。", en: "A view of the new oak side sofa and three cushions in the virtual ROOMVERSE 3D living room, paired with a gold title on navy." },
+  },
+  {
+    id: "room01-taipei-window-101", date: "2026-12-27", frame: "pale-oak", width: 1800, height: 858,
+    roomHref: "/prototype/roomverse-3d/", roomEntrance: "tp",
+    image: "assets/room01-taipei-window-101.webp", imageSmall: "assets/room01-taipei-window-101-mobile.webp", thumbnail: "assets/room01-taipei-window-101-thumb.webp",
+    title: { zh: "台北客廳・窗外的101", en: "Taipei Living Room · Taipei 101 at Sunset" },
+    alt: { zh: "夕光透過大窗，遠方是台北101，奶油色沙發與抱枕、橘色單椅、木茶几和小機器人圍在客廳裡。", en: "Taipei 101 beyond a sunset-lit window, with a cream sofa, orange armchair, wooden coffee table and a small companion robot in the living room." },
+    caption: { zh: "窗外的台北101映著夕陽，室內的暖燈已經亮起。這是 Room 01 現行入口的想像封面。", en: "Taipei 101 catches the sunset as the lamps inside come on. This is the current imagined cover for the Room 01 entrance." },
+    made: { zh: "Paul 選定 ROOMVERSE 現行台北客廳入口圖收進畫廊。完整保留原有橫幅構圖，沒有裁剪；這是人機協作的概念影像，並非實拍。", en: "Paul selected the current ROOMVERSE Taipei entrance image for the gallery. The original panoramic composition is preserved without cropping; it is a human–AI concept image, not a photograph." },
   },
   {
     id: "room02-la-coast-collection", date: "2026-10-23", frame: "pale-oak", width: 1200, height: 1600,
