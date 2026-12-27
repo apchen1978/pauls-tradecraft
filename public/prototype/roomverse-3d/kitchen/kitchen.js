@@ -9017,6 +9017,24 @@ function buildRoom03EntryWallDetails(scene) {
   crayon([[893, 541], [909, 530], [912, 540]], "#4f7a36", 4);
   crayon([[802, 622], [830, 618], [858, 624], [888, 619], [920, 623]], "#4a4640", 3);
   crayon([[802, 648], [826, 645], [852, 650], [880, 646]], "#4a4640", 3);
+  // Reserve a swatch below the paper artwork for unprinted cotton canvas.
+  // Both totes use it and the original draw, including the turned edge and stitch lines.
+  const canvasPatch = [32, 828, 192, 1004];
+  ctx.save();
+  ctx.translate(canvasPatch[0], canvasPatch[1]);
+  ctx.fillStyle = "#fff"; ctx.fillRect(-4, -4, 168, 184);
+  for (let i = 0; i < 176; i += 2) {
+    ctx.fillStyle = i % 6 ? "#452d150b" : "#452d1513";
+    ctx.fillRect(0, i, 160, 1);
+    if (i < 160) ctx.fillRect(i, 0, 1, 176);
+  }
+  ctx.strokeStyle = "#48281642"; ctx.lineWidth = 2;
+  ctx.strokeRect(3, 1, 154, 172);
+  ctx.setLineDash([2, 2]); ctx.lineWidth = 1;
+  for (const y of [8, 11, 153, 156]) {
+    ctx.beginPath(); ctx.moveTo(3, y); ctx.lineTo(157, y); ctx.stroke();
+  }
+  ctx.restore();
   const atlasTexture = new THREE.CanvasTexture(atlas);
   atlasTexture.colorSpace = THREE.SRGBColorSpace; atlasTexture.anisotropy = 4;
   const textured = new Set();
@@ -9063,6 +9081,7 @@ function buildRoom03EntryWallDetails(scene) {
   const RAIL = { x: 0.685, y: 1.145, hooks: [0.585, 0.685, 0.785] };
   const HOOK_R = 0.0055, CUP = { y: 1.055, z: 3.70 };
   parts.push(paint(place(new THREE.BoxGeometry(0.31, 0.022, 0.014), [RAIL.x, RAIL.y, 3.733]), 0x2b2b2b));
+  const hooks = new Map();
   for (const x of RAIL.hooks) {
     const hookPath = new THREE.CatmullRomCurve3([
       new THREE.Vector3(x, 1.145, 3.73),
@@ -9071,49 +9090,101 @@ function buildRoom03EntryWallDetails(scene) {
       new THREE.Vector3(x, CUP.y, CUP.z),
       new THREE.Vector3(x, 1.06, 3.72),
     ]);
-    parts.push(paint(new THREE.TubeGeometry(hookPath, 10, HOOK_R, 6, false), 0x2b2b2b));
+    const hook = new THREE.TubeGeometry(hookPath, 10, HOOK_R, 6, false);
+    hooks.set(x, hook);
+    parts.push(paint(hook, 0x2b2b2b));
   }
   // Two plain canvas totes, no print, text or logo (Paul 2026-10-31: the cap read poorly, so a second tote in brick red replaces it). Each soft
   // body has its back pressed 0.5 mm into the wall and bulges into the room, fuller at the bottom, its top edge sagging between the handles;
   // the two handles meet over the hook and rest in its cup (0.5 mm embed). The red one is narrower and longer with solid webbing handles set
   // closer together, so the pair does not read as a copy.
-  const STRAP_R = 0.005, strapSeatY = CUP.y + HOOK_R + STRAP_R - 0.0005;
+  const STRAP_R = .002;
+  const pick = new THREE.Raycaster(), probeMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+  const sample = (geometry, from, direction) => {
+    pick.set(from, direction);
+    return pick.intersectObject(new THREE.Mesh(geometry, probeMat), false)[0].point;
+  };
   const makeTote = (T) => {
     const body = new THREE.BoxGeometry(T.w, T.h, 1, 12, 14, 2);
-    const position = body.attributes.position;
+    const { position, uv } = body.attributes;
+    const colours = new Float32Array(position.count * 3), c = new THREE.Color();
+    const clamp = THREE.MathUtils.clamp;
+    const smooth = THREE.MathUtils.smoothstep;
+    const strapU = 2 * T.handle / (T.w * (1 - T.taper));
     for (let i = 0; i < position.count; i++) {
-      const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
-      const u = x / T.w * 2, v = y / T.h + 0.5; // v 0 bottom .. 1 top
-      const thick = 0.010 + T.belly * Math.pow(Math.max(0, 1 - v), 1.3) * (1 - 0.55 * u * u);
-      const sag = -T.sag * (1 - u * u) * Math.pow(Math.max(0, v), 6);
-      const front = z < 0 ? -thick : 0.0005;
-      position.setXYZ(i, x * (1 - T.taper * v), y + sag + 0.0015 * Math.sin(x * 70 + y * 40 + T.phase), WALL_Z + front);
+      const u = clamp(position.getX(i) * 2 / T.w, -1, 1), v = clamp(position.getY(i) / T.h + .5, 0, 1);
+      const front = .5 - position.getZ(i), edge = Math.abs(u);
+      // A diagonal tension fold runs down from each anchor. The lower gussets
+      // turn back on themselves while the rear panel stays against the plaster.
+      const pull = Math.exp(-(((edge - strapU + .43 * (1 - v)) / .165) ** 2));
+      const gusset = Math.exp(-(((edge + 1.35 * v - .92) / .16) ** 2)) * (1 - v) ** 5;
+      const ripple = Math.cos(u * 10 + v * 2.6 + T.phase) * Math.sin(Math.PI * v);
+      const tuck = .010 * pull * v ** 2 + .009 * gusset;
+      const thickness = .014 + T.belly * (1 - v) ** 1.4 * (1 - .62 * u * u)
+        + .012 * (1 - u * u) * v ** 6 + .006 * ripple - tuck;
+      const drop = T.sag * (1 - u * u) * v ** 6 + .005 * (1 - pull) * v ** 4;
+      const mouth = v === 1 && front === .5;
+      const x = u * T.w / 2 * (1 - T.taper * v - .045 * (1 - v) ** 6 - .025 * Math.sin(v * Math.PI));
+      const y = T.h * (v - .5) - drop + .003 * Math.sin(u * 4 + T.phase) * (1 - v) ** 3;
+      position.setXYZ(i, x, y - (mouth ? .014 : 0), WALL_Z + .0005 - front * thickness);
+      uv.setXY(i, (1 - u) / 2, v);
+      const tone = mouth ? .15 : 1.06 - .18 * edge ** 6 - .32 * (tuck / .01) + .115 * ripple;
+      c.set(v < .125 ? T.base : T.colour).multiplyScalar(tone).toArray(colours, i * 3);
     }
     body.translate(T.x, T.top - T.h / 2, 0);
-    const colours = new Float32Array(position.count * 3), c = new THREE.Color();
-    for (let i = 0; i < position.count; i++) { const n = Math.abs(Math.sin(position.getX(i) * 311 + position.getY(i) * 173) * 43758.5) % 1; c.set(position.getY(i) < T.top - T.h + 0.035 ? T.base : T.colour).multiplyScalar(0.96 + 0.06 * n); c.toArray(colours, i * 3); }
     body.setAttribute("color", new THREE.Float32BufferAttribute(colours, 3));
-    parts.push(body);
-    for (const side of [-1, 1]) {
-      const x0 = T.x + side * T.handle;
-      const strapPath = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(x0, T.top - 0.015, WALL_Z - 0.012),
-        new THREE.Vector3(x0 - side * 0.02, T.top + T.loop, 3.722),
-        new THREE.Vector3(T.x + side * 0.012, strapSeatY - 0.012, CUP.z + 0.002),
-        new THREE.Vector3(T.x + side * 0.003, strapSeatY, CUP.z),
-      ]);
-      const strap = new THREE.TubeGeometry(strapPath, 24, STRAP_R, 6, false);
-      const sc = new Float32Array(strap.attributes.position.count * 3);
-      for (let i = 0; i < strap.attributes.position.count; i++) { c.set(T.stripes[i % T.stripes.length]); c.toArray(sc, i * 3); }
-      strap.setAttribute("color", new THREE.Float32BufferAttribute(sc, 3));
-      parts.push(strap);
+    parts.push(atlasUv(body, canvasPatch));
+
+    // Locate the bearing surface on the tessellated hook and stitch the
+    // webbing into the actual cloth face, including its folds.
+    const hookY = sample(hooks.get(T.x), new THREE.Vector3(T.x, CUP.y + .02, CUP.z), new THREE.Vector3(0, -1, 0)).y;
+    const strapSeatY = hookY + STRAP_R - .0005;
+    const stitch = (side, drop) => {
+      const point = sample(body, new THREE.Vector3(T.x + side * T.handle, T.top - drop, WALL_Z - .08), new THREE.Vector3(0, 0, 1));
+      point.z += .0004;
+      return point;
+    };
+    // One continuous strip passes over the hook. Its broad
+    // face twists towards the wall at the crown and lies flat against each seam.
+    const limb = side => [
+      stitch(side, .038), stitch(side, .016),
+      new THREE.Vector3(T.x + side * (T.handle - .016), T.top + T.loop, 3.716),
+      new THREE.Vector3(T.x + side * .012, strapSeatY - .016, CUP.z),
+      new THREE.Vector3(T.x + side * .006, strapSeatY - .003, CUP.z),
+    ];
+    const path = new THREE.CatmullRomCurve3([...limb(-1), new THREE.Vector3(T.x, strapSeatY, CUP.z), ...limb(1).reverse()]);
+    const verts = [], shades = [], indices = [], tex = [];
+    const band = [-1, -.84, -.42, 0, .42, .84, 1];
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40, mid = path.getPoint(t), tangent = path.getTangent(t);
+      const across = new THREE.Vector3(tangent.y, -tangent.x, 0).normalize();
+      across.applyAxisAngle(tangent, -Math.PI / 2 * smooth(mid.y, T.top + T.loop, strapSeatY - .02));
+      const normal = new THREE.Vector3().crossVectors(tangent, across).normalize();
+      for (let j = 0; j < band.length; j++) {
+        const u = band[j], point = mid.clone().addScaledVector(across, u * .009)
+          .addScaledVector(normal, STRAP_R * (1 - u * u));
+        verts.push(point.x, point.y, point.z);
+        c.set(T.stripes[j % T.stripes.length]).multiplyScalar(1 - .28 * u * u).toArray(shades, shades.length);
+        tex.push(0, 0);
+        if (i && j) {
+          const a = i * band.length + j, b = a - band.length;
+          indices.push(b - 1, a - 1, b, b, a - 1, a);
+        }
+      }
     }
+    const strap = new THREE.BufferGeometry();
+    strap.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+    strap.setAttribute("color", new THREE.Float32BufferAttribute(shades, 3));
+    strap.setAttribute("uv", new THREE.Float32BufferAttribute(tex, 2));
+    strap.setIndex(indices); strap.computeVertexNormals(); parts.push(strap);
     body.computeBoundingBox();
     const bb = body.boundingBox;
-    return { hookX: T.x, colour: `#${new THREE.Color(T.colour).getHexString()}`, strapSeatY, strapRadiusMm: STRAP_R * 1000, strapHookEmbedMm: Number(((CUP.y + HOOK_R + STRAP_R - strapSeatY) * 1000).toFixed(2)), sizeMm: [Math.round(T.w * 1000), Math.round(T.h * 1000)], minX: bb.min.x, maxX: bb.max.x, bottomY: bb.min.y, topY: bb.max.y, wallGapMm: Number(((WALL_Z - bb.max.z) * 1000).toFixed(1)) };
+    const bearing = strap.attributes.position.getY(20 * band.length + 3);
+    return { hookX: T.x, colour: `#${new THREE.Color(T.colour).getHexString()}`, strapSeatY, strapRadiusMm: STRAP_R * 1000, strapHookEmbedMm: Number(((hookY - bearing) * 1000).toFixed(2)), sizeMm: [Math.round(T.w * 1000), Math.round(T.h * 1000)], minX: bb.min.x, maxX: bb.max.x, bottomY: bb.min.y, topY: bb.max.y, wallGapMm: Number(((WALL_Z - bb.max.z) * 1000).toFixed(1)) };
   };
   const toteInfo = makeTote({ x: RAIL.hooks[2], top: 0.80, w: 0.22, h: 0.30, belly: 0.034, sag: 0.012, taper: 0.03, phase: 0, handle: 0.065, loop: 0.09, colour: 0xe6dcc4, base: 0xd3c6a9, stripes: [0x2c3e5c, 0xefe6d2, 0x2c3e5c, 0xb5523a, 0x2c3e5c, 0xefe6d2, 0x2c3e5c] });
   const redToteInfo = makeTote({ x: RAIL.hooks[0], top: 0.785, w: 0.16, h: 0.32, belly: 0.028, sag: 0.008, taper: 0.05, phase: 1.7, handle: 0.045, loop: 0.11, colour: 0xa4432f, base: 0x8a3726, stripes: [0x7e2f22] });
+  probeMat.dispose();
   // Widen the shelf toward the TV, keeping the tote end and wall face fixed.
   const shelf = KEY_SHELF;
   parts.push(paint(place(new THREE.BoxGeometry(shelf.width, shelf.thickness, shelf.depth), [shelf.x, shelf.y, shelf.z]), 0xb88b5b));

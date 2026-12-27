@@ -784,6 +784,24 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     return { surface: "tv-console", red: bottle, orange: orangeBody, lid: orangeCap, redAt: bottleAt, orangeAt: orangeBottleAt, consoleTopAt };
   })();
 
+  const painted = (geo, hex) => {
+    const g = geo.index ? geo.toNonIndexed() : geo; g.deleteAttribute("uv");
+    const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) c.toArray(a, i * 3);
+    g.setAttribute("color", new THREE.BufferAttribute(a, 3)); return g;
+  };
+  const PAGES = 0xeee6d2, BAND = 0xe3d3a8;
+  // Standing upright: thickness along x, height along y (bottom at 0), the spine towards the room (-z), the fore-edge at +z.
+  const bookGeometry = (width, height, depth, cover, band = BAND, flat = false) => {
+    const t = .0022, o = .003, r = width / 2, sz = .55, spineZ = -depth / 2 + r * sz, parts = [];
+    for (const side of [-1, 1]) parts.push(painted(new THREE.BoxGeometry(t, height, depth / 2 - spineZ).translate(side * (r - t / 2), height / 2, (spineZ + depth / 2) / 2), cover));
+    parts.push(painted(new THREE.CylinderGeometry(r, r, height, 8, 1, false, Math.PI / 2, Math.PI).scale(1, 1, sz).translate(0, height / 2, spineZ), cover));
+    parts.push(painted(new THREE.BoxGeometry(width - 2 * t, height - 2 * o, depth / 2 - o - spineZ).translate(0, height / 2, (spineZ + depth / 2 - o) / 2), PAGES));
+    const bandH = Math.min(.012, height * .06), trimR = flat ? r : r + .0006;
+    parts.push(painted(new THREE.CylinderGeometry(trimR, trimR, bandH, 8, 1, false, Math.PI / 2, Math.PI).scale(1, 1, sz).translate(0, height * .8, spineZ - .0003), band));
+    const geo = mergeGeometries(parts, false); parts.forEach((p) => p.dispose()); geo.computeVertexNormals(); return geo;
+  };
+
   function buildShelfDecor(art, surface) {
     if (shelfDecorReady) return;
     shelfArtFile = pictureFile(art);
@@ -832,23 +850,6 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     // Paul 2026-11-18: the shelf books are little real books now. Each is one vertex-coloured mesh and they all share one material: two cover boards a little
     // taller and deeper than the cream page block (a 3 mm overhang on the three open sides), a rounded spine facing the room, and a pale title band near its top.
     const bookMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82 });
-    const PAGES = 0xeee6d2, BAND = 0xe3d3a8;
-    const painted = (geo, hex) => {
-      const g = geo.index ? geo.toNonIndexed() : geo; g.deleteAttribute("uv");
-      const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3);
-      for (let i = 0; i < n; i++) c.toArray(a, i * 3);
-      g.setAttribute("color", new THREE.BufferAttribute(a, 3)); return g;
-    };
-    // Standing upright: thickness along x, height along y (bottom at 0), the spine towards the room (-z), the fore-edge at +z.
-    const bookGeometry = (width, height, depth, cover, band = BAND) => {
-      const t = .0022, o = .003, r = width / 2, sz = .55, spineZ = -depth / 2 + r * sz, parts = [];
-      for (const side of [-1, 1]) parts.push(painted(new THREE.BoxGeometry(t, height, depth / 2 - spineZ).translate(side * (r - t / 2), height / 2, (spineZ + depth / 2) / 2), cover));
-      parts.push(painted(new THREE.CylinderGeometry(r, r, height, 8, 1, false, Math.PI / 2, Math.PI).scale(1, 1, sz).translate(0, height / 2, spineZ), cover));
-      parts.push(painted(new THREE.BoxGeometry(width - 2 * t, height - 2 * o, depth / 2 - o - spineZ).translate(0, height / 2, (spineZ + depth / 2 - o) / 2), PAGES));
-      const bandH = Math.min(.012, height * .06);
-      parts.push(painted(new THREE.CylinderGeometry(r + .0006, r + .0006, bandH, 8, 1, false, Math.PI / 2, Math.PI).scale(1, 1, sz).translate(0, height * .8, spineZ - .0003), band));
-      const geo = mergeGeometries(parts, false); parts.forEach((p) => p.dispose()); geo.computeVertexNormals(); return geo;
-    };
     // Paul 2026-12-22 (he saw it as crowded and untidy, with the light strips hidden): six books on the upper left shelf, all standing straight, 3 mm apart, tallest to
     // shortest from the left, in the middle of the shelf so the warm strip on each side shows. Colours from the room: rust, navy, olive, cream with a rust band, mustard, plum.
     const uprights = [["rust", .043, .330, 0x9c4f35], ["navy", .040, .315, 0x34445e], ["olive", .038, .300, 0x6f7a4e], ["cream", .036, .288, 0xe2d9c4, 0xa65a3c],
@@ -3202,14 +3203,8 @@ let lanternMat = null;
   scene.add(sofaObj, tableObj, lampObj, coffeeObj, tableLampObj, plantObj, chairObj, laptopObj, mugObj);
   // ---------- lived-in details, cloth pass 2 (Paul 2026-11-01: the first pass read as boxes — “非常幾何”) ----------
   // The throw is a draped strip: rounded roll over the seat edge, a hanging face with a sag and an uneven hem, alpha-strand fringe.
-  // The coffee-table pieces use rounded extrusions (bevelled book covers with a page block, a footed bowl, a rounded remote).
+  // The coffee table and the shelf use the same bound-book construction.
   // No new lights and no new text.
-  const softTint = (geometry, hex) => {
-    const colour = new THREE.Color(hex), count = geometry.attributes.position.count, a = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) colour.toArray(a, i * 3);
-    geometry.setAttribute("color", new THREE.Float32BufferAttribute(a, 3));
-    return geometry;
-  };
   const softMerge = (list) => {
     const merged = new THREE.BufferGeometry();
     if (!list.length) return merged;
@@ -3230,7 +3225,7 @@ let lanternMat = null;
   };
   const soft = { throwMesh: null, fringeMesh: null, propMesh: null, suitcaseShell: null, suitcaseHard: null, throwInfo: null, propBounds: [], propInfo: null, suitcaseInfo: null };
   {
-    // 2) coffee-table pieces, rounded: two bevelled books with a page block, a footed bowl, a rounded remote.
+    // 2) Two clothbound volumes on the coffee table.
     const coffeeBox = new THREE.Box3().setFromObject(coffeeObj);
     const occupied = [laptopObj, mugObj, coffeeBook].map((obj) => new THREE.Box3().setFromObject(obj));
     const pad = .012;
@@ -3260,36 +3255,63 @@ let lanternMat = null;
       }
       return null;
     };
-    const parts = [];
-    const put = (geometry, hex, yaw = 0, at = [0, 0, 0]) => {
-      if (yaw) geometry.rotateY(yaw);
-      geometry.translate(at[0], at[1], at[2]);
-      geometry.computeBoundingBox();
-      soft.propBounds.push(geometry.boundingBox.clone());
-      parts.push(softTint(geometry, hex));
-    };
-    const slab = (w, d, r, thickness, bevel) => new THREE.ExtrudeGeometry(roundedRectShape(w, d, r), { depth: thickness, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 4 }).rotateX(-Math.PI / 2);
-    const bookSpot = take(.094, .076); // the pile's real half size with its small turn
+    const bookSpot = take(.094, .076);
     if (bookSpot) {
-      const [bx, bz] = bookSpot;
-      put(slab(.175, .135, .010, .020, .0025), 0x64755f, .10, [bx, coffeeTop + .011, bz]);
-      put(slab(.160, .123, .008, .016, .002), 0xf1e9d8, .10, [bx + .006, coffeeTop + .029, bz]);
-      put(slab(.168, .130, .009, .018, .0022), 0x8b6a4f, -.06, [bx + .004, coffeeTop + .047, bz + .004]);
-    }
-    const bowlSpot = null, remoteSpot = null; // Paul 2026-11-01: the bowl and the remote were too small to read; the two books stay
-    const mergedProps = softMerge(parts);
-    if (mergedProps.attributes.position) {
-      const propMesh = new THREE.Mesh(mergedProps, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .72, metalness: .02 }));
+      const [bx, bz] = bookSpot, parts = [];
+      // A small cloth atlas. The fern is stamped only on the upper board.
+      // The ruled strip on the right serves both cream fore-edges.
+      const cover = canvasTex(512, 384, (ctx, w, h) => {
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#efe6d8"; ctx.fillRect(0, 0, 448, h);
+        for (let i = 0; i < 448; i += 2) {
+          ctx.fillStyle = i % 6 ? "#51311614" : "#fff5dc64"; ctx.fillRect(i, 0, 1, h);
+        }
+        for (let i = 0; i < h; i += 3) {
+          ctx.fillStyle = "#55402910"; ctx.fillRect(0, i, 448, 1);
+          ctx.fillStyle = i % 12 ? "#a58b6a30" : "#79604555"; ctx.fillRect(468, i, 44, 1);
+        }
+        ctx.strokeStyle = "#79552f"; ctx.lineWidth = 3;
+        ctx.strokeRect(28, 24, 390, 325);
+        ctx.lineWidth = 1.5; ctx.strokeRect(35, 31, 376, 311);
+        ctx.beginPath(); ctx.moveTo(165, 276); ctx.quadraticCurveTo(214, 203, 271, 105); ctx.stroke();
+        ctx.fillStyle = "#75512c";
+        for (let i = 0; i < 7; i++) for (const side of [-1, 1]) {
+          ctx.save(); ctx.translate(182 + i * 13, 251 - i * 21); ctx.rotate(side > 0 ? -.52 : -1.63);
+          ctx.beginPath(); ctx.ellipse(23 - i, 0, 25 - i, 6 - .35 * i, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
+      });
+      const volume = (thickness, length, depth, tint, yaw, x, z, bottom, stamped) => {
+        const g = bookGeometry(thickness, length, depth, tint, 0xd4b582, true);
+        const { position, normal } = g.attributes, uv = [];
+        for (let i = 0; i < position.count; i++) {
+          const across = position.getX(i), y = position.getY(i), edge = position.getZ(i);
+          if (stamped && normal.getX(i) > .999 && across > thickness / 2 - .0001) {
+            uv.push(.865 * (1 - y / length), .5 - edge / depth);
+          } else if (Math.abs(across) < thickness / 2 - .002 && y > .001 && y < length - .001 && edge > -depth / 2 + thickness * .26) {
+            uv.push(.955, .5 + across / thickness);
+          } else uv.push(.894, .5);
+        }
+        g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+        g.rotateZ(Math.PI / 2).translate(length / 2, thickness / 2, 0).rotateY(yaw).translate(x, bottom, z);
+        g.computeBoundingBox(); soft.propBounds.push(g.boundingBox.clone()); parts.push(g);
+        return g.boundingBox.max.y;
+      };
+      topRay.set(new THREE.Vector3(bx, coffeeTop + .5, bz), new THREE.Vector3(0, -1, 0));
+      const base = topRay.intersectObject(coffeeObj, true)[0].point.y;
+      soft.propBase = base;
+      const top = volume(.031, .175, .134, 0x5d705b, .10, bx, bz, base, false);
+      volume(.024, .165, .127, 0xad7650, -.06, bx + .004, bz + .004, top, true);
+      const propMesh = new THREE.Mesh(mergeGeometries(parts), new THREE.MeshStandardMaterial({ vertexColors: true, map: cover, roughness: .87 }));
+      parts.forEach(g => g.dispose());
       propMesh.name = "coffee-table-props"; propMesh.castShadow = true; propMesh.receiveShadow = true;
       scene.add(propMesh); soft.propMesh = propMesh;
     }
     soft.propInfo = {
       coffeeTop: Number(coffeeTop.toFixed(3)),
       bookSpot: bookSpot ? bookSpot.map((v) => Number(v.toFixed(3))) : null,
-      bowlSpot: bowlSpot ? bowlSpot.map((v) => Number(v.toFixed(3))) : null,
-      remoteSpot: remoteSpot ? remoteSpot.map((v) => Number(v.toFixed(3))) : null,
+      bowlSpot: null, remoteSpot: null,
       coffeeBounds: { min: coffeeBox.min.toArray().map((v) => Number(v.toFixed(3))), max: coffeeBox.max.toArray().map((v) => Number(v.toFixed(3))) },
-      vertices: mergedProps.attributes.position ? mergedProps.attributes.position.count : 0,
+      vertices: soft.propMesh?.geometry.attributes.position.count ?? 0,
     };
   }
 
@@ -6729,6 +6751,7 @@ let lanternMat = null;
         index: i,
         min: b.min.toArray().map(rounded), max: b.max.toArray().map(rounded),
         bottomGapMm: Number(((b.min.y - soft.propInfo.coffeeTop) * 1000).toFixed(2)),
+        supportGapMm: (b.min.y - (i ? soft.propBounds[i - 1].max.y : soft.propBase)) * 1000,
         overlapsExisting: already.some((other) => other.intersectsBox(b)),
         insideTable: b.min.x > soft.propInfo.coffeeBounds.min[0] && b.max.x < soft.propInfo.coffeeBounds.max[0] && b.min.z > soft.propInfo.coffeeBounds.min[2] && b.max.z < soft.propInfo.coffeeBounds.max[2],
       }));
