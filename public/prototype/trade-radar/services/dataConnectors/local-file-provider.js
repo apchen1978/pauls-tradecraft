@@ -103,6 +103,7 @@ export function parseLocalImport(rawText, kind = 'auto') {
       exactDuplicates: [],
       conflicts: [],
       missingPoRows: [],
+      dateAnomalies: [],
       incompleteBuyerCount: 0,
     }
   }
@@ -120,6 +121,7 @@ export function parseLocalImport(rawText, kind = 'auto') {
         exactDuplicates: [],
         conflicts: [],
         missingPoRows: [],
+        dateAnomalies: [],
         incompleteBuyerCount: 0,
       }
     }
@@ -134,6 +136,7 @@ export function parseLocalImport(rawText, kind = 'auto') {
         exactDuplicates: [],
         conflicts: [],
         missingPoRows: [],
+        dateAnomalies: [],
         incompleteBuyerCount: 0,
       }
     }
@@ -149,6 +152,7 @@ export function parseLocalImport(rawText, kind = 'auto') {
       exactDuplicates: [],
       conflicts: [],
       missingPoRows: [],
+      dateAnomalies: [],
       incompleteBuyerCount: 0,
     }
   }
@@ -198,6 +202,9 @@ export function parseLocalImport(rawText, kind = 'auto') {
         `Missing PO number for ${m.buyerAlias} / ${m.skuId} / ${m.shipDate}: held for manual verification (excluded from formal reorder cadence)`
       )
     }
+    for (const d of deduped.dateAnomalies) {
+      errors.push(`Date consistency check failed: ${d.reason} (quarantined for manual verification)`)
+    }
     for (const c of deduped.conflicts) {
       errors.push(
         `Conflict on PO "${c.orderId}" / ${c.skuId} / ${c.shipDate}: ${c.rows.length} rows disagree on quantity, price, orderDate, or spec (quarantined for manual verification)`
@@ -211,6 +218,7 @@ export function parseLocalImport(rawText, kind = 'auto') {
       exactDuplicates: deduped.exactDuplicates,
       conflicts: deduped.conflicts,
       missingPoRows: deduped.missingPoRows,
+      dateAnomalies: deduped.dateAnomalies,
       incompleteBuyerCount: 0,
     }
   }
@@ -256,6 +264,7 @@ export function parseLocalImport(rawText, kind = 'auto') {
     exactDuplicates: [],
     conflicts: [],
     missingPoRows: [],
+    dateAnomalies: [],
     incompleteBuyerCount,
   }
 }

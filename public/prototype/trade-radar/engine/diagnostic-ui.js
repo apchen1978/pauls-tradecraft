@@ -104,6 +104,7 @@ export function createDiagnosticDesk(container, host) {
     errors: [],
     conflicts: [],
     missingPoRows: [],
+    dateAnomalies: [],
   }
   let apiSettings = loadExternalApiSettings()
   let apiProbeMessage = null
@@ -201,7 +202,7 @@ export function createDiagnosticDesk(container, host) {
         : todayIsoDate()
     const reorderMeta = ordersAvailable
       ? analyzeReordersWithMeta(orders, thresholds, safeRefDate)
-      : { items: [], scheduled: [], conflicts: [], missingPoRows: [], exactDuplicates: [], invalidCount: 0, referenceDate: safeRefDate }
+      : { items: [], scheduled: [], conflicts: [], missingPoRows: [], dateAnomalies: [], exactDuplicates: [], invalidCount: 0, referenceDate: safeRefDate }
 
     const mergedConflicts = [
       ...(connectorMode === 'local-file' ? localImportState.conflicts || [] : []),
@@ -216,6 +217,19 @@ export function createDiagnosticDesk(container, host) {
     const uniqueMissingPo = [
       ...new Map(
         mergedMissingPo.map((m) => [`${m.buyerId}::${m.skuId}::${m.shipDate}::${m.quantity}::${m.unitPriceUsd}`, m])
+      ).values(),
+    ]
+
+    const mergedDateAnomalies = [
+      ...(connectorMode === 'local-file' ? localImportState.dateAnomalies || [] : []),
+      ...(reorderMeta.dateAnomalies || []),
+    ]
+    const uniqueDateAnomalies = [
+      ...new Map(
+        mergedDateAnomalies.map((d) => [
+          `${d.kind}::${d.buyerId}::${d.orderId}::${d.orderDate || (d.orderDates || []).join('|')}::${d.shipDate || ''}`,
+          d,
+        ])
       ).values(),
     ]
 
@@ -234,6 +248,7 @@ export function createDiagnosticDesk(container, host) {
       scheduled: reorderMeta.scheduled,
       orderConflicts: uniqueConflicts,
       missingPoRows: uniqueMissingPo,
+      dateAnomalies: uniqueDateAnomalies,
       crossSell,
       safeRefDate,
     }
@@ -288,6 +303,37 @@ export function createDiagnosticDesk(container, host) {
         <p>${t(
           'Rows without a PO number are held for manual review and are never auto-numbered into separate purchase orders.',
           '缺少 PO 編號的明細已隔離待人工核對，系統不會以流水號偽裝成不同採購訂單納入正式返單分析。'
+        )}</p>
+        <ul class="diag-conflict-list">${items}</ul>
+      </div>
+    `
+  }
+
+  function renderDateAnomaliesBanner(dateAnomalies) {
+    if (!dateAnomalies?.length) return ''
+    const items = dateAnomalies
+      .map((d) => {
+        if (d.kind === 'order_after_ship') {
+          return `<li><strong>PO ${esc(d.orderId)}</strong> · ${esc(d.buyerAlias)} · ${esc(d.skuId)} — ${t(
+            `orderDate (${d.orderDate}) is later than shipDate (${d.shipDate})`,
+            `訂購日（${d.orderDate}）晚於出貨日（${d.shipDate}）`
+          )}</li>`
+        }
+        return `<li><strong>PO ${esc(d.orderId)}</strong> · ${esc(d.buyerAlias)} — ${t(
+          `conflicting orderDate values (${(d.orderDates || []).join(' vs ')})`,
+          `同一買家同 PO 出現互相矛盾的訂購日（${(d.orderDates || []).join(' vs ')}）`
+        )}</li>`
+      })
+      .join('')
+    return `
+      <div class="diag-alert diag-alert--red" role="alert" data-diag-date-anomalies>
+        <strong>${t(
+          `Manual Review Required: ${dateAnomalies.length} Order Date Consistency Anomaly(ies) Quarantined`,
+          `須人工核對：發現 ${dateAnomalies.length} 筆訂單日期不一致（已隔離，不納入返單計算）`
+        )}</strong>
+        <p>${t(
+          'Records where orderDate > shipDate or the same buyer/PO carries conflicting orderDates are excluded from automatic reorder calculations so corrupted dates never erase real overdue alerts.',
+          '訂購日晚於出貨日，或同一買家同 PO 出現多個矛盾訂購日的紀錄，已隔離待人工核對，避免錯誤日期沖銷既有的逾期紅燈。'
         )}</p>
         <ul class="diag-conflict-list">${items}</ul>
       </div>
@@ -654,10 +700,11 @@ export function createDiagnosticDesk(container, host) {
     return `${scopeBtns}${noEligibleBanner}<div class="diag-buyer-list">${cards || `<p class="diag-empty">${t('No buyers match the active filter.', '目前篩選無符合買家。')}</p>`}</div>`
   }
 
-  function renderReorderTab(ordersAvailable, buyersAvailable, reorders, scheduled, orderConflicts, missingPoRows, crossSell, safeRefDate) {
+  function renderReorderTab(ordersAvailable, buyersAvailable, reorders, scheduled, orderConflicts, missingPoRows, dateAnomalies, crossSell, safeRefDate) {
     if (!ordersAvailable) {
       return `
         ${renderConflictBanner(orderConflicts)}
+        ${renderDateAnomaliesBanner(dateAnomalies)}
         ${renderMissingPoBanner(missingPoRows)}
         <section class="diag-card diag-disabled-state" data-diag-disabled="orders">
           <div class="diag-card-head">
@@ -781,6 +828,7 @@ export function createDiagnosticDesk(container, host) {
 
     return `
       ${renderConflictBanner(orderConflicts)}
+      ${renderDateAnomaliesBanner(dateAnomalies)}
       ${renderMissingPoBanner(missingPoRows)}
       <section class="diag-card">
         <div class="diag-card-head">
@@ -822,7 +870,7 @@ export function createDiagnosticDesk(container, host) {
     `
   }
 
-  function renderConnectorsTab(orderConflicts, missingPoRows) {
+  function renderConnectorsTab(orderConflicts, missingPoRows, dateAnomalies) {
     const modeCards = [
       ['mock', t('MockProvider (Built-in Demo)', 'MockProvider（內建台灣五金銷美範例）'), t('3 hardware SKUs, 6 synthetic US buyers, 17 shipment rows.', '內建套筒組／不鏽鋼螺絲／水龍頭 3 品項、6 家範例買家與 17 筆歷史出貨。')],
       ['local-file', t('LocalFileProvider (Strict CSV / JSON)', 'LocalFileProvider（嚴格本機匯入 CSV / JSON）'), t('Strict isolation: never mixes demo data, preserves multi-SKU/split PO lines, quarantines conflicts.', '嚴格隔離：不混入範例資料、支援同 PO 多品項與分批出貨，內容衝突隔離待人工核對。')],
@@ -841,6 +889,7 @@ export function createDiagnosticDesk(container, host) {
       <div class="diag-provider-grid">${modeCards}</div>
 
       ${renderConflictBanner(orderConflicts)}
+      ${renderDateAnomaliesBanner(dateAnomalies)}
       ${renderMissingPoBanner(missingPoRows)}
 
       <section class="diag-card diag-mt">
@@ -922,6 +971,7 @@ export function createDiagnosticDesk(container, host) {
       scheduled,
       orderConflicts,
       missingPoRows,
+      dateAnomalies,
       crossSell,
       safeRefDate,
     } = computeSnapshot()
@@ -953,8 +1003,8 @@ export function createDiagnosticDesk(container, host) {
     let bodyHtml = ''
     if (activeTab === 'tariff') bodyHtml = renderTariffTab(input, tariffResult)
     else if (activeTab === 'buyers') bodyHtml = renderBuyersTab(input, tariffResult, buyersAvailable, scoredBuyers, topBuyer)
-    else if (activeTab === 'reorder') bodyHtml = renderReorderTab(ordersAvailable, buyersAvailable, reorders, scheduled, orderConflicts, missingPoRows, crossSell, safeRefDate)
-    else bodyHtml = renderConnectorsTab(orderConflicts, missingPoRows)
+    else if (activeTab === 'reorder') bodyHtml = renderReorderTab(ordersAvailable, buyersAvailable, reorders, scheduled, orderConflicts, missingPoRows, dateAnomalies, crossSell, safeRefDate)
+    else bodyHtml = renderConnectorsTab(orderConflicts, missingPoRows, dateAnomalies)
 
     const topBuyerKpiClass = !buyersAvailable ? 'yellow' : topBuyer ? topBuyer.status : 'red'
     const topBuyerKpiVal = !buyersAvailable
@@ -1087,13 +1137,19 @@ export function createDiagnosticDesk(container, host) {
 
   async function handleImportText(rawText, fileName = '') {
     const parsed = parseLocalImport(rawText, 'auto')
-    if (parsed.records.length === 0 && parsed.conflicts.length === 0 && parsed.missingPoRows.length === 0) {
+    if (
+      parsed.records.length === 0 &&
+      parsed.conflicts.length === 0 &&
+      parsed.missingPoRows.length === 0 &&
+      parsed.dateAnomalies.length === 0
+    ) {
       localImportState = {
         ...localImportState,
         statusMsg: null,
         errors: parsed.errors.length ? parsed.errors : [t('No valid records found.', '找不到有效資料列。')],
         conflicts: [],
         missingPoRows: [],
+        dateAnomalies: [],
       }
       render()
       return
@@ -1102,6 +1158,7 @@ export function createDiagnosticDesk(container, host) {
       localImportState.orders = parsed.records
       localImportState.conflicts = parsed.conflicts
       localImportState.missingPoRows = parsed.missingPoRows
+      localImportState.dateAnomalies = parsed.dateAnomalies
     } else {
       localImportState.buyers = parsed.records
     }
@@ -1117,6 +1174,10 @@ export function createDiagnosticDesk(container, host) {
     if (parsed.missingPoRows?.length) {
       partsZh.push(`${parsed.missingPoRows.length} 筆缺少 PO 編號列為待核對`)
       partsEn.push(`${parsed.missingPoRows.length} missing-PO line(s) held for review`)
+    }
+    if (parsed.dateAnomalies?.length) {
+      partsZh.push(`隔離 ${parsed.dateAnomalies.length} 筆日期不一致待人工核對`)
+      partsEn.push(`${parsed.dateAnomalies.length} date anomaly(ies) quarantined for manual review`)
     }
     if (parsed.conflicts?.length) {
       partsZh.push(`隔離 ${parsed.conflicts.length} 筆內容衝突待人工核對`)
@@ -1214,7 +1275,7 @@ export function createDiagnosticDesk(container, host) {
       return
     }
     if (btn.hasAttribute('data-diag-reset-mock')) {
-      localImportState = { buyers: null, orders: null, fileName: '', statusMsg: null, errors: [], conflicts: [], missingPoRows: [] }
+      localImportState = { buyers: null, orders: null, fileName: '', statusMsg: null, errors: [], conflicts: [], missingPoRows: [], dateAnomalies: [] }
       refDateManual = false
       await loadFromConnector('mock')
       render()

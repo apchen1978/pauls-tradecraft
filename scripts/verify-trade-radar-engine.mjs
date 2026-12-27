@@ -31,6 +31,7 @@ import {
   analyzeReorders,
   analyzeReordersWithMeta,
   detectCrossSellOpportunities,
+  hasSubstantiveSpecEvidence,
 } from '../public/prototype/trade-radar/engine/reorder-radar-engine.js'
 
 test('Schema JSON parses cleanly and defines ERP order fields & core contracts', () => {
@@ -309,4 +310,96 @@ test('Module 4 — Strict LocalFileProvider isolation, PO conflict quarantine, i
   assert.equal(calls[0].auth, 'Bearer demo-token-123')
   clearSessionApiKey()
   assert.equal(hasSessionApiKey(), false)
+})
+
+test('Module 3 (Round 4 #1) — orderDate > shipDate and conflicting PO orderDates are quarantined and NEVER erase an 89-day RED overdue alert', () => {
+  // Baseline buyer has 2 clean historical POs: 2026-06-02 -> 2026-08-01 (60-day cycle).
+  // On 2026-12-28: 149 days elapsed - 60 = EXACTLY 89 days overdue (RED / high priority).
+  const ordersWithAnomalies = [
+    { orderId: 'PO-1', orderDate: '2026-06-02', buyerId: 'b89', buyerAlias: 'Overdue89 Corp', skuId: 'socket-wrench-set', productName: 'Wrench', specGroup: 'G1', shipDate: '2026-06-12', quantity: 400, unitPriceUsd: 28 },
+    { orderId: 'PO-2', orderDate: '2026-08-01', buyerId: 'b89', buyerAlias: 'Overdue89 Corp', skuId: 'socket-wrench-set', productName: 'Wrench', specGroup: 'G1', shipDate: '2026-08-12', quantity: 400, unitPriceUsd: 28 },
+    // Corrupted PO-3: orderDate (2026-12-20) > shipDate (2026-10-15) -> MUST BE QUARANTINED!
+    { orderId: 'PO-3', orderDate: '2026-12-20', buyerId: 'b89', buyerAlias: 'Overdue89 Corp', skuId: 'socket-wrench-set', productName: 'Wrench', specGroup: 'G1', shipDate: '2026-10-15', quantity: 400, unitPriceUsd: 28 },
+    // Conflicting orderDate on same buyer + same PO-4 across two shipment lines -> MUST BE QUARANTINED!
+    { orderId: 'PO-4', orderDate: '2026-12-10', lineNo: '1', buyerId: 'b89', buyerAlias: 'Overdue89 Corp', skuId: 'socket-wrench-set', productName: 'Wrench', specGroup: 'G1', shipDate: '2026-12-25', quantity: 200, unitPriceUsd: 28 },
+    { orderId: 'PO-4', orderDate: '2026-12-20', lineNo: '2', buyerId: 'b89', buyerAlias: 'Overdue89 Corp', skuId: 'socket-wrench-set', productName: 'Wrench', specGroup: 'G1', shipDate: '2026-12-25', quantity: 200, unitPriceUsd: 28 },
+  ]
+
+  const meta = analyzeReordersWithMeta(ordersWithAnomalies, { overdueAlertDays: 15 }, '2026-12-28')
+  assert.equal(meta.dateAnomalies.length, 2)
+  assert.ok(meta.dateAnomalies.some((a) => a.kind === 'order_after_ship' && a.orderId === 'PO-3'))
+  assert.ok(meta.dateAnomalies.some((a) => a.kind === 'conflicting_order_dates' && a.orderId === 'PO-4'))
+  assert.equal(meta.items.length, 1)
+  assert.equal(meta.items[0].poCount, 2)
+  assert.equal(meta.items[0].avgCycleDays, 60)
+  assert.equal(meta.items[0].overdueDays, 89, 'Corrupted orderDate rows must NEVER erase the 89-day overdue alert')
+  assert.equal(meta.items[0].status, 'red')
+  assert.equal(meta.items[0].priority, 'high')
+})
+
+test('Module 3 (Round 4 #2) — Cross-sell requires ONE single qualified peer, rejects placeholder specs, and downgrades specGroup conflicts', () => {
+  // Placeholder spec tokens must all fail substantive check
+  for (const bad of ['', 'N/A', 'n/a', 'unknown', 'TBD', 'tbc', '待查', '無資料', '無', '—', 'pending']) {
+    assert.equal(hasSubstantiveSpecEvidence(bad), false, `Placeholder "${bad}" must be rejected`)
+  }
+  assert.equal(hasSubstantiveSpecEvidence('AISI 304 passivated, 500h salt spray'), true)
+
+  const products = [
+    { skuId: 'socket-wrench-set', productName: 'Wrench', productNameZh: '套筒組', specGroup: 'CRV-HandTools-Pro' },
+    { skuId: 'ss-self-tapping-screws', productName: 'Screws', productNameZh: '不鏽鋼螺絲', specGroup: '304SS-Fasteners-Pro' },
+  ]
+  const targetBuyer = {
+    buyerId: 'b-target',
+    companyAlias: 'Target SME Supply',
+    region: 'US Midwest',
+    channelRole: 'regional_wholesaler',
+    chinaImportSharePct: 68,
+    chinaImportTrend: 'declining',
+    estAnnualContainers: 10,
+    avgReorderCycleDays: 60,
+    categoryOverlapPct: 92,
+    priceTolerance: 'high',
+    skuTags: ['socket-wrench-set', 'ss-self-tapping-screws'],
+    specGroups: ['CRV-HandTools-Pro', '304SS-Fasteners-Pro'],
+  }
+
+  // Counter-example A: Stitched evidence across TWO peers — Peer A has SME channel/volume but placeholder spec ("TBD");
+  // Peer B is a 68-container big-box whale with valid specNotes -> MUST NOT stitch into qualified!
+  const stitchedBuyers = [
+    targetBuyer,
+    { ...targetBuyer, buyerId: 'b-peer-a', companyAlias: 'SME NoSpec Co', estAnnualContainers: 8 },
+    { ...targetBuyer, buyerId: 'b-peer-b', companyAlias: 'Whale Spec Co', channelRole: 'national_big_box', estAnnualContainers: 68 },
+  ]
+  const stitchedOrders = [
+    { orderId: 'PO-T1', buyerId: 'b-target', buyerAlias: 'Target SME Supply', skuId: 'socket-wrench-set', productName: 'Wrench', specGroup: 'CRV-HandTools-Pro', shipDate: '2026-09-01', quantity: 500, unitPriceUsd: 28, specNotes: '72-tooth CR-V' },
+    { orderId: 'PO-PA', buyerId: 'b-peer-a', buyerAlias: 'SME NoSpec Co', skuId: 'ss-self-tapping-screws', productName: 'Screws', specGroup: '304SS-Fasteners-Pro', shipDate: '2026-09-05', quantity: 500, unitPriceUsd: 18.5, specNotes: 'TBD' },
+    { orderId: 'PO-PB', buyerId: 'b-peer-b', buyerAlias: 'Whale Spec Co', skuId: 'ss-self-tapping-screws', productName: 'Screws', specGroup: '304SS-Fasteners-Pro', shipDate: '2026-09-08', quantity: 5000, unitPriceUsd: 17.0, specNotes: 'AISI 304 passivated 500h' },
+  ]
+  const stitchedRes = detectCrossSellOpportunities(stitchedOrders, stitchedBuyers, products, { maxAnnualContainers: 24 }, '2026-12-28')
+  const targetCrossA = stitchedRes.find((c) => c.targetBuyerId === 'b-target' && c.recommendedSkuId === 'ss-self-tapping-screws')
+  assert.ok(targetCrossA)
+  assert.equal(targetCrossA.evidenceTier, 'lead_to_verify', 'Must NOT stitch channel/volume from Peer A with specNotes from Whale Peer B')
+  assert.ok(targetCrossA.missingEvidence.includes('peer_unified_evidence'))
+
+  // Counter-example B: Single SME peer with placeholder specNotes ("無資料" / "N/A") -> lead_to_verify
+  const placeholderOrders = [
+    stitchedOrders[0],
+    { orderId: 'PO-PA2', buyerId: 'b-peer-a', buyerAlias: 'SME NoSpec Co', skuId: 'ss-self-tapping-screws', productName: 'Screws', specGroup: '304SS-Fasteners-Pro', shipDate: '2026-09-05', quantity: 500, unitPriceUsd: 18.5, specNotes: '無資料' },
+  ]
+  const placeholderRes = detectCrossSellOpportunities(placeholderOrders, [targetBuyer, stitchedBuyers[1]], products, { maxAnnualContainers: 24 }, '2026-12-28')
+  const targetCrossB = placeholderRes.find((c) => c.targetBuyerId === 'b-target' && c.recommendedSkuId === 'ss-self-tapping-screws')
+  assert.ok(targetCrossB)
+  assert.equal(targetCrossB.evidenceTier, 'lead_to_verify')
+  assert.equal(targetCrossB.specEvidence, '')
+
+  // Counter-example C: Shipment specGroup conflicts with product's defined specGroup -> downgraded to lead_to_verify
+  const conflictSpecOrders = [
+    stitchedOrders[0],
+    { orderId: 'PO-CONF', buyerId: 'b-peer-a', buyerAlias: 'SME NoSpec Co', skuId: 'ss-self-tapping-screws', productName: 'Screws', specGroup: 'WRONG-SPEC-GROUP', shipDate: '2026-09-05', quantity: 500, unitPriceUsd: 18.5, specNotes: 'AISI 304 passivated 500h' },
+  ]
+  const conflictSpecRes = detectCrossSellOpportunities(conflictSpecOrders, [targetBuyer, stitchedBuyers[1]], products, { maxAnnualContainers: 24 }, '2026-12-28')
+  const targetCrossC = conflictSpecRes.find((c) => c.targetBuyerId === 'b-target' && c.recommendedSkuId === 'ss-self-tapping-screws')
+  assert.ok(targetCrossC)
+  assert.equal(targetCrossC.evidenceTier, 'lead_to_verify')
+  assert.ok(targetCrossC.missingEvidence.includes('spec_group_conflict'))
 })

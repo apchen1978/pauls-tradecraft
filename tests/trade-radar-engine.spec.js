@@ -188,4 +188,71 @@ test.describe('TradeRadar Parameter-Driven Diagnostic Engine', () => {
     }
     expect(errors).toEqual([])
   })
+
+  test('Round 4 guardrails (zh & en): orderDate anomalies never erase 89-day RED overdue, and cross-sell rejects stitched peers, placeholder specs & specGroup conflicts', async ({ page }) => {
+    const errors = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text())
+    })
+
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/prototype/trade-radar/?lang=zh&mode=engine')
+    const desk = page.locator('#diagnosticEngine')
+    await expect(desk).toBeVisible()
+
+    // Import orders with:
+    // - b-t: 2 clean historical POs (2026-06-02 -> 2026-08-01 => 60d cycle => 89d overdue on 2026-12-28!)
+    // - PO-BAD-AFTER: orderDate 2026-12-20 > shipDate 2026-10-15 (must quarantine, NOT erase 89d RED!)
+    // - PO-BAD-CONF: conflicting orderDate 2026-12-10 vs 2026-12-20 on same buyer/PO (must quarantine!)
+    // - b-pa (SME peer) has placeholder specNotes 'TBD' & b-pb (big-box whale) has valid specNotes (must NOT stitch!)
+    // - b-pc (SME peer) has conflicting specGroup 'WRONG-GROUP' (must downgrade to lead_to_verify!)
+    await desk.locator('[data-diag-tab="connectors"]').click()
+    const ordersCsv = [
+      'orderId,orderDate,lineNo,shipmentId,buyerId,buyerAlias,skuId,productName,specGroup,shipDate,quantity,unitPriceUsd,specNotes',
+      'PO-1,2026-06-02,1,,b-t,Overdue89 Supply,socket-wrench-set,Socket Wrench Set,CRV-HandTools-Pro,2026-06-12,400,28,72-tooth CR-V',
+      'PO-2,2026-08-01,1,,b-t,Overdue89 Supply,socket-wrench-set,Socket Wrench Set,CRV-HandTools-Pro,2026-08-12,400,28,72-tooth CR-V',
+      'PO-BAD-AFTER,2026-12-20,1,,b-t,Overdue89 Supply,socket-wrench-set,Socket Wrench Set,CRV-HandTools-Pro,2026-10-15,400,28,bad orderDate',
+      'PO-BAD-CONF,2026-12-10,1,,b-t,Overdue89 Supply,socket-wrench-set,Socket Wrench Set,CRV-HandTools-Pro,2026-12-25,200,28,conf 1',
+      'PO-BAD-CONF,2026-12-20,2,,b-t,Overdue89 Supply,socket-wrench-set,Socket Wrench Set,CRV-HandTools-Pro,2026-12-25,200,28,conf 2',
+      'PO-PA,2026-08-20,1,,b-pa,SME Placeholder Peer,ss-self-tapping-screws,SS Screws,304SS-Fasteners-Pro,2026-09-01,500,18.5,TBD',
+      'PO-PB,2026-08-20,1,,b-pb,Whale Spec Peer,ss-self-tapping-screws,SS Screws,304SS-Fasteners-Pro,2026-09-02,5000,17.0,AISI 304 passivated 500h',
+      'PO-PC,2026-08-20,1,,b-pc,Conflict Group Peer,bathroom-faucet,Bathroom Faucet,WRONG-GROUP,2026-09-03,300,46.0,CUPC certified brass',
+    ].join('\n')
+    await desk.locator('[data-diag-paste-area]').fill(ordersCsv)
+    await desk.locator('[data-diag-apply-paste]').click()
+
+    await expect(desk.locator('[data-diag-date-anomalies]')).toContainText('PO-BAD-AFTER')
+    await expect(desk.locator('[data-diag-date-anomalies]')).toContainText('PO-BAD-CONF')
+
+    const buyersCsv = [
+      'buyerId,companyAlias,region,channelRole,chinaImportSharePct,chinaImportTrend,estAnnualContainers,avgReorderCycleDays,categoryOverlapPct,priceTolerance,skuTags,specGroups',
+      'b-t,Overdue89 Supply,US Midwest,regional_wholesaler,68,declining,10,60,92,high,socket-wrench-set|ss-self-tapping-screws|bathroom-faucet,CRV-HandTools-Pro|304SS-Fasteners-Pro|CUPC-Brass-Plumbing',
+      'b-pa,SME Placeholder Peer,US West,pro_contractor_supply,65,declining,8,45,88,high,ss-self-tapping-screws,304SS-Fasteners-Pro',
+      'b-pb,Whale Spec Peer,US National,national_big_box,80,declining,68,30,85,low,ss-self-tapping-screws,304SS-Fasteners-Pro',
+      'b-pc,Conflict Group Peer,US South,hardware_distributor,60,declining,12,75,90,medium,bathroom-faucet,CUPC-Brass-Plumbing',
+    ].join('\n')
+    await desk.locator('[data-diag-paste-area]').fill(buyersCsv)
+    await desk.locator('[data-diag-apply-paste]').click()
+
+    await desk.locator('[data-diag-tab="reorder"]').click()
+    await desk.locator('[data-diag-ref-date]').fill('2026-12-28')
+    await desk.locator('[data-diag-ref-date]').dispatchEvent('change')
+
+    // ZH verification: 89-day RED overdue preserved + date anomalies banner + ZERO qualified cross-sell cards
+    const row89 = desk.locator('[data-diag-reorder-pair="b-t::socket-wrench-set"]')
+    await expect(row89).toHaveClass(/diag-reorder-row--red/)
+    await expect(row89.locator('[data-diag-overdue]')).toHaveText('+89 天')
+    await expect(desk.locator('[data-diag-date-anomalies]')).toBeVisible()
+    await expect(desk.locator('[data-diag-cross-tier="qualified"]')).toHaveCount(0)
+    await expect(desk.locator('[data-diag-cross-tier="lead_to_verify"]')).toHaveCount(2)
+
+    // Switch to EN and verify bilingual parity!
+    await page.locator('#language').click()
+    await expect(row89.locator('[data-diag-overdue]')).toHaveText('+89d')
+    await expect(desk.locator('[data-diag-date-anomalies]')).toContainText('Order Date Consistency Anomaly')
+    await expect(desk.locator('[data-diag-cross-tier="qualified"]')).toHaveCount(0)
+    await expect(desk.locator('[data-diag-cross-tier="lead_to_verify"]')).toHaveCount(2)
+    expect(errors).toEqual([])
+  })
 })

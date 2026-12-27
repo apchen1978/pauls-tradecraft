@@ -319,17 +319,17 @@ export function validateOrderRecord(row) {
 }
 
 /**
- * Unified order-line deduplication shared by LocalFileProvider, Reorder Engine, and Cross-Sell Engine.
+ * Unified order-line deduplication & date-consistency guard shared by
+ * LocalFileProvider, Reorder Engine, and Cross-Sell Engine.
  *
  * Rules:
- * - Lines missing a PO number (`orderId`) are quarantined in `missingPoRows[]` for manual review
- *   and NEVER auto-numbered into fake distinct POs.
- * - Identity key is `(orderId, buyerId, skuId, shipDate, lineNo, shipmentId)`:
- *   - Same PO with DIFFERENT SKUs => distinct order lines (BOTH kept).
- *   - Same PO + same SKU with DIFFERENT shipDates (split shipments) => distinct lines (BOTH kept).
- *   - Same PO + same SKU + same shipDate with DIFFERENT lineNo/shipmentId => distinct lines (BOTH kept).
- * - Identical identity key + identical payload `(quantity, unitPriceUsd, specGroup, specNotes, orderDate)` => exact duplicate (collapsed to 1).
- * - Identical identity key + DIFFERENT payload => CONTENT CONFLICT (quarantined in `conflicts[]` for manual review).
+ * - Lines missing a PO number (`orderId`) are quarantined in `missingPoRows[]` for manual review.
+ * - Lines with `orderDate > shipDate` are quarantined in `dateAnomalies[]` (`kind: 'order_after_ship'`).
+ * - Same `(buyerId, orderId)` carrying conflicting `orderDate` values across lines are quarantined in
+ *   `dateAnomalies[]` (`kind: 'conflicting_order_dates'`) so invalid dates never mask overdue alerts.
+ * - Identity key is `(orderId, buyerId, skuId, shipDate, lineNo, shipmentId)`.
+ * - Identical identity key + identical payload => exact duplicate (collapsed to 1).
+ * - Identical identity key + different payload => quarantined in `conflicts[]`.
  *
  * @param {HistoricalOrderRecord[]} orders
  * @returns {{
@@ -337,6 +337,7 @@ export function validateOrderRecord(row) {
  *   exactDuplicates: HistoricalOrderRecord[],
  *   conflicts: OrderConflictRecord[],
  *   missingPoRows: HistoricalOrderRecord[],
+ *   dateAnomalies: Array<{ kind: 'order_after_ship'|'conflicting_order_dates', orderId: string, buyerId: string, buyerAlias: string, skuId?: string, orderDate?: string, shipDate?: string, orderDates?: string[], rows: HistoricalOrderRecord[], reason: string }>,
  *   invalidCount: number,
  * }}
  */
@@ -345,6 +346,7 @@ export function dedupeOrderRecords(orders) {
   const exactDuplicates = []
   const conflictMap = new Map()
   const missingPoRows = []
+  const dateAnomalies = []
   let invalidCount = 0
 
   const normKeyPart = (v) => String(v ?? '').trim().toLowerCase()
@@ -367,11 +369,28 @@ export function dedupeOrderRecords(orders) {
       missingPoRows.push(order)
       continue
     }
+    const orderDate = String(order.orderDate ?? '').trim()
+    const shipDate = String(order.shipDate).trim()
+    if (orderDate && orderDate > shipDate) {
+      dateAnomalies.push({
+        kind: 'order_after_ship',
+        orderId,
+        buyerId: order.buyerId,
+        buyerAlias: order.buyerAlias || order.buyerId,
+        skuId: order.skuId,
+        orderDate,
+        shipDate,
+        rows: [order],
+        reason: `orderDate (${orderDate}) is later than shipDate (${shipDate})`,
+      })
+      continue
+    }
+
     const lineKey = [
       normKeyPart(orderId),
       normKeyPart(order.buyerId),
       normKeyPart(order.skuId),
-      String(order.shipDate).trim(),
+      shipDate,
       normKeyPart(order.lineNo),
       normKeyPart(order.shipmentId),
     ].join('::')
@@ -403,7 +422,7 @@ export function dedupeOrderRecords(orders) {
         buyerId: order.buyerId,
         buyerAlias: order.buyerAlias || existing.order.buyerAlias || order.buyerId,
         skuId: order.skuId,
-        shipDate: order.shipDate,
+        shipDate,
         lineNo: order.lineNo ?? '',
         shipmentId: order.shipmentId ?? '',
         rows: [existing.order, order],
@@ -413,9 +432,42 @@ export function dedupeOrderRecords(orders) {
     }
   }
 
-  const records = [...byKey.values()].map((v) => v.order)
+  // Check PO-level orderDate consistency across lines of the same (buyerId, orderId).
+  // Conflicting orderDates on the same PO are quarantined so corrupted dates never erase overdue alerts.
+  const preRecords = [...byKey.values()].map((v) => v.order)
+  const poOrderDates = new Map()
+  for (const rec of preRecords) {
+    const poKey = `${normKeyPart(rec.buyerId)}::${normKeyPart(rec.orderId)}`
+    if (!poOrderDates.has(poKey)) poOrderDates.set(poKey, { dates: new Set(), rows: [] })
+    const bucket = poOrderDates.get(poKey)
+    bucket.rows.push(rec)
+    const od = String(rec.orderDate ?? '').trim()
+    if (od) bucket.dates.add(od)
+  }
+
+  const conflictingPoKeys = new Set()
+  for (const [poKey, bucket] of poOrderDates) {
+    if (bucket.dates.size > 1) {
+      conflictingPoKeys.add(poKey)
+      const sortedDates = [...bucket.dates].sort()
+      const first = bucket.rows[0]
+      dateAnomalies.push({
+        kind: 'conflicting_order_dates',
+        orderId: first.orderId,
+        buyerId: first.buyerId,
+        buyerAlias: first.buyerAlias || first.buyerId,
+        orderDates: sortedDates,
+        rows: bucket.rows,
+        reason: `Conflicting orderDate values (${sortedDates.join(' vs ')}) for buyer "${first.buyerAlias || first.buyerId}" PO "${first.orderId}"`,
+      })
+    }
+  }
+
+  const records = conflictingPoKeys.size
+    ? preRecords.filter((rec) => !conflictingPoKeys.has(`${normKeyPart(rec.buyerId)}::${normKeyPart(rec.orderId)}`))
+    : preRecords
   const conflicts = [...conflictMap.values()].map(({ sigs: _sigs, ...rest }) => rest)
-  return { records, exactDuplicates, conflicts, missingPoRows, invalidCount }
+  return { records, exactDuplicates, conflicts, missingPoRows, dateAnomalies, invalidCount }
 }
 
 /**
