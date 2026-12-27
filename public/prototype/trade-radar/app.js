@@ -31,7 +31,7 @@ import { buildLiveSearchBrief, runLiveGeminiSearch, buildLiveCsv, renderLiveExpa
 import { deriveAnatomy, renderAnatomyBlock, anatomyQuestions } from './anatomy.js?v=2'
 
 import { supplyDesk, resetSupply, clearSupplyBuyer, refreshSupplyBuyer } from './supply-ui.js?v=23'
-import { renderGuide, tier, tierClass } from './guide.js?v=12'
+import { renderGuide, tier, tierClass } from './guide.js?v=auto'
 import { firstOrder, updateCost } from './first-order.js?v=5'
 
 const $ = id => document.getElementById(id)
