@@ -84,7 +84,7 @@ export function showRelay(host,{id,zh,scope}){
     <p class="re-terms"></p>
     <div class="re-pick" role="group" aria-label="${t('選擇讓價幅度','Price concession')}">${cuts.map(c=>`<button type="button" data-cut="${c}">${c==='0'?t('原價','List price'):t('降 ','−')+c+'%'}</button>`).join('')}</div>
     <div class="re-ledger" aria-live="polite"></div>
-    ${id==='au'?`<a class="re-negotiate" href="negotiation/?lang=${sampleLang}" target="_blank" rel="noopener noreferrer">${t('談判的第二步 · 和 Mia 談補償','The Counteroffer · Negotiate with Mia')} ↗</a>`:''}
+    <a class="re-negotiate" href="negotiation/?lang=${sampleLang}${id==='au'?'':'&case='+id}" target="_blank" rel="noopener noreferrer">${id==='au'?t('談判的第二步 · 和 Mia 談補償','The Counteroffer · Negotiate with Mia'):t('談判的第二步 · 和 '+name+' 談條件','The Counteroffer · Negotiate with '+name)} ↗</a>
     <a class="re-go" href="../trade-station/?lang=${sampleLang}&case=${key}">${t('打開貿易雷達站','Open TradeRadar Station')} →</a>
   </div>`
   const get=selector=>host.querySelector(selector)

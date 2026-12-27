@@ -104,9 +104,9 @@ for(const [lang,width] of [['zh',390],['en',1440],['zh',1440],['en',390],['en',3
     expect(errors).toEqual([])
   })
 }
-test('AU is the only entry, with a public discount preset and no private text',async({page})=>{
+test('Each product has its own entry, only AU carries a public discount preset',async({page})=>{
   await page.goto('/prototype/trade-radar/?lang=en&product=jp&view=easy')
-  await expect(page.locator('.re-negotiate')).toHaveCount(0)
+  await expect(page.locator('.re-negotiate')).toHaveAttribute('href','negotiation/?lang=en&case=jp')
   await page.click('[data-market="6"]')
   await page.click('[data-cut="10"]')
   const opened=page.waitForEvent('popup')
@@ -117,7 +117,7 @@ test('AU is the only entry, with a public discount preset and no private text',a
   await expect(p.locator('#station')).toHaveAttribute('href',/offer=10&scene=lids-first/)
   await p.close()
   await page.click('[data-market="0"]')
-  await expect(page.locator('.re-negotiate')).toHaveCount(0)
+  await expect(page.locator('.re-negotiate')).toHaveAttribute('href','negotiation/?lang=en&case=ae')
 })
 test('Storage and clipboard blocked: draft stays selectable',async({page})=>{
   await page.addInitScript(()=>{
