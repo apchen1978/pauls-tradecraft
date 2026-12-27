@@ -785,3 +785,57 @@ dd, .timeline p, #roleNote, .roles, #report p {
   font-size: 13px;
   color: var(--muted);
 }
+
+/* The first screen offers three decisions. Supporting links stay secondary. */
+.decision-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 18px;
+}
+.decision-links a {
+  padding: 13px 12px;
+  background: var(--pine);
+  color: white;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 10px;
+  line-height: 1.4;
+}
+.decision-links a:hover { background: var(--pine-soft); }
+.decision-links a::before {
+  content: attr(data-number) "　↘";
+  display: block;
+  font-size: .78rem;
+  margin-bottom: 4px;
+  color: #ffdc7b;
+}
+.quick-links { display: flex; gap: 5px 16px; flex-wrap: wrap; margin-top: 6px; }
+.quick-links a { font-size: .92rem; text-underline-offset: 4px; padding-block: 10px; }
+.quick-links #cta-home { margin: 0; }
+#hire .choices, #coach .follow .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#hire .choices { margin-top: 0; }
+#hire .choices button { text-align: center; justify-content: center; }
+#hire table { width: 100%; font-size: .92rem; margin: 12px 0; border-collapse: collapse; }
+#hire th, #hire td { padding: 8px 3px; border-bottom: 1px solid var(--line); text-align: right; }
+#hire th:first-child { text-align: left; }
+#hire .fold p, .follow p { margin-bottom: 10px; }
+#hire .ramp-total { font-size: 1.06rem; display: block; }
+.exercise h4 { font-size: 1.03rem; margin: 16px 0 5px; }
+.exercise .restart { font-size: .9rem; margin-top: 14px; }
+.follow:not(:empty) {
+  border-top: 1px solid var(--line-strong);
+  padding-top: 16px;
+  margin-top: 18px;
+}
+.follow > span { font-weight: 700; font-size: .83rem; color: #815914; }
+.follow h4 { margin-top: 4px; }
+#pay { margin: 0 0 16px; }
+#pay[hidden], .exercise [hidden], .brief-card[hidden], #team-actions[hidden] { display: none; }
+@media (max-width: 719px) {
+  .decision-links a { font-size: .93rem; padding: 11px 8px; }
+  .quick-links { gap: 0 12px; }
+  .quick-links a, .quick-links #cta-home { font-size: .86rem; }
+  #hire .choices button { padding-inline: 6px; }
+  #hire .choices strong { font-size: .93rem; }
+}
