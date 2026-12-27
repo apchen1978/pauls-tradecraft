@@ -5,6 +5,7 @@ import { OrbitControls } from "../vendor/OrbitControls.js";
 import { mergeGeometries, mergeVertices } from "../vendor/BufferGeometryUtils.js";
 import { GLTFLoader } from "../vendor/GLTFLoader.js";
 import { loadModel } from "../bedroom/models.js?v=auto";
+import { createRadarBackpack, shibaBadge, whiteHorse } from "../radar-backpack.js?v=auto";
 import { auditRoom04 } from "./physics-audit.js?v=auto";
 import { createNightMusic } from "../night-score.js?v=auto"; // Paul 2026-11-22: series night plays the epic orchestral piece of Room 01
 import { createMorningMusic } from "../morning-score.js?v=auto"; // Morning Pour (早安咖啡), shared across all four rooms
@@ -1202,7 +1203,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const loungeRug = { x: 2.25, y: .012, z: 1.48, width: 1.6, depth: 2.4 };
   let windowPastryFit = null;
   let loungePlantFit = null;
-  let loungeBackpackFit = null; // the backpack between the Lounge poufs: measured gaps, set once it loads
+  let loungeBackpackFit, radarBowlFit, radarFlaskFit;
   const part = (key, geometry, { tile = 0.9, grain = "y" } = {}) => {
     const g = indexed(geometry);
     if (partShift) g.translate(0, 0, partShift);
@@ -3260,6 +3261,76 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     // The checkout terminal (Paul: next to the pastry case, and more high-tech): a slim steel arm on a weighted dark base, a thin-bezel glass screen with a drawn point-of-sale
     // screen (a canvas, lit like a display), and a contactless pad in front with a cyan ring. It moved from x 0.55 to 0.90 so the record player could take the middle.
     partShift = 0; // the counter is straight here (x > 0.5), and everything built after this point (front wall, prints, doors) must not inherit the S-curve's shift
+    // TradeRadar's white horse flask. The 74 mm body follows the reference
+    // photograph's 1:4 silhouette with the carrying bail raised.
+    {
+      const x = -.018, y = c.height, z = -.89, yaw = .49;
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 512;
+      const pen = canvas.getContext("2d");
+      pen.fillStyle = "#10454a"; pen.fillRect(0, 0, 512, 512);
+      pen.save(); pen.translate(228, 101); pen.scale(.24, .24);
+      const enamel = pen.createLinearGradient(0, 0, 0, 188);
+      enamel.addColorStop(0, "#fffbed"); enamel.addColorStop(.64, "#ffe7ba"); enamel.addColorStop(1, "#b38e52");
+      pen.fillStyle = enamel; pen.fill(whiteHorse()); pen.restore();
+      const grain = pen.getImageData(0, 0, 512, 512);
+      for (let i = 0, seed = 153; i < grain.data.length; i += 4) {
+        seed = seed * 16807 % 2147483647;
+        const delta = 23 * (seed / 2147483647 - .5);
+        for (let k = 0; k < 3; k++) grain.data[i + k] += delta;
+      }
+      pen.putImageData(grain, 0, 0);
+      const paint = new THREE.CanvasTexture(canvas);
+      paint.colorSpace = THREE.SRGBColorSpace; paint.anisotropy = 4;
+      const lathe = (section, n = 36) => new THREE.LatheGeometry(section.map(([r,h]) => new THREE.Vector2(r/1000,h/1000)), n);
+      const body = lathe([[35,8],[37,11],[37,201],[36.7,210],[35.7,215],[33.6,220],
+        [29,225],[26.7,228],[26.5,231],[26.5,239],[0,239]], 48).rotateY(Math.PI);
+      const {position,uv} = body.attributes;
+      for (let i = 0; i < position.count; i++) uv.setY(i, (position.getY(i) - .008) / .231);
+      const lid = lathe([[0,239],[26,239],[27,241],[27.3,258],[26.7,261],[24,262],[0,262]], 192);
+      const ridges = lid.attributes.position;
+      for (let i = 0; i < ridges.count; i++) {
+        const a = Math.atan2(ridges.getX(i), ridges.getZ(i));
+        const f = ridges.getY(i) > .24 && ridges.getY(i) < .26 ? 1 + .024 * Math.cos(48 * a) : 1;
+        ridges.setXYZ(i,ridges.getX(i)*f,ridges.getY(i),ridges.getZ(i)*f);
+        lid.attributes.uv.setXY(i, Math.floor(i / 7) / 192, .56 + (i % 7) * .052);
+      }
+      lid.computeVertexNormals();
+      const flask = add("radar-flask", mergeGeometries([body,lid]), new THREE.MeshStandardMaterial({
+        map: paint, bumpMap: paint, bumpScale: .043, roughness: .42, metalness: .34, envMap: reflectionEnv, envMapIntensity: .78,
+      }), x,y,z);
+      flask.rotation.y = yaw;
+      const band = (g) => part("champagne", g.rotateY(yaw).translate(x,y,z), { tile: .15 });
+      const base = lathe([[0,1.5],[30,1.5],[33,0],[35,0],[36.8,1.6],[37,8.5],[36.4,10],[34,10]]);
+      band(base);
+      band(lathe([[25,231],[26.7,231],[27,232],[27,237],[26.6,238],[24,238]]));
+      const points = [new THREE.Vector3(-.029,.247,0)];
+      for (let i = 0; i <= 16; i++) {
+        const angle = i * Math.PI / 16;
+        points.push(new THREE.Vector3(-.029 * Math.cos(angle), .260 + .029 * Math.sin(angle), 0));
+      }
+      points.push(new THREE.Vector3(.029,.247,0));
+      const handle = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),32,.00195,8,false);
+      band(handle);
+      for (const side of [-1,1]) band(new THREE.CylinderGeometry(.004,.004,.006,16).rotateZ(Math.PI/2).translate(side*.029,.247,0));
+      addContactShadow(x,z,.115,.115,y+.0006);
+      base.computeBoundingBox(); handle.computeBoundingBox();
+      const foot = base.boundingBox;
+      let edgeGap = Infinity;
+      for (let i = 0; i < 48; i++) {
+        const theta = 2 * Math.PI * i / 48;
+        const px = x + .037 * Math.sin(theta), pz = z + .037 * Math.cos(theta) - counterShift(px);
+        edgeGap = Math.min(edgeGap, pz - c.z0, c.z1 - pz);
+      }
+      radarFlaskFit = {
+        footGapMm: (foot.min.y - c.height) * 1000,
+        widthMm: foot.getSize(new THREE.Vector3()).x * 1000, heightMm: (handle.boundingBox.max.y - foot.min.y) * 1000,
+        counterEdgeMm: edgeGap * 1000,
+      };
+      registerSupport("radar-flask-counter", "rest", { base: { x, y: foot.min.y, z, radius:.037 },
+        surface: { shape:"rect", x0:c.x0, x1:c.x1, z0:c.z0 + counterShift(x), z1:c.z1 + counterShift(x), y } });
+    }
+
     const POS_X = 0.9, posZ = c.z1 - 0.2;
     // Card H (Paul 2026-11-18): the post stood in FRONT of the screen. It now rises from the weighted base behind the screen, near its lower centre, into a hinge ball
     // and a round back plate, the way a real tablet stand holds a screen. The base moved 3 cm back so its front edge is 17 mm clear of the payment pad.
@@ -5042,23 +5113,25 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
         detail(new THREE.TorusGeometry(0.026, 0.0028, 6, 20).rotateX(Math.PI / 2).translate(px, 0.362 * sy, pz), new THREE.Color(color).multiplyScalar(0.72).getHex()); }
       addContactShadow(px, pz, 0.52, 0.52, 0.0135);
     }
-    // A backpack set down between the two poufs (the same model as Room 02's, unscaled, in plum with cream straps; Room 02's is navy, Room 01's are rose and
-    // mustard): upright on the rug by its measured lowest point (0.5 mm in), its back to the counter, turned a little, about 3 cm clear of each pouf. One mesh.
-    new GLTFLoader().loadAsync(new URL("../bedroom/models/campus-backpack-v2.glb", import.meta.url).href).then((asset) => {
-      const bag = asset.scene, palette = { body: "#6e3b52", strap: "#e6dcc6", zip: "#c9a04a", base: "#3b2a33" };
-      bag.rotation.y = Math.PI + 0.1; bag.updateMatrixWorld(true); const parts = [];
-      bag.traverse((o) => { if (!o.isMesh) return; const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); geo.applyMatrix4(o.matrixWorld);
-        const col = new THREE.Color(palette[o.material.name] || palette.body), n = geo.attributes.position.count, values = new Float32Array(n * 3);
-        geo.computeBoundingBox(); const bb = geo.boundingBox;
-        for (let i = 0; i < n; i++) { const t = (geo.attributes.position.getY(i) - bb.min.y) / Math.max(.001, bb.max.y - bb.min.y), k = o.material.name === "body" ? .9 + .08 * t : .96; values[i * 3] = col.r * k; values[i * 3 + 1] = col.g * k; values[i * 3 + 2] = col.b * k; }
-        geo.setAttribute("color", new THREE.BufferAttribute(values, 3)); for (const key of Object.keys(geo.attributes)) if (key !== "position" && key !== "normal" && key !== "color") geo.deleteAttribute(key); parts.push(geo); });
-      const merged = mergeGeometries(parts, false); merged.computeBoundingBox(); const b = merged.boundingBox;
-      merged.translate(1.66 - (b.min.x + b.max.x) / 2, 0.012 - 0.0005 - b.min.y, 1.16 - (b.min.z + b.max.z) / 2); merged.computeBoundingBox();
-      const mesh = new THREE.Mesh(merged, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 })); mesh.name = "lounge-backpack"; mesh.castShadow = true; mesh.receiveShadow = true;
-      scene.add(mesh); const bb = merged.boundingBox, gapTo = (pz) => Math.round((Math.hypot(Math.max(0, Math.abs(1.61 - 1.66) - (bb.max.x - bb.min.x) / 2), Math.max(0, Math.abs(pz - 1.16) - (bb.max.z - bb.min.z) / 2)) - 0.225) * 1000);
-      loungeBackpackFit = { floorGapMm: Math.round((bb.min.y - 0.012) * 10000) / 10, gapToPoufMm: gapTo(1.52), gapToPouf2Mm: gapTo(0.80), onRug: bb.min.x >= 1.45 && bb.max.x <= 3.05 && bb.min.z >= 0.28 && bb.max.z <= 2.68 };
-      dirtyShadows(); render();
-    }).catch((e) => console.warn("Optional backpack unavailable", e));
+    // The commuter sits on the floor beside the rug. The two poufs
+    // otherwise mask the patch and umbrella from the Lounge station.
+    {
+      const bag = createRadarBackpack({ height: .46 });
+      bag.name = "lounge-backpack";
+      bag.rotation.y = -1.21;
+      bag.position.set(1.16, floorY, 1.29);
+      const nylon = bag.getObjectByName("radar-commuter").material;
+      nylon.envMap = reflectionEnv; nylon.envMapIntensity = .36;
+      scene.add(bag);
+      const bounds = new THREE.Box3().setFromObject(bag, true);
+      const gapTo = (z, radius) => (bounds.distanceToPoint(new THREE.Vector3(1.61, bounds.min.y, z)) - radius) * 1000;
+      const rugGap = (loungeRug.x - loungeRug.width / 2) - bounds.max.x;
+      loungeBackpackFit = { floorGapMm: (bounds.min.y - floorY) * 1000, gapToPoufMm: gapTo(1.52, .234),
+        gapToPouf2Mm: gapTo(.80, .225), onRug: rugGap <= 0, rugGapMm: rugGap * 1000, colour: bag.userData.colour };
+      addContactShadow(bag.position.x, bag.position.z, .46, .58, floorY + .001);
+      addContactShadow(bag.position.x - .018, bag.position.z, .32, .54, floorY + .0015);
+      registerSupport("radar-commuter-on-floor", "ground", { bottomY: bounds.min.y, floorY });
+    }
 
     const tx = 2.17;
     for (const [z, surface] of [[0.70, "stone"], [1.80, "oak"]]) { // Paul 2026-11-21: the two small tables move apart (towards the ends of the longer banquette) and grow from 55 to 62 cm across
@@ -5829,8 +5902,9 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     const matSurface = { shape: "rect", x0: MAT.x - MAT.w / 2, x1: MAT.x + MAT.w / 2, z0: MAT.z - MAT.d / 2, z1: MAT.z + MAT.d / 2, y: MAT_TOP };
 
     const BOWL = [[0, 0], [0.046, 0], [0.060, 0.010], [0.066, 0.040], [0.063, 0.046], [0.056, 0.044], [0.054, 0.014], [0, 0.010]];
-    const foodBowl = { x: -2.17, z: 3.30, scale: 1 }, waterBowl = { x: -1.955, z: 3.30, scale: 1.15 };
-    // Honey-oak elevated twin-bowl stand (0.415 × 0.210 m, top deck 56 mm above the mat so even the larger water bowl clears the mat by >1 cm)
+    const foodBowl = { x: -2.17, z: 3.30, scale: 1, opening: .0625 * NS };
+    const waterBowl = { x: -1.955, z: 3.30, opening: .055 };
+    // Honey-oak elevated twin-bowl stand (0.415 × 0.210 m, top deck 56 mm above the mat, cutouts match each shoulder)
     const STAND_W = 0.415, STAND_D = 0.210, STAND_T = 0.014, STAND_TOP = MAT_TOP + 0.056, STAND_BOTTOM = STAND_TOP - STAND_T;
     {
       const sw = STAND_W / 2, sd = STAND_D / 2, sr = 0.024;
@@ -5841,7 +5915,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       deckShape.lineTo(-sw, -sd + sr); deckShape.quadraticCurveTo(-sw, -sd, -sw + sr, -sd);
       for (const b of [foodBowl, waterBowl]) {
         const hole = new THREE.Path();
-        hole.absarc(b.x - MAT.x, -(b.z - MAT.z), 0.0625 * b.scale * NS, 0, Math.PI * 2, true);
+        hole.absarc(b.x - MAT.x, -(b.z - MAT.z), b.opening, 0, Math.PI * 2, true);
         deckShape.holes.push(hole);
       }
       const deck = new THREE.ExtrudeGeometry(deckShape, { depth: STAND_T - 0.004, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2, curveSegments: 24 });
@@ -5863,15 +5937,10 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     }
     const standSurface = { shape: "rect", x0: MAT.x - STAND_W / 2, x1: MAT.x + STAND_W / 2, z0: MAT.z - STAND_D / 2, z1: MAT.z + STAND_D / 2, y: STAND_TOP };
     const foodBowlBaseY = STAND_TOP - 0.034 * foodBowl.scale * NS;
-    const waterBowlBaseY = STAND_TOP - 0.034 * waterBowl.scale * NS;
-    for (const [name, key, bowl, baseY, rimHex] of [
-      ["food", "ceramic", foodBowl, foodBowlBaseY, 0x8c7056],
-      ["water", "terracotta", waterBowl, waterBowlBaseY, 0x6e4332],
-    ]) {
-      part(key, lathe(BOWL.map(([r, h]) => [r * bowl.scale, h * bowl.scale]), 24, bowl.x, baseY, bowl.z), { tile: 0.5 });
-      part("loungeDetail", colorize(new THREE.TorusGeometry(0.0615 * bowl.scale * NS, 0.0026 * NS, 6, 28).rotateX(Math.PI / 2).translate(bowl.x, baseY + 0.0455 * bowl.scale * NS, bowl.z), rimHex), { tile: 1 });
-      registerSupport(`cat-${name}-bowl-on-stand`, "rest", { base: { x: bowl.x, y: STAND_TOP, z: bowl.z, radius: 0.060 * bowl.scale * NS }, surface: standSurface });
-    }
+    part("ceramic", lathe(BOWL, 24, foodBowl.x, foodBowlBaseY, foodBowl.z), { tile: .5 });
+    part("loungeDetail", colorize(new THREE.TorusGeometry(.0615 * NS, .0026 * NS, 6, 28).rotateX(Math.PI / 2)
+      .translate(foodBowl.x, foodBowlBaseY + .0455 * NS, foodBowl.z), 0x8c7056), { tile: 1 });
+    registerSupport("cat-food-bowl-on-stand", "rest", { base: { x: foodBowl.x, y: STAND_TOP, z: foodBowl.z, radius: .060 * NS }, surface: standSurface });
     // kibble: full mound of dry food pellets sitting inside the elevated food bowl
     { const floorY = foodBowlBaseY + 0.010 * foodBowl.scale * NS;
       const rimY = foodBowlBaseY + 0.046 * foodBowl.scale * NS, inner = 0.054 * foodBowl.scale * NS + 0.006, top = rimY + 0.006;
@@ -5894,12 +5963,69 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
       add("cat-kibble", mound, new THREE.MeshStandardMaterial({ map: kibbleTexture, bumpMap: kibbleTexture, bumpScale: 1.4, roughness: 0.62 }), 0, 0, 0, { cast: false });
       registerSupport("cat-kibble-in-bowl", "rest", { base: { x: foodBowl.x, y: floorY + 0.0003, z: foodBowl.z, radius: inner - 0.002 }, surface: { shape: "circle", x: foodBowl.x, z: foodBowl.z, radius: inner + 0.002, y: floorY } });
     }
-    // water: clear disc 8 mm under the elevated water bowl rim + delicate meniscus glint ring
+    // TradeRadar's 16 cm travel bowl, open on the oak feeder. The lower
+    // step bears on the cutout while the carabiner hangs outside the board.
     {
-      const waterY = waterBowlBaseY + 0.046 * waterBowl.scale * NS - 0.008;
-      const waterR = 0.056 * waterBowl.scale * NS;
-      part("water", new THREE.CylinderGeometry(waterR, waterR, 0.004, 24).translate(waterBowl.x, waterY, waterBowl.z), { tile: 1 });
-      part("loungeDetail", colorize(new THREE.TorusGeometry(waterR - 0.001, 0.0014, 5, 28).rotateX(Math.PI / 2).translate(waterBowl.x, waterY + 0.0022, waterBowl.z), 0xdbecef), { tile: 1 });
+      const { x, z, opening } = waterBowl;
+      const y = STAND_TOP;
+      // Millimetres, with the bearing face at zero.
+      const rings = [[0,-15],[44,-15],[48,-14],[49,-12],[51,-5],[51,0],
+        [59,0],[61,1],[62,3],[62,5],[59,6],[61,9],[64,17],[64,19],
+        [68,19],[70,20],[71,22],[71,24],[68,25],[70,29],[73,38],
+        [77,38],[79,39],[80,41],[80,47],[79,50],[77,51],[73,51],[71,50],[70,48],
+        [70,41],[64,26],[64,22],[58,8],[57,3],[46,-9],[0,-9]];
+      const shell = new THREE.LatheGeometry(rings.map(([r,h]) => new THREE.Vector2(r/1000, h/1000)), 48);
+      const sky = 0x10aef9, tint = colorize(shell, sky);
+      const colours = tint.attributes.color;
+      for (let i = 0; i < colours.count; i++) {
+        const row = i % rings.length;
+        const shade = [4,5,6,10,13,14,18,20,21].includes(row) ? .62 : row > 29 ? .74 : 1;
+        colours.setXYZ(i, colours.getX(i)*shade, colours.getY(i)*shade, colours.getZ(i)*shade);
+      }
+      const ear = new THREE.Shape();
+      ear.moveTo(.075,-.013); ear.lineTo(.106,-.01); ear.absarc(.106,0,.010,-Math.PI/2,Math.PI/2);
+      ear.lineTo(.075,.013); ear.closePath();
+      const eye = new THREE.Path();
+      eye.absarc(.106,0,.0055,0,Math.PI*2,true); ear.holes.push(eye);
+      const tab = new THREE.ExtrudeGeometry(ear, { depth: .006, bevelSegments: 2, bevelSize: .0009, bevelThickness: .001, curveSegments: 12 });
+      tab.rotateX(-Math.PI / 2).translate(0,.041,0);
+      const badge = shibaBadge().scale(.7,.7,.7).translate(0,.044,.0798).rotateY(2.60);
+      const body = mergeGeometries([tint, colorize(tab, sky), indexed(badge)]);
+      const mesh = add("radar-bowl", body, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .32, envMap: reflectionEnv, envMapIntensity: .46 }), x,y,z);
+      // A single wire through the eye, with its sliding sleeve and pivot.
+      const loop = [[106,44],[107,50],[112,54],[120,54],[125,50],[126,42],
+        [126,8],[124,0],[117,-4],[110,-2],[106,5],[106,16],[106,32]];
+      const wire = new THREE.CatmullRomCurve3(loop.map(([dx,h]) => new THREE.Vector3(x + dx/1000, y + h/1000, z)), true);
+      part("gold", new THREE.TubeGeometry(wire, 36, .0019, 8, true));
+      part("brassRail", new THREE.CylinderGeometry(.0025,.0025,.019,10).translate(x + .126,y + .024,z));
+      part("gold", new THREE.CylinderGeometry(.003,.003,.006,10).rotateX(Math.PI / 2).translate(x + .126,y + .013,z));
+      const surface = [[0,40],[4,40.1],[7,40.4],[10,39.85],[13,40.2],[16,39.8],[20,40.25],[24,39.91],
+        [30,40.15],[37,39.91],[44,40.1],[53,39.95],[60,40],[66,40],[69,40.4],[70,40.9]];
+      const water = new THREE.LatheGeometry(surface.slice().reverse().map(([r,h]) => new THREE.Vector2(r/1000,h/1000)), 40);
+      // A top surface facing +Y and a raised meniscus meeting the silicone.
+      const pool = new THREE.MeshStandardMaterial({
+        color: 0x468aba, roughness: .12, metalness: .28, envMap: reflectionEnv, envMapIntensity: .32,
+      });
+      // Reflect the bright mullions across the moving view of the ripple normals.
+      pool.onBeforeCompile = shader => {
+        shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", `
+          vec3 ray = reflect(-normalize(vViewPosition), normal);
+          float glint = smoothstep(.80, .99, cos(22. * ray.x - 4. * ray.y));
+          float window = smoothstep(.0, .40, ray.x + .24) * smoothstep(.15, .6, ray.y);
+          outgoingLight += vec3(.36, .31, .23) * window * (.15 + .85 * glint);
+          #include <opaque_fragment>`);
+      };
+      add("radar-water", water, pool, x, y, z, { cast: false });
+      shell.computeBoundingBox();
+      const foot = rings[5][0] / 1000, shoulder = rings[6][0] / 1000;
+      radarBowlFit = {
+        diameterMm: shell.boundingBox.getSize(new THREE.Vector3()).x * 1000,
+        matGapMm: (mesh.position.y + shell.boundingBox.min.y - MAT_TOP) * 1000,
+        seatMm: (shoulder - opening) * 1000, slotMm: (opening - .002 - foot) * 1000,
+        clipGapMm: (x + .106 - .0019 - standSurface.x1) * 1000,
+        waterFreeboardMm: rings[26][1] - surface[surface.length - 1][1],
+      };
+      registerSupport("cat-water-bowl-on-stand", "rest", { base: { x, y, z, radius: shoulder }, surface: standSurface });
     }
 
     // 5. Boutique mini oak-and-sisal scratching post, lush cat grass pot on saucer, glossy treat jar, and richer play toys
@@ -7052,7 +7178,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
         partShiftLeft: partShift, // must be 0 once the room is built: a leftover counter-curve shift moves every wall frame away from its print
         recordPlayer: { widthMm: Math.round(RECORD.width * 1000), depthMm: Math.round(RECORD.depth * 1000), heightMm: Math.round(RECORD.height * 1000), xMm: Math.round(RECORD.x * 1000), zMm: Math.round(RECORD.z * 1000), vertices: platterPivot.children[0].geometry.attributes.position.count + armPivot.children[0].geometry.attributes.position.count, attached: platterPivot.parent === scene && armPivot.parent === scene, playing: recordPlaying },
         dripTower: { widthMm: Math.round(DRIP.width * 1000), depthMm: Math.round(DRIP.depth * 1000), heightMm: Math.round(DRIP.height * 1000), xMm: Math.round(DRIP.x * 1000), zMm: Math.round(DRIP.z * 1000), baseYmm: Math.round(DRIP.barTop * 1000), framePostsInBaseMm: 10, playing: dripPlaying },
-        windowPastryFit, chesterfieldFit, loungePlantFit, loungeBackpackFit, takeawayLidStock,
+        windowPastryFit, chesterfieldFit, loungePlantFit, loungeBackpackFit, radarBowlFit, radarFlaskFit, takeawayLidStock,
         blockout,
       };
     },

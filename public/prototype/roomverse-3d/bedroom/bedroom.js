@@ -2208,29 +2208,23 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const bedsidePocket = buildTableProps();
   const deskChair = buildDeskChair(chair, compact);
 
-  // Lived-in (Paul 2026-10-23: a casual young person really lives here): Codex's sneakers (batch 15) kicked off just inside the door on a small mat, and a
-  // campus backpack on the floor beside the desk chair. The files' pale colours wash out here, so the parts are re-coloured in sRGB by material name.
+  // The sneakers rest on the small mat just inside the door.
   const recolour = (g, colours) => g.traverse((o) => { if (o.isMesh && colours[o.material.name]) { o.material.color.set(colours[o.material.name]); o.material.vertexColors = false; o.material.needsUpdate = true; } });
   { const mat = new THREE.Mesh(rb(.55, .012, .34), new THREE.MeshStandardMaterial({ color: "#b9a78a", roughness: 1 }), "door-mat"); mat.name = "door-mat"; mat.position.set(DOOR.x - .02, .006, HD - .42); mat.receiveShadow = true; root.add(mat); }
   loadGlb(new URL("./models/sneakers-cream-rust-v1.glb", import.meta.url).href, { roughness: .8 }).then((g) => {
     recolour(g, { upper: "#ece6dc", sole: "#d9cdb8", accent: "#c4622d", laces: "#f1ece3", lining: "#3a3a3e" });
     g.name = "sneakers"; g.position.set(DOOR.x - .02, .012, HD - .42); g.rotation.y = Math.PI + .5; root.add(g); redraw(); // toes towards the room, the way they come off at the door
   }).catch(() => {});
-  loadGlb(new URL("./models/campus-backpack-v2.glb", import.meta.url).href, { roughness: .85 }).then((g) => {
-    // Paul 2026-11-18: Room 02's navy bag is now a copy of Room 04's Lounge backpack: plum body, cream straps, gold zip, dark plum base, the same soft
-    // bottom-to-top shading baked into vertex colours and the same matte finish (cafe.js "lounge-backpack"). Same spot, size and pose as before.
-    const plum = { body: "#6e3b52", strap: "#e6dcc6", zip: "#c9a04a", base: "#3b2a33" }, bagMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 });
-    bagMat.name = "room02-backpack-plum";
-    g.traverse((o) => { if (!o.isMesh) return; const geo = o.geometry, n = geo.attributes.position.count, values = new Float32Array(n * 3), name = o.material.name;
-      const col = new THREE.Color(plum[name] || plum.body); geo.computeBoundingBox(); const bb = geo.boundingBox;
-      for (let i = 0; i < n; i++) { const t = (geo.attributes.position.getY(i) - bb.min.y) / Math.max(.001, bb.max.y - bb.min.y), k = name === "body" ? .9 + .08 * t : .96; values[i * 3] = col.r * k; values[i * 3 + 1] = col.g * k; values[i * 3 + 2] = col.b * k; }
-      geo.setAttribute("color", new THREE.BufferAttribute(values, 3)); o.material.dispose?.(); o.material = bagMat; o.userData.part = name; });
-    // Paul 2026-11-18: from the Record player view (north-east of it, looking down) the bag showed its thin side and its back strap, and leaning back it sank
-    // 6 mm into the floor at the back and lifted at the front. It now stands upright with its front turned toward the turntable corner, and is set on the floor
-    // by its measured lowest point (0.5 mm in).
-    g.name = "backpack"; g.position.set(-.5, 0, -1.2); g.rotation.order = "YXZ"; g.rotation.set(0, 2.3, 0); root.add(g);
-    g.updateMatrixWorld(true); g.position.y -= new THREE.Box3().setFromObject(g).min.y + .0005; redraw();
-  }).catch(() => {});
+  // The olive TradeRadar pack carries the folded bowl on its shoulder webbing.
+  const travelBagSpot = { x: -.51, z: -1.2, yaw: 2.52 };
+  let travelBag = null;
+  import("../radar-backpack.js?v=auto").then(({ createRadarBackpack }) => {
+    const bag = createRadarBackpack({ olive: true });
+    bag.name = "backpack";
+    bag.position.set(travelBagSpot.x, 0, travelBagSpot.z);
+    bag.rotation.y = travelBagSpot.yaw;
+    root.add(bag); travelBag = bag; redraw();
+  }).catch(error => console.warn("Optional backpack unavailable", error));
 
   // A pair of flip-flops under the desk, in front of the chair (Paul: it should look like a young person has just slipped them off; Taiwanese blue-and-white
   // thongs, and a casual pair like this is just as American at home). Made here: a foam sole 27 x 10 cm with a rounded edge and a thong of two straps.
@@ -3335,6 +3329,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const b = new THREE.Box3().setFromObject(vin.getObjectByName("turntable-plinth"));
     addFootprint("turntable", b.max.x - b.min.x + .05, b.max.z - b.min.z + .05, (b.min.x + b.max.x) / 2, .5008, (b.min.z + b.max.z) / 2, .34);
   }
+  addFootprint("travel-bag", .58, .42, travelBagSpot.x, .002, travelBagSpot.z, .52);
+  const bagShadow = footprintParts[footprintParts.length - 1];
+  bagShadow.translate(-travelBagSpot.x, 0, -travelBagSpot.z).rotateY(travelBagSpot.yaw).translate(travelBagSpot.x, 0, travelBagSpot.z);
   addFootprint("diamond-seat", .33, .57, 1.302, .441, .58, .79);
   addFootprint("lumbar-seat", .33, .70, 1.302, .441, 1.18, .79);
   {
@@ -3805,6 +3802,18 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     if (now - vinylReadyAt > 6000 && now - vinylHintAt > 32000 && storyKey === null && !vinylRing.hidden) { vinylHintAt = now; showPropStory("hint-vinyl"); }
   }, 1200);
   return {
+    travelBagInfo() {
+      if (!travelBag) return null;
+      root.updateMatrixWorld(true);
+      const box = o => new THREE.Box3().setFromObject(o,true), bag = box(travelBag);
+      const gapMm = b => 1000 * Math.hypot(...["x","y","z"].map(k => Math.max(0,b.min[k]-bag.max[k],bag.min[k]-b.max[k])));
+      return {
+        colour: travelBag.userData.colour, bowlDiameterMm: travelBag.userData.bowlDiameterMm,
+        floorGapMm: 1000 * (bag.min.y - box(root.getObjectByName("floor")).max.y),
+        rugGapMm: gapMm(box(root.getObjectByName("zone-sleep-rug"))),
+        chairGapMm: gapMm(box(chair)), heightMm: (bag.max.y-bag.min.y)*1000,
+      };
+    },
     finishFit() {
       const floor = root.getObjectByName("floor");
       return { chair: deskChair.measure(floor), soles: fitSoles(pair, floor),

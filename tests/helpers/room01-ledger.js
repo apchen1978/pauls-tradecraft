@@ -11,7 +11,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 276732, meshes: 409 }),
+  scene: Object.freeze({ vertices: 276489, meshes: 409 }),
   // Draw calls of the last rendered frame after settling: desktop 1440 px and phone 390 px, default (arrival) mood.
   openingDrawCalls: Object.freeze({ desktop: 140, phone: 109 }),
   // Draw calls after switching to each mood (1.2 s later). The "tech" mood lights one more thing than the others; the sunny moods (family, chic, slow, golden) draw the dust motes and the sunbeam (two more calls: the beam is double-sided, so it is drawn in two passes).
@@ -77,6 +77,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-23", change: "the shoe cabinet by the door, third pass (Paul: more refined, more real): a wall-hung walnut cabinet with three equal reeded flaps in slim frames, softened board edges, brushed-brass lips, a travertine top on a shadow gap and a warm light under it; five more meshes (brass, stone, gap, light, wash), +3,932 vertices", vertices: 278963, meshes: 422, desktopCalls: 136, phoneCalls: 108 },
     { date: "2026-12-23", change: "fuller side walls (Paul: they felt thinner than Room 02's): Room 02's plaster finish on the painted walls, softly darker corners (vertex colours on a finer plane) and pools of ceiling light on both side walls (one additive mesh, +1 draw call)", vertices: 280265, meshes: 423, desktopCalls: 137, phoneCalls: 109 },
     { date: "2026-12-27", change: "Taipei window, sculptural lighting, vase, chair and companion. Frame and contact details share batches.", vertices: 276732, meshes: 409, desktopCalls: 140, phoneCalls: 109 },
+    { date: "2026-12-27", change: "TradeRadar amber backpack beside the red case, with a rounded leather boot and pocket umbrella.", vertices: 276489, meshes: 409, desktopCalls: 140, phoneCalls: 109 },
 ]),
 });
 

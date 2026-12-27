@@ -779,6 +779,27 @@ test("Room 04 random cafe: it picks a different rug each time and the next mood 
   expect(errors).toEqual([]);
 });
 
+for (const width of [390, 1440]) {
+  test(`Room 04 TradeRadar goods clear the poufs and fit the feeder at ${width}px`, async ({ page }) => {
+    const errors = await open(page, width);
+    const { loungeBackpackFit: bag, radarBowlFit: bowl, radarFlaskFit: flask } = await page.evaluate(() => window.__room04.info());
+    expect(Math.abs(flask.footGapMm)).toBeLessThan(.1);
+    expect(flask.widthMm).toBeCloseTo(74, 0);
+    expect(flask.heightMm).toBeCloseTo(291, 0);
+    expect(flask.counterEdgeMm).toBeGreaterThan(50);
+    expect(bag.colour).toBe("amber");
+    expect(Math.abs(bag.floorGapMm)).toBeLessThan(1);
+    expect(Math.min(bag.gapToPoufMm, bag.gapToPouf2Mm, bag.rugGapMm)).toBeGreaterThan(20);
+    expect(bowl.diameterMm).toBeCloseTo(160, 1);
+    expect(bowl.matGapMm).toBeGreaterThan(10);
+    expect(bowl.seatMm, "support at the step").toBeGreaterThan(3);
+    expect(bowl.slotMm, "clearance inside the cutout").toBeGreaterThan(1);
+    expect(bowl.clipGapMm).toBeGreaterThan(1);
+    expect(bowl.waterFreeboardMm).toBeGreaterThan(5);
+    expect(errors).toEqual([]);
+  });
+}
+
 test("Room 04 cat's corner: the cat loads into its basket, the bowls stand on the mat, and the whole corner stays inside the budget", async ({ page }) => {
   test.setTimeout(120000);
   const errors = await open(page, 1440);

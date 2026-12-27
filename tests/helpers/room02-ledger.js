@@ -11,16 +11,16 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled (everything loaded), desktop 1440 px; the phone shares the same geometry.
-  scene: Object.freeze({ vertices: 109089, meshes: 356 }),
+  scene: Object.freeze({ vertices: 114193, meshes: 353 }),
   // The bedside pocket set (glasses case, cable, charge puck) is checked on its own in the bedroom spec; the rest of the room is the difference.
   pocket: Object.freeze({ vertices: 653, meshes: 2 }),
-  sceneWithoutPocket: Object.freeze({ vertices: 108436, meshes: 354 }),
+  sceneWithoutPocket: Object.freeze({ vertices: 113540, meshes: 351 }),
   // Draw calls of the last rendered frame after settling, default (focus) mood: desktop 1440 px and phone 390 px.
-  openingDrawCalls: Object.freeze({ desktop: 178, phone: 174 }),
+  openingDrawCalls: Object.freeze({ desktop: 177, phone: 171 }),
   // Draw calls after switching to each mood.
   moodDrawCalls: Object.freeze({
-    desktop: Object.freeze({ focus: 178, weekend: 178, golden: 178, night: 179, sunday: 178, series: 180 }),
-    phone: Object.freeze({ focus: 174, weekend: 174, golden: 174, night: 175, sunday: 174, series: 176 }),
+    desktop: Object.freeze({ focus: 177, weekend: 177, golden: 177, night: 178, sunday: 177, series: 179 }),
+    phone: Object.freeze({ focus: 171, weekend: 171, golden: 171, night: 172, sunday: 171, series: 173 }),
   }),
   // Polish comes first (Paul, 2026-11-06): the caps are only a "still runs smoothly" guard, about 15% above what is measured, so adding detail
   // does not turn tests red. Going past a cap means: measure FPS and memory first, then raise the numbers here with a history line. Never trim a visual to fit.
@@ -53,6 +53,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-23", change: "window-sill story cluster: a terracotta succulent with saucer, a linen notebook and leaning postcard, and a half-full glass of water whose glint follows the mood. +3,476 vertices, +6 meshes, opening draws +7 desktop and +7 phone. Headroom unchanged.", vertices: 101788, meshes: 349, desktopCalls: 175, phoneCalls: 172 },
     { date: "2026-12-27", change: "Reshaped companion with coloured shell and articulated cuffs. Same mesh and draw count.", vertices: 102588, meshes: 349, desktopCalls: 175, phoneCalls: 172 },
     { date: "2026-12-27", change: "Room 02 Brooklyn Studio cute props & finish pass (Paul, all 5 groups): windowsill sunbathing ceramic cat on cork coaster, retro silver-black 35mm film camera and mini amber bud vase with two daisies (+1 welded mesh outside sillCluster); mini NYC Yellow Cab collectible on the TV unit (+1 welded mesh); sofa travertine table champagne-brass edge rim & base collar (+2 meshes) plus gold-rimmed plate with toasted Brooklyn sesame bagel & chocolate-chip cookie (+1 welded mesh); upgraded takeaway coffee cup with corrugated kraft sleeve and sculpted dome sip lid (same 1 mesh) plus terracotta-cream pen pot with pencils/brass ruler and retro split-flap desk clock (+1 welded mesh); and a cream-oat knit teddy bear with terracotta scarf beside the bed pillows (+1 welded mesh on root). +6,501 vertices, +7 meshes, opening draws 175/172 -> 178/174; headroom unchanged.", vertices: 109089, meshes: 356, desktopCalls: 178, phoneCalls: 174 },
+    { date: "2026-12-27", change: "Olive TradeRadar commuter with a folded 160 mm bowl and brass clip. One mesh plus a footprint in the existing batch.", vertices: 114193, meshes: 353, desktopCalls: 177, phoneCalls: 171 },
   ]),
 });
 

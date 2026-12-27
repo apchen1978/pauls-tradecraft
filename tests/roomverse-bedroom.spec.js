@@ -1246,6 +1246,20 @@ test("the sofa carries no throw and the room stays inside its vertex ceiling", a
   expect(info.vertices, "the room stays under its geometry ceiling").toBeLessThanOrEqual(CAPS.vertices);
 });
 
+for (const width of [1440, 390]) {
+  test(`Room 02 olive commuter with folded bowl clears the chair and rug at ${width}px`, async ({ page }) => {
+    await enter(page, { width });
+    await page.waitForFunction(() => window.__bedroom.travelBagInfo());
+    const fit = await page.evaluate(() => window.__bedroom.travelBagInfo());
+    expect(fit.colour).toBe("olive");
+    expect(fit.bowlDiameterMm).toBeCloseTo(160, 1);
+    expect(fit.heightMm).toBeCloseTo(460, 0);
+    expect(Math.abs(fit.floorGapMm)).toBeLessThan(1);
+    expect(fit.rugGapMm).toBeGreaterThan(20);
+    expect(fit.chairGapMm).toBeGreaterThan(20);
+  });
+}
+
 test("the vinyl corner keeps all 32 records in one draw call and its deck glows at night", async ({ page }) => {
   await enter(page);
   const day = await page.evaluate(() => window.__bedroom.vinyl());
@@ -1257,7 +1271,7 @@ test("the vinyl corner keeps all 32 records in one draw call and its deck glows 
   expect(Math.abs(day.turntable.onConsoleTopMm), "the deck sits on the 50 cm console top").toBeLessThanOrEqual(1);
   expect(day.contact, "a soft footprint grounds the deck on the console").toBe(true);
   expect(day.footprints.slice().sort(), "the original contacts and both cushions share one mesh").toEqual([
-    "bed", "desk", "chair", "vinyl-corner", "sofa", "tv-unit", "bookshelf", "floor-plant", "turntable", "diamond-seat", "lumbar-seat", "left-flip-flop", "right-flip-flop",
+    "bed", "desk", "chair", "vinyl-corner", "sofa", "tv-unit", "bookshelf", "floor-plant", "turntable", "diamond-seat", "lumbar-seat", "travel-bag", "left-flip-flop", "right-flip-flop",
   ].sort());
   await page.evaluate(() => window.__bedroom.setMood("night"));
   await page.waitForFunction(() => window.__bedroom.info().mood === "night");
