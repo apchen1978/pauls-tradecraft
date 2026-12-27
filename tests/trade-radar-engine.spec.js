@@ -8,7 +8,6 @@ test.describe('TradeRadar Parameter-Driven Diagnostic Engine', () => {
       if (m.type() === 'error') errors.push(m.text())
     })
 
-    // 1. Desktop ZH direct entry via ?mode=engine
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/prototype/trade-radar/?lang=zh&mode=engine')
     const desk = page.locator('#diagnosticEngine')
@@ -23,7 +22,7 @@ test.describe('TradeRadar Parameter-Driven Diagnostic Engine', () => {
     expect(initialText).toContain('待專業確認')
     expect(initialText).toContain('19 U.S.C. §1401a')
 
-    // 2. Socket Wrench Set: positive saving sign (+US$228.00) vs 0/100 (US$0.00)
+    // Positive saving sign (+US$228.00) vs 0/100 (US$0.00)
     const marginKpi = desk.locator('[data-diag-kpi="margin"]')
     await expect(marginKpi).toHaveText('17.21%')
     await expect(desk.locator('[data-diag-cell="total-duty-delta"]')).toContainText('-US$456.00')
@@ -40,20 +39,20 @@ test.describe('TradeRadar Parameter-Driven Diagnostic Engine', () => {
     await desk.locator('[data-diag-field="usSplitEnabled"]').uncheck()
     await expect(marginKpi).toHaveText('17.21%')
 
-    // 3. TWD appreciation FX erosion (32.0 -> 29.5) breaches 15% redline (RED)
+    // TWD appreciation FX erosion (32.0 -> 29.5) breaches 15% redline (RED)
     await desk.locator('[data-diag-field="fxRateTwdPerUsd"]').fill('29.5')
     await desk.locator('[data-diag-field="fxRateTwdPerUsd"]').dispatchEvent('input')
     await expect(marginKpi).toHaveText('12.77%')
     await expect(desk.locator('.diag-kpi').first()).toHaveClass(/diag-kpi--red/)
 
-    // 4. Stainless Steel Self-Tapping Screws: AD/CVD alert + split hypothesis recovery
+    // Stainless Steel Self-Tapping Screws: AD/CVD alert + split hypothesis recovery
     await desk.locator('[data-diag-sku="ss-self-tapping-screws"]').click()
     await expect(desk.locator('.diag-alert--red')).toContainText('反傾銷')
     await expect(marginKpi).toHaveText('14.73%')
     await desk.locator('[data-diag-field="usSplitEnabled"]').check()
     await expect(marginKpi).toHaveText('16.75%')
 
-    // 5. Buyer Scoring: SME cap = 5 excludes ALL buyers -> 無符合條件
+    // Buyer Scoring: SME cap = 5 excludes ALL buyers -> 無符合條件
     await desk.locator('[data-diag-tab="buyers"]').click()
     await expect(desk.locator('[data-diag-buyer-id="hw-b5"]')).toHaveClass(/is-whale/)
     await desk.locator('[data-diag-threshold="maxAnnualContainers"]').fill('5')
@@ -63,62 +62,96 @@ test.describe('TradeRadar Parameter-Driven Diagnostic Engine', () => {
     await desk.locator('[data-diag-threshold="maxAnnualContainers"]').fill('24')
     await desk.locator('[data-diag-threshold="maxAnnualContainers"]').dispatchEvent('input')
 
-    // 6. Round-2 Counter-examples via Connectors tab:
-    //    (a) Conflicting PO line quarantined for manual review + multi-SKU preserved + future shipment isolated without masking overdue alert!
+    // Built-in demo uses fixed reference date 2026-12-28 (editable)
+    await desk.locator('[data-diag-tab="reorder"]').click()
+    await expect(desk.locator('[data-diag-ref-date]')).toHaveValue('2026-12-28')
+    await expect(desk.locator('[data-diag-ref-mode]')).toContainText('示範固定基準日')
+    await expect(desk.locator('[data-diag-kpi="overdue"]')).toHaveText('3')
+
+    // Round-3 Counter-examples in BOTH ZH and EN:
+    // (a) Single PO split across 2 consecutive days -> 1 PO, NO 1-day cycle, NO fake overdue!
+    // (b) Missing PO rows -> quarantined in [data-diag-missing-po], NEVER auto-numbered!
+    // (c) Conflicting PO line -> quarantined in [data-diag-order-conflicts]!
+    // (d) Future scheduled shipment -> isolated in [data-diag-scheduled], NEVER masks real overdue!
+    // (e) Real import defaults refDate to today (editable)!
     await desk.locator('[data-diag-tab="connectors"]').click()
-    const complexOrdersCsv = [
-      'orderId,buyerId,buyerAlias,skuId,productName,specGroup,shipDate,quantity,unitPriceUsd,specNotes',
-      'PO-1,b1,Overdue Buyer,socket-wrench-set,Socket Wrench Set,G1,2026-06-01,400,28,hist 1',
-      'PO-2,b1,Overdue Buyer,socket-wrench-set,Socket Wrench Set,G1,2026-08-01,400,28,hist 2',
-      'PO-3,b1,Overdue Buyer,socket-wrench-set,Socket Wrench Set,G1,2026-10-01,400,28,hist 3',
-      'PO-3,b1,Overdue Buyer,ss-self-tapping-screws,SS Screws,G2,2026-10-01,500,18.5,same PO 2nd SKU',
-      'PO-4,b1,Overdue Buyer,socket-wrench-set,Socket Wrench Set,G1,2027-02-15,999,28,future scheduled',
-      'PO-9,b1,Overdue Buyer,bathroom-faucet,Bathroom Faucet,G3,2026-09-01,100,46,v1',
-      'PO-9,b1,Overdue Buyer,bathroom-faucet,Bathroom Faucet,G3,2026-09-01,150,44,v2 conflict',
+    const round3OrdersCsv = [
+      'orderId,orderDate,lineNo,shipmentId,buyerId,buyerAlias,skuId,productName,specGroup,shipDate,quantity,unitPriceUsd,specNotes',
+      // Single PO split across 2 consecutive days -> MUST NOT become 1-day cycle or overdue
+      'PO-SPLIT,2026-08-20,1,SHP-1,b-split,Split PO Buyer,socket-wrench-set,Socket Wrench Set,G1,2026-09-01,200,28,lot A',
+      'PO-SPLIT,2026-08-20,1,SHP-2,b-split,Split PO Buyer,socket-wrench-set,Socket Wrench Set,G1,2026-09-02,300,28,lot B',
+      // Missing PO row -> MUST be quarantined, NEVER auto-numbered
+      ',,, ,b-split,Split PO Buyer,socket-wrench-set,Socket Wrench Set,G1,2026-07-01,100,28,no PO',
+      // Real overdue buyer with 3 distinct POs + future scheduled PO-4
+      'PO-H1,2026-05-20,1,,b-over,Overdue Buyer,socket-wrench-set,Socket Wrench Set,G1,2026-06-01,400,28,hist 1',
+      'PO-H2,2026-07-20,1,,b-over,Overdue Buyer,socket-wrench-set,Socket Wrench Set,G1,2026-08-01,400,28,hist 2',
+      'PO-H3,2026-09-20,1,,b-over,Overdue Buyer,socket-wrench-set,Socket Wrench Set,G1,2026-10-01,400,28,hist 3',
+      'PO-FUT,2026-12-20,1,,b-over,Overdue Buyer,socket-wrench-set,Socket Wrench Set,G1,2027-02-15,999,28,future scheduled',
+      // Peer shipment with NO specNotes/specGroup (tests cross-sell lead_to_verify gate)
+      'PO-PEER,,1,,b-peer,Peer NoSpec,ss-self-tapping-screws,SS Screws,,2026-09-10,500,18.5,',
+      // Conflicting PO-9
+      'PO-9,,1,,b-over,Overdue Buyer,bathroom-faucet,Bathroom Faucet,G3,2026-09-01,100,46,v1',
+      'PO-9,,1,,b-over,Overdue Buyer,bathroom-faucet,Bathroom Faucet,G3,2026-09-01,150,44,v2 conflict',
     ].join('\n')
-    await desk.locator('[data-diag-paste-area]').fill(complexOrdersCsv)
+    await desk.locator('[data-diag-paste-area]').fill(round3OrdersCsv)
     await desk.locator('[data-diag-apply-paste]').click()
 
-    // Strict isolation: buyers not imported => paused; conflict banner visible!
-    await expect(desk.locator('[data-diag-source="buyers"]')).toContainText('尚未匯入')
     await expect(desk.locator('[data-diag-order-conflicts]')).toContainText('PO-9')
+    await expect(desk.locator('[data-diag-missing-po]')).toContainText('Split PO Buyer')
 
-    // Switch to Reorder tab with refDate 2026-12-28:
-    // Historical overdue alert MUST STILL BE RED (1 overdue) despite PO-4 scheduled on 2027-02-15!
+    // Also import sparse buyers (missing channelRole & fields) to verify Cross-Sell Lead-to-Verify gate!
+    const sparseBuyersCsv = [
+      'buyerId,companyAlias,region,channelRole,chinaImportSharePct,chinaImportTrend,estAnnualContainers,avgReorderCycleDays,categoryOverlapPct,priceTolerance,skuTags',
+      'b-split,Split PO Buyer,US South,,,,,,,,socket-wrench-set|ss-self-tapping-screws',
+      'b-peer,Peer NoSpec,US West,,,,,,,,ss-self-tapping-screws',
+    ].join('\n')
+    await desk.locator('[data-diag-paste-area]').fill(sparseBuyersCsv)
+    await desk.locator('[data-diag-apply-paste]').click()
+
     await desk.locator('[data-diag-tab="reorder"]').click()
+    await expect(desk.locator('[data-diag-ref-mode]')).toContainText('匯入預設今日')
     await desk.locator('[data-diag-ref-date]').fill('2026-12-28')
     await desk.locator('[data-diag-ref-date]').dispatchEvent('change')
-    await expect(desk.locator('[data-diag-order-conflicts]')).toBeVisible()
+
+    // Split PO row: 1 PO / 2 lines, cycle '—', overdue '0' (NO 1-day cycle or fake overdue!)
+    const splitRow = desk.locator('[data-diag-reorder-pair="b-split::socket-wrench-set"]')
+    await expect(splitRow.locator('[data-diag-cycle]')).toContainText('—')
+    await expect(splitRow.locator('[data-diag-cycle]')).toContainText('1 張 PO')
+    await expect(splitRow.locator('[data-diag-overdue]')).toHaveText('0')
+
+    // Overdue row still RED (1 overdue) & future PO-FUT in [data-diag-scheduled]
     await expect(desk.locator('[data-diag-kpi="overdue"]')).toHaveText('1')
     await expect(desk.locator('[data-diag-scheduled]')).toContainText('2027-02-15')
-    await expect(desk.locator('[data-diag-disabled="cross-sell"]')).toBeVisible()
 
-    //    (b) Incomplete buyer CSV (blank numeric/enum fields) -> NO fabricated score, shows 待補 fields
-    await desk.locator('[data-diag-tab="connectors"]').click()
-    const incompleteBuyersCsv = [
-      'buyerId,companyAlias,region,channelRole,chinaImportSharePct,chinaImportTrend,estAnnualContainers,avgReorderCycleDays,categoryOverlapPct,priceTolerance,skuTags',
-      'inc-1,Sparse Hardware LLC,US South,,,,,,,,socket-wrench-set|ss-self-tapping-screws',
-    ].join('\n')
-    await desk.locator('[data-diag-paste-area]').fill(incompleteBuyersCsv)
-    await desk.locator('[data-diag-apply-paste]').click()
-    await desk.locator('[data-diag-tab="buyers"]').click()
-    await expect(desk.locator('[data-diag-buyer-score="inc-1"]')).toHaveText('待補')
-    await expect(desk.locator('[data-diag-missing-fields="inc-1"]')).toBeVisible()
-    await expect(desk.locator('[data-diag-kpi="topBuyer"]')).toHaveText('無符合條件')
+    // Cross-sell card for sparse buyer MUST be lead_to_verify (NEVER 高度重疊 / 已驗證規格)
+    const leadCard = desk.locator('[data-diag-cross-tier="lead_to_verify"]').first()
+    await expect(leadCard).toBeVisible()
+    const leadZhText = await leadCard.innerText()
+    expect(leadZhText).toContain('待查線索')
+    expect(leadZhText).not.toMatch(/高度重疊|已驗證規格/)
 
-    // Restore built-in demo
+    // Switch to English and verify Round-3 guardrails in EN as well!
+    await page.locator('#language').click()
+    await expect(desk.locator('[data-diag-missing-po]')).toContainText('Missing PO Number')
+    await expect(desk.locator('[data-diag-order-conflicts]')).toContainText('PO-9')
+    const leadEnText = await desk.locator('[data-diag-cross-tier="lead_to_verify"]').first().innerText()
+    expect(leadEnText).toContain('Lead to Verify')
+    expect(leadEnText).not.toMatch(/Ready to pitch|proven export specs/i)
+
+    // Restore built-in demo -> refDate resets to fixed demo date 2026-12-28
     await desk.locator('[data-diag-tab="connectors"]').click()
     await desk.locator('[data-diag-reset-mock]').click()
+    await desk.locator('[data-diag-tab="reorder"]').click()
+    await expect(desk.locator('[data-diag-ref-date]')).toHaveValue('2026-12-28')
+    await expect(desk.locator('[data-diag-ref-mode]')).toContainText('Fixed demo date')
 
-    // 7. Language toggle ZH -> EN verifies positive saving sign (+US$228.00) in EN as well
+    // Verify EN positive saving sign on Tariff tab
     await desk.locator('[data-diag-tab="tariff"]').click()
     await desk.locator('[data-diag-sku="socket-wrench-set"]').click()
-    await page.locator('#language').click()
-    await expect(desk.locator('h2')).toContainText('TradeRadar Diagnostic Desk')
     await expect(desk.locator('[data-diag-cell="seller-benefit"]')).toContainText('+US$228.00')
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440)
 
-    // 8. Mobile 390px check
+    // Mobile 390px check
     await page.setViewportSize({ width: 390, height: 844 })
     await expect(desk).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
@@ -128,7 +161,6 @@ test.describe('TradeRadar Parameter-Driven Diagnostic Engine', () => {
       )
     ).toBe(true)
 
-    // 9. Exit back to Lead Desk
     await desk.locator('[data-diag-exit]').click()
     await expect(desk).toBeHidden()
     expect(page.url()).not.toContain('mode=engine')

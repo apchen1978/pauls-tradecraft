@@ -102,6 +102,7 @@ export function parseLocalImport(rawText, kind = 'auto') {
       errors: ['Empty file content'],
       exactDuplicates: [],
       conflicts: [],
+      missingPoRows: [],
       incompleteBuyerCount: 0,
     }
   }
@@ -118,6 +119,7 @@ export function parseLocalImport(rawText, kind = 'auto') {
         errors: [`Invalid JSON: ${err.message}`],
         exactDuplicates: [],
         conflicts: [],
+        missingPoRows: [],
         incompleteBuyerCount: 0,
       }
     }
@@ -131,6 +133,7 @@ export function parseLocalImport(rawText, kind = 'auto') {
         errors: ['JSON must be an array or contain an "orders" / "buyers" array'],
         exactDuplicates: [],
         conflicts: [],
+        missingPoRows: [],
         incompleteBuyerCount: 0,
       }
     }
@@ -145,6 +148,7 @@ export function parseLocalImport(rawText, kind = 'auto') {
       errors: ['No data rows found (check headers and delimiters)'],
       exactDuplicates: [],
       conflicts: [],
+      missingPoRows: [],
       incompleteBuyerCount: 0,
     }
   }
@@ -162,9 +166,17 @@ export function parseLocalImport(rawText, kind = 'auto') {
   if (detectedKind === 'orders') {
     const validRaw = []
     rawRows.forEach((r, idx) => {
-      const orderId = String(r.orderId || `IMP-${idx + 1}`).trim()
+      // NEVER fabricate sequential PO numbers when orderId is blank:
+      // blank PO rows are quarantined in missingPoRows[] for manual verification.
+      const orderId = String(r.orderId ?? '').trim()
+      const orderDate = parseOptionalString(r.orderDate) || ''
+      const lineNo = parseOptionalString(r.lineNo) || ''
+      const shipmentId = parseOptionalString(r.shipmentId) || ''
       const normalized = {
         orderId,
+        ...(orderDate ? { orderDate } : {}),
+        ...(lineNo ? { lineNo } : {}),
+        ...(shipmentId ? { shipmentId } : {}),
         buyerId: String(r.buyerId ?? '').trim(),
         buyerAlias: String(r.buyerAlias || r.buyerId || '').trim(),
         skuId: String(r.skuId ?? '').trim(),
@@ -181,9 +193,14 @@ export function parseLocalImport(rawText, kind = 'auto') {
     })
 
     const deduped = dedupeOrderRecords(validRaw)
+    for (const m of deduped.missingPoRows) {
+      errors.push(
+        `Missing PO number for ${m.buyerAlias} / ${m.skuId} / ${m.shipDate}: held for manual verification (excluded from formal reorder cadence)`
+      )
+    }
     for (const c of deduped.conflicts) {
       errors.push(
-        `Conflict on PO "${c.orderId}" / ${c.skuId} / ${c.shipDate}: ${c.rows.length} rows disagree on quantity, price, or spec (quarantined for manual verification)`
+        `Conflict on PO "${c.orderId}" / ${c.skuId} / ${c.shipDate}: ${c.rows.length} rows disagree on quantity, price, orderDate, or spec (quarantined for manual verification)`
       )
     }
 
@@ -193,6 +210,7 @@ export function parseLocalImport(rawText, kind = 'auto') {
       errors,
       exactDuplicates: deduped.exactDuplicates,
       conflicts: deduped.conflicts,
+      missingPoRows: deduped.missingPoRows,
       incompleteBuyerCount: 0,
     }
   }
@@ -237,6 +255,7 @@ export function parseLocalImport(rawText, kind = 'auto') {
     errors,
     exactDuplicates: [],
     conflicts: [],
+    missingPoRows: [],
     incompleteBuyerCount,
   }
 }

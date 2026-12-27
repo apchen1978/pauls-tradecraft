@@ -53,12 +53,15 @@
 /**
  * @typedef {Object} HistoricalOrderRecord
  * @property {string} orderId
+ * @property {string} [orderDate]   - Optional PO order date (strict ISO YYYY-MM-DD)
+ * @property {string|number} [lineNo]     - Optional ERP line number
+ * @property {string} [shipmentId]  - Optional split-shipment / packing-list ID
  * @property {string} buyerId
  * @property {string} buyerAlias
  * @property {string} skuId
  * @property {string} productName
  * @property {string} [specGroup]
- * @property {string} shipDate  - Strict calendar ISO YYYY-MM-DD
+ * @property {string} shipDate      - Strict calendar ISO YYYY-MM-DD
  * @property {number} quantity
  * @property {number} unitPriceUsd
  * @property {string} [specNotes]
@@ -306,6 +309,10 @@ export function validateOrderRecord(row) {
   if (!isValidIsoCalendarDate(row.shipDate)) {
     errors.push(`shipDate must be a real calendar date YYYY-MM-DD (got "${row.shipDate}")`)
   }
+  const rawOrderDate = String(row.orderDate ?? '').trim()
+  if (rawOrderDate && !isValidIsoCalendarDate(rawOrderDate)) {
+    errors.push(`orderDate must be a real calendar date YYYY-MM-DD (got "${row.orderDate}")`)
+  }
   if (!isFiniteNum(row.quantity) || row.quantity <= 0) errors.push('quantity must be > 0')
   if (!isFiniteNum(row.unitPriceUsd) || row.unitPriceUsd <= 0) errors.push('unitPriceUsd must be > 0')
   return { valid: errors.length === 0, errors }
@@ -315,17 +322,21 @@ export function validateOrderRecord(row) {
  * Unified order-line deduplication shared by LocalFileProvider, Reorder Engine, and Cross-Sell Engine.
  *
  * Rules:
- * - Identity key is `(orderId, buyerId, skuId, shipDate)`:
+ * - Lines missing a PO number (`orderId`) are quarantined in `missingPoRows[]` for manual review
+ *   and NEVER auto-numbered into fake distinct POs.
+ * - Identity key is `(orderId, buyerId, skuId, shipDate, lineNo, shipmentId)`:
  *   - Same PO with DIFFERENT SKUs => distinct order lines (BOTH kept).
  *   - Same PO + same SKU with DIFFERENT shipDates (split shipments) => distinct lines (BOTH kept).
- * - Identical identity key + identical payload `(quantity, unitPriceUsd, specGroup, specNotes)` => exact duplicate (collapsed to 1).
- * - Identical identity key + DIFFERENT payload => CONTENT CONFLICT (quarantined in `conflicts[]` for manual review; excluded from automated calculations).
+ *   - Same PO + same SKU + same shipDate with DIFFERENT lineNo/shipmentId => distinct lines (BOTH kept).
+ * - Identical identity key + identical payload `(quantity, unitPriceUsd, specGroup, specNotes, orderDate)` => exact duplicate (collapsed to 1).
+ * - Identical identity key + DIFFERENT payload => CONTENT CONFLICT (quarantined in `conflicts[]` for manual review).
  *
  * @param {HistoricalOrderRecord[]} orders
  * @returns {{
  *   records: HistoricalOrderRecord[],
  *   exactDuplicates: HistoricalOrderRecord[],
  *   conflicts: OrderConflictRecord[],
+ *   missingPoRows: HistoricalOrderRecord[],
  *   invalidCount: number,
  * }}
  */
@@ -333,6 +344,7 @@ export function dedupeOrderRecords(orders) {
   const byKey = new Map()
   const exactDuplicates = []
   const conflictMap = new Map()
+  const missingPoRows = []
   let invalidCount = 0
 
   const normKeyPart = (v) => String(v ?? '').trim().toLowerCase()
@@ -342,6 +354,7 @@ export function dedupeOrderRecords(orders) {
       Number(o.unitPriceUsd),
       String(o.specGroup ?? '').trim(),
       String(o.specNotes ?? '').trim(),
+      String(o.orderDate ?? '').trim(),
     ].join('|')
 
   for (const order of orders || []) {
@@ -350,11 +363,17 @@ export function dedupeOrderRecords(orders) {
       continue
     }
     const orderId = String(order.orderId ?? '').trim()
+    if (!orderId) {
+      missingPoRows.push(order)
+      continue
+    }
     const lineKey = [
       normKeyPart(orderId),
       normKeyPart(order.buyerId),
       normKeyPart(order.skuId),
       String(order.shipDate).trim(),
+      normKeyPart(order.lineNo),
+      normKeyPart(order.shipmentId),
     ].join('::')
 
     const sig = payloadSignature(order)
@@ -377,7 +396,6 @@ export function dedupeOrderRecords(orders) {
     if (existing.sig === sig) {
       exactDuplicates.push(order)
     } else {
-      // Content conflict on the same (PO, buyer, SKU, shipDate): quarantine BOTH rows for manual review.
       byKey.delete(lineKey)
       conflictMap.set(lineKey, {
         lineKey,
@@ -386,16 +404,18 @@ export function dedupeOrderRecords(orders) {
         buyerAlias: order.buyerAlias || existing.order.buyerAlias || order.buyerId,
         skuId: order.skuId,
         shipDate: order.shipDate,
+        lineNo: order.lineNo ?? '',
+        shipmentId: order.shipmentId ?? '',
         rows: [existing.order, order],
         sigs: new Set([existing.sig, sig]),
-        reason: 'Same PO, buyer, SKU, and shipDate with conflicting quantity, price, or spec details',
+        reason: 'Same PO, buyer, SKU, shipDate, lineNo, and shipmentId with conflicting quantity, price, orderDate, or spec details',
       })
     }
   }
 
   const records = [...byKey.values()].map((v) => v.order)
   const conflicts = [...conflictMap.values()].map(({ sigs: _sigs, ...rest }) => rest)
-  return { records, exactDuplicates, conflicts, invalidCount }
+  return { records, exactDuplicates, conflicts, missingPoRows, invalidCount }
 }
 
 /**

@@ -672,6 +672,10 @@ body.diag-active #diagnosticEngine:not([hidden]) {
   display: grid;
   gap: 6px;
 }
+.diag-cross-card--lead {
+  border-color: #e6d1a3;
+  background: #fffdf8;
+}
 .diag-cross-head {
   display: flex;
   justify-content: space-between;

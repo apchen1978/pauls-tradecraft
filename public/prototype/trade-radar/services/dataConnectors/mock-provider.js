@@ -1,6 +1,9 @@
 // MockProvider: Synthetic Taiwan-to-US hardware export datasets for TradeRadar Diagnostic Engine.
 // All company aliases, tariff rates, and shipment records are synthetic demonstration data.
 
+/** Fixed reference date for the built-in demonstration dataset (always editable by the user). */
+export const DEMO_REFERENCE_DATE = '2026-12-28'
+
 /** @type {import('./interfaces.js').TariffMarginInput[]} */
 export const MOCK_PRODUCTS = Object.freeze([
   {
@@ -228,6 +231,7 @@ export function createMockProvider() {
       en: 'Built-in Demo (Taiwan Hardware to US: Wrenches / Screws / Faucets)',
     },
     isDemo: true,
+    defaultReferenceDate: DEMO_REFERENCE_DATE,
     sourceMeta: {
       products: 'mock',
       buyers: 'mock',

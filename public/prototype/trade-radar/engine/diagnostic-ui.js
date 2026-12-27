@@ -7,6 +7,7 @@ import {
   isValidIsoCalendarDate,
   todayIsoDate,
 } from '../services/dataConnectors/interfaces.js?v=auto'
+import { DEMO_REFERENCE_DATE } from '../services/dataConnectors/mock-provider.js?v=auto'
 import { resolveConnector } from '../services/dataConnectors/registry.js?v=auto'
 import {
   parseLocalImport,
@@ -102,6 +103,7 @@ export function createDiagnosticDesk(container, host) {
     statusMsg: null,
     errors: [],
     conflicts: [],
+    missingPoRows: [],
   }
   let apiSettings = loadExternalApiSettings()
   let apiProbeMessage = null
@@ -112,7 +114,8 @@ export function createDiagnosticDesk(container, host) {
   let selectedSkuId = 'socket-wrench-set'
   let buyerScope = 'sku' // 'sku' | 'all'
   let displayCurrency = 'USD'
-  let referenceDate = todayIsoDate()
+  let referenceDate = DEMO_REFERENCE_DATE
+  let refDateManual = false
 
   /** @type {import('../services/dataConnectors/interfaces.js').OwnerThresholds} */
   let thresholds = { ...DEFAULT_OWNER_THRESHOLDS }
@@ -139,6 +142,9 @@ export function createDiagnosticDesk(container, host) {
       apiSettings,
     })
     sourceMeta = bundle.sourceMeta || { products: mode, buyers: mode, orders: mode }
+    if (!refDateManual) {
+      referenceDate = mode === 'mock' ? bundle.defaultReferenceDate || DEMO_REFERENCE_DATE : todayIsoDate()
+    }
     const [prodList, buyerList, orderList] = await Promise.all([
       bundle.market.listProducts(),
       bundle.market.listBuyers(),
@@ -188,16 +194,30 @@ export function createDiagnosticDesk(container, host) {
         })
       : []
 
-    const safeRefDate = isValidIsoCalendarDate(referenceDate) ? referenceDate : todayIsoDate()
+    const safeRefDate = isValidIsoCalendarDate(referenceDate)
+      ? referenceDate
+      : connectorMode === 'mock'
+        ? DEMO_REFERENCE_DATE
+        : todayIsoDate()
     const reorderMeta = ordersAvailable
       ? analyzeReordersWithMeta(orders, thresholds, safeRefDate)
-      : { items: [], scheduled: [], conflicts: [], exactDuplicates: [], invalidCount: 0, referenceDate: safeRefDate }
+      : { items: [], scheduled: [], conflicts: [], missingPoRows: [], exactDuplicates: [], invalidCount: 0, referenceDate: safeRefDate }
 
     const mergedConflicts = [
       ...(connectorMode === 'local-file' ? localImportState.conflicts || [] : []),
       ...reorderMeta.conflicts,
     ]
     const uniqueConflicts = [...new Map(mergedConflicts.map((c) => [c.lineKey, c])).values()]
+
+    const mergedMissingPo = [
+      ...(connectorMode === 'local-file' ? localImportState.missingPoRows || [] : []),
+      ...(reorderMeta.missingPoRows || []),
+    ]
+    const uniqueMissingPo = [
+      ...new Map(
+        mergedMissingPo.map((m) => [`${m.buyerId}::${m.skuId}::${m.shipDate}::${m.quantity}::${m.unitPriceUsd}`, m])
+      ).values(),
+    ]
 
     const crossSell =
       buyersAvailable && ordersAvailable
@@ -213,6 +233,7 @@ export function createDiagnosticDesk(container, host) {
       reorders: reorderMeta.items,
       scheduled: reorderMeta.scheduled,
       orderConflicts: uniqueConflicts,
+      missingPoRows: uniqueMissingPo,
       crossSell,
       safeRefDate,
     }
@@ -244,6 +265,29 @@ export function createDiagnosticDesk(container, host) {
         <p>${t(
           'Same PO, buyer, SKU, and shipDate appeared with different quantity, unit price, or spec notes. Resolve the source records before counting them in reorder cycles or cross-sell.',
           '相同 PO、買家、SKU 與出貨日出現不同數量、單價或規格備註，系統不自動覆蓋或猜測，已隔離待人工核對。'
+        )}</p>
+        <ul class="diag-conflict-list">${items}</ul>
+      </div>
+    `
+  }
+
+  function renderMissingPoBanner(missingPoRows) {
+    if (!missingPoRows?.length) return ''
+    const items = missingPoRows
+      .map(
+        (m) =>
+          `<li><strong>${esc(m.buyerAlias)}</strong> · ${esc(m.skuId)} · ${esc(m.shipDate)} · ${fmtInt(m.quantity)} · US$${fmtNum(m.unitPriceUsd, 2)}</li>`
+      )
+      .join('')
+    return `
+      <div class="diag-alert diag-alert--yellow" role="alert" data-diag-missing-po>
+        <strong>${t(
+          `Manual Review Required: ${missingPoRows.length} Shipment Line(s) Missing PO Number`,
+          `須人工核對：${missingPoRows.length} 筆出貨明細缺少 PO 編號（不納入正式返單週期）`
+        )}</strong>
+        <p>${t(
+          'Rows without a PO number are held for manual review and are never auto-numbered into separate purchase orders.',
+          '缺少 PO 編號的明細已隔離待人工核對，系統不會以流水號偽裝成不同採購訂單納入正式返單分析。'
         )}</p>
         <ul class="diag-conflict-list">${items}</ul>
       </div>
@@ -610,10 +654,11 @@ export function createDiagnosticDesk(container, host) {
     return `${scopeBtns}${noEligibleBanner}<div class="diag-buyer-list">${cards || `<p class="diag-empty">${t('No buyers match the active filter.', '目前篩選無符合買家。')}</p>`}</div>`
   }
 
-  function renderReorderTab(ordersAvailable, buyersAvailable, reorders, scheduled, orderConflicts, crossSell, safeRefDate) {
+  function renderReorderTab(ordersAvailable, buyersAvailable, reorders, scheduled, orderConflicts, missingPoRows, crossSell, safeRefDate) {
     if (!ordersAvailable) {
       return `
         ${renderConflictBanner(orderConflicts)}
+        ${renderMissingPoBanner(missingPoRows)}
         <section class="diag-card diag-disabled-state" data-diag-disabled="orders">
           <div class="diag-card-head">
             <h3>${t('Reorder & Cross-Sell Radar Paused — No Order Dataset Imported', '返單與跨客戶雷達已停用 — 尚未匯入歷史出貨資料')}</h3>
@@ -632,6 +677,12 @@ export function createDiagnosticDesk(container, host) {
       `
     }
 
+    const refModeHint = refDateManual
+      ? t('Manual date', '手動調整')
+      : connectorMode === 'mock'
+        ? t('Fixed demo date', '示範固定基準日')
+        : t('Default today', '匯入預設今日')
+
     const rows = reorders
       .map((r) => {
         const badgeLabel =
@@ -640,19 +691,25 @@ export function createDiagnosticDesk(container, host) {
             : r.priority === 'watch'
               ? t(`Due +${r.overdueDays}d`, `觀察・逾期 ${r.overdueDays} 天`)
               : r.priority === 'baseline'
-                ? r.orderCount > 1
-                  ? t('Same-day only (no cycle yet)', '同日出貨・尚無返單週期')
-                  : t('Single date (no cycle yet)', '單次出貨・尚無返單週期')
+                ? r.poCount === 1 && r.shipmentLineCount > 1
+                  ? t('Single PO (split shipments) — no cycle yet', '單一 PO 分批出貨・尚無跨單返單週期')
+                  : t('Single PO / date — no cycle yet', '單筆採購・尚無跨單返單週期')
                 : t('On schedule', '週期正常')
         const scheduledNote = r.nextScheduledDate
           ? `<small class="diag-sched-hint">${t(`Scheduled shipment on ${r.nextScheduledDate} (excluded from history)`, `另有排程出貨 ${r.nextScheduledDate}（不影響逾期判斷）`)}</small>`
           : ''
+        const cycleLabel =
+          r.avgCycleDays !== null
+            ? r.cycleEstimated
+              ? t(`${r.avgCycleDays}d (est. from 1st ship)`, `${r.avgCycleDays} 天（首出貨日推估）`)
+              : t(`${r.avgCycleDays}d (by orderDate)`, `${r.avgCycleDays} 天（依 PO 訂購日）`)
+            : '—'
         return `
-          <tr class="diag-reorder-row diag-reorder-row--${esc(r.status)}">
+          <tr class="diag-reorder-row diag-reorder-row--${esc(r.status)}" data-diag-reorder-pair="${esc(r.buyerId)}::${esc(r.skuId)}">
             <td><strong>${esc(r.buyerAlias)}</strong><small>${esc(r.productName)}</small>${scheduledNote}</td>
-            <td class="diag-num">${esc(r.lastShipDate)}<small>${t(`${r.daysSinceLastShip}d ago`, `距今 ${r.daysSinceLastShip} 天`)}</small></td>
-            <td class="diag-num">${r.avgCycleDays !== null ? t(`${r.avgCycleDays}d`, `${r.avgCycleDays} 天`) : '—'}<small>${t(`${r.orderCount} lines / ${r.distinctShipDateCount} dates`, `共 ${r.orderCount} 筆明細・${r.distinctShipDateCount} 個出貨日`)}</small></td>
-            <td class="diag-num">${r.overdueDays > 0 ? `+${r.overdueDays}${t('d', ' 天')}` : '0'}</td>
+            <td class="diag-num">${esc(r.lastShipDate)}<small>${t(`${r.daysSinceLastShip}d ago · Qty ${fmtInt(r.totalQuantity)}`, `距今 ${r.daysSinceLastShip} 天・累計 ${fmtInt(r.totalQuantity)}`)}</small></td>
+            <td class="diag-num" data-diag-cycle>${esc(cycleLabel)}<small>${t(`${r.poCount} PO(s) / ${r.shipmentLineCount} line(s)`, `共 ${r.poCount} 張 PO・${r.shipmentLineCount} 筆明細`)}</small></td>
+            <td class="diag-num" data-diag-overdue>${r.overdueDays > 0 ? `+${r.overdueDays}${t('d', ' 天')}` : '0'}</td>
             <td>${statusBadge(r.status, badgeLabel)}</td>
             <td class="diag-spec-cell">${esc(r.latestSpecNotes || '—')}</td>
           </tr>`
@@ -702,31 +759,36 @@ export function createDiagnosticDesk(container, host) {
         )}</p>`
       : `<div class="diag-cross-grid">${
           crossSell
-            .map(
-              (c) => `
-          <article class="diag-cross-card">
+            .map((c) => {
+              const isLead = c.evidenceTier !== 'qualified'
+              const tierTag = isLead
+                ? `<span class="diag-pill diag-pill--yellow">${t('Lead to Verify', '待查線索（證據不足）')}</span>`
+                : `<span class="diag-pill diag-pill--green">${t('Evidence-Backed Proposal', '證據齊備・可提案')}</span>`
+              return `
+          <article class="diag-cross-card${isLead ? ' diag-cross-card--lead' : ''}" data-diag-cross-tier="${esc(c.evidenceTier)}">
             <div class="diag-cross-head">
               <strong>${esc(c.targetBuyerAlias)}</strong>
-              <span class="diag-tag">${t('Cross-sell Match', '交叉銷售配對')}</span>
+              ${tierTag}
             </div>
-            <p class="diag-cross-sku">${t('Pitch SKU:', '可延伸提案：')} <strong>${esc(zh() ? c.recommendedProductNameZh : c.recommendedProductName)}</strong></p>
+            <p class="diag-cross-sku">${isLead ? t('Candidate SKU to Verify:', '待查品項：') : t('Proposal SKU:', '延伸提案品項：')} <strong>${esc(zh() ? c.recommendedProductNameZh : c.recommendedProductName)}</strong></p>
             <p class="diag-cross-body">${esc(zh() ? c.rationale.zh : c.rationale.en)}</p>
-            <small>${t('Reference spec from peer shipments:', '同級通路參考規格：')} ${esc(c.specEvidence)}</small>
+            ${c.specEvidence ? `<small>${t('Peer shipment spec note:', '同業歷史出貨規格備註：')} ${esc(c.specEvidence)}</small>` : `<small>${t('Peer shipment spec note: missing (verify before quoting)', '同業歷史出貨規格備註：缺漏（須先核對規格）')}</small>`}
           </article>`
-            )
+            })
             .join('') ||
           `<p class="diag-empty">${t('No cross-sell gaps detected from verified historical shipments.', '依基準日前歷史實績無額外交叉銷售配對。')}</p>`
         }</div>`
 
     return `
       ${renderConflictBanner(orderConflicts)}
+      ${renderMissingPoBanner(missingPoRows)}
       <section class="diag-card">
         <div class="diag-card-head">
-          <h3>${t(`Historical Reorder Cadence & Overdue Radar (<= ${safeRefDate} · Alert >= ${thresholds.overdueAlertDays}d)`, `歷史返單週期與逾期預警（基準日 ${safeRefDate} 前・逾期 ≥ ${thresholds.overdueAlertDays} 天高優先）`)}</h3>
+          <h3>${t(`PO-Based Historical Reorder Radar (<= ${safeRefDate} · Alert >= ${thresholds.overdueAlertDays}d)`, `跨 PO 歷史返單週期與逾期預警（基準日 ${safeRefDate} 前・逾期 ≥ ${thresholds.overdueAlertDays} 天高優先）`)}</h3>
           <div class="diag-ref-wrap">
             <span class="diag-tag">${esc(sourceBadgeText(sourceMeta.orders))}</span>
             <label class="diag-ref-label">
-              <span>${t('Reference Date', '計算基準日')}</span>
+              <span>${t('Reference Date', '分析基準日')} <small data-diag-ref-mode>(${esc(refModeHint)})</small></span>
               <input type="date" data-diag-ref-date value="${esc(safeRefDate)}">
             </label>
           </div>
@@ -737,13 +799,13 @@ export function createDiagnosticDesk(container, host) {
               <tr>
                 <th>${t('Buyer / SKU', '買家／品項')}</th>
                 <th>${t('Last Historical Ship', '最後歷史出貨')}</th>
-                <th>${t('Avg Reorder Cycle', '平均返單天數')}</th>
+                <th>${t('PO Reorder Cycle', '跨 PO 返單週期')}</th>
                 <th>${t('Overdue', '逾期天數')}</th>
                 <th>${t('Follow-up Status', '跟進優先度')}</th>
                 <th>${t('Spec Notes', '備註規格')}</th>
               </tr>
             </thead>
-            <tbody>${rows || `<tr><td colspan="6" class="diag-empty">${t('No historical shipments on or before reference date.', '基準日（含）以前無歷史出貨紀錄。')}</td></tr>`}</tbody>
+            <tbody>${rows || `<tr><td colspan="6" class="diag-empty">${t('No historical shipments on or before reference date.', '基準日（含）以前無有效 PO 歷史出貨紀錄。')}</td></tr>`}</tbody>
           </table>
         </div>
       </section>
@@ -752,15 +814,15 @@ export function createDiagnosticDesk(container, host) {
 
       <section class="diag-card diag-mt">
         <div class="diag-card-head">
-          <h3>${t('Cross-Customer Cross-Sell Radar (Historical Evidence Only)', '跨客戶交叉銷售配對（僅依基準日前歷史實績）')}</h3>
-          <span class="diag-tag">${buyersAvailable ? `${crossSell.length} ${t('matches', '組配對')}` : t('Paused', '待匯入買家')}</span>
+          <h3>${t('Cross-Customer Cross-Sell Radar (Evidence-Gated)', '跨客戶交叉銷售雷達（依證據門檻分級）')}</h3>
+          <span class="diag-tag">${buyersAvailable ? `${crossSell.length} ${t('items', '筆')}` : t('Paused', '待匯入買家')}</span>
         </div>
         ${crossSection}
       </section>
     `
   }
 
-  function renderConnectorsTab(orderConflicts) {
+  function renderConnectorsTab(orderConflicts, missingPoRows) {
     const modeCards = [
       ['mock', t('MockProvider (Built-in Demo)', 'MockProvider（內建台灣五金銷美範例）'), t('3 hardware SKUs, 6 synthetic US buyers, 17 shipment rows.', '內建套筒組／不鏽鋼螺絲／水龍頭 3 品項、6 家範例買家與 17 筆歷史出貨。')],
       ['local-file', t('LocalFileProvider (Strict CSV / JSON)', 'LocalFileProvider（嚴格本機匯入 CSV / JSON）'), t('Strict isolation: never mixes demo data, preserves multi-SKU/split PO lines, quarantines conflicts.', '嚴格隔離：不混入範例資料、支援同 PO 多品項與分批出貨，內容衝突隔離待人工核對。')],
@@ -779,6 +841,7 @@ export function createDiagnosticDesk(container, host) {
       <div class="diag-provider-grid">${modeCards}</div>
 
       ${renderConflictBanner(orderConflicts)}
+      ${renderMissingPoBanner(missingPoRows)}
 
       <section class="diag-card diag-mt">
         <div class="diag-card-head">
@@ -858,6 +921,7 @@ export function createDiagnosticDesk(container, host) {
       reorders,
       scheduled,
       orderConflicts,
+      missingPoRows,
       crossSell,
       safeRefDate,
     } = computeSnapshot()
@@ -889,8 +953,8 @@ export function createDiagnosticDesk(container, host) {
     let bodyHtml = ''
     if (activeTab === 'tariff') bodyHtml = renderTariffTab(input, tariffResult)
     else if (activeTab === 'buyers') bodyHtml = renderBuyersTab(input, tariffResult, buyersAvailable, scoredBuyers, topBuyer)
-    else if (activeTab === 'reorder') bodyHtml = renderReorderTab(ordersAvailable, buyersAvailable, reorders, scheduled, orderConflicts, crossSell, safeRefDate)
-    else bodyHtml = renderConnectorsTab(orderConflicts)
+    else if (activeTab === 'reorder') bodyHtml = renderReorderTab(ordersAvailable, buyersAvailable, reorders, scheduled, orderConflicts, missingPoRows, crossSell, safeRefDate)
+    else bodyHtml = renderConnectorsTab(orderConflicts, missingPoRows)
 
     const topBuyerKpiClass = !buyersAvailable ? 'yellow' : topBuyer ? topBuyer.status : 'red'
     const topBuyerKpiVal = !buyersAvailable
@@ -1023,12 +1087,13 @@ export function createDiagnosticDesk(container, host) {
 
   async function handleImportText(rawText, fileName = '') {
     const parsed = parseLocalImport(rawText, 'auto')
-    if (parsed.records.length === 0 && parsed.conflicts.length === 0) {
+    if (parsed.records.length === 0 && parsed.conflicts.length === 0 && parsed.missingPoRows.length === 0) {
       localImportState = {
         ...localImportState,
         statusMsg: null,
         errors: parsed.errors.length ? parsed.errors : [t('No valid records found.', '找不到有效資料列。')],
         conflicts: [],
+        missingPoRows: [],
       }
       render()
       return
@@ -1036,6 +1101,7 @@ export function createDiagnosticDesk(container, host) {
     if (parsed.kind === 'orders') {
       localImportState.orders = parsed.records
       localImportState.conflicts = parsed.conflicts
+      localImportState.missingPoRows = parsed.missingPoRows
     } else {
       localImportState.buyers = parsed.records
     }
@@ -1047,6 +1113,10 @@ export function createDiagnosticDesk(container, host) {
     if (parsed.exactDuplicates?.length) {
       partsZh.push(`略過 ${parsed.exactDuplicates.length} 列完全重複`)
       partsEn.push(`${parsed.exactDuplicates.length} exact duplicate(s) collapsed`)
+    }
+    if (parsed.missingPoRows?.length) {
+      partsZh.push(`${parsed.missingPoRows.length} 筆缺少 PO 編號列為待核對`)
+      partsEn.push(`${parsed.missingPoRows.length} missing-PO line(s) held for review`)
     }
     if (parsed.conflicts?.length) {
       partsZh.push(`隔離 ${parsed.conflicts.length} 筆內容衝突待人工核對`)
@@ -1060,6 +1130,7 @@ export function createDiagnosticDesk(container, host) {
       `${partsEn.join(' · ')}. Unimported datasets remain paused.`,
       `${partsZh.join('；')}；未匯入模組維持停用，不混入內建範例。`
     )
+    refDateManual = false
     await loadFromConnector('local-file')
     render()
   }
@@ -1076,7 +1147,7 @@ export function createDiagnosticDesk(container, host) {
       workingInputs = {}
       thresholds = { ...DEFAULT_OWNER_THRESHOLDS }
       displayCurrency = 'USD'
-      referenceDate = todayIsoDate()
+      refDateManual = false
       await loadFromConnector(connectorMode === 'external-api' ? 'mock' : connectorMode)
       render()
       return
@@ -1119,6 +1190,7 @@ export function createDiagnosticDesk(container, host) {
         )
         render()
       } else {
+        refDateManual = false
         await loadFromConnector(nextMode)
         render()
       }
@@ -1142,7 +1214,8 @@ export function createDiagnosticDesk(container, host) {
       return
     }
     if (btn.hasAttribute('data-diag-reset-mock')) {
-      localImportState = { buyers: null, orders: null, fileName: '', statusMsg: null, errors: [], conflicts: [] }
+      localImportState = { buyers: null, orders: null, fileName: '', statusMsg: null, errors: [], conflicts: [], missingPoRows: [] }
+      refDateManual = false
       await loadFromConnector('mock')
       render()
       return
@@ -1193,6 +1266,7 @@ export function createDiagnosticDesk(container, host) {
     } else if (el.hasAttribute('data-diag-ref-date')) {
       if (isValidIsoCalendarDate(el.value)) {
         referenceDate = el.value
+        refDateManual = true
         render()
         container.querySelector('[data-diag-ref-date]')?.focus({ preventScroll: true })
       }
