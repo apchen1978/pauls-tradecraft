@@ -1,4 +1,4 @@
-#sg-close{margin:16px 0;scroll-margin:14px;font-variant-numeric:tabular-nums}
+:is(#sg-close,#order-close):not(:empty){margin:16px 0;scroll-margin:14px;font-variant-numeric:tabular-nums}
 .settle{overflow:hidden;border:1px solid #b8cfc6;border-radius:16px;background:#fff;color:var(--ink)}
 .settle summary{cursor:pointer;display:flex;align-items:center;min-height:48px;gap:12px;list-style:none}
 .settle summary::-webkit-details-marker{display:none}
@@ -7,6 +7,7 @@
 .settle>summary{background:linear-gradient(110deg,#113b36,#20584c);padding:20px 26px;color:white}
 .settle>summary:after{margin:0;border:1px solid #ffffff55;border-radius:50%;width:32px;line-height:32px;flex:none;text-align:center}
 .settle summary:focus-visible{outline-offset:-4px}
+.settle-code{white-space:nowrap}
 .settle small,.settle strong,.settle b{display:block}
 .settle summary small{color:#f3cf8b;letter-spacing:.07em;font-weight:650}
 .settle summary strong{font-size:clamp(18px,2vw,24px)}
@@ -49,4 +50,4 @@
  .settle-receipt{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) auto;gap:6px}
 }
 @media(max-width:360px){.settle-fields{grid-template-columns:1fr}.settle-receipt{grid-template-columns:minmax(0,1fr) auto}.settle-receipt label:first-child{grid-column:1/-1}}
-@media print{#sg-close{display:none}}
+@media print{#sg-close,#order-close{display:none}}
