@@ -6515,6 +6515,129 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     new THREE.Vector3(DRIP.x + DRIP.width / 2, dripTopY, DRIP.z + DRIP.depth / 2),
   );
   addContactShadow(DRIP.x, DRIP.z, 0.31, 0.27, DRIP.barTop + 0.001);
+  // Paul 2026-12-28: Room 04 storytelling & polish pass (all frames/coaster/easel merge into existing buckets; one shared 2x2 canvas atlas for art).
+  {
+    const atlas = document.createElement("canvas"); atlas.width = 1024; atlas.height = 1024;
+    const g = atlas.getContext("2d");
+    const cellRect = (cx, cy) => [cx * 512, cy * 512, 512, 512];
+    // (0,0) Lounge editorial poster: SH. SLOWLY · 慢慢來
+    {
+      const [ox, oy] = cellRect(0, 0);
+      g.fillStyle = "#f4ece0"; g.fillRect(ox, oy, 512, 512);
+      g.strokeStyle = "#b89660"; g.lineWidth = 4; g.strokeRect(ox + 26, oy + 26, 460, 460);
+      g.fillStyle = "#2b241d"; g.font = "600 48px Georgia, serif"; g.textAlign = "center";
+      g.fillText("SH. SLOWLY", ox + 256, oy + 122);
+      g.fillStyle = "#9c5138"; g.font = "500 28px serif";
+      g.fillText("上海 · 慢慢來", ox + 256, oy + 168);
+      // Minimalist espresso cup + rising steam emblem
+      g.strokeStyle = "#3a2e25"; g.lineWidth = 7;
+      g.beginPath(); g.arc(ox + 256, oy + 318, 56, 0, Math.PI, false); g.stroke();
+      g.beginPath(); g.moveTo(ox + 190, oy + 318); g.lineTo(ox + 322, oy + 318); g.stroke();
+      g.beginPath(); g.moveTo(ox + 186, oy + 382); g.lineTo(ox + 326, oy + 382); g.stroke();
+      g.beginPath(); g.arc(ox + 314, oy + 332, 18, -Math.PI / 2, Math.PI / 2, false); g.stroke();
+      g.strokeStyle = "#c48e48"; g.lineWidth = 4;
+      for (const dx of [-24, 0, 24]) { g.beginPath(); g.moveTo(ox + 256 + dx, oy + 294); g.quadraticCurveTo(ox + 256 + dx + 10, oy + 268, ox + 256 + dx - 4, oy + 240); g.stroke(); }
+      g.fillStyle = "#6e5f50"; g.font = "italic 22px Georgia, serif";
+      g.fillText("Golden Hour · Est. 2026", ox + 256, oy + 448);
+    }
+    // (1,0) Vintage Xintiandi poster & window-sill postcard
+    {
+      const [ox, oy] = cellRect(1, 0);
+      const grad = g.createLinearGradient(ox, oy, ox, oy + 512);
+      grad.addColorStop(0, "#e6b87c"); grad.addColorStop(0.55, "#d88a58"); grad.addColorStop(1, "#7c4731");
+      g.fillStyle = grad; g.fillRect(ox, oy, 512, 512);
+      g.fillStyle = "rgba(255,244,218,0.82)"; g.beginPath(); g.arc(ox + 256, oy + 205, 86, 0, Math.PI * 2); g.fill();
+      // Brick arch silhouette
+      g.fillStyle = "#3b2820"; g.fillRect(ox, oy + 330, 512, 182);
+      g.fillStyle = "#5a392c"; g.fillRect(ox + 48, oy + 258, 124, 90); g.fillRect(ox + 340, oy + 246, 130, 102);
+      g.strokeStyle = "#e8c484"; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(ox + 210, oy + 512); g.lineTo(ox + 244, oy + 330); g.moveTo(ox + 302, oy + 512); g.lineTo(ox + 268, oy + 330); g.stroke();
+      g.strokeStyle = "#f4ead9"; g.lineWidth = 4; g.strokeRect(ox + 22, oy + 22, 468, 468);
+      g.fillStyle = "#f7efe2"; g.font = "600 40px Georgia, serif"; g.textAlign = "center";
+      g.fillText("XINTIANDI", ox + 256, oy + 92);
+      g.font = "500 26px serif"; g.fillText("新天地午後 · SHANGHAI", ox + 256, oy + 458);
+    }
+    // (0,1) Vinyl sleeve card: NOW PLAYING · 正在播放
+    {
+      const [ox, oy] = cellRect(0, 1);
+      g.fillStyle = "#222426"; g.fillRect(ox, oy, 512, 512);
+      g.strokeStyle = "#d5b16c"; g.lineWidth = 6; g.strokeRect(ox + 24, oy + 24, 464, 464);
+      // Vinyl disc peek
+      g.fillStyle = "#121213"; g.beginPath(); g.arc(ox + 256, oy + 286, 124, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#2f3133"; g.lineWidth = 2; for (const r of [106, 88, 70]) { g.beginPath(); g.arc(ox + 256, oy + 286, r, 0, Math.PI * 2); g.stroke(); }
+      g.fillStyle = "#c88642"; g.beginPath(); g.arc(ox + 256, oy + 286, 38, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#222426"; g.beginPath(); g.arc(ox + 256, oy + 286, 7, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#e6ca8a"; g.font = "700 32px Georgia, serif"; g.textAlign = "center";
+      g.fillText("NOW PLAYING", ox + 256, oy + 92);
+      g.fillStyle = "#f2e8d6"; g.font = "500 28px serif";
+      g.fillText("正在播放 · Side A", ox + 256, oy + 134);
+      g.fillStyle = "#d2be98"; g.font = "italic 24px Georgia, serif";
+      g.fillText("Shanghai, Slowly", ox + 256, oy + 458);
+    }
+    // (1,1) Cat corner mini plaque: 值班中 · ON DUTY
+    {
+      const [ox, oy] = cellRect(1, 1);
+      g.fillStyle = "#4b3626"; g.fillRect(ox, oy, 512, 512);
+      g.strokeStyle = "#d9b56c"; g.lineWidth = 10; g.strokeRect(ox + 26, oy + 26, 460, 460);
+      g.fillStyle = "#f2e5cb"; g.font = "700 72px serif"; g.textAlign = "center";
+      g.fillText("值班中", ox + 256, oy + 235);
+      g.fillStyle = "#e4be73"; g.font = "600 42px Georgia, serif";
+      g.fillText("ON DUTY", ox + 256, oy + 312);
+      // Cute paw mark
+      g.fillStyle = "#e4be73";
+      g.beginPath(); g.arc(ox + 256, oy + 392, 22, 0, Math.PI * 2); g.fill();
+      for (const [dx, dy] of [[-28, -22], [-10, -34], [10, -34], [28, -22]]) { g.beginPath(); g.arc(ox + 256 + dx, oy + 392 + dy, 9, 0, Math.PI * 2); g.fill(); }
+    }
+    const artParts = [];
+    const uvQuad = (w, h, cx, cy, mat4) => {
+      const q = new THREE.PlaneGeometry(w, h);
+      const u0 = cx * 0.5 + 0.004, u1 = (cx + 1) * 0.5 - 0.004, v0 = (1 - cy) * 0.5 + 0.004, v1 = (2 - cy) * 0.5 - 0.004;
+      const uv = q.attributes.uv;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) ? u1 : u0, uv.getY(i) ? v1 : v0);
+      q.applyMatrix4(mat4);
+      artParts.push(q);
+    };
+    const m4 = (pos, rotY = 0, rotX = 0) => new THREE.Matrix4().compose(new THREE.Vector3(...pos), new THREE.Quaternion().setFromEuler(new THREE.Euler(rotX, rotY, 0, "YXZ")), new THREE.Vector3(1, 1, 1));
+    // 1) Lounge blank upper right wall: pair of framed vintage Shanghai editorial posters
+    for (const [pz, cx] of [[1.96, 0], [2.56, 1]]) {
+      const pw = 0.44, ph = 0.54, py = 1.98, fx = X1 - 0.022;
+      for (const sy of [-1, 1]) slab("black", [fx - 0.008, X1 - 0.004], [py + sy * ph / 2 - 0.012, py + sy * ph / 2 + 0.012], [pz - pw / 2 - 0.012, pz + pw / 2 + 0.012], { tile: 1 });
+      for (const sz of [-1, 1]) slab("black", [fx - 0.008, X1 - 0.004], [py - ph / 2, py + ph / 2], [pz + sz * pw / 2 - 0.012, pz + sz * pw / 2 + 0.012], { tile: 1 });
+      slab("brassRail", [fx - 0.010, fx - 0.006], [py - ph / 2 + 0.004, py - ph / 2 + 0.010], [pz - pw / 2, pz + pw / 2], { tile: 1 });
+      uvQuad(pw - 0.01, ph - 0.01, cx, 0, m4([fx - 0.009, py, pz], -Math.PI / 2, 0));
+    }
+    // 2) Record player zone: walnut coaster with brass rim beneath the brick-red mug + mini "NOW PLAYING" vinyl sleeve stand
+    {
+      const cx = RECORD_CUP.x, cy = RECORD_CUP.y, cz = RECORD_CUP.z;
+      part("oak", new THREE.CylinderGeometry(0.052, 0.054, 0.0038, 24).translate(cx, cy + 0.0019, cz), { tile: 1 });
+      part("gold", new THREE.TorusGeometry(0.052, 0.0013, 6, 28).rotateX(Math.PI / 2).translate(cx, cy + 0.0038, cz), { tile: 1 });
+      // Mini walnut easel & vinyl sleeve card right beside the turntable
+      const sx = RECORD.x - 0.25, sz = RECORD.z - 0.04, sy = c.height, yaw = 0.26;
+      const base = new THREE.BoxGeometry(0.11, 0.010, 0.055).rotateY(yaw).translate(sx, sy + 0.005, sz);
+      part("oak", base, { tile: 1 });
+      const card = new THREE.BoxGeometry(0.125, 0.125, 0.006).rotateX(-0.18).rotateY(yaw).translate(sx, sy + 0.068, sz - 0.004);
+      part("black", card, { tile: 1 });
+      uvQuad(0.118, 0.118, 0, 1, m4([sx + Math.sin(yaw) * 0.0038, sy + 0.068, sz - 0.004 + Math.cos(yaw) * 0.0038], yaw, -0.18));
+    }
+    // 3) Cat corner mini plaque ("值班中 · ON DUTY") on the green front wainscot above the cat
+    {
+      const px = -2.55, py = 0.88, pz = FRONT + 1.2 - 0.042;
+      slab("oak", [px - 0.115, px + 0.115], [py - 0.075, py + 0.075], [pz - 0.005, pz + 0.005], { grain: "x" });
+      slab("gold", [px - 0.118, px + 0.118], [py - 0.078, py - 0.071], [pz - 0.007, pz + 0.005], { tile: 1 });
+      uvQuad(0.215, 0.135, 1, 1, m4([px, py, pz - 0.0065], Math.PI, 0));
+    }
+    // 4) Leaning vintage Xintiandi postcard on the sunny window sill (clear of the book stack at z = -0.18)
+    {
+      const px = X0 + 0.03, py = WINDOW.y0 + 0.062, pz = 0.68, yaw = Math.PI / 2 - 0.14, tilt = -0.14;
+      const card = new THREE.BoxGeometry(0.165, 0.118, 0.004).rotateX(tilt).rotateY(yaw).translate(px, py, pz);
+      part("oak", card, { tile: 1 });
+      const nx = Math.sin(yaw) * Math.cos(tilt), ny = -Math.sin(tilt), nz = Math.cos(yaw) * Math.cos(tilt);
+      uvQuad(0.158, 0.110, 1, 0, m4([px + nx * 0.0032, py + ny * 0.0032, pz + nz * 0.0032], yaw, tilt));
+    }
+    const tex = new THREE.CanvasTexture(atlas); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    add("room04-story-prints", mergeGeometries(artParts), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.62 }), 0, 0, 0, { cast: false, receive: false });
+    artParts.forEach((p) => p.dispose());
+  }
   { const tex = new THREE.CanvasTexture(decorCanvas); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     add("decor-pictures", mergeGeometries(decorPieces), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.72 }), 0, 0, 0, { cast: false }); }
   flush("polish");
