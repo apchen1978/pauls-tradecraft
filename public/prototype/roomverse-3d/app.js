@@ -7381,38 +7381,49 @@ function buildRoom01RecordPlayer(scene, at) {
   };
   // Card I (2026-11-18): the platter (with the record, grooves, label and spindle) and the tonearm (tube and stylus) are their own two meshes so they can
   // turn and swing while the music plays; everything else stays in the one merged body. Both share the body's material.
-  const platterParts = [], armParts = [];
+  const platterParts = [], armParts = [], gold = [];
+  const addGold = (geometry) => { gold.push(geometry); };
   // Four feet begin 2.5 mm inside the oak top and run 7.5 mm into the wooden plinth.
   for (const dx of [-0.12, 0.12]) for (const dz of [-0.17, 0.17]) {
     const foot = new THREE.CylinderGeometry(0.011, 0.012, 0.025, 10).translate(C.x + dx, 0.825, C.z + dz);
     foot.computeBoundingBox(); footBoxes.push(foot.boundingBox.clone()); add(foot, 0x272b29);
   }
   const deck = new THREE.BoxGeometry(0.32, 0.028, 0.42).translate(C.x, 0.844, C.z);
-  deck.computeBoundingBox(); const deckBox = deck.boundingBox.clone(); add(deck, 0x4a3324); // a deeper walnut than Room 03's, so the close view reads as wood, not a flat tan
-  add(new THREE.BoxGeometry(0.314, 0.003, 0.414).translate(C.x, 0.8595, C.z), 0x5a3f2c);
-  const platter = { x: C.x, y: 0.864, z: C.z - 0.055, radius: 0.138 };
-  add(new THREE.CylinderGeometry(platter.radius, platter.radius, 0.006, 40).translate(platter.x, platter.y, platter.z), 0x34383a, platterParts);
-  const vinyl = new THREE.CylinderGeometry(0.132, 0.132, 0.002, 40).translate(platter.x, 0.868, platter.z);
-  vinyl.computeBoundingBox(); const vinylBox = vinyl.boundingBox.clone(); add(vinyl, 0x141817, platterParts);
-  // Room 01's copy is seen up close in its own view, so the record carries more grooves (eight fine rings, alternately lighter, like the sheen between tracks).
-  for (const [k, r] of [0.034, 0.045, 0.058, 0.073, 0.086, 0.095, 0.106, 0.116, 0.126].entries()) add(new THREE.TorusGeometry(r, k % 2 ? 0.0005 : 0.0007, 3, 48).rotateX(Math.PI / 2).translate(platter.x, 0.8692, platter.z), k % 2 ? 0x3a3f3d : 0x5a5f5c, platterParts);
-  add(new THREE.CylinderGeometry(0.025, 0.025, 0.001, 20).translate(platter.x, 0.8695, platter.z), 0xc5a778, platterParts);
-  // One small dark print block on the label, off centre (no words): the record and its rings are round, so without it a turning record looks still.
-  add(new THREE.BoxGeometry(0.014, 0.0004, 0.004).translate(platter.x + 0.011, 0.87, platter.z - 0.006), 0x6b4a2c, platterParts);
-  // Seen turning, the whole record has to show it, not only the label: concentric rings look the same at every angle, so the disc also carries things that
-  // are not round. Four open track-gap arcs of different length and start (the pale bands between tracks on a real LP), a bolder off-centre label design
-  // (a bar and a dot beside the print block) and two hairline scuffs. All of it is part of the platter mesh and turns with it; about 100 extra vertices.
+  deck.computeBoundingBox(); const deckBox = deck.boundingBox.clone(); add(deck, 0x4b3222); // deep satin walnut plinth matching Room 02's listening deck
+  // Piano-black inset top plate inside the walnut bezel (Room 02 signature Hi-Fi look).
+  add(new THREE.BoxGeometry(0.308, 0.004, 0.408).translate(C.x, 0.8595, C.z), 0x131518);
+  // Tactile Hi-Fi controls along the room-facing right corner of the deck: knurled pitch knob, speed/start switches & amber standby LED.
+  add(new THREE.CylinderGeometry(0.011, 0.012, 0.009, 18).translate(C.x - 0.118, 0.8655, C.z + 0.158), 0x202326);
+  add(new THREE.CylinderGeometry(0.0075, 0.0075, 0.002, 16).translate(C.x - 0.118, 0.8705, C.z + 0.158), 0xd4b678);
+  add(new THREE.BoxGeometry(0.014, 0.005, 0.026).translate(C.x - 0.125, 0.8635, C.z + 0.118), 0x232629);
+  add(new THREE.BoxGeometry(0.016, 0.006, 0.018).translate(C.x - 0.125, 0.864, C.z + 0.082), 0x2b2f33);
+  addGold(new THREE.CylinderGeometry(0.0042, 0.0042, 0.0026, 12).translate(C.x - 0.126, 0.8628, C.z + 0.184)); // warm glowing power LED
+  const platter = { x: C.x, y: 0.866, z: C.z - 0.055, radius: 0.138 };
+  // Machined brushed-aluminum platter with thicker chamfered profile + dark charcoal felt mat (Room 02 feel).
+  add(new THREE.CylinderGeometry(platter.radius, platter.radius * 0.985, 0.010, 48).translate(platter.x, platter.y - 0.002, platter.z), 0xcfd3cf, platterParts);
+  add(new THREE.CylinderGeometry(platter.radius - 0.006, platter.radius - 0.006, 0.002, 44).translate(platter.x, 0.870, platter.z), 0x222528, platterParts);
+  const vinyl = new THREE.CylinderGeometry(0.132, 0.132, 0.0022, 48).translate(platter.x, 0.8712, platter.z);
+  vinyl.computeBoundingBox(); const vinylBox = vinyl.boundingBox.clone(); add(vinyl, 0x0f1114, platterParts);
+  // Nine fine sheen grooves alternating like real LP tracks.
+  for (const [k, r] of [0.036, 0.047, 0.060, 0.074, 0.087, 0.096, 0.107, 0.117, 0.126].entries()) add(new THREE.TorusGeometry(r, k % 2 ? 0.0005 : 0.0007, 3, 48).rotateX(Math.PI / 2).translate(platter.x, 0.8725, platter.z), k % 2 ? 0x31363c : 0x5c636b, platterParts);
+  // Iconic Room 02 two-tone LP label: warm terracotta outer ring, cream centre + crisp half-arc accent so rotation shows vividly.
+  add(new THREE.CylinderGeometry(0.031, 0.031, 0.001, 28).translate(platter.x, 0.8728, platter.z), 0xb8714f, platterParts);
+  add(new THREE.CylinderGeometry(0.023, 0.023, 0.0012, 24).translate(platter.x, 0.8730, platter.z), 0xdfd0b2, platterParts);
+  add(new THREE.CylinderGeometry(0.023, 0.023, 0.0014, 20, 1, false, 1.5, 2.5).translate(platter.x, 0.8731, platter.z), 0x8f3a2a, platterParts);
+  // One small dark print block on the label, off centre (no words) so spinning reads immediately.
+  add(new THREE.BoxGeometry(0.014, 0.0004, 0.004).translate(platter.x + 0.011, 0.8740, platter.z - 0.006), 0x6b4a2c, platterParts);
+  // Five open track-gap arcs & two hairline sheen marks that turn with the vinyl.
   for (const [r, arc, phase] of [[0.052, 1.7, 0.4], [0.066, 2.6, 2.3], [0.080, 1.4, 4.1], [0.100, 3.2, 1.0], [0.121, 2.0, 5.0]]) {
-    add(new THREE.TorusGeometry(r, 0.0009, 3, 36, arc).rotateZ(phase).rotateX(Math.PI / 2).translate(platter.x, 0.8693, platter.z), 0x7b807c, platterParts);
+    add(new THREE.TorusGeometry(r, 0.0009, 3, 36, arc).rotateZ(phase).rotateX(Math.PI / 2).translate(platter.x, 0.8726, platter.z), 0x7b807c, platterParts);
   }
   for (const [r, ang, len] of [[0.091, 0.9, 0.014], [0.112, 3.9, 0.011]]) {
-    const scuff = new THREE.BoxGeometry(len, 0.0003, 0.0006).rotateY(ang + Math.PI / 2).translate(platter.x + Math.cos(ang) * r, 0.8693, platter.z + Math.sin(ang) * r);
+    const scuff = new THREE.BoxGeometry(len, 0.0003, 0.0006).rotateY(ang + Math.PI / 2).translate(platter.x + Math.cos(ang) * r, 0.8726, platter.z + Math.sin(ang) * r);
     add(scuff, 0x8a8f8b, platterParts);
   }
-  add(new THREE.BoxGeometry(0.016, 0.0004, 0.0035).translate(platter.x - 0.004, 0.8703, platter.z + 0.010), 0x7c4a34, platterParts);
-  add(new THREE.CylinderGeometry(0.0045, 0.0045, 0.0004, 14).translate(platter.x - 0.013, 0.8703, platter.z - 0.007), 0x9a5a3a, platterParts);
-  add(new THREE.CylinderGeometry(0.003, 0.003, 0.011, 8).translate(platter.x, 0.875, platter.z), 0xc6c6bb, platterParts);
-  const pivot = [C.x + 0.113, 0.881, C.z + 0.151], elbow = [C.x + 0.11, 0.889, C.z + 0.106], tip = [C.x + 0.072, 0.873, C.z + 0.022];
+  add(new THREE.BoxGeometry(0.016, 0.0004, 0.0035).translate(platter.x - 0.004, 0.8741, platter.z + 0.010), 0x7c4a34, platterParts);
+  add(new THREE.CylinderGeometry(0.0045, 0.0045, 0.0004, 14).translate(platter.x - 0.013, 0.8741, platter.z - 0.007), 0x9a5a3a, platterParts);
+  add(new THREE.CylinderGeometry(0.0032, 0.003, 0.012, 10).translate(platter.x, 0.879, platter.z), 0xd8c390, platterParts); // champagne-brass spindle
+  const pivot = [C.x + 0.113, 0.884, C.z + 0.151], elbow = [C.x + 0.11, 0.892, C.z + 0.106], tip = [C.x + 0.072, 0.876, C.z + 0.022];
   add(new THREE.CylinderGeometry(0.012, 0.012, 0.024, 12).translate(pivot[0], 0.87, pivot[2]), 0x46494a);
   const armCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(...pivot), new THREE.Vector3(...elbow), new THREE.Vector3(...tip)]);
   add(new THREE.TubeGeometry(armCurve, 18, 0.0034, 8, false), 0xd2d2c8, armParts);
@@ -7430,14 +7441,12 @@ function buildRoom01RecordPlayer(scene, at) {
   restPost.computeBoundingBox(); const restBox = restPost.boundingBox.clone(); add(restPost, 0x2c302e);
   // Gold trim (Paul 2026-11-17: make the record player shine and stand out): a thin frame around the top edge, a pinstripe on the room-facing side,
   // a ring at the platter's rim and a cap on the tonearm pivot. One merged mesh with a warm metal material.
-  const gold = [];
-  const addGold = (geometry) => { gold.push(geometry); };
   const FRAME_Y = 0.8625;
   for (const sz of [-1, 1]) addGold(new THREE.BoxGeometry(0.318, 0.0026, 0.004).translate(C.x, FRAME_Y, C.z + sz * 0.205));
   for (const sx of [-1, 1]) addGold(new THREE.BoxGeometry(0.004, 0.0026, 0.406).translate(C.x + sx * 0.155, FRAME_Y, C.z));
   addGold(new THREE.BoxGeometry(0.0022, 0.0024, 0.37).translate(C.x - 0.1601, 0.8445, C.z)); // pinstripe on the side that faces the room
-  addGold(new THREE.TorusGeometry(platter.radius + 0.0012, 0.0014, 6, 48).rotateX(Math.PI / 2).translate(platter.x, 0.8668, platter.z));
-  addGold(new THREE.CylinderGeometry(0.0085, 0.0085, 0.0022, 16).translate(pivot[0], 0.8826, pivot[2]));
+  addGold(new THREE.TorusGeometry(platter.radius + 0.0012, 0.0018, 6, 48).rotateX(Math.PI / 2).translate(platter.x, 0.8692, platter.z));
+  addGold(new THREE.CylinderGeometry(0.0085, 0.0085, 0.0022, 16).translate(pivot[0], 0.8856, pivot[2]));
   // A soft contact shadow under the deck (one small transparent plane, 1 mm above the oak), so the player sits on the cabinet in every light.
   { const cv = document.createElement("canvas"); cv.width = 128; cv.height = 160; const g = cv.getContext("2d");
     const grad = g.createRadialGradient(64, 80, 20, 64, 80, 84); grad.addColorStop(0, "rgba(0,0,0,.55)"); grad.addColorStop(.6, "rgba(0,0,0,.35)"); grad.addColorStop(1, "rgba(0,0,0,0)");
