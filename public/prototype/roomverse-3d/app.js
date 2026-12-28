@@ -811,20 +811,20 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     if (!flat) {
       for (const frac of [.22, .50, .78]) parts.push(painted(new THREE.BoxGeometry(pageW - .0004, .0008, pageD * .96).translate(0, o + pageH * frac, pageZ), 0xe2d8c0));
     }
-    // Woven top/bottom headband cloth strips tucked behind the spine lips.
-    const headCol = new THREE.Color(band).lerp(new THREE.Color(0xf6efe0), .35).getHex();
-    for (const sy of [-1, 1]) parts.push(painted(new THREE.CylinderGeometry(r * .88, r * .88, .0045, 6, 1, false, Math.PI / 2, Math.PI).scale(1, 1, sz * .85).translate(0, height / 2 + sy * (pageH / 2 + .0012), spineZ + .002), headCol));
-    // Raised bookbinder cords (ribs) across the rounded spine (open-ended strips: half the vertices, identical silhouette).
-    const ribR = flat ? r : r + .0008;
-    for (const f of [.14, .26, .74, .88]) {
-      parts.push(painted(new THREE.CylinderGeometry(ribR, ribR, Math.min(.0042, height * .018), 8, 1, true, Math.PI / 2, Math.PI).scale(1, 1, sz).translate(0, height * f, spineZ - .0002), band));
+    // Soften spine accent tones so bands read as understated cloth/gilt tooling rather than harsh stripes.
+    const bandCol = new THREE.Color(band).lerp(new THREE.Color(cover), .32).getHex();
+    const headCol = new THREE.Color(band).lerp(new THREE.Color(0xefe6d4), .30).getHex();
+    for (const sy of [-1, 1]) parts.push(painted(new THREE.CylinderGeometry(r * .88, r * .88, .004, 6, 1, false, Math.PI / 2, Math.PI).scale(1, 1, sz * .85).translate(0, height / 2 + sy * (pageH / 2 + .0012), spineZ + .002), headCol));
+    // Two understated raised bookbinder bands near top and bottom of the spine (open-ended strips).
+    const ribR = flat ? r : r + .0006;
+    for (const f of [.16, .84]) {
+      parts.push(painted(new THREE.CylinderGeometry(ribR, ribR, Math.min(.0065, height * .026), 8, 1, true, Math.PI / 2, Math.PI).scale(1, 1, sz).translate(0, height * f, spineZ - .0002), bandCol));
     }
-    // Inset gilt-framed title label plate near upper middle of the spine.
-    const plateR = flat ? r : r + .0007, plateH = Math.min(.040, height * .16), plateY = height * .59;
-    parts.push(painted(new THREE.CylinderGeometry(plateR, plateR, plateH, 8, 1, true, Math.PI / 2, Math.PI).scale(1, 1, sz).translate(0, plateY, spineZ - .0002), band));
-    const darkPlate = new THREE.Color(cover).multiplyScalar(.78).getHex();
-    parts.push(painted(new THREE.CylinderGeometry(plateR + .00015, plateR + .00015, plateH * .76, 8, 1, true, Math.PI / 2, Math.PI).scale(1, 1, sz).translate(0, plateY, spineZ - .00035), darkPlate));
-    parts.push(painted(new THREE.CylinderGeometry(plateR + .0003, plateR + .0003, plateH * .18, 8, 1, true, Math.PI / 2, Math.PI).scale(1, 1, sz).translate(0, plateY + plateH * .10, spineZ - .00045), 0xf4ecd8));
+    // Calm, muted-parchment title label patch near the upper spine (no glaring white stripe).
+    const plateR = flat ? r : r + .0005, plateH = Math.min(.034, height * .16), plateY = height * .60;
+    parts.push(painted(new THREE.CylinderGeometry(plateR, plateR, plateH, 8, 1, true, Math.PI / 2, Math.PI).scale(1, 1, sz).translate(0, plateY, spineZ - .0002), bandCol));
+    const insetPlate = new THREE.Color(cover).lerp(new THREE.Color(0x2a241e), .22).getHex();
+    parts.push(painted(new THREE.CylinderGeometry(plateR + .00012, plateR + .00012, plateH * .72, 8, 1, true, Math.PI / 2, Math.PI).scale(1, 1, sz).translate(0, plateY, spineZ - .00032), insetPlate));
     const geo = mergeGeometries(parts, false); parts.forEach((p) => p.dispose()); geo.computeVertexNormals(); return geo;
   };
 
@@ -931,26 +931,26 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     leafMat.side = THREE.DoubleSide;
     mesh(plant, mergeGeometries(sprig, false), leafMat, 0, 0, 0);
     sprig.forEach(g => g.dispose());
-    place(plant, "right-upper", .085, .105, .091);
+    place(plant, "right-upper", .110, .105, .091);
     // Preserve the narrow neck and rolled lip of the original thrown vessel.
     const vessel = new THREE.Group(); vessel.name = "shelf-medium-ceramic-vessel";
     const vesselProfile = [[0,.004],[.030,.004],[.046,.020],[.054,.075],[.050,.150],[.038,.202],[.024,.222],[.022,.285],[.029,.300],[.029,.312],[.018,.312],[.018,.292],[.013,.245],[0,.238]].map(([x,y]) => new THREE.Vector2(x,y));
     const celadon = ceramic.clone(); celadon.map = glaze;
     mesh(vessel, new THREE.LatheGeometry(vesselProfile, 32), celadon, 0, 0, 0);
     place(vessel, "right-middle", -.075, .13, .094);
-    // Three realistic hardcovers lying flat, flush on one another with distinct spine band accents & hand-set offsets.
+    // Three slim hardcover books lying flat in a natural taper, centred cleanly between the wine bottle and the right LED strip.
     const stack = new THREE.Group(); stack.name = "shelf-horizontal-book-stack";
     { let y = 0; const lying = [];
       for (const [len, thick, d, cover, band, yaw, dx, dz] of [
-        [.274, .050, .092, 0x355a5d, 0xdfc282, .04, .004, .000],
-        [.252, .052, .088, 0x9c4f35, 0xefe0be, -.05, -.007, .003],
-        [.262, .046, .090, 0x606e44, 0xd8b46e, .025, .009, -.002],
+        [.258, .036, .094, 0x345458, 0xd8be82, .03, .000, .000],
+        [.238, .032, .090, 0x944b34, 0xe8d9b8, -.035, -.006, .002],
+        [.218, .028, .086, 0x5d6b43, 0xd6b46e, .02, .008, -.002],
       ]) {
         lying.push(bookGeometry(thick, len, d, cover, band).rotateZ(Math.PI / 2).translate(len / 2, thick / 2, 0).rotateY(yaw).translate(dx, y, dz)); y += thick;
       }
       mesh(stack, mergeGeometries(lying, false), bookMat, 0, 0, 0); lying.forEach((g) => g.dispose()); }
-    // Keep the full 286 mm stack footprint inside the 500 mm clear opening.
-    place(stack, "right-lower", -.09, .286, .096);
+    // Centred between the right LED strip (-0.266) and the wine bottle left face (+0.166).
+    place(stack, "right-lower", -.045, .265, .098);
     const WINE_DX = .205; // the wine bottle stands on the far side of the book pile from the LED strip (see below)
     // Paul 2026-11-19: the mini Tatung rice cooker (大同電鍋), in its classic look: a glossy red body with rounded (bevelled) foot and rim, a white logo band
     // with a small red mark, a domed chrome-ish lid with a black knob, two side handles, and a front switch lever with a little indicator light. Two meshes:
@@ -1018,19 +1018,22 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
       const accParts = [];
       let y0 = 0;
       for (const [len, thick, d, cover, band, yaw, dz] of [
-        [.196, .031, .088, 0x355359, 0xdcb974, .045, .000],
-        [.170, .026, .084, 0xaa5c36, 0xf0e2c2, -.06, .003],
+        [.192, .028, .088, 0x365156, 0xd8ba78, .035, .000],
+        [.168, .024, .084, 0x9c5534, 0xeadcc0, -.04, .002],
       ]) {
-        accParts.push(bookGeometry(thick, len, d, cover, band).rotateZ(Math.PI / 2).translate(0, y0 + thick / 2, dz).rotateY(yaw));
+        // Centre each book at x = 0 so the hourglass rests squarely in the middle of the top book.
+        accParts.push(bookGeometry(thick, len, d, cover, band).rotateZ(Math.PI / 2).translate(len / 2, y0 + thick / 2, dz).rotateY(yaw));
         y0 += thick;
       }
-      // Mini antique-brass hourglass resting on the top book
-      const hgPts = [[0, 0], [.018, 0], [.018, .005], [.015, .016], [.004, .036], [.015, .056], [.018, .067], [.018, .072], [0, .072]].map(([r, y]) => new THREE.Vector2(r, y));
-      accParts.push(painted(new THREE.LatheGeometry(hgPts, 10).translate(0, y0, 0), 0xd8b56c));
-      accParts.push(painted(new THREE.CylinderGeometry(.014, .014, .004, 10).translate(0, y0 + .006, 0), 0xe6cfa4));
+      // Refined mini antique-brass hourglass (base caps, twin pillars & warm sand bulb) centred at x = 0, z = 0.
+      const hgPts = [[0, .004], [.016, .004], [.014, .016], [.0035, .036], [.014, .056], [.016, .068], [0, .068]].map(([r, y]) => new THREE.Vector2(r, y));
+      accParts.push(painted(new THREE.LatheGeometry(hgPts, 10).translate(0, y0, 0), 0xe8d8b6));
+      for (const sy of [0, .068]) accParts.push(painted(new THREE.CylinderGeometry(.020, .020, .0045, 10).translate(0, y0 + sy + .00225, 0), 0xc79d4e));
+      for (const sx of [-1, 1]) accParts.push(painted(new THREE.CylinderGeometry(.0016, .0016, .068, 6).translate(sx * .017, y0 + .036, 0), 0xc79d4e));
       const accGeo = mergeGeometries(accParts, false); accParts.forEach((g) => g.dispose()); accGeo.computeVertexNormals();
       mesh(accent, accGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .18 }), 0, 0, 0);
-      place(accent, "right-upper", -.105, .20, .095);
+      // Clear of right LED strip (-0.266) by ~7.5 cm and clear of mini plant (+0.057) by ~5.6 cm.
+      place(accent, "right-upper", -.095, .20, .095);
     }
     shelfDecorReady = true;
   }
