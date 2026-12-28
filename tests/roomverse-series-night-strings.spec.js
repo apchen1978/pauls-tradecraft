@@ -351,7 +351,7 @@ async function captureNightDetailed(page, url, trackIndex, barCount, waitForStri
 
 test("Afternoon Ascending uses real violin pad on bars 6-21 & 24-31 with locked rnd() parity, keeps ?take=classic & Series Night identical to origin/main (8fdce4bd), and falls back cleanly on 503", async ({ page }) => {
   // 1. Default mode: loads real strings in background, locks all 42 bars' piano timing/gain to origin/main, and replaces 4 synth saws/bar on string-pad bars.
-  const sunnyDef = await captureNightDetailed(page, "/music-lounge/?lang=zh", 1, 43, true);
+  const sunnyDef = await captureNightDetailed(page, "/music-lounge/?lang=zh&take=ascending-v1", 1, 43, true); // take 1 kept by URL since the 2026-12-26 rewrite
   expect(sunnyDef.stringsReady, "Afternoon Ascending default loads real strings").toBe(true);
   expect(sunnyDef.bars.slice(0, 42), "Afternoon Ascending default preserves exact rnd() piano timing/gain on all 42 bars").toEqual(MAIN_SUNNY_BARS);
   expect(sunnyDef.bars[42][0], "bar 42 wraps to bar 0 note count").toBe(MAIN_SUNNY_BARS[0][0]);
@@ -380,8 +380,36 @@ test("Afternoon Ascending uses real violin pad on bars 6-21 & 24-31 with locked 
   const pageErrors = [];
   page.on("pageerror", (e) => pageErrors.push(String(e)));
   await page.route("**/audio/strings/**", (route) => route.fulfill({ status: 503, body: "unavailable" }));
-  const sunny503 = await captureNightDetailed(page, "/music-lounge/?lang=zh", 1, 42, false);
+  const sunny503 = await captureNightDetailed(page, "/music-lounge/?lang=zh&take=ascending-v1", 1, 42, false);
   expect(sunny503.stringsReady, "503 keeps stringsReady false").toBe(false);
   expect(sunny503.bars, "503 falls back cleanly to synth STRINGS matching main").toEqual(MAIN_SUNNY_BARS);
   expect(pageErrors).toEqual([]);
+});
+
+test("Afternoon Ascending take 2 plays a written tune: the opening returns unchanged, one top at bar 28, one held last note", async ({ page }) => {
+  await page.goto("/music-lounge/?lang=zh");
+  const take = await page.evaluate(async () => {
+    const { ascendingTake } = await import("/prototype/roomverse-3d/night-score.js?v=auto");
+    return JSON.parse(JSON.stringify(ascendingTake));
+  });
+  expect(take.tune).toHaveLength(42);
+  expect(take.level).toHaveLength(42);
+  expect(take.tune[24], "bar 0 comes back unchanged at the hilltop").toEqual(take.tune[0]);
+  expect(take.tune[26], "bar 2 comes back unchanged").toEqual(take.tune[2]);
+  const highest = take.tune.map((bar) => Math.max(0, ...bar.map((n) => n[1])));
+  const top = Math.max(...highest);
+  expect(highest.filter((h) => h === top), "one highest note").toHaveLength(1);
+  expect(highest.indexOf(top)).toBe(28);
+  expect(take.level.indexOf(Math.max(...take.level)), "the loudest bar is bar 28").toBe(28);
+  expect(take.level.filter((v) => v === Math.max(...take.level))).toHaveLength(1);
+  const range = 20 * Math.log10(Math.max(...take.level) / Math.min(...take.level));
+  expect(range, "about 8 dB from quietest to loudest bar").toBeGreaterThan(7);
+  expect(range).toBeLessThan(10);
+  expect(take.tune[41], "ends on one long note").toHaveLength(1);
+  expect(take.tune[41][0][2]).toBeGreaterThanOrEqual(4);
+
+  const runA = await captureNightDetailed(page, "/music-lounge/?lang=zh", 1, 42, true);
+  const runB = await captureNightDetailed(page, "/music-lounge/?lang=zh", 1, 42, true);
+  expect(runA.bars, "the same every time").toEqual(runB.bars);
+  expect(runA.bars).not.toEqual(MAIN_SUNNY_BARS);
 });

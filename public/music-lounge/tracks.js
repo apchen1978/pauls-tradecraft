@@ -165,8 +165,8 @@ export const TRACKS = [
   },
   {
     id: "afternoon-ascending", title: { zh: "午後上行", en: "Afternoon Ascending" }, home: "Room 04", rooms: ["Room 01", "Room 03", "Room 04"], engine: "night", index: 1, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-4-v1.webp",
-    mood: { zh: "鬆弛的爵士鼓上，右手即興慢慢上行", en: "The right hand climbs over a laid-back jazz groove." },
-    made: { zh: "這首 42 小節的作品以 comping 和爵士鼓為主，推進與高潮段鋪一層小提琴取樣長音（CC0 取樣）。重寫右手即興線，保留既有和弦、低音、鼓與曲式。", en: "This 42-bar piece centres on comping and jazz drums, with a sustained violin layer (CC0 samples) through the build and peak. Paul and AI revised only the right-hand improvisation, keeping the existing chords, bass, drums and form." },
+    mood: { zh: "午後沿著山坡小路往上走，鬆弛的爵士鼓一路陪著", en: "An afternoon walk up a hillside path over a laid-back jazz groove." },
+    made: { zh: "這首 42 小節的曲子講一個午後：沿著山坡小路走到坡頂，看見整片晴空，再慢慢走回家。右手旋律每個音都寫好了，開頭那句像一步一步往上，到了坡頂原樣回來；全曲只有一個最高點，在第 29 小節，最後停在一個長音上。鋼琴先出來，鼓、低音、小提琴長音（CC0 取樣）和銅管依序加入。", en: "This 42-bar piece tells one afternoon: up a hillside path to the top, a wide clear sky, then slowly back home. Every note of the right-hand tune is written out: the opening line climbs step by step, comes back unchanged at the top, reaches one high point in bar 29 and ends on a long held note. The piano starts alone, then drums, bass, a violin layer (CC0 samples) and brass come in one by one." },
   },
   {
     id: "bay-area-afternoon", title: { zh: "灣區晴日", en: "West Coast Sun" }, rooms: ["Room 03"], engine: "bay", index: 0, cover: "/music-lounge/covers/bay-area-afternoon.webp?v=1",
