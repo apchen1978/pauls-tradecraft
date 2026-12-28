@@ -809,3 +809,26 @@ test('Explicit radar picks open the corresponding check, including both US produ
     await page.locator('[data-diag-exit]').click()
   }
 })
+
+test('Immediate edits preserve the disclosure state before the queued toggle event', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/prototype/trade-radar/?lang=zh&mode=engine&industry=wallpaper-ae')
+  const details = page.locator('[data-diag-more]')
+  await expect(details.locator(':scope > summary')).toBeVisible()
+  // Reproduce both actions in the same browser task, without waiting for toggle.
+  await details.evaluate(el => {
+    el.querySelector('summary').click()
+    const qty = el.querySelector('[data-diag-wp-field="baseOrderQty"]')
+    qty.value = '0'
+    qty.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  await expect(details).toHaveJSProperty('open', true)
+  await expect(page.locator('[data-diag-wp-error]')).toBeVisible()
+  await details.evaluate(el => {
+    el.querySelector('summary').click()
+    document.querySelector('[data-diag-reserve-mode="buyer_commits"]').click()
+  })
+  await expect(details).toHaveJSProperty('open', false)
+  await expect(page.locator('.diag-brief-warning')).toBeVisible()
+  await expect(page.locator('[data-diag-wp-quick-rev]')).toContainText('US$3,300.00')
+})

@@ -1517,7 +1517,10 @@ export function createDiagnosticDesk(container, host) {
     `
   }
 
-  function render() {
+  function render(openFull = false) {
+    // A fast input can cause a redraw before the browser dispatches toggle.
+    fullOpen = openFull || (container.querySelector('[data-diag-more]')?.open ?? fullOpen)
+    firstTimeOpen = container.querySelector('[data-diag-first-time]')?.open ?? firstTimeOpen
     if (shortCase) {
       const card = quickCheck(shortCase, choices.get(shortCase) ?? 0, zh())
       container.innerHTML = productHeader(shortCase) + featuredCheck(shortCase, card)
@@ -1880,13 +1883,6 @@ export function createDiagnosticDesk(container, host) {
     if (activeIndustry === id && isImportTokenFresh(token)) render()
   }
 
-  container.addEventListener('toggle', (e) => {
-    if (e.target.hasAttribute('data-diag-more')) fullOpen = e.target.open
-    if (e.target?.hasAttribute?.('data-diag-first-time')) {
-      firstTimeOpen = Boolean(e.target.open)
-    }
-  }, true)
-
   container.addEventListener('click', async (e) => {
     const btn = e.target.closest('button')
     if (!btn) return
@@ -2144,6 +2140,7 @@ export function createDiagnosticDesk(container, host) {
         render()
         return
       }
+      const requestedTab = ['tariff', 'buyers', 'reorder', 'connectors'].includes(opts?.tab)
       if (opts?.industry && !opts.tab) activeTab = 'tariff'
       const requestedIndustry =
         opts && typeof opts === 'object' && opts.industry
@@ -2169,13 +2166,10 @@ export function createDiagnosticDesk(container, host) {
           }
           working[selectedSkuByIndustry[activeIndustry]] = patch
         }
-        if (opts.tab && ['tariff', 'buyers', 'reorder', 'connectors'].includes(opts.tab)) {
-          activeTab = opts.tab
-          fullOpen = true
-        }
+        if (requestedTab) activeTab = opts.tab
       }
       container.hidden = false
-      render()
+      render(requestedTab)
     },
     close() {
       container.hidden = true
