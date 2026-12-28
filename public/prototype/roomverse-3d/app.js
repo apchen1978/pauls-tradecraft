@@ -339,10 +339,10 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   // Local +z faces into the room; the 2 cm leaf sits just in front of the right wall.
   const roomDoor = new THREE.Group(); roomDoor.name = "room-door";
   roomDoor.position.set(W / 2, 0, doorZ); roomDoor.rotation.y = -Math.PI / 2; scene.add(roomDoor);
-  // Warm toasted honey-walnut tint so the oak door reads bright and cohesive between the cream skirting, honey banquette and walnut shoe cabinet.
-  const DOOR_TONE = "#e4d5be";
-  const doorEdgeMat = new THREE.MeshStandardMaterial({ color: "#9c7856", roughness: .82 });
-  const doorFaceMat = new THREE.MeshStandardMaterial({ color: "#b6906a", roughness: .82 });
+  // Warm honey-oak finish matching Taipei Daan interior woodwork (banquette, TV console, wood flooring).
+  const DOOR_TONE = "#e2d1b8";
+  const doorEdgeMat = new THREE.MeshStandardMaterial({ color: "#4a433c", metalness: .32, roughness: .48 });
+  const doorFaceMat = new THREE.MeshStandardMaterial({ color: "#b6906a", roughness: .78 });
   const doorPiece = (geo, mat, x, y, z, name) => {
     const mesh = new THREE.Mesh(geo, mat); mesh.position.set(x, y, z); mesh.name = name;
     mesh.castShadow = true; mesh.receiveShadow = true; roomDoor.add(mesh); return mesh;
@@ -350,31 +350,32 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   doorPiece(new THREE.PlaneGeometry(.9, 2.05), new THREE.MeshStandardMaterial({ color: "#594a36", roughness: 1 }), 0, 1.025, .003, "door-reveal");
   const doorLeaf = doorPiece(new THREE.BoxGeometry(.886, 2.038, .02),
     [doorEdgeMat, doorEdgeMat, doorEdgeMat, doorEdgeMat, doorFaceMat, doorEdgeMat], 0, 1.027, .01, "door-leaf");
-  // Gallery-warm stepped architectural casing bridging Room 01's cream skirting (#f3efe6) into the warm oak leaf (#e4d5be), keeping exact 1.05 m x 2.10 m bounds.
+  // Contemporary Taipei Daan residential entrance: gallery-cream outer trim seamlessly continuing the #f3efe6 skirting,
+  // stepped into a slim matte bronze-steel inner security door stop (signature of Taiwan steel-wood doors), keeping exact 1.05 m x 2.10 m bounds.
   const doorCasingMat = new THREE.MeshStandardMaterial({ color: "#ece5d7", roughness: .72, metalness: 0 });
-  const doorCasingStepMat = new THREE.MeshStandardMaterial({ color: "#d5cbb9", roughness: .78, metalness: 0 });
-  const doorLiningMat = new THREE.MeshStandardMaterial({ color: "#9b7753", roughness: .76, metalness: 0 });
-  const doorBrass = new THREE.MeshStandardMaterial({ color: "#cfb074", metalness: .44, roughness: .26, emissive: "#322612", emissiveIntensity: .18 });
+  const doorCasingStepMat = new THREE.MeshStandardMaterial({ color: "#d6cdbc", roughness: .78, metalness: 0 });
+  const doorSteelStopMat = new THREE.MeshStandardMaterial({ color: "#3d3833", roughness: .42, metalness: .34, emissive: "#151310", emissiveIntensity: .14 });
+  const doorBrass = new THREE.MeshStandardMaterial({ color: "#d0b174", metalness: .44, roughness: .26, emissive: "#322612", emissiveIntensity: .18 });
   [-1, 1].forEach((s) => doorPiece(new THREE.BoxGeometry(.075, 2.1, .045), doorCasingMat, s * .4875, 1.05, .0225, "door-jamb"));
   doorPiece(new THREE.BoxGeometry(.9, .05, .045), doorCasingMat, 0, 2.075, .0225, "door-lintel");
-  // Stepped inner architrave reveal + slim warm honey-oak door stop lining (strictly inside 1.05 m x 2.10 m).
+  // Stepped inner plaster bead + crisp matte bronze-steel inner frame lining (strictly inside 1.05 m x 2.10 m).
   [-1, 1].forEach((s) => {
-    doorPiece(new THREE.BoxGeometry(.016, 2.066, .014), doorCasingStepMat, s * .450, 1.033, .038, "door-jamb-step");
-    doorPiece(new THREE.BoxGeometry(.010, 2.044, .016), doorLiningMat, s * .441, 1.022, .024, "door-jamb-lining");
+    doorPiece(new THREE.BoxGeometry(.014, 2.064, .014), doorCasingStepMat, s * .452, 1.032, .038, "door-jamb-step");
+    doorPiece(new THREE.BoxGeometry(.011, 2.044, .018), doorSteelStopMat, s * .442, 1.022, .024, "door-jamb-lining");
   });
-  doorPiece(new THREE.BoxGeometry(.916, .016, .014), doorCasingStepMat, 0, 2.054, .038, "door-lintel-step");
-  doorPiece(new THREE.BoxGeometry(.892, .010, .016), doorLiningMat, 0, 2.044, .024, "door-lintel-lining");
+  doorPiece(new THREE.BoxGeometry(.918, .014, .014), doorCasingStepMat, 0, 2.054, .038, "door-lintel-step");
+  doorPiece(new THREE.BoxGeometry(.894, .011, .018), doorSteelStopMat, 0, 2.044, .024, "door-lintel-lining");
   // Flush champagne-brass threshold inlay at floor line matching the genkan terrazzo strip.
   doorPiece(new THREE.BoxGeometry(.886, .003, .026), doorBrass, 0, .0015, .021, "door-threshold-brass");
   // Paul 2026-11-20: a smart lock like his own (satin graphite body, card reader, fingerprint pad, sculpted champagne-brass lever): tap a key card on the reader and it beeps, the light turns green and the door opens.
-  const lockBlack = new THREE.MeshStandardMaterial({ color: "#21242a", roughness: .30, metalness: .38, emissive: "#101216", emissiveIntensity: .22 }), lockGlass = new THREE.MeshStandardMaterial({ color: "#0b0d12", roughness: .12, metalness: .30 }), doorAlu = new THREE.MeshStandardMaterial({ color: "#dccba8", metalness: .42, roughness: .24, emissive: "#282012", emissiveIntensity: .16 });
+  const lockBlack = new THREE.MeshStandardMaterial({ color: "#202329", roughness: .28, metalness: .38, emissive: "#101216", emissiveIntensity: .22 }), lockGlass = new THREE.MeshStandardMaterial({ color: "#0b0d12", roughness: .12, metalness: .30 }), doorAlu = new THREE.MeshStandardMaterial({ color: "#dccba8", metalness: .42, roughness: .24, emissive: "#282012", emissiveIntensity: .16 });
   const lockLedMat = new THREE.MeshStandardMaterial({ color: "#222a35", emissive: "#3a6bff", emissiveIntensity: .35, roughness: .4 });
   doorPiece(new THREE.BoxGeometry(.052, .34, .014), lockBlack, .34, .99, .027, "door-handle-plate");
   doorPiece(new THREE.BoxGeometry(.034, .046, .004), lockGlass, .34, 1.1, .0355, "door-lock-reader");
   doorPiece(new THREE.SphereGeometry(.0032, 12, 8), lockLedMat, .34, 1.075, .0375, "door-lock-led");
   doorPiece(new THREE.BoxGeometry(.02, .028, .004), lockGlass, .34, .88, .0355, "door-lock-fingerprint");
   doorPiece(new THREE.CylinderGeometry(.0042, .0042, .005, 12), doorAlu, .34, .84, .0345, "door-lock-keyhole").rotation.x = Math.PI / 2;
-  // Stepped turned collar stem + Room 03-inspired sculpted ergonomic lever (swells gently in grip and curves back at tip).
+  // Stepped turned collar stem + sculpted ergonomic champagne-brass lever.
   const stemPts = [[0, 0], [.016, 0], [.016, .003], [.013, .0055], [.009, .007], [.0085, .028], [0, .028]].map(([r, y]) => new THREE.Vector2(r, y));
   doorPiece(new THREE.LatheGeometry(stemPts, 16), doorAlu, .34, 1.0, .034, "door-handle-stem").rotation.x = Math.PI / 2;
   {
@@ -386,12 +387,11 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     lTube.dispose(); lCap.dispose(); lGeo.computeVertexNormals();
     doorPiece(lGeo, doorAlu, .34, 1.0, .035, "door-handle");
   }
-  // Taipei boutique apartment door millwork (harmonized to Room 01's honey oak, fluted shoe cabinet & brass accents):
-  // 1) Two true 45°-mitered warm honey-oak Shaker bevel frames aligned on exact y = 0.140..1.915 datum (covering baked 2D bitmap borders cleanly);
-  // 2) Lower panel fluted oak reeds echoing the neighbouring shoe cabinet; upper panel smooth oak grain + subtle brass hairline inlay;
-  // 3) Sleek 8.8 cm vertical reeded-glass light slot aligned to the exact same panel datum (y = 0.145..1.905) with champagne-brass bead;
-  // 4) Champagne-brass smart-lock bezel & 3 ball-tipped turned hinges.
-  const doorCraftParts = [], doorBrassParts = [];
+  // Authentic 2020s Taipei modern steel-wood front entrance door (現代簡約直紋木皮防盜門):
+  // - Clean flush oak woodgrain slab (no foreign corridor glass slot or raised boxy Shaker frames);
+  // - Architectural linear metal/shadow V-groove division + restrained vertical fluted oak feature band echoing the shoe cabinet;
+  // - Eye-level wide-angle brass peephole (貓眼), subtle bronze-steel bottom acoustic sweep, & sleek smart-lock/hinge hardware.
+  const doorCraftParts = [], doorBrassParts = [], doorBronzeParts = [];
   const dPaint = (g, hex) => {
     const n = g.attributes.position.count, a = new Float32Array(n * 3), c = new THREE.Color(hex);
     for (let i = 0; i < n; i++) c.toArray(a, i * 3);
@@ -402,103 +402,48 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     const g = new THREE.BoxGeometry(sx, sy, sz).translate(x, y, z);
     list.push(hex === null ? g : dPaint(g, hex));
   };
-  const miteredPanelFrame = (width, height, { depth = .0065, rail = .038, slope = .013, ease = .007 } = {}) => {
-    const rings = [[0, 0], [ease, depth], [rail, depth], [rail + slope, .0004]];
-    const ring = ([inset, z]) => { const w = width / 2 - inset, h = height / 2 - inset; return [[-w, -h, z], [w, -h, z], [w, h, z], [-w, h, z]]; };
-    const pos = [], idx = [];
-    const face = (corners) => {
-      const base = pos.length / 3;
-      for (const [x, y, z] of corners) pos.push(x, y, z);
-      idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
-    };
-    for (let i = 0; i + 1 < rings.length; i++) {
-      const a = ring(rings[i]), c = ring(rings[i + 1]);
-      for (let k = 0; k < 4; k++) face([a[k], a[(k + 1) % 4], c[(k + 1) % 4], c[k]]);
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    g.setIndex(idx); g.computeVertexNormals();
-    const nonIdx = g.toNonIndexed(); g.dispose();
-    const nm = nonIdx.attributes.normal, col = new Float32Array(nm.count * 3), base = new THREE.Color(0xab845c);
-    for (let i = 0; i < nm.count; i++) {
-      const nz = nm.getZ(i), ny = nm.getY(i);
-      const shade = nz > .98 ? 1.0 : ny > .3 ? 1.15 : ny < -.3 ? .64 : .84;
-      col[i * 3] = base.r * shade; col[i * 3 + 1] = base.g * shade; col[i * 3 + 2] = base.b * shade;
-    }
-    nonIdx.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-    return nonIdx;
-  };
-  // Align panels cleanly across [x: -0.372..+0.072], concealing the old 2D texture's inner top seam cleanly while showing real door-oak-v1 grain in the upper bay.
-  const px0 = -.372, px1 = .072, pmx = (px0 + px1) / 2;
-  for (const [y0, y1] of [[.140, .860], [.970, 1.935]]) {
-    doorCraftParts.push(miteredPanelFrame(px1 - px0, y1 - y0).translate(pmx, (y0 + y1) / 2, .020));
-  }
-  // Subtle champagne-brass hairline accent inlay inside the upper panel perimeter.
+  // Smooth flush wood bands along top/bottom seams (1 mm proud) masking the old 2D painted border while keeping real vertical oak woodgrain cleanly framed across the main slab.
+  dBox(doorCraftParts, .884, .135, .0014, 0, 1.978, .0207, 0x9b7650);
+  dBox(doorCraftParts, .884, .125, .0014, 0, .071, .0207, 0x98734d);
+  for (const sx of [-1, 1]) dBox(doorCraftParts, .082, 1.772, .0014, sx * .401, 1.024, .0207, 0x9b7650);
+  // Subtle slim vertical acoustic bronze-steel door sweep along the bottom of the leaf + crisp top shadow reveal.
+  dBox(doorBronzeParts, .886, .016, .022, 0, .016, .011);
+  // Subtle vertical fluted oak architectural feature strip on the hinge side (x: -0.328..-0.200, echoing the shoe cabinet flutes cleanly).
   {
-    const bx0 = px0 + .056, bx1 = px1 - .056, by0 = .970 + .056, by1 = 1.935 - .056, bw = .0024, bz = .0209;
-    for (const y of [by0, by1]) dBox(doorBrassParts, bx1 - bx0, bw, .0016, pmx, y, bz);
-    for (const x of [bx0, bx1]) dBox(doorBrassParts, bw, by1 - by0, .0016, x, (by0 + by1) / 2, bz);
-  }
-  // Lower panel fluted oak reeds directly echoing the walnut shoe cabinet doors beside the entrance.
-  {
-    const fx0 = px0 + .046, fx1 = px1 - .046, fy0 = .140 + .046, fy1 = .860 - .046, fw = fx1 - fx0;
-    const ribs = 11, segs = ribs * 2, pos = [], idx = [];
+    const fx0 = -.328, fx1 = -.200, fy0 = .134, fy1 = 1.912, fw = fx1 - fx0;
+    const ribs = 8, segs = ribs * 2, pos = [], idx = [];
     for (let i = 0; i <= segs; i++) {
       const t = i / segs, crest = (i % 2 === 1) ? 1 : 0;
-      for (const y of [fy0, fy1]) pos.push(fx0 + t * fw, y, .0204 + crest * .0038);
+      for (const y of [fy0, fy1]) pos.push(fx0 + t * fw, y, .0205 + crest * .0026);
       if (i < segs) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
     }
     const fluteG = new THREE.BufferGeometry();
     fluteG.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     fluteG.setIndex(idx); fluteG.computeVertexNormals();
     const fluteNonIdx = fluteG.toNonIndexed(); fluteG.dispose();
-    const fp = fluteNonIdx.attributes.position, fc = new Float32Array(fp.count * 3), fBase = new THREE.Color(0x9e7750);
+    const fp = fluteNonIdx.attributes.position, fc = new Float32Array(fp.count * 3), fBase = new THREE.Color(0x9a744e);
     for (let i = 0; i < fp.count; i++) {
-      const isPeak = fp.getZ(i) > .022;
-      const k = isPeak ? 1.04 : .78;
+      const isPeak = fp.getZ(i) > .0218;
+      const k = isPeak ? 1.03 : .82;
       fc[i * 3] = fBase.r * k; fc[i * 3 + 1] = fBase.g * k; fc[i * 3 + 2] = fBase.b * k;
     }
     fluteNonIdx.setAttribute("color", new THREE.Float32BufferAttribute(fc, 3));
     doorCraftParts.push(fluteNonIdx);
+    // Razor-thin bronze shadow line bordering the left edge + champagne-brass inlay bordering the right edge of the fluted band.
+    dBox(doorBronzeParts, .003, fy1 - fy0, .0022, fx0 - .0015, (fy0 + fy1) / 2, .0212);
+    dBox(doorBrassParts, .0045, fy1 - fy0, .0024, fx1 + .0022, (fy0 + fy1) / 2, .0213);
   }
-  // Sleek 8.8 cm vertical reeded-glass light slot aligned to the exact top & bottom panel datum (outer pocket y = 0.140..1.935).
-  const dSlotX = .178, dSlotW = .088, dSlotLow = .160, dSlotHigh = 1.915, dSlotMid = (dSlotLow + dSlotHigh) / 2;
+  // Asymmetric architectural linear inlays on the lock side (x = +0.168 dark V-groove, x = +0.184 champagne-brass inlay hairline) + two quiet horizontal V-grooves on the broad wood zone.
+  dBox(doorBronzeParts, .004, 1.778, .0022, .168, 1.023, .0212);
+  dBox(doorBrassParts, .0055, 1.778, .0026, .184, 1.023, .0214);
+  for (const hy of [.860, 1.480]) {
+    dBox(doorBronzeParts, .362, .0032, .0018, -.016, hy, .0210);
+  }
+  // Classic Taipei entrance wide-angle brass peephole (貓眼) at eye height (y = 1.56, x = -0.015).
   {
-    const flutes = 7, segs = flutes * 4, pos = [], idx = [];
-    for (let i = 0; i <= segs; i++) {
-      const t = i / segs, swell = Math.abs(Math.sin(t * flutes * Math.PI));
-      for (const y of [dSlotLow, dSlotHigh]) pos.push(dSlotX + (t - .5) * dSlotW, y, .0218 + .0044 * swell);
-      if (i < segs) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
-    }
-    const reeds = new THREE.BufferGeometry();
-    reeds.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    reeds.setIndex(idx); reeds.computeVertexNormals();
-    const reedNonIdx = reeds.toNonIndexed(); reeds.dispose();
-    const rPos = reedNonIdx.attributes.position, rCol = new Float32Array(rPos.count * 3), base = new THREE.Color(0xf2ead9);
-    for (let i = 0; i < rPos.count; i++) {
-      const rx = rPos.getX(i), ry = rPos.getY(i);
-      const t = (rx - dSlotX) / dSlotW + .5, swell = Math.abs(Math.sin(t * flutes * Math.PI));
-      const vGrad = .85 + .15 * ((ry - dSlotLow) / (dSlotHigh - dSlotLow));
-      const k = (.79 + .21 * swell) * vGrad;
-      rCol[i * 3] = base.r * k; rCol[i * 3 + 1] = base.g * k; rCol[i * 3 + 2] = base.b * k * 1.02;
-    }
-    reedNonIdx.setAttribute("color", new THREE.Float32BufferAttribute(rCol, 3));
-    const reedGlassMesh = new THREE.Mesh(reedNonIdx, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .22, metalness: 0, clearcoat: .45, clearcoatRoughness: .18, emissive: "#f8eed9", emissiveIntensity: .14 }));
-    reedGlassMesh.name = "door-reeded-glass"; reedGlassMesh.castShadow = false; reedGlassMesh.receiveShadow = true;
-    roomDoor.add(reedGlassMesh);
-    // Warm cream frosted backing plane + honey-oak recessed pocket surround (concealing outer texture groove on latch side too).
-    dBox(doorCraftParts, dSlotW, dSlotHigh - dSlotLow, .002, dSlotX, dSlotMid, .0206, 0xe8dfd0);
-    const pw = .012, pd = .008, pz = .020 + pd / 2;
-    for (const s of [-1, 1]) {
-      dBox(doorCraftParts, pw, dSlotHigh - dSlotLow + 2 * pw + .012, pd, dSlotX + s * (dSlotW / 2 + .006 + pw / 2), dSlotMid, pz, 0x9b7650);
-      dBox(doorCraftParts, dSlotW + .012, pw, pd, dSlotX, dSlotMid + s * ((dSlotHigh - dSlotLow) / 2 + .006 + pw / 2), pz, s > 0 ? 0x7b5b3c : 0xb89066);
-    }
-    // Fine champagne-brass glazing bead framing the fluted glass.
-    const bw = .0065, bd = .007, bz = .020 + bd / 2;
-    for (const s of [-1, 1]) {
-      dBox(doorBrassParts, bw, dSlotHigh - dSlotLow + 2 * bw, bd, dSlotX + s * (dSlotW + bw) / 2, dSlotMid, bz);
-      dBox(doorBrassParts, dSlotW, bw, bd, dSlotX, dSlotMid + s * (dSlotHigh - dSlotLow + bw) / 2, bz);
-    }
+    const py = 1.56, px = -.015;
+    doorBrassParts.push(new THREE.CylinderGeometry(.0115, .0125, .004, 16).rotateX(Math.PI / 2).translate(px, py, .0222));
+    doorBronzeParts.push(new THREE.SphereGeometry(.0062, 12, 8).scale(1, 1, .45).translate(px, py, .0236));
   }
   // Slim champagne-brass chamfer bezel framing the satin-graphite smart lock + keyhole ring & card-tap bar.
   {
@@ -510,13 +455,16 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     doorBrassParts.push(new THREE.CylinderGeometry(.0065, .0065, .0045, 12).rotateX(Math.PI / 2).translate(.34, .84, .035));
     dBox(doorBrassParts, .024, .0018, .0025, .34, 1.087, .038);
   }
-  const doorLeafCraft = new THREE.Mesh(mergeGeometries(doorCraftParts.map((g) => g.index ? g.toNonIndexed() : g), false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .72, metalness: 0 }));
+  const doorLeafCraft = new THREE.Mesh(mergeGeometries(doorCraftParts.map((g) => g.index ? g.toNonIndexed() : g), false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .74, metalness: 0 }));
   doorCraftParts.forEach((g) => g.dispose());
   doorLeafCraft.name = "door-leaf-craft"; doorLeafCraft.castShadow = false; doorLeafCraft.receiveShadow = true; roomDoor.add(doorLeafCraft);
   const doorBrassTrim = new THREE.Mesh(mergeGeometries(doorBrassParts.map((g) => g.index ? g.toNonIndexed() : g), false), doorBrass);
   doorBrassParts.forEach((g) => g.dispose());
   doorBrassTrim.name = "door-brass-trim"; doorBrassTrim.castShadow = false; doorBrassTrim.receiveShadow = true; roomDoor.add(doorBrassTrim);
-  // Three Room 03-style ball-tipped turned champagne-brass hinges on the jamb edge.
+  const doorBronzeTrim = new THREE.Mesh(mergeGeometries(doorBronzeParts.map((g) => g.index ? g.toNonIndexed() : g), false), doorSteelStopMat);
+  doorBronzeParts.forEach((g) => g.dispose());
+  doorBronzeTrim.name = "door-bronze-trim"; doorBronzeTrim.castShadow = false; doorBronzeTrim.receiveShadow = true; roomDoor.add(doorBronzeTrim);
+  // Three turned ball-tipped satin champagne-brass security hinges on the jamb edge.
   {
     const hPts = [[0, -.054], [.0058, -.052], [.0072, -.047], [.0048, -.042], [.010, -.040], [.010, .040], [.0048, .042], [.0072, .047], [.0058, .052], [0, .054]].map(([r, y]) => new THREE.Vector2(r, y));
     const hParts = [.28, 1.02, 1.76].map((y) => new THREE.LatheGeometry(hPts, 10).translate(-.446, y, .026));
@@ -527,7 +475,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   // At rest the pivot is turned 0 and every world position is exactly what it was before.
   const doorSwing = new THREE.Group(); doorSwing.name = "door-swing"; doorSwing.position.set(-.443, 0, 0); roomDoor.add(doorSwing);
   roomDoor.updateMatrixWorld(true);
-  for (const m of [doorLeaf, doorLeafCraft, doorBrassTrim, roomDoor.getObjectByName("door-reeded-glass"), ...["door-handle-plate", "door-handle-stem", "door-handle", "door-lock-reader", "door-lock-led", "door-lock-fingerprint", "door-lock-keyhole"].map((n) => roomDoor.getObjectByName(n))]) doorSwing.attach(m);
+  for (const m of [doorLeaf, doorLeafCraft, doorBrassTrim, doorBronzeTrim, ...["door-handle-plate", "door-handle-stem", "door-handle", "door-lock-reader", "door-lock-led", "door-lock-fingerprint", "door-lock-keyhole"].map((n) => roomDoor.getObjectByName(n))]) doorSwing.attach(m);
   const doorReveal = roomDoor.getObjectByName("door-reveal");
   const DOOR_OPEN = .95; // about 54 degrees: wide enough to see through, and clear of the sofa, side table and plant (a test measures it)
   let doorTexturePromise = null, doorTextureLoaded = false;
@@ -3144,33 +3092,28 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
         PROPS.shoes.position.set(W / 2 - .43, .006, 2.0); /* 2026-12-20: on the tile, in front of the new shoe cabinet */ PROPS.shoes.rotation.y = Math.PI / 2 - .03; PROPS.shoes.add(clogs); PROPS.shoes.updateMatrixWorld(true);
         PROPS.shoesInfo = { ready: true, placed: true, size: new THREE.Box3().setFromObject(clogs).getSize(new THREE.Vector3()).toArray() };
       }).catch(() => { PROPS.shoesInfo = { ready: true, placed: false }; }); }; // 336 KB: fetched when the camera turns toward the door wall (not on the first screen)
-      // The key hooks (Paul's photo): a brushed-aluminium flat bar with four round-capped pegs, hung at coat-hook height on the wall over the thermostat and the light switch, clear of the couplet. One peg holds a ring
-      // with two keys (profile-cut bows with holes, toothed blades, tinted caps) and a leather tag, flat against the wall.
-      const RAIL = { z: 1.99, y: 1.62, len: .34 }, wallX = W / 2, PEG_Z = [-.12, -.04, .04, .12];
+      // Compact key organizer scaled proportionally above the thermostat and slim shoe cabinet.
+      const RAIL = { z: 1.99, y: 1.60, len: .22 }, wallX = W / 2, PEG_Z = [-.078, -.026, .026, .078];
       const metal = new THREE.MeshStandardMaterial({ color: 0xd6d9dd, roughness: .38, metalness: .12 }); // no reflections to catch in this room, so a light, nearly matt aluminium reads better than a dark metal
-      const railGeo = [new THREE.BoxGeometry(.008, .024, RAIL.len).translate(wallX - .004, RAIL.y, RAIL.z)];
-      for (const dz of PEG_Z) railGeo.push(new THREE.CylinderGeometry(.0085, .0085, .03, 24).rotateZ(Math.PI / 2).translate(wallX - .008 - .015, RAIL.y, RAIL.z + dz));
+      const railGeo = [new THREE.BoxGeometry(.0065, .018, RAIL.len).translate(wallX - .00325, RAIL.y, RAIL.z)];
+      for (const dz of PEG_Z) railGeo.push(new THREE.CylinderGeometry(.0062, .0062, .022, 20).rotateZ(Math.PI / 2).translate(wallX - .0065 - .011, RAIL.y, RAIL.z + dz));
       const railMesh = new THREE.Mesh(mergeGeometries(railGeo, false), metal); railMesh.name = "entry-hook-rail"; railMesh.castShadow = true; railMesh.receiveShadow = true; scene.add(railMesh);
       // The key card (Paul's photo: the pouch he carries for the door's magnetic card): a pale-sage leather card holder with a stitched edge, a snap strap with a rivet, a thin black cord and a small steel clasp hooked over a
       // peg; our own small mark is printed on it (no characters, no brands). It hangs flat against the wall and can be tapped: it beeps on the lock and the door opens.
-      const hookX = wallX - .008 - .015, hookY = RAIL.y, hookZ = RAIL.z + PEG_Z[3];
+      const hookX = wallX - .0065 - .011, hookY = RAIL.y, hookZ = RAIL.z + PEG_Z[3];
       const roundRect = (w, h, r, topR = r) => { const s = new THREE.Shape(); s.moveTo(-w / 2 + r, -h / 2); s.lineTo(w / 2 - r, -h / 2); s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); s.lineTo(w / 2, h / 2 - topR); s.quadraticCurveTo(w / 2, h / 2, w / 2 - topR, h / 2); s.lineTo(-w / 2 + topR, h / 2); s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - topR); s.lineTo(-w / 2, -h / 2 + r); s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2); return s; };
-      const ex = (shape, depth, bevel = .0005) => new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 18 });
-      const CARD = { w: .056, h: .088, y0: -.062 }; // the pouch hangs below the strap; y relative to the peg
+      const ex = (shape, depth, bevel = .0004) => new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 16 });
+      const CARD = { w: .042, h: .066, y0: -.046 }; // compact pouch proportional to the slimmer key rack
       const LEATHER = 0xbfd5c9, LEATHER_DARK = 0x9db8aa, STEEL = 0xcfd2d6, CORD = 0x15161a;
       const cardParts = [];
-      cardParts.push([ex(roundRect(CARD.w, CARD.h, .014, .004), .0034).translate(0, CARD.y0 - CARD.h / 2, 0), LEATHER]);
-      // stitching: a dashed line round the inside of the edge, small dark-sage dashes laid along the spaced points of an inset outline
-      { const outline = roundRect(CARD.w - .01, CARD.h - .01, .011, .002).getSpacedPoints(70); for (let i = 0; i < outline.length - 1; i += 2) { const a = outline[i], b = outline[i + 1], len = Math.hypot(b.x - a.x, b.y - a.y); if (len < .0005) continue; const d = new THREE.BoxGeometry(len * .9, .0009, .0007).rotateZ(Math.atan2(b.y - a.y, b.x - a.x)).translate((a.x + b.x) / 2, CARD.y0 - CARD.h / 2 + (a.y + b.y) / 2, .0037); cardParts.push([d, LEATHER_DARK]); } }
-      // the strap: a short leather tab folded over the top of the pouch, a snap on it and a rivet near the clasp
-      cardParts.push([ex(roundRect(.022, .046, .009, .009), .0028).translate(0, CARD.y0 - .006 + .0, .0036), LEATHER]);
-      cardParts.push([new THREE.CylinderGeometry(.0072, .0072, .0016, 24).rotateX(Math.PI / 2).translate(0, CARD.y0 - .018, .0074), STEEL]);
-      cardParts.push([new THREE.CylinderGeometry(.0045, .0045, .0018, 24).rotateX(Math.PI / 2).translate(0, CARD.y0 - .018, .0086), 0xe9ebee]);
-      cardParts.push([new THREE.CylinderGeometry(.0036, .0036, .0014, 20).rotateX(Math.PI / 2).translate(0, CARD.y0 + .002, .0070), STEEL]);
-      // our mark, small and plain: a ring with a dot
-      cardParts.push([new THREE.TorusGeometry(.0105, .0011, 8, 36).translate(0, CARD.y0 - .063, .0036), 0xc4622d], [new THREE.CircleGeometry(.0042, 20).translate(0, CARD.y0 - .063, .0036), 0xc4622d]);
-      // the cord loop and the clasp that hooks over the peg
-      cardParts.push([new THREE.TorusGeometry(.0105, .0009, 8, 28).translate(0, CARD.y0 + .012, .0034), CORD], [new THREE.TorusGeometry(.0115, .0012, 8, 28).rotateY(Math.PI / 2).translate(0, -.003, 0), STEEL], [new THREE.CapsuleGeometry(.0035, .016, 4, 10).translate(0, CARD.y0 + .02, .0032), STEEL]);
+      cardParts.push([ex(roundRect(CARD.w, CARD.h, .010, .003), .0028).translate(0, CARD.y0 - CARD.h / 2, 0), LEATHER]);
+      { const outline = roundRect(CARD.w - .008, CARD.h - .008, .008, .002).getSpacedPoints(56); for (let i = 0; i < outline.length - 1; i += 2) { const a = outline[i], b = outline[i + 1], len = Math.hypot(b.x - a.x, b.y - a.y); if (len < .0005) continue; const d = new THREE.BoxGeometry(len * .9, .0007, .0006).rotateZ(Math.atan2(b.y - a.y, b.x - a.x)).translate((a.x + b.x) / 2, CARD.y0 - CARD.h / 2 + (a.y + b.y) / 2, .0030); cardParts.push([d, LEATHER_DARK]); } }
+      cardParts.push([ex(roundRect(.017, .035, .007, .007), .0022).translate(0, CARD.y0 - .005, .0028), LEATHER]);
+      cardParts.push([new THREE.CylinderGeometry(.0055, .0055, .0013, 20).rotateX(Math.PI / 2).translate(0, CARD.y0 - .014, .0058), STEEL]);
+      cardParts.push([new THREE.CylinderGeometry(.0035, .0035, .0015, 20).rotateX(Math.PI / 2).translate(0, CARD.y0 - .014, .0068), 0xe9ebee]);
+      cardParts.push([new THREE.CylinderGeometry(.0028, .0028, .0011, 16).rotateX(Math.PI / 2).translate(0, CARD.y0 + .0015, .0055), STEEL]);
+      cardParts.push([new THREE.TorusGeometry(.008, .0009, 8, 28).translate(0, CARD.y0 - .047, .0029), 0xc4622d], [new THREE.CircleGeometry(.0032, 16).translate(0, CARD.y0 - .047, .0029), 0xc4622d]);
+      cardParts.push([new THREE.TorusGeometry(.008, .0007, 8, 24).translate(0, CARD.y0 + .009, .0028), CORD], [new THREE.TorusGeometry(.0088, .0010, 8, 24).rotateY(Math.PI / 2).translate(0, -.002, 0), STEEL], [new THREE.CapsuleGeometry(.0028, .012, 4, 8).translate(0, CARD.y0 + .015, .0026), STEEL]);
       const cardGeos = cardParts.map(([g, hex]) => [g.rotateY(-Math.PI / 2).translate(hookX - .001, hookY, hookZ), hex]);
       PROPS.keyRail = PROPS.keycard = solid(cardGeos, "entry-keycard");
 
@@ -3275,27 +3218,27 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
         for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + .2; tp.push([new THREE.ConeGeometry(.0125, .062, 6).translate(0, .031, 0).rotateZ(.62).rotateY(a).translate(W / 2 - .115, topY + .05, 2.13), i % 2 ? 0x7da46c : 0x5f8d58]); }
         for (let i = 0; i < 3; i++) tp.push([new THREE.ConeGeometry(.011, .055, 6).translate(0, .0275, 0).rotateZ(.15).rotateY(i * 2.1).translate(W / 2 - .115, topY + .05, 2.13), 0x8db77a]);
         solid(tp, "entry-shoe-cabinet-top");
-        // the key board: a walnut backboard behind the rail, an EasyCard on a lanyard, the house keys on a ring with a red leather tag
-        const board = [[bx(.016, .13, .44, W / 2 - .008, RAIL.y, RAIL.z), 0x6a4a33], [bx(.0165, .006, .44, W / 2 - .0083, RAIL.y + .062, RAIL.z), 0x7b5940]];
+        // the compact key board: slim walnut backboard sized neatly above the thermostat and inside the shoe cabinet width
+        const board = [[bx(.013, .086, .28, W / 2 - .0065, RAIL.y, RAIL.z), 0x77543a], [bx(.0135, .005, .28, W / 2 - .0068, RAIL.y + .041, RAIL.z), 0x896448]];
         solid(board, "entry-key-board", false);
         const hang = (geo, hex, pegIndex, dy = 0) => [geo.rotateY(-Math.PI / 2).translate(hookX - .001, hookY + dy, RAIL.z + PEG_Z[pegIndex]), hex];
         const hk = [];
-        // the EasyCard on its lanyard (peg 1): a blue card with a white band and an orange dot, a thin black cord
-        hk.push(hang(ex(roundRect(.054, .086, .006), .0022).translate(0, -.062, 0), 0x2e69b0, 0));
-        hk.push(hang(new THREE.BoxGeometry(.054, .011, .0008).translate(0, -.082, .0024), 0xf2f4f6, 0));
-        hk.push(hang(new THREE.CircleGeometry(.0085, 24).translate(0, -.046, .0024), 0xf08a24, 0));
-        hk.push(hang(new THREE.TorusGeometry(.0105, .0009, 6, 24).translate(0, -.0125, .001), 0x15161a, 0));
-        // the house keys (peg 2): a steel ring, a brass key and a nickel key, and a red leather tag
-        hk.push(hang(new THREE.TorusGeometry(.0125, .0013, 8, 28).translate(0, -.016, .001), 0xcfd2d6, 1));
+        // the EasyCard on its lanyard (peg 1), scaled compactly
+        hk.push(hang(ex(roundRect(.040, .064, .005), .0018).translate(0, -.047, 0), 0x2e69b0, 0));
+        hk.push(hang(new THREE.BoxGeometry(.040, .0085, .0007).translate(0, -.062, .0020), 0xf2f4f6, 0));
+        hk.push(hang(new THREE.CircleGeometry(.0064, 20).translate(0, -.035, .0020), 0xf08a24, 0));
+        hk.push(hang(new THREE.TorusGeometry(.008, .0007, 6, 20).translate(0, -.0095, .0008), 0x15161a, 0));
+        // the house keys (peg 2), scaled compactly
+        hk.push(hang(new THREE.TorusGeometry(.0095, .0010, 8, 24).translate(0, -.012, .0008), 0xcfd2d6, 1));
         const keyGeos = (hex, dx, dy, rot, len) => {
-          const bow = new THREE.CylinderGeometry(.0095, .0095, .002, 22).rotateX(Math.PI / 2).translate(0, -.0475, 0);
-          const blade = new THREE.BoxGeometry(.0065, len, .0016).translate(0, -.0475 - len / 2 - .006, 0);
-          const teeth = [.3, .55, .8].map((t) => new THREE.BoxGeometry(.0034, .0036, .0016).translate(.005, -.0475 - .006 - len * t, 0));
+          const bow = new THREE.CylinderGeometry(.0075, .0075, .0016, 18).rotateX(Math.PI / 2).translate(0, -.036, 0);
+          const blade = new THREE.BoxGeometry(.0052, len, .0013).translate(0, -.036 - len / 2 - .0045, 0);
+          const teeth = [.3, .55, .8].map((t) => new THREE.BoxGeometry(.0026, .0028, .0013).translate(.004, -.036 - .0045 - len * t, 0));
           return [bow, blade, ...teeth].map((g) => hang(g.rotateZ(rot).translate(dx, dy, 0), hex, 1));
         };
-        hk.push(...keyGeos(0xcaa45a, -.007, -.004, .1, .038), ...keyGeos(0xc9ced4, .009, -.012, -.13, .034));
-        hk.push(hang(ex(roundRect(.022, .036, .006), .002).translate(-.014, -.062, .0016), 0xb8352a, 1));
-        hk.push(hang(new THREE.TorusGeometry(.0055, .0008, 6, 16).translate(-.014, -.04, .0016), 0xcfd2d6, 1));
+        hk.push(...keyGeos(0xcaa45a, -.0055, -.003, .1, .029), ...keyGeos(0xc9ced4, .007, -.009, -.13, .026));
+        hk.push(hang(ex(roundRect(.017, .028, .005), .0016).translate(-.011, -.047, .0012), 0xb8352a, 1));
+        hk.push(hang(new THREE.TorusGeometry(.0042, .0007, 6, 14).translate(-.011, -.030, .0012), 0xcfd2d6, 1));
         solid(hk, "entry-key-board-items");
       }
     }
