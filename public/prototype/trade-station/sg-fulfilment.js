@@ -1,3 +1,4 @@
+import { lessonChecks } from './sg-lessons.js?v=auto'
 import { scenarios, currentSelection, validOffer } from '../supplier-scorecard/sg-selection.js?v=auto'
 import { checklist, packKey } from '../../commercial-pack/sg-checklist.js?v=auto'
 import { money, days, route, goodsPrice, approved } from './case.js?v=auto'
@@ -43,6 +44,13 @@ function pack(c,zh,checks) {
     if (!Array.isArray(incidents)) return null
   } catch { return null }
   const report = checklist(zh?'zh':'en',checks,incidents,valid(c),approved(c))
+  const reminders=lessonChecks(c,zh)
+  if (!reminders) return null
+  report.reminders=reminders
+  report.total+=reminders.length
+  report.done+=reminders.filter(([id])=>checks.includes(id)).length
+  report.unchecked=reminders.filter(([id])=>!checks.includes(id))
+  if(report.unchecked.length) report.ready=false
   const proof = missingProof(c,zh)
   if (proof) {
     report.pending.unshift(['proof',proof])
@@ -57,6 +65,7 @@ function status(c,zh,report) {
   if (c.sgPending) return t('待補證據，暫緩指定主廠','Evidence pending. Hold the lead decision.')
   if (!valid(c)) return c.sgFactory?t('履約待複核，暫緩下單','Performance review required. Hold order.'):t('先確認候選工廠','Review the supplier first')
   if (!report) return t('無法讀取交付紀錄，暫緩','Delivery history unavailable. Hold.')
+  if (report.unchecked.length) return t('先完成上筆帶來的查核，暫緩放行','Complete the prior-order checks before release')
   if (!report.ready) return t('先補文件與核樣，暫緩放行','Hold for documents and sample approval')
   return t('清單齊備，交負責人覆核','Checklist complete. Request manager approval.')
 }
@@ -83,7 +92,7 @@ export function fulfilmentPanel(c,zh) {
       <strong>${report?t(`還缺 ${report.pending.length} 份文件`,`Documents pending · ${report.pending.length}`):t('待核對','Review required')}</strong>
       ${status(c,zh,report)}</button></div>
     ${(factory || c.sgPending || c.sgChecks) && report ? `<details class="sg-pending"><summary>${t('查看待補文件','Show pending documents')} · ${report.done}/${report.total}</summary>
-      ${report.pending.map(([,label])=>`<p>${label}</p>`).join('')}</details>`:''}`
+      ${[...report.pending,...report.unchecked].map(([,label])=>`<p>${label}</p>`).join('')}</details>`:''}`
 }
 
 export function fulfilmentDialog(c,zh,tool,commit) {
@@ -184,6 +193,7 @@ export function fulfilmentDialog(c,zh,tool,commit) {
         ${missingProof(c,zh) ? '<p class="flow-proof">'+missingProof(c,zh)+' · '+t('回評級台查核','Review in the scorecard')+'</p>' : ''}
         ${group(t('交付前要拿到的文件','Delivery documents'),report.documents)}
         ${group(t('試單基本查核','Sample checks'),report.basic)}
+        ${group(t('負責人選用的前單查核','Prior-order checks selected by the manager'),report.reminders)}
         ${group(t('上次交付的提醒','Prior delivery checks'),report.lessons)}
         <p>${t('沿用背包經銷通路的補查提醒。本次勾選僅記錄示範查核進度，核樣與放行須分別由買方與負責人確認。','Includes prior backpack distributor checks. These demo checks still require buyer sample approval and manager release.')}</p>`
       function progress() {

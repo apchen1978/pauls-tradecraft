@@ -8,7 +8,9 @@ const number = n => n.toLocaleString('en-US', { maximumFractionDigits: 2 })
 const percent = n => number(n * 100) + '%'
 const escape = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
 
-function readBook(key) {
+export const reviewKey = (c,id) => 'trade-station.review.v1/' + [id,c.choices.route,buyerIndex(c)].join('/')
+
+export function readBook(key) {
   try {
     const raw = localStorage.getItem(key)
     const book = raw ? JSON.parse(raw) : empty()
@@ -24,7 +26,7 @@ export function renderReview(host, { c, id, zh, orderId, fx, startNext, reconcil
   const t = (cn, en) => zh ? cn : en
   const buyer = buyerIndex(c)
   const scope = [id, c.choices.route, buyer].join('/')
-  const key = 'trade-station.review.v1/' + scope
+  const key = reviewKey(c,id)
   let stored = readBook(key)
   let book = stored?.book ?? empty()
   const saved = () => book.rows.find(row => row.id === orderId)
@@ -239,6 +241,7 @@ export function renderReview(host, { c, id, zh, orderId, fx, startNext, reconcil
       stored={raw,book:next}
       book=next
       message.textContent=t('已保存在這個瀏覽器。','Saved in this browser.')
+      if (reconcile && saved()) document.querySelector('#sg-lessons')?.replaceChildren()
       history()
       update()
     } catch {

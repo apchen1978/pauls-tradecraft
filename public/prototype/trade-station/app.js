@@ -1,3 +1,4 @@
+import { renderLessons, lessonChecks } from './sg-lessons.js?v=auto'
 import { renderClose } from './sg-close.js?v=auto'
 import { SG, caseFile, matchesBaseline, currentRevision } from './sg-order.js?v=auto'
 import { fulfilmentDialog, fulfilmentPanel, reviewStatus, clearFactory, setFactory } from './sg-fulfilment.js?v=auto'
@@ -75,6 +76,7 @@ function nextOrder() {
   if(shown===SG.id) {
     clearFactory(c)
     delete c.sgChecks
+    c.sgNewOrder=true
   }
   toolResults = {}
   relay=null
@@ -88,8 +90,10 @@ function nextOrder() {
   c.choices.contact = null
   stop = 'deal'
   draw()
-  $('.review-start').focus({ preventScroll: true })
-  $('.review-start').scrollIntoView({ block: 'start' })
+  const target=$('#lesson-title') || $('.review-start')
+  target.focus({ preventScroll: true })
+  const section=$('#sg-lessons .lesson-panel') || target
+  section.scrollIntoView({ block: 'start' })
   const note = document.createElement('p')
   note.className = 'review-next'
   note.textContent = t('下一筆先沿用原條件。試著改單價或數量，再看預留後剩多少。買方與樣品須重新確認。','The next order starts with the same terms. Try another price or quantity. Recheck buyer and sample approvals.')
@@ -145,7 +149,7 @@ function productionCompare(){
 
 function headline(){
   const n=next(c),x=n.x
-  if (shown===SG.id && n.key==='done' && (c.sgFactory || c.sgPending || c.sgChecks)) {
+  if (shown===SG.id && n.key==='done' && (c.sgFactory || c.sgPending || c.sgChecks || lessonChecks(c,zh)?.length)) {
     return [reviewStatus(c,zh), t('由負責人確認放行。','Manager release required.')]
   }
   return {
@@ -209,7 +213,7 @@ function draw(keep){
     <img src="${esc(c.product.image)}" alt="${esc(c.product.name)}" width="1200" height="900">
     <dl><div><dt>${t(m.left<0?'第一批會賠':'第一批剩下',m.left<0?'First order loses':'First order leaves')}</dt><dd>${usd(Math.abs(m.left))}</dd></div><div><dt>${t('打樣到抵達','Sample to arrival')}</dt><dd>${days(c).total} ${t('天','days')}</dd></div><div><dt>${t('還沒有答案','Still open')}</dt><dd>${openItems(c).length} ${t('件事','items')}</dd></div></dl></section>`
   $('#app').innerHTML=`${summary}
-    ${shown === SG.id ? '<div id="sg-close"></div>' : ''}
+    ${shown === SG.id ? '<div id="sg-lessons"></div><div id="sg-close"></div>' : ''}
     <div id="review-host"></div>
     <nav aria-label="${t('六站','Six stops')}">${STOPS.map((s,k)=>`<button type="button" data-stop="${s}" aria-current="${s===stop?'step':'false'}" class="${settled(s)?'is-done':''}"><i>${settled(s)?'✓':k+1}</i>${say2(NAME[s])}</button>`).join('')}</nav>
     <article data-at="${stop}"><div class="head"><h2 tabindex="-1"><small>${t('目前位置 · ','Viewing · ')}${t(`第 ${i+1} 站`,`Stop ${i+1}`)} · ${say2(NAME[stop])}</small>${say2(ASKS[stop])}</h2><img src="${PIC[stop]}" alt="" width="800" height="356" loading="lazy"></div>${VIEW[stop]()}<div class="more"><b>${t('想看深一點','Look closer')}</b>${MORE[stop](l).map(([href,name,what])=>`<a href="${href}"${href.startsWith('https')?' target="_blank" rel="noopener noreferrer"':''}><strong>${name} ${href.startsWith('https')?'↗':'→'}</strong><span>${what}</span></a>`).join('')}</div><footer>${i?arrow(STOPS[i-1],-1):'<span></span>'}${i<5?arrow(STOPS[i+1],1):''}</footer></article>
@@ -248,6 +252,12 @@ function draw(keep){
   }
   for(const x of document.querySelectorAll('[data-grow]')) x.style.flexGrow=x.dataset.grow
   const review = renderReview($('#review-host'), { c, id: shown, zh, orderId, fx: fxEstimate, startNext: nextOrder, reconcile:shown===SG.id })
+  if(shown===SG.id && !invalidOffer && !review?.saved) {
+    renderLessons($('#sg-lessons'),c,zh,()=>{
+      draw('#lesson-title')
+      $('#sg-lessons').scrollIntoView({block:'nearest'})
+    })
+  }
   if(shown===SG.id) renderClose($('#sg-close'),{c,zh,orderId,review,invalidOffer})
   if(keep) document.querySelector(keep)?.focus({preventScroll:true})
 }
@@ -263,7 +273,7 @@ function go(s){
 
 $('#app').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b) return
-  const d=b.dataset
+  const d=b.hasAttribute('data-lesson-demo') ? {co:'0'} : b.dataset
   if(d.flow && shown===SG.id) {
     const current = c
     return fulfilmentDialog(c,zh,d.flow, value=>{
@@ -299,6 +309,7 @@ $('#app').addEventListener('click',async e=>{
       if(shown===SG.id) {
         saved.revision=SG.revision
         saved.payment=c.sgPayment
+        saved.newOrder=c.sgNewOrder===true
         saved.pending=c.sgPending
         saved.factory=c.sgFactory
         saved.checks=c.sgChecks
@@ -323,7 +334,16 @@ $('#app').addEventListener('click',async e=>{
     delete c.sgChecks
   }
   if(d.co || d.pick) {fxEstimate = null;writeOff=false}
-  if(d.co){c.choices.company=c.companies[d.co].name;reconcile(c);return draw(`[data-co="${d.co}"]`)}
+  if(d.co){
+    c.choices.company=c.companies[d.co].name
+    reconcile(c)
+    if(b.hasAttribute('data-lesson-demo')){
+      draw('#lesson-title')
+      $('#sg-lessons').scrollIntoView({block:'start'})
+      return
+    }
+    return draw(`[data-co="${d.co}"]`)
+  }
   if(d.ans){picked(c)[d.ans]=d.ans==='category'?(d.v==='YES'?'STRONG':'WEAK'):d.ans==='source'?(d.v==='YES'?'YES':'UNKNOWN'):d.v;return draw(`[data-co="${c.companies.indexOf(picked(c))}"]`)}
   if(d.pick){c.choices[d.pick]=d.v;reconcile(c);draw(`[data-pick="${d.pick}"][data-v="${d.v}"]`)}
 })
@@ -398,6 +418,7 @@ async function show(name,keep,entry=false){
       if (restored) {
         if (name===SG.id && ['pending','advance','net30','net90'].includes(record.state.payment)) restored.sgPayment=record.state.payment
         if (name===SG.id) {
+          restored.sgNewOrder=record.state.newOrder===true
           restored.sgPending=record.state.pending
           if (record.state.factory) {
             restored.sgFactory=record.state.factory
@@ -446,6 +467,7 @@ $('#lang').onclick=async()=>{
   await show(name,x=>{
     const at=old.companies.findIndex(y=>y.name===old.choices.company)
     if (name===SG.id) {
+      x.sgNewOrder=old.sgNewOrder
       x.sgPayment=old.sgPayment
       x.sgChecks=old.sgChecks
       x.sgPending=old.sgPending
