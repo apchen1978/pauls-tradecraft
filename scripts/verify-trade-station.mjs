@@ -317,3 +317,49 @@ test('SG missing evidence, bad dates and impossible returns do not reconcile',()
   assert.equal(reconcileLot(b,{...d,receipts:[]}).balance,b.sales)
   assert.equal(reconcileLot(b,{...d,signed:'',shipped:''}).hold,'delivery')
 })
+
+import {planFor,signals} from '../public/prototype/trade-station/sg-lessons.js'
+import {reviewKey} from '../public/prototype/trade-station/review.js'
+
+test('SG lessons require a reconciled prior order and never infer a return from a credit',()=>{
+  const c=each('sg-backpack')
+  const b=orderBasis(c,'sample')
+  const s={...example(b),caseCode:'SG-BP-001',revision:'1',currency:'USD',factory:'B',
+    terms:'net30',proof:true,complaint:'resolved',returned:'1',price:20.5,refund:'20.50',refundedOn:'2026-06-09'}
+  s.receipts.push({on:'2026-06-03',usd:'4305'})
+  const row={id:'lot-1',qty:300,sales:6150,cost:5880,received:6129.50,spent:5880,status:'paid',settlement:s}
+  assert.deepEqual(signals(row),[{id:'delivery',value:2},{id:'payment',value:3},{id:'returns',value:1},{id:'complaint'}])
+  for(const patch of [{status:'lost'},{received:6150},{settlement:null}]){
+    assert.deepEqual(signals({...row,...patch}),[])
+  }
+  for(const patch of [{channel:'retail'},{revision:'2'},{currency:'SGD'},{proof:false},{complaint:'open'},{signed:''},{receipts:[null]}]){
+    assert.deepEqual(signals({...row,settlement:{...s,...patch}}),[])
+  }
+  const clean={...s,planned:s.shipped,returned:'0',allowance:'20.50',complaint:'none',receipts:[{on:'2026-05-31',usd:'6150'}]}
+  assert.deepEqual(signals({...row,settlement:clean}),[])
+  c.choices.company=c.companies[0].name
+  const book={rows:[row],lessonVersions:[{source:row.id,selected:['delivery','payment','returns','complaint']}]}
+  assert.equal(planFor(c,book).selected.length,4)
+  assert.equal(planFor(c,{...book,lessonVersions:[]}).selected.length,0)
+  c.sgFactory={id:'A'}
+  assert.deepEqual(planFor(c,book).selected.map(item=>item.id),['payment'])
+  assert.equal(planFor(c,{...book,rows:[row,{...row,id:'lot-2'}]}).selected.length,0)
+  const key=reviewKey(c,c.id)
+  c.choices.company=c.companies[1].name
+  assert.notEqual(reviewKey(c,c.id),key)
+  c.choices.company=c.companies[0].name
+  c.choices.route='plain'
+  assert.notEqual(reviewKey(c,c.id),key)
+  assert.equal(planFor(each('jp-pet-bowl'),book),null)
+})
+
+test('SG example is isolated from real history and never preselects a reminder',()=>{
+  const c=each('sg-backpack')
+  c.choices.company=c.companies[0].name
+  const plan=planFor(c,{rows:[]})
+  assert.equal(plan.demo,true)
+  assert.equal(plan.available.length,4)
+  assert.equal(plan.selected.length,0)
+  assert.equal(planFor(c,{rows:[{status:'paid'}]}),null)
+  assert.equal(planFor(c,{rows:[],lessonVersions:[{source:'x',selected:['forged']}]}).error,true)
+})

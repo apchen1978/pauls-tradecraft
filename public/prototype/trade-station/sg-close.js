@@ -1,3 +1,4 @@
+import { channel } from './sg-lessons.js?v=auto'
 import { example, orderBasis, reconcileLot } from './sg-close-model.js?v=auto'
 import { SG } from './sg-order.js?v=auto'
 import { next } from './case.js?v=auto'
@@ -17,8 +18,11 @@ export function renderClose(host, {c,zh,orderId,review,invalidOffer}) {
       t('請先核對案件版本、單價、數量與成本。','Verify the case revision, price, quantity and costs first.')
     return
   }
+  const initial = () => c.sgNewOrder
+    ? {...example(b), shipped:'', signed:'', delivered:'0', receipts:[]}
+    : example(b)
   const changed=draft && draft.id===orderId && draft.key!==b.key
-  if(draft?.key!==b.key) draft={id:orderId,key:b.key,data:example(b),open:!!(changed && draft.open),changed}
+  if(draft?.key!==b.key) draft={id:orderId,key:b.key,data:initial(),open:!!(changed && draft.open),changed}
   const state=draft
   const get=s=>host.querySelector(s)
   const field=(key,label,type='number',step='.01')=>`<label>${label}<input data-ledger="${key}" type="${type}" ${type==='number'?'min="0" step="'+step+'"':''}></label>`
@@ -46,7 +50,7 @@ export function renderClose(host, {c,zh,orderId,review,invalidOffer}) {
         <span class="settle-total"><small data-balance-label></small><b data-outstanding></b></span></summary>
       <div class="settle-body">
         <p class="settle-note">${state.changed?t('條件已改，請重新核對。','Terms changed. Check the new example. '):''}
-        ${t('沿用本案報價，假設已交貨、先收三成。單據與收款為模擬，未保存前只留在本頁。','This example uses the current quote, assumes delivery and a 30% first payment. Unsaved entries stay on this page.')}</p>
+        ${c.sgNewOrder?t('新單沿用報價，交貨與收款請重新登錄。未保存前只留在本頁。','Quote carried forward. Record new deliveries and payments. Unsaved entries stay on this page.'):t('沿用本案報價，假設已交貨、先收三成。單據與收款為模擬，未保存前只留在本頁。','This example uses the current quote, assumes delivery and a 30% first payment. Unsaved entries stay on this page.')}</p>
         <div class="settle-grid">
           <div><h3>${t('01　交貨','01　Delivery')}</h3>
           <div class="settle-fields">${field('planned',t('預計出貨','Planned dispatch'),'date')}${field('shipped',t('實際出貨','Actual dispatch'),'date')}
@@ -84,7 +88,7 @@ export function renderClose(host, {c,zh,orderId,review,invalidOffer}) {
     const d=state.data, r=reconcileLot(b,d)
     const reason=r.error || r.hold || (next(c).key!=='done' || !fulfilmentReady(c) ? 'gate' : 'ready')
     get('[data-post]').disabled=reason!=='ready'
-    const delivery=!d.signed || +d.delivered!==b.qty ? t('交貨待核','Check delivery') : t('已簽收','Signed for')
+    const delivery=!d.shipped ? t('尚未出貨','Not shipped') : !d.signed || +d.delivered!==b.qty ? t('交貨待核','Check delivery') : t('已簽收','Signed for')
     get('.settle-stage').textContent=r.error ? t('請檢查輸入','Check entries') :
       delivery+' · '+(reason==='ready'?t('待負責人覆核','Awaiting review'):t('暫緩結案','Hold open'))
     get('[data-balance-payment]').disabled=!(r.balance>0)
@@ -135,7 +139,7 @@ export function renderClose(host, {c,zh,orderId,review,invalidOffer}) {
       if(!r)return
       if(!review.post({received:r.received/100,spent:r.spent/100,settlement:{
         ...d,refundedOn:r.refund?d.refundedOn:'',caseCode:SG.code,revision:SG.revision,currency:SG.currency,price:b.price,
-        due:r.due,terms:b.payment,returnCredit:r.credit/100,netDue:r.net/100
+        factory:c.sgFactory?.id,channel,due:r.due,terms:b.payment,returnCredit:r.credit/100,netDue:r.net/100
       }})){
         get('.settle-message').textContent=notes.storage
         return
@@ -145,7 +149,7 @@ export function renderClose(host, {c,zh,orderId,review,invalidOffer}) {
     }
     let focus='[data-add-payment]'
     if(btn.hasAttribute('data-close-reset')){
-      state.data=example(b)
+      state.data=initial()
       state.changed=false
       focus='[data-close-reset]'
     }else if(btn.hasAttribute('data-remove'))d.receipts.splice(+btn.dataset.remove,1)
