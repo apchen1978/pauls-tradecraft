@@ -69,6 +69,10 @@ function act(s){
    <div class="result" aria-live="polite"></div>
    <aside class="advice">
     <div class="challenge"><small>${t('AI 反問 · 預寫示範','PREPARED AI CHALLENGE')}</small><p>${s.ai}</p></div>
+    ${i===3?`<a class="zhou" href="../trade-radar/story-zhou/?lang=${t('zh','en')}&amp;from=tl01" target="_blank" rel="noopener noreferrer">
+      <img src="../trade-radar/story-zhou/01-800.webp" width="76" height="60" loading="lazy" alt="">
+      <span>${t('延伸短篇 · 老周的雷達','Short read · Zhou’s Radar')}<b>${t('那支空掛鉤','The empty hook')} ↗</b></span>
+    </a>`:''}
     <div class="seller-view">${seller(s)}</div>
     <div class="paul"><small>${t('Paul 的經驗判斷','PAUL’S JUDGMENT · TRANSLATED')}</small>
     <blockquote>${quotes[i][zh?0:1]}</blockquote></div>${basis('TL',i,t)}
