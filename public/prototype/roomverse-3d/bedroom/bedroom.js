@@ -3561,18 +3561,20 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     focus:   { time: "day",   sky: "#ffffff", bg: "#d9d4c8", exposure: 1.20, hemi: [1.05, "#e8f0f8", "#d6c6aa"], sun: [2.3, "#fff3df", 2.3], fill: [4.8, "#ffe9cf"],
                bedLamp: 0, shade: .12, screen: .4, led: .6, glow: .35, ceiling: .35, monitor: 1, tv: 0, blind: .18, deskSpot: 3.4, ledCol: "#ffb066", screenCol: "#c6cdf0" },
     weekend: { time: "day",   sky: "#efe5d8", bg: "#d6cbbb", exposure: 1.08, hemi: [.85, "#f3e6d4", "#cdb79a"], sun: [1.1, "#ffe2b8", 2.3], fill: [4.5, "#ffcf96"],
-               bedLamp: 3, shade: .9, screen: 0, led: .25, glow: .15, ceiling: .1, monitor: .45, tv: .9, blind: .45, deskSpot: 2.4, ledCol: "#ffb066", screenCol: "#c6cdf0" },
+               bedLamp: 3, shade: .9, screen: 0, led: .25, glow: .15, ceiling: .1, monitor: 1, tv: .9, blind: .45, deskSpot: 2.4, ledCol: "#ffb066", screenCol: "#c6cdf0" },
     // Golden hour: the painted day view warmed to late afternoon, a low orange sun that throws the window's long shadows across the floor, the blind open, one lamp just coming on
     golden:  { time: "day",   sky: "#ffcf9a", bg: "#d5bf9f", exposure: 1.14, hemi: [.78, "#ffe0bd", "#c7a578"], sun: [2.8, "#ffb263", 1.15], fill: [3.4, "#ffc487"],
-               bedLamp: 1.6, shade: .55, screen: 0, led: .45, glow: .2, ceiling: 0, monitor: .6, tv: 0, blind: .08, deskSpot: 2.0, ledCol: "#ffb066", screenCol: "#c6cdf0" },
+               bedLamp: 1.6, shade: .55, screen: 0, led: .45, glow: .2, ceiling: 0, monitor: 1, tv: 0, blind: .08, deskSpot: 2.0, ledCol: "#ffb066", screenCol: "#c6cdf0" },
     night:   { time: "night", sky: "#ffffff", bg: "#1d2230", exposure: 1.05, hemi: [.44, "#7d8fb8", "#3a3442"], sun: [0, "#9db4ff", 2.3], fill: [1.5, "#ffcf9a"],
                bedLamp: .7, shade: 1.45, screen: 1.88, led: .94, glow: .25, ceiling: 0, monitor: 1.3, tv: 0, blind: .18, deskSpot: 4.2, deskPool: 3.65, ledCol: "#8f7bff", screenCol: "#8f9bff" }, // keep the violet wash local to the desk
     sunday:  { time: "day",   sky: "#ffe6cc", bg: "#dccdb9", exposure: 1.1, hemi: [1.0, "#f8e7d5", "#d6c2a4"], sun: [1.8, "#ffcf94", 1.45], fill: [2.5, "#ffd9b0"],
-               bedLamp: 0, shade: .1, screen: 0, led: 0, glow: 0, ceiling: 0, monitor: .2, tv: 0, blind: .62, deskSpot: 1.8, ledCol: "#ffb066", screenCol: "#c6cdf0" },
+               bedLamp: 0, shade: .1, screen: 0, led: 0, glow: 0, ceiling: 0, monitor: 1, tv: 0, blind: .62, deskSpot: 1.8, ledCol: "#ffb066", screenCol: "#c6cdf0" },
     // Room 01's 追劇夜 (series night), now here too: ceiling light off, the TV playing, the amber strip and one warm lamp, the blind drawn most of the way
     series:  { time: "night", sky: "#ffffff", bg: "#1b2030", exposure: 1.12, hemi: [.62, "#7a86ad", "#4a4350"], sun: [0, "#9db4ff", 2.3], fill: [0, "#ffb978"], // the fill light sits at the ceiling ring; turn it off with the fixture
-               bedLamp: 3, shade: .9, screen: .8, led: 1.7, glow: .6, ceiling: 0, monitor: .55, tv: 1.2, blind: .5, deskSpot: 1.7, ledCol: "#ff9a55", screenCol: "#c6cdf0" },
+               bedLamp: 3, shade: .9, screen: .8, led: 1.7, glow: .6, ceiling: 0, monitor: 1, tv: 1.2, blind: .5, deskSpot: 1.7, ledCol: "#ff9a55", screenCol: "#c6cdf0" },
   };
+  // Paul 2026-12-29: the desk screen's far purple city night is a fixture of the room. It used to dim with the mood (45, 60, 55 and 20 percent in the weekend, golden hour, series and Sunday moods),
+  // so it nearly vanished by day; now it keeps the same brightness in every mood (a touch brighter at night) and only the visitor's own screen choice or the random room swaps it.
   // How much the turntable power lamp glows per mood: barely visible in daylight, a warm pin-light at night and in series night.
   const TURNTABLE_LED = { focus: .18, weekend: .5, golden: .9, night: 3.2, sunday: .1, series: 2.2 };
   const TURNTABLE_GLOW = { focus: .03, weekend: .07, golden: .12, night: .34, sunday: .01, series: .26 };
@@ -3980,6 +3982,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     },
     tonearmPoint() { scene.updateMatrixWorld(true); camera.updateMatrixWorld(); const r = el.getBoundingClientRect(), c = root.getObjectByName("tonearm-headshell").getWorldPosition(new THREE.Vector3()).project(camera); return { x: r.left + ((c.x + 1) / 2) * r.width, y: r.top + ((1 - c.y) / 2) * r.height, front: c.z < 1 }; }, // QA: the needle end of the tonearm on screen
     vinylPoint() { scene.updateMatrixWorld(true); camera.updateMatrixWorld(); const r = el.getBoundingClientRect(), c = new THREE.Box3().setFromObject(root.getObjectByName("turntable-plinth") ?? root.getObjectByName("vinyl-corner")).getCenter(new THREE.Vector3()).project(camera); return { x: r.left + ((c.x + 1) / 2) * r.width, y: r.top + ((1 - c.y) / 2) * r.height, front: c.z < 1 }; }, // QA: the turntable on screen
+    screenState() { return { choice: chosen.screen, level: +monitor.material.color.r.toFixed(2), image: monitor.material.map === cityScreen ? "city" : "other" }; }, // local QA only: the desk screen
     tvState() { // local QA only
       const m = tvFace.material, on = !!m.emissiveMap;
       return { mode: !on ? "off" : m.emissiveMap === tvTex.film ? "film" : m.emissiveMap === tvTex.play ? "play" : "game", reflection: !!m.map, glow: tvBias.visible && tvSpill.visible, glowOpacity: +tvBias.material.opacity.toFixed(2) };

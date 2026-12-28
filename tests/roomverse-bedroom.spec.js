@@ -865,6 +865,20 @@ test("the late-night game mood puts a game on the TV, lights the console, and th
   expect(await page.evaluate(() => window.__bedroom.tvState().glowOpacity)).toBeLessThan(.4); // daylight washes the glow out
 });
 
+test("the desk screen keeps its far purple city night in every mood and changes only when the visitor swaps it", async ({ page }) => {
+  await enter(page);
+  await page.waitForFunction(() => window.__bedroom.screenState().image === "city", null, { timeout: 60000 }); // the painted city has replaced its stand-in
+  for (const mood of ["focus", "weekend", "golden", "night", "sunday", "series"]) {
+    await page.evaluate((name) => window.__bedroom.setMood(name), mood);
+    const state = await page.evaluate(() => window.__bedroom.screenState());
+    expect(state, mood).toMatchObject({ choice: "city", image: "city" });
+    expect(state.level, `${mood}: the screen is never dimmed by the mood`).toBeGreaterThanOrEqual(1);
+  }
+  await page.locator('#swapGroups button[data-kind="screen"][data-choice="calm"]').click();
+  await page.waitForFunction(() => window.__bedroom.screenState().choice === "calm");
+  expect(await page.evaluate(() => window.__bedroom.screenState().image)).toBe("other"); // only the visitor's own swap changes it
+});
+
 test("stand in the middle: the camera walks to the room's centre and the head turns a full circle; the wardrobe stands clear of the door and the switch", async ({ page }) => {
   await enter(page);
   const { wardrobe, room, door } = await page.evaluate(() => window.__bedroom.info());
