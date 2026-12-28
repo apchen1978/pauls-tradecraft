@@ -3796,7 +3796,8 @@ let lanternMat = null;
   // get their own spot). Warm oak like the TV console, two flat doors with a 3 mm reveal and small brass pulls, a top that overhangs 15 mm with a
   // softened edge, and a plinth recessed 30 mm. The carcass back rests on the 20 mm skirting face; the top, above the skirting, reaches the
   // plaster (0.5 mm in). The plinth sinks 2 mm into the floor. Four merged meshes: oak, gilded pulls, the mug and pack, and the vitamin bottle.
-  const SIDEBOARD = Object.freeze({ wallX: -W / 2, backX: -W / 2 + .02, depth: .35, z0: .50, z1: 1.42, height: .68, top: .024, overhang: .015, plinthH: .06, plinthInset: .03, floorEmbed: .002, wallEmbed: .0005, reveal: .003, door: .018 });
+  // Extend z0 to .405 (+9.5 cm) so every prop sits cleanly inside the oak top while keeping a 35 mm gap from the coffee stool (z <= .370).
+  const SIDEBOARD = Object.freeze({ wallX: -W / 2, backX: -W / 2 + .02, depth: .35, z0: .405, z1: 1.42, height: .68, top: .024, overhang: .015, plinthH: .06, plinthInset: .03, floorEmbed: .002, wallEmbed: .0005, reveal: .003, door: .018 });
   const sideboard = (() => {
     const S = SIDEBOARD, len = S.z1 - S.z0, zc = (S.z0 + S.z1) / 2;
     const frontX = S.backX + S.depth - S.overhang; // carcass front; the top and the doors reach past it
@@ -3870,7 +3871,7 @@ let lanternMat = null;
     // The profile now ends the lining at the rim top and starts the outer shell on a duplicate ring at the same point, so the colours meet in a clean line: green inside, light blue outside. The profile also runs bottom-up on the outside (it ran
     // from the inside floor before, which turned every face inside out: the near wall was culled and the far wall's lining showed through it, the ghost Paul saw).
     const MUG = { radius: .040, profile: [[0, 0], [.037, 0], [.0395, .004], [.040, .010], [.0399, .0935], [.0388, .0952], [.0388, .0952], [.0372, .0948], [.0365, .093], [.0365, .007], [0, .006]], innerCount: 5 };
-    const mugAt = { x: -2.35, z: .58 };
+    const mugAt = { x: -2.35, z: .53 };
     const mugY = topAt(mugAt.x, mugAt.z);
     {
       const body = new THREE.LatheGeometry(MUG.profile.map(([r, y]) => new THREE.Vector2(r, y)), 32);
@@ -4002,7 +4003,8 @@ let lanternMat = null;
     // Paul 2026-12-07: clear the two supplement bottles and place Paul's wooden carving plaque
     // ("The Lord is my Shepherd") in the prime spot immediately right of the record player, with zero
     // foreground occlusion on both desktop and phone record views.
-    const plaqueAt = { x: -2.415, z: .85, yaw: Math.PI / 2 - .10 };
+    // Give the plaque clear physical separation from the record player's right edge (measured gap ~64 mm).
+    const plaqueAt = { x: -2.445, z: .79, yaw: Math.PI / 2 - .12 };
     const shepherdPlaque = buildShepherdPlaque({
       THREE,
       mergeGeometries,
@@ -4027,7 +4029,7 @@ let lanternMat = null;
     const pack = new THREE.Mesh(packGeometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .75 }));
     pack.name = "coffee-table-napkin-pack"; pack.castShadow = true; pack.receiveShadow = true; scene.add(pack);
     // The record player stands on the far end of the top (toward the coat stand), its front and gold pinstripe toward the room, its feet 2.5 mm into the oak.
-    const recordAt = { x: -2.405, z: 1.17 }, recordPlayer = buildRoom01RecordPlayer(scene, { ...recordAt, top: topAt(recordAt.x, recordAt.z), yaw: Math.PI });
+    const recordAt = { x: -2.405, z: 1.19 }, recordPlayer = buildRoom01RecordPlayer(scene, { ...recordAt, top: topAt(recordAt.x, recordAt.z), yaw: Math.PI });
     // Paul 2026-11-18: a record player needs power. The sideboard top runs right to the plaster, so the cord cannot drop behind it: a white outlet sits on the wall just
     // above the top behind the player's far corner (centre 165 mm above the top, 0.5 mm into the plaster), and a thin black cord leaves the back of the deck, drops onto the
     // oak, lies along it in a loose curve and climbs the wall into the plug. Two meshes: the cord, and the outlet with its plug.
@@ -4059,16 +4061,23 @@ let lanternMat = null;
     // Paul 2026-11-20: keep the bottles' original footprint, lift them slightly, and give each a distinct vivid label.
     // Paul 2026-11-20 (second pass): the two waters were twins. One is clear water with a thin cream label; the other is a cola-style drink: dark brown liquid, a tall cream label with an orange and
     // a brown stripe (no words, no brand) and a dark cap, a little shorter and plumper. The same shell profile, so no new modelling; the palette is cream, deep brown and orange.
-    const waterAt = { x: -2.545, z: .515 }, water2At = { x: -2.545, z: .605 }, CREAM = 0xf1e9d6, ORANGE = 0xdc8532, BROWN = 0x4a2c1a;
+    const waterAt = { x: -2.545, z: .495 }, water2At = { x: -2.545, z: .585 }, CREAM = 0xf1e9d6, ORANGE = 0xdc8532, BROWN = 0x4a2c1a;
     const shellProfile = [[0, .001], [.030, .001], [.038, .004], [.0415, .012], [.042, .030], [.0395, .040], [.042, .050], [.042, .150], [.0395, .160], [.042, .170],
       [.042, .196], [.039, .214], [.031, .236], [.022, .256], [.0165, .272], [.0155, .280], [.018, .283], [.018, .286], [.0155, .288], [0, .288]];
-    const makeWater = ({ at, sR, sV, fillColor, fillOpacity, label, capColor, tag }) => { // sR scales the radii, sV the heights; label bands are { y, h } in profile units
+    const makeWater = ({ at, sR, sV, fillColor, fillOpacity, label, capColor, tag, meniscus = false }) => { // sR scales the radii, sV the heights; label bands are { y, h } in profile units
       const sc = (list) => list.map(([r, y]) => new THREE.Vector2(r * sR, y * sV)), y0 = topAt(at.x, at.z) - .0013;
-      const glass = new THREE.Mesh(new THREE.LatheGeometry(sc(shellProfile), 28).translate(at.x, y0, at.z), new THREE.MeshPhysicalMaterial({ color: 0xc6d8d5, roughness: .19, metalness: 0, transparent: true, opacity: .42, side: THREE.DoubleSide, depthWrite: false }));
+      const glassMat = meniscus
+        ? new THREE.MeshPhysicalMaterial({ color: 0xeaf6f8, roughness: .06, metalness: 0, clearcoat: 1, clearcoatRoughness: .04, transparent: true, opacity: .20, side: THREE.DoubleSide, depthWrite: false })
+        : new THREE.MeshPhysicalMaterial({ color: 0xc6d8d5, roughness: .19, metalness: 0, transparent: true, opacity: .42, side: THREE.DoubleSide, depthWrite: false });
+      const glass = new THREE.Mesh(new THREE.LatheGeometry(sc(shellProfile), 28).translate(at.x, y0, at.z), glassMat);
       glass.name = `left-sideboard-water-bottle${tag}-glass`; glass.renderOrder = 2; scene.add(glass);
       const fillGeometry = mergeGeometries([new THREE.LatheGeometry(sc([[0, .004], [.039, .006], [.039, .194], [.036, .212], [0, .212]]), 24), new THREE.CircleGeometry(.0375 * sR, 24).rotateX(-Math.PI / 2).translate(0, .2125 * sV, 0)].map((g) => { g.deleteAttribute("uv"); return g.index ? g.toNonIndexed() : g; }), false);
       const fill = new THREE.Mesh(fillGeometry.translate(at.x, y0, at.z), new THREE.MeshStandardMaterial({ color: fillColor, roughness: .06, transparent: true, opacity: fillOpacity, depthWrite: false }));
       fill.name = `left-sideboard-water-bottle${tag}-water`; fill.renderOrder = 1; scene.add(fill);
+      if (meniscus) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(.0355 * sR, .0018 * sR, 6, 28).rotateX(Math.PI / 2).translate(at.x, y0 + .2125 * sV, at.z), new THREE.MeshStandardMaterial({ color: 0xe8fbff, emissive: 0x7fd4e8, emissiveIntensity: .38, roughness: .05, transparent: true, opacity: .9, depthWrite: false }));
+        ring.name = `left-sideboard-water-bottle${tag}-meniscus`; ring.renderOrder = 3; scene.add(ring);
+      }
       const capGeometry = new THREE.CylinderGeometry(.0175 * sR, .0175 * sR, .022 * sV, 56, 1), cpos = capGeometry.attributes.position;
       for (let k = 0; k < cpos.count; k++) { const cx = cpos.getX(k), cz = cpos.getZ(k); if (Math.hypot(cx, cz) > .017 * sR) { const f = Math.round(Math.atan2(cz, cx) / (Math.PI / 28)) % 2 ? .93 : 1; cpos.setX(k, cx * f); cpos.setZ(k, cz * f); } }
       const parts = label.filter((l) => !l.map).map(({ y, h, color, grow = 0 }) => tint(new THREE.CylinderGeometry((.0425 + grow) * sR, (.0425 + grow) * sR, h * sV, 28, 1, true).translate(0, y * sV, 0), color));
@@ -4095,7 +4104,7 @@ let lanternMat = null;
       ctx.strokeStyle = "#3d8fa0"; ctx.lineWidth = 3; ctx.beginPath(); for (let x = w * .25 - 56; x <= w * .25 + 56; x += 4) { const y = h * .76 + Math.sin(x / 9) * 4; if (x === w * .25 - 56) ctx.moveTo(x, y); else ctx.lineTo(x, y); } ctx.stroke();
     });
     colaLabel.offset.x = -.03; clearLabel.offset.x = -.02; // Paul 2026-11-23: the wordmark sits in the middle of each bottle as the record view sees it (the cola's was cut off at the right edge)
-    const clear = makeWater({ at: waterAt, sR: .8, sV: .88, fillColor: 0x86c3cf, fillOpacity: .62, label: [{ y: .13, h: .034, color: CREAM, grow: -.0007 }, { y: .13, h: .075, map: clearLabel }], capColor: 0xe1ddd2, tag: "" });
+    const clear = makeWater({ at: waterAt, sR: .8, sV: .88, fillColor: 0x4ca2be, fillOpacity: .78, label: [{ y: .13, h: .034, color: CREAM, grow: -.0007 }, { y: .13, h: .075, map: clearLabel }], capColor: 0xe1ddd2, tag: "", meniscus: true });
     const cola = makeWater({ at: water2At, sR: .88, sV: .78, fillColor: 0x3a1c10, fillOpacity: .9, label: [{ y: .125, h: .115, map: colaLabel }], capColor: 0x3a2418, tag: "-2" });
     const water = { glass: clear.glass, fill: clear.fill, labelCap: clear.labelCap, at: waterAt, y: clear.y, radius: clear.radius, labelMm: clear.labelMm, second: { glass: cola.glass, water: cola.fill, labelCap: cola.labelCap, label: cola.labelMesh, at: water2At, radius: cola.radius, labelMm: cola.labelMm } };
     return { oak, pulls, props, shepherdPlaque, plaqueAt, mugAt, mugY, pack, packAt, packY, packSpot, coffeeObj, recordPlayer, recordAt, mugRadius: MUG.radius, cord, cordCurve, cordRadius: CORD_R, outlet, water, topY: top };

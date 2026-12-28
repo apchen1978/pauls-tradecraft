@@ -11,7 +11,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 283937, meshes: 415 }),
+  scene: Object.freeze({ vertices: 284140, meshes: 416 }),
   // Draw calls of the last rendered frame after settling: desktop 1440 px and phone 390 px, default (arrival) mood.
   openingDrawCalls: Object.freeze({ desktop: 142, phone: 111 }),
   // Draw calls after switching to each mood (1.2 s later). The "tech" mood lights one more thing than the others; the sunny moods (family, chic, slow, golden) draw the dust motes and the sunbeam (two more calls: the beam is double-sided, so it is drawn in two passes).
@@ -80,6 +80,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-27", change: "TradeRadar amber backpack beside the red case, with a rounded leather boot and pocket umbrella.", vertices: 276489, meshes: 409, desktopCalls: 140, phoneCalls: 109 },
     { date: "2026-12-27", change: "Room 01 Taipei story props: cork coaster under sideboard mug & adjusted plaque/bottles spacing, celadon pineapple-cake tea plate & Oolong teacup on coffee table, TV-wall ceramic cat & lying books with mini brass hourglass, woven rattan magazine basket by the entry banquette (+6 meshes, +6,800 vertices, +1 opening draw call).", vertices: 283289, meshes: 415, desktopCalls: 141, phoneCalls: 110 },
     { date: "2026-12-27", change: "Enlarge Room 01 coffee table plan width (1.06 to 1.16) and tuck tea plate inward 2 cm so it sits solidly inside the rim; add espresso coffee fill, crema rim and 22-point rising steam to the sideboard white mug next to the record player (+648 vertices, 0 meshes, +1 opening draw call).", vertices: 283937, meshes: 415, desktopCalls: 142, phoneCalls: 111 },
+    { date: "2026-12-29", change: "Room 01 sideboard physical spacing & clear water bottle: extend sideboard z0 (.50 -> .405, +9.5 cm, 3.5 cm clear of coffee stool), separate Shepherd plaque ~6.4 cm from record player and keep both bottles & mug solidly inside the oak top; add glossy clearcoat glass, luminous aqua water and bright meniscus ring (+1 mesh, +203 vertices) to Paul's clear bottle.", vertices: 284140, meshes: 416, desktopCalls: 142, phoneCalls: 111 },
 ]),
 });
 
