@@ -1032,3 +1032,20 @@ body.diag-active #diagnosticEngine:not([hidden]) {
     padding: 13px 14px;
   }
 }
+
+.diag-more{min-width:0}
+.diag-more>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:14px 16px;min-height:52px;border:1px solid #aac2b8;border-radius:12px;
+  cursor:pointer;background:#f0f6f2;color:#113e36;font-weight:700;list-style:none;
+}
+.diag-more>summary::-webkit-details-marker{display:none}
+.diag-more>summary::after{display:none}
+.diag-more>summary{height:auto}
+.diag-more>summary small{display:block;color:#425d54;font-size:14px;font-weight:400;margin-top:3px}
+.diag-more>summary b{white-space:nowrap;font-size:14px}
+.diag-more[open]>summary b:first-of-type,.diag-more:not([open])>summary b:last-of-type{display:none}
+.diag-full{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.diag-brief-warning{margin:0;color:#872d15;padding:10px 14px;background:#fff1df;border-left:4px solid #bf6c34}
+.diag-desk:has(.diag-more[open] [data-diag-tab="tariff"][aria-selected="true"])>.diag-brief-warning{display:none}
+.diag-quick-diff :is([data-diag-order-value],[data-diag-wp-quick-rev]){font-size:19px;color:var(--forest)}
