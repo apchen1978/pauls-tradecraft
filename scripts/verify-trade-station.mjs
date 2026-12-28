@@ -363,3 +363,62 @@ test('SG example is isolated from real history and never preselects a reminder',
   assert.equal(planFor(c,{rows:[{status:'paid'}]}),null)
   assert.equal(planFor(c,{rows:[],lessonVersions:[{source:'x',selected:['forged']}]}).error,true)
 })
+
+import {cycleProfile} from '../public/prototype/trade-station/cycle-profiles.js'
+import {caseItems,setExtraItems} from '../public/prototype/trade-station/case.js'
+
+test('Seven product loops use Station terms, isolated records and an explicit due date',()=>{
+  const codes=new Set()
+  const keys=new Set()
+  for(const [id] of samples){
+    const p=cycleProfile(id)
+    assert.ok(p && !codes.has(p.code))
+    codes.add(p.code)
+    if(id==='sg-backpack')continue
+    const c=each(id), en=each(id,'.en')
+    c.choices.company=c.companies[0].name
+    en.choices.company=en.companies[0].name
+    const b=orderBasis(c,'order'), plan=money(c), key=reviewKey(c,id)
+    assert.ok(!keys.has(key))
+    keys.add(key)
+    assert.equal(key,reviewKey(en,id))
+    assert.equal(b.payment,'written')
+    assert.equal(b.sales,Math.round(plan.sales*100))
+    assert.equal(b.cost,Math.round(plan.cost*100))
+    assert.equal(b.key,orderBasis(en,'order').key)
+    const sample=planFor(c,{rows:[]})
+    assert.equal(sample.demo,true)
+    assert.equal(sample.available.length,2)
+    assert.equal(sample.selected.length,0)
+    const d=example(b)
+    d.receipts.push({on:d.signed,usd:(reconcileLot(b,d).balance/100).toFixed(2)})
+    d.proof=true
+    assert.equal(reconcileLot(b,d).hold,'terms')
+    assert.equal(reconcileLot(b,{...d,dueOn:'2026-02-30'}).error,'dates')
+    d.dueOn='2026-03-10'
+    d.returned='1'
+    d.refund=String(b.price)
+    d.refundedOn=d.signed
+    d.complaint='resolved'
+    const result=reconcileLot(b,d)
+    assert.equal(result.hold,null)
+    const row={status:'paid',id:'last',qty:b.qty,sales:b.sales/100,cost:b.cost/100,
+      received:result.received/100,spent:result.spent/100,settlement:{...d,price:b.price,
+        currency:'USD',caseCode:p.code,revision:p.revision,channel:p.channel,terms:b.payment}}
+    const ids=signals(row,id).map(s=>s.id)
+    assert.deepEqual(ids,['delivery','payment','returns','complaint'])
+    for(const k of ids)assert.ok(p[k].length===2 && p[k].every(s=>s.length>10))
+    for(const [other] of samples)if(other!==id)assert.deepEqual(signals(row,other),[])
+    assert.deepEqual(signals({...row,settlement:{...row.settlement,terms:'pending'}},id),[])
+    assert.deepEqual(signals({...row,settlement:{...row.settlement,channel:'other'}},id),[])
+    assert.deepEqual(planFor(c,{rows:[row],lessonVersions:[{source:'last',selected:['returns']}]}).selected.map(i=>i.id),['returns'])
+    const original=c.open.length
+    setExtraItems(c,[{id:'repeat-1-returns',stop:'ship'}])
+    assert.equal(caseItems(c).length,original+1)
+    assert.equal(JSON.parse(JSON.stringify(c)).open.length,original)
+    assert.equal(caseItems(en).length,original)
+  }
+  assert.equal(codes.size,8)
+  assert.equal(keys.size,7)
+  assert.equal(cycleProfile('private-case'),null)
+})

@@ -71,7 +71,13 @@ export const compareRoutes=c=>c.routes.map(r=>({
   left:money(c,{route:r.id}).left,
   total:days({...c,choices:{...c.choices,route:r.id}}).total
 }))
-export const openItems=c=>c.open.filter(o=>!c.choices.closed.includes(o.id))
+// Runtime-only checks belong to the selected buyer and route, never to an imported case file.
+const extraItems = new WeakMap()
+export function setExtraItems(c,items) {
+  extraItems.set(c,items)
+}
+export const caseItems=c=>[...c.open,...(extraItems.get(c) || [])]
+export const openItems=c=>caseItems(c).filter(o=>o.blocked || !c.choices.closed.includes(o.id))
 
 // Below what the factory will make in one order.
 export const short=c=>c.product.moq>0&&val(c,'qty')<c.product.moq

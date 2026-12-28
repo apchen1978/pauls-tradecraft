@@ -1,3 +1,4 @@
+import {cycleProfile} from './cycle-profiles.js?v=auto'
 import { renderLessons, lessonChecks } from './sg-lessons.js?v=auto'
 import { renderClose } from './sg-close.js?v=auto'
 import { SG, caseFile, matchesBaseline, currentRevision } from './sg-order.js?v=auto'
@@ -8,7 +9,7 @@ import { renderReview } from './review.js?v=auto'
 import { startRelay, stationScene, frameScene } from '../trade-radar/relay.js?v=auto'
 import { snapshot, restore } from './review-model.js?v=auto'
 import { samples, validLot, sendLot, rememberStation, takeReturn, costs as LINE } from './lot.js?v=auto'
-import { approved, setApproval, reconcile, STOPS, val, check, ranked, picked, blocking, route, money, breakEven, ceiling, days, compareRoutes, openItems, next, short, goodsPrice } from './case.js?v=auto'
+import { approved, setApproval, setExtraItems, caseItems, reconcile, STOPS, val, check, ranked, picked, blocking, route, money, breakEven, ceiling, days, compareRoutes, openItems, next, short, goodsPrice } from './case.js?v=auto'
 import { instruction, read, ask } from './run.js?v=2'
 
 const params=new URLSearchParams(location.search)
@@ -76,8 +77,8 @@ function nextOrder() {
   if(shown===SG.id) {
     clearFactory(c)
     delete c.sgChecks
-    c.sgNewOrder=true
   }
+  if(cycleProfile(shown)) c.sgNewOrder=true
   toolResults = {}
   relay=null
   invalidOffer=false
@@ -92,7 +93,7 @@ function nextOrder() {
   draw()
   const target=$('#lesson-title') || $('.review-start')
   target.focus({ preventScroll: true })
-  const section=$('#sg-lessons .lesson-panel') || target
+  const section=$('.lesson-panel') || target
   section.scrollIntoView({ block: 'start' })
   const note = document.createElement('p')
   note.className = 'review-next'
@@ -105,7 +106,7 @@ const cite=id=>{const s=src(id);return s&&id!=='masked'?`<a class="cite" target=
 const tag=k=>`<i class="b-${c.inputs[k].basis}">${say2(BASIS[c.inputs[k].basis])}</i>`
 const field=(k,label,unit)=>`<label>${label} ${tag(k)}<span><input type="number" inputmode="decimal" min="0" step="any" data-in="${k}" value="${k==='goods'?goodsPrice(c):val(c,k)}"><em>${unit}</em></span>${c.inputs[k].note?`<small>${esc(c.inputs[k].note)} ${c.inputs[k].src?cite(c.inputs[k].src):''}</small>`:''}</label>`
 const pick=(k,list,now)=>`<div class="picks" role="group">${list.map(o=>`<button type="button" data-pick="${k}" data-v="${esc(o.id)}" aria-pressed="${o.id===now}"><b>${esc(o.name)}</b>${o.means?`<span>${esc(o.means)}</span>`:''}<small>${esc(o.note)}</small></button>`).join('')}</div>`
-const items=at=>{const l=c.open.filter(o=>o.stop===at);return l.length?`<ul class="todo">${l.map(o=>`<li><label><input type="checkbox" data-close="${o.id}" ${c.choices.closed.includes(o.id)?'checked':''}><span><b>${esc(o.t)}</b><small>${esc(o.who)}${o.src?' · '+cite(o.src):''}</small></span></label></li>`).join('')}</ul>`:''}
+const items=at=>{const l=caseItems(c).filter(o=>o.stop===at);return l.length?`<ul class="todo">${l.map(o=>`<li><label><input type="checkbox" data-close="${o.id}" ${o.blocked?'disabled':''} ${c.choices.closed.includes(o.id)?'checked':''}><span><b>${esc(o.t)}</b><small>${esc(o.who)}${o.src?' · '+cite(o.src):''}</small></span></label></li>`).join('')}</ul>`:''}
 const three=(ai,sum,you)=>`<div class="three"><section><h3>${t('AI 查了什麼','What AI looked up')}</h3>${ai}</section><section><h3>${t('程式算了什麼','What the program worked out')}</h3>${sum}</section><section class="you"><h3>${t('要你決定','What you decide')}</h3>${you}</section></div>`
 const list=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`
 const missing=l=>join(l.map(k=>say2(MISS[k])))
@@ -201,11 +202,21 @@ const approvalNote=()=>c.choices.recheck
 const settled=s=>{
   if(s==='find') return !!picked(c)&&!blocking(picked(c)).length
   if(s==='contact'||s==='sample') return !!c.choices[s]
-  return c.open.filter(o=>o.stop===s).every(o=>c.choices.closed.includes(o.id))&&(s!=='make'||approved(c))&&(s!=='deal'||money(c).left>=0)
+  return caseItems(c).filter(o=>o.stop===s).every(o=>!o.blocked && c.choices.closed.includes(o.id))&&(s!=='make'||approved(c))&&(s!=='deal'||money(c).left>=0)
 }
 const arrow=(s,dir)=>`<button type="button" data-stop="${s}">${dir<0?'← ':''}${say2(NAME[s])}${dir>0?' →':''}</button>`
 
 function draw(keep){
+  const sg=shown===SG.id
+  const standard=!sg && shown===c.id && !!cycleProfile(shown)
+  const reconcileOrder=sg || (standard && !!picked(c))
+  if(standard) {
+    const checks=lessonChecks(c,zh)
+    const owner=t('前單提醒 · 由負責人核對','Prior order · Manager review')
+    setExtraItems(c,checks===null
+      ? [{id:'history-unavailable',t:t('無法取得前單紀錄，請重新開啟核對。','Prior checks unavailable. Reopen to verify.'),who:owner,stop:'ship',blocked:true}]
+      : checks.map(([id,text])=>({id,t:text,who:owner,stop:'ship'})))
+  }
   const n=next(c),[h,why]=headline(),m=money(c),i=STOPS.indexOf(stop),l=zh?'zh':'en'
   const summary = shown === SG.id ? sgOverview(c, {
     zh, relay, invalidOffer, headline:[h,why], approvalNote, escape:esc, toolResults
@@ -213,7 +224,8 @@ function draw(keep){
     <img src="${esc(c.product.image)}" alt="${esc(c.product.name)}" width="1200" height="900">
     <dl><div><dt>${t(m.left<0?'第一批會賠':'第一批剩下',m.left<0?'First order loses':'First order leaves')}</dt><dd>${usd(Math.abs(m.left))}</dd></div><div><dt>${t('打樣到抵達','Sample to arrival')}</dt><dd>${days(c).total} ${t('天','days')}</dd></div><div><dt>${t('還沒有答案','Still open')}</dt><dd>${openItems(c).length} ${t('件事','items')}</dd></div></dl></section>`
   $('#app').innerHTML=`${summary}
-    ${shown === SG.id ? '<div id="sg-lessons"></div><div id="sg-close"></div>' : ''}
+    ${sg ? '<div id="sg-lessons"></div><div id="sg-close"></div>' :
+      standard ? '<div id="order-lessons"></div><div id="order-close"></div>' : ''}
     <div id="review-host"></div>
     <nav aria-label="${t('六站','Six stops')}">${STOPS.map((s,k)=>`<button type="button" data-stop="${s}" aria-current="${s===stop?'step':'false'}" class="${settled(s)?'is-done':''}"><i>${settled(s)?'✓':k+1}</i>${say2(NAME[s])}</button>`).join('')}</nav>
     <article data-at="${stop}"><div class="head"><h2 tabindex="-1"><small>${t('目前位置 · ','Viewing · ')}${t(`第 ${i+1} 站`,`Stop ${i+1}`)} · ${say2(NAME[stop])}</small>${say2(ASKS[stop])}</h2><img src="${PIC[stop]}" alt="" width="800" height="356" loading="lazy"></div>${VIEW[stop]()}<div class="more"><b>${t('想看深一點','Look closer')}</b>${MORE[stop](l).map(([href,name,what])=>`<a href="${href}"${href.startsWith('https')?' target="_blank" rel="noopener noreferrer"':''}><strong>${name} ${href.startsWith('https')?'↗':'→'}</strong><span>${what}</span></a>`).join('')}</div><footer>${i?arrow(STOPS[i-1],-1):'<span></span>'}${i<5?arrow(STOPS[i+1],1):''}</footer></article>
@@ -251,14 +263,14 @@ function draw(keep){
     head.insertAdjacentHTML('afterend',stationScene(c,relay,zh,writeOff))
   }
   for(const x of document.querySelectorAll('[data-grow]')) x.style.flexGrow=x.dataset.grow
-  const review = renderReview($('#review-host'), { c, id: shown, zh, orderId, fx: fxEstimate, startNext: nextOrder, reconcile:shown===SG.id })
-  if(shown===SG.id && !invalidOffer && !review?.saved) {
-    renderLessons($('#sg-lessons'),c,zh,()=>{
+  const review = renderReview($('#review-host'), { c, id: shown, zh, orderId, fx: fxEstimate, startNext: nextOrder, reconcile:reconcileOrder })
+  if((sg || standard) && !invalidOffer && !review?.saved) {
+    renderLessons($('#sg-lessons, #order-lessons'),c,zh,()=>{
       draw('#lesson-title')
-      $('#sg-lessons').scrollIntoView({block:'nearest'})
+      $('#sg-lessons, #order-lessons').scrollIntoView({block:'nearest'})
     })
   }
-  if(shown===SG.id) renderClose($('#sg-close'),{c,zh,orderId,review,invalidOffer})
+  if(reconcileOrder) renderClose($('#sg-close, #order-close'),{c,zh,orderId,review,invalidOffer})
   if(keep) document.querySelector(keep)?.focus({preventScroll:true})
 }
 const say=x=>{$('#say').textContent=x;clearTimeout(say.t);say.t=setTimeout(()=>{$('#say').textContent=''},4000)}
@@ -306,10 +318,10 @@ $('#app').addEventListener('click',async e=>{
     try {
       const saved=snapshot(c,orderId)
       if(relay) saved.relay={offer:relay.cut,scene:relay.scene}
+      if(cycleProfile(shown)) saved.newOrder=c.sgNewOrder===true
       if(shown===SG.id) {
         saved.revision=SG.revision
         saved.payment=c.sgPayment
-        saved.newOrder=c.sgNewOrder===true
         saved.pending=c.sgPending
         saved.factory=c.sgFactory
         saved.checks=c.sgChecks
@@ -322,15 +334,22 @@ $('#app').addEventListener('click',async e=>{
     }
     return
   }
+  if(b.hasAttribute('data-lesson-open') && d.stop==='ship'){
+    go('ship')
+    const first=$('input[data-close^="repeat-"]')
+    first?.focus({preventScroll:true})
+    first?.scrollIntoView({block:'center'})
+    return
+  }
   if(d.stop) return go(d.stop)
-  if(shown===SG.id && ((d.pick==='route' && d.v!==c.choices.route) ||
+  if(cycleProfile(shown) && ((d.pick==='route' && d.v!==c.choices.route) ||
     (d.co && c.companies[d.co].name!==c.choices.company))) {
-    clearFactory(c)
+    if(shown===SG.id)clearFactory(c)
     recheckTerms()
     if(d.co) delete c.sgPayment
   }
-  if(shown===SG.id && d.pick==='sample' && d.v!==c.choices.sample) {
-    c.choices.closed=c.choices.closed.filter(id=>id!=='logo')
+  if(cycleProfile(shown) && d.pick==='sample' && d.v!==c.choices.sample) {
+    c.choices.closed=c.choices.closed.filter(id=>id!=='logo' && !id.startsWith('repeat-'))
     delete c.sgChecks
   }
   if(d.co || d.pick) {fxEstimate = null;writeOff=false}
@@ -339,7 +358,7 @@ $('#app').addEventListener('click',async e=>{
     reconcile(c)
     if(b.hasAttribute('data-lesson-demo')){
       draw('#lesson-title')
-      $('#sg-lessons').scrollIntoView({block:'start'})
+      $('#sg-lessons, #order-lessons').scrollIntoView({block:'start'})
       return
     }
     return draw(`[data-co="${d.co}"]`)
@@ -357,7 +376,7 @@ $('#app').addEventListener('change',e=>{
   if(bad){x.value=val(c,k);return say(k==='qty'?t('數量要是 1 以上的整數。','The quantity must be a whole number of 1 or more.'):t('請填 0 以上的數字。','Enter a number of 0 or more.'))}
   fxEstimate = null
   if(v!==(k==='goods'?goodsPrice(c):val(c,k))) {
-    if(shown===SG.id) {
+    if(cycleProfile(shown)) {
       if (k==='qty'||k==='goods') clearFactory(c)
       recheckTerms()
     }
@@ -417,8 +436,8 @@ async function show(name,keep,entry=false){
       const restored = record && compatible && restore(x, record)
       if (restored) {
         if (name===SG.id && ['pending','advance','net30','net90'].includes(record.state.payment)) restored.sgPayment=record.state.payment
+        if (cycleProfile(name)) restored.sgNewOrder=record.state.newOrder===true
         if (name===SG.id) {
-          restored.sgNewOrder=record.state.newOrder===true
           restored.sgPending=record.state.pending
           if (record.state.factory) {
             restored.sgFactory=record.state.factory
@@ -466,8 +485,8 @@ $('#lang').onclick=async()=>{
   // Same case in the other language, with everything the visitor has decided so far.
   await show(name,x=>{
     const at=old.companies.findIndex(y=>y.name===old.choices.company)
+    if (cycleProfile(name)) x.sgNewOrder=old.sgNewOrder
     if (name===SG.id) {
-      x.sgNewOrder=old.sgNewOrder
       x.sgPayment=old.sgPayment
       x.sgChecks=old.sgChecks
       x.sgPending=old.sgPending

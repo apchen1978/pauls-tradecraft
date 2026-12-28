@@ -241,7 +241,7 @@ export function renderReview(host, { c, id, zh, orderId, fx, startNext, reconcil
       stored={raw,book:next}
       book=next
       message.textContent=t('已保存在這個瀏覽器。','Saved in this browser.')
-      if (reconcile && saved()) document.querySelector('#sg-lessons')?.replaceChildren()
+      if (reconcile && saved()) document.querySelector('#sg-lessons, #order-lessons')?.replaceChildren()
       history()
       update()
     } catch {
@@ -280,7 +280,7 @@ export function renderReview(host, { c, id, zh, orderId, fx, startNext, reconcil
       update()
     }
     if(cmd==='reconcile') {
-      const section=document.querySelector('#sg-close .settle')
+      const section=document.querySelector('#sg-close .settle, #order-close .settle')
       if(section) {
         section.open=true
         section.querySelector('summary').focus()
@@ -289,7 +289,7 @@ export function renderReview(host, { c, id, zh, orderId, fx, startNext, reconcil
     }
     if(cmd==='save' && !(reconcile && sold(status))) {
       commit(next=>next.rows.push(draft()))
-      if(reconcile && saved()) document.querySelector('#sg-close').textContent=t('已保存未成交紀錄。','Non-sale outcome saved.')
+      if(reconcile && saved()) document.querySelector('#sg-close, #order-close').textContent=t('已保存未成交紀錄。','Non-sale outcome saved.')
     }
     if(cmd==='adopt'||cmd==='original'||cmd?.startsWith('restore-')){
       const version=cmd==='adopt'?{source:book.versions.length+1,end:book.rows.length}:

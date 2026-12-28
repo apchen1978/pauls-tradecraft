@@ -1,4 +1,4 @@
-import { channel } from './sg-lessons.js?v=auto'
+import { cycleProfile } from './cycle-profiles.js?v=auto'
 import { example, orderBasis, reconcileLot } from './sg-close-model.js?v=auto'
 import { SG } from './sg-order.js?v=auto'
 import { next } from './case.js?v=auto'
@@ -12,6 +12,9 @@ let draft
 export function renderClose(host, {c,zh,orderId,review,invalidOffer}) {
   const t=(cn,en)=>zh?cn:en
   const b=orderBasis(c,orderId)
+  const sg=c.id===SG.id
+  const profile=cycleProfile(c.id)
+  const unit=c.product.unit
   if(!b.valid || !review || review.saved || invalidOffer) {
     draft=null
     host.textContent=review?.saved?t('這筆已有回顧紀錄，請在下方查看。','See this order’s saved review below.'):
@@ -36,16 +39,16 @@ export function renderClose(host, {c,zh,orderId,review,invalidOffer}) {
     refund:t('請財務核對退款，保留原始入帳紀錄。','Verify the refund with finance and keep the original receipts.'),
     refundProof:t('請核對退款日及金額，退款不可超過當日累計入帳。','Check the refund date and amount against receipts to that date.'),
     complaint:t('客訴未結，請業務取得買方處理確認。','Get the buyer’s written acceptance of the complaint resolution.'),
-    terms:t('付款條件待定。請到商務決策工作台確認到期日。','Agree payment terms in the decision desk to establish the due date.'),
+    terms:!sg?t('請依書面付款條件填入尾款到期日。','Enter the balance due date from the written agreement.'):t('付款條件待定。請到商務決策工作台確認到期日。','Agree payment terms in the decision desk to establish the due date.'),
     proof:t('請核對採購單、簽收、銀行入帳與折讓憑證。','Match the PO, signed receipt, bank entries and credit notes.'),
-    gate:t('請回總覽核對選廠資格、核樣、待辦及交付文件。','Review supplier eligibility, sample approval, open items and handover documents.'),
+    gate:!sg?t('請逐站核對買方、價格、樣品核准與出貨清單。','Check the buyer, price, sample approval and shipping checklist at the six stops.'):t('請回總覽核對選廠資格、核樣、待辦及交付文件。','Review supplier eligibility, sample approval, open items and handover documents.'),
     ready:t('款項已對平，交負責人確認。','Amounts match. Request final review.'),
     storage:t('無法儲存，請確認瀏覽器權限及其他分頁的更新。','Unable to save. Check storage permissions and changes in other tabs.')
   }
   function paint() {
     const d=state.data
     host.innerHTML=`<details class="settle" ${state.open?'open':''}>
-      <summary><span><small>${t('交貨與收款 · 示範對帳','DELIVERY & PAYMENT · SAMPLE')}</small>
+      <summary><span><small>${t('交貨與收款 · 示範對帳','DELIVERY & PAYMENT · SAMPLE')} · <span class="settle-code">${profile.code}</span></small>
         <strong>${t('貨交了嗎？還差多少款？','Delivered and paid in full?')}</strong><span class="settle-stage"></span></span>
         <span class="settle-total"><small data-balance-label></small><b data-outstanding></b></span></summary>
       <div class="settle-body">
@@ -54,20 +57,21 @@ export function renderClose(host, {c,zh,orderId,review,invalidOffer}) {
         <div class="settle-grid">
           <div><h3>${t('01　交貨','01　Delivery')}</h3>
           <div class="settle-fields">${field('planned',t('預計出貨','Planned dispatch'),'date')}${field('shipped',t('實際出貨','Actual dispatch'),'date')}
-          ${field('signed',t('簽收日','Signed delivery'),'date')}${field('delivered',t('簽收件數','Units received'),'number','1')}</div>
+          ${field('signed',t('簽收日','Signed delivery'),'date')}${field('delivered',t('簽收量（'+unit+'）','Received ('+unit+')'),'number','1')}</div>
           <p data-timing></p></div>
           <div><h3>${t('02　分次收款','02　Payments')} · USD</h3>
           ${d.receipts.map((r,i)=>`<div class="settle-receipt">${field(i+'.on',t('入帳日','Bank date'),'date')}${field(i+'.usd',t('第 '+(i+1)+' 筆','Receipt '+(i+1)))}<button type="button" data-remove="${i}" aria-label="${t('刪除第 '+(i+1)+' 筆','Remove receipt '+(i+1))}">×</button></div>`).join('')}
           <div class="settle-actions"><button type="button" data-add-payment>${t('＋ 分次收款','+ Add payment')}</button>
           <button type="button" data-balance-payment>${t('模擬收齊尾款','Try full payment')}</button></div>
+          ${sg?'':field('dueOn',t('書面約定尾款日','Agreed balance due date'),'date')}
           <p data-due></p></div>
         </div>
         <details class="settle-adjust" ${state.adjust?'open':''}><summary>${t('退貨、折讓、退款與客訴','Returns, credits, refunds & complaints')}</summary>
-        <div class="settle-fields">${field('returned',t('退貨件數','Returned units'),'number','1')}${field('allowance',t('另給折讓（USD）','Other allowance (USD)'))}
+        <div class="settle-fields">${field('returned',t('退貨量（'+unit+'）','Returns ('+unit+')'),'number','1')}${field('allowance',t('另給折讓（USD）','Other allowance (USD)'))}
         ${field('refund',t('已退款（USD）','Refund paid (USD)'))}${field('refundedOn',t('退款日','Refund date'),'date')}
         ${field('spent',t('實付總成本（USD）','Total actual cost (USD)'))}
         <label>${t('客訴','Complaint')}<select data-ledger="complaint"><option value="none">${t('無','None')}</option><option value="open">${t('待處理','Open')}</option><option value="resolved">${t('已處理','Resolved')}</option></select></label></div>
-        <p>${t('退貨按本案單價全額沖減，折讓只填其他扣款。實付成本含海運，利息留在利潤導航另看。','Returns are credited at the order price. Enter only additional allowances. Actual cost includes freight. Funding stays in the profit tool.')}</p></details>
+        <p>${t('退貨按本案單價全額沖減，折讓只填其他扣款。實付成本含海運，資金成本另計。','Returns are credited at the order price. Enter only additional allowances. Actual cost includes freight. Financing is separate.')}</p></details>
         <div class="settle-ledger" aria-live="polite"></div>
         <p class="settle-message" role="status"></p>
         <label class="settle-proof"><input type="checkbox" data-proof-match>${t('已核對採購單、簽收單、銀行入帳與折讓憑證，異常已處理','PO, delivery, bank and credit records checked. No unresolved discrepancies.')}</label>
@@ -86,7 +90,7 @@ export function renderClose(host, {c,zh,orderId,review,invalidOffer}) {
 
   function update() {
     const d=state.data, r=reconcileLot(b,d)
-    const reason=r.error || r.hold || (next(c).key!=='done' || !fulfilmentReady(c) ? 'gate' : 'ready')
+    const reason=r.error || r.hold || (next(c).key!=='done' || (sg && !fulfilmentReady(c)) ? 'gate' : 'ready')
     get('[data-post]').disabled=reason!=='ready'
     const delivery=!d.shipped ? t('尚未出貨','Not shipped') : !d.signed || +d.delivered!==b.qty ? t('交貨待核','Check delivery') : t('已簽收','Signed for')
     get('.settle-stage').textContent=r.error ? t('請檢查輸入','Check entries') :
@@ -138,8 +142,8 @@ export function renderClose(host, {c,zh,orderId,review,invalidOffer}) {
       const r=update()
       if(!r)return
       if(!review.post({received:r.received/100,spent:r.spent/100,settlement:{
-        ...d,refundedOn:r.refund?d.refundedOn:'',caseCode:SG.code,revision:SG.revision,currency:SG.currency,price:b.price,
-        factory:c.sgFactory?.id,channel,due:r.due,terms:b.payment,returnCredit:r.credit/100,netDue:r.net/100
+        ...d,refundedOn:r.refund?d.refundedOn:'',caseCode:profile.code,revision:profile.revision,currency:'USD',price:b.price,
+        factory:c.sgFactory?.id,channel:profile.channel,due:r.due,terms:b.payment,returnCredit:r.credit/100,netDue:r.net/100
       }})){
         get('.settle-message').textContent=notes.storage
         return
