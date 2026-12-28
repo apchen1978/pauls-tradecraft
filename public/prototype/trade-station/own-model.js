@@ -1,3 +1,4 @@
+import {adjustments} from './own-traits.js?v=auto'
 // USD amounts in cents, quantities in thousandths. Round the quoted unit
 // price before multiplying, just as the Station's public offer does.
 export const units = {
@@ -34,7 +35,9 @@ export function quote(d) {
   const offer = Math.floor((price*(10000-cut)+5000)/10000)
   const baseSales = extend(price,q), sales = extend(offer,q)
   if (!sales) return {error:'price'}
-  const listed = extend(cost,q)
-  return {price,offer,baseSales,sales,listed,base:baseSales-listed,now:sales-listed,
+  const adjusted=adjustments(d,q,cost,scaled,extend,fraction)
+  if(adjusted.error)return adjusted
+  const {listed}=adjusted
+  return {...adjusted,price,offer,baseSales,sales,base:baseSales-listed,now:sales-listed,
     gap:baseSales-sales,rate:(sales-listed)/sales*100}
 }
