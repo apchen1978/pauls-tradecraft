@@ -53,3 +53,7 @@ figcaption{background:#15384b}
 .insights{align-items:start}
 #plot:empty{display:none}
 @media(min-width:901px){.decision .plot{margin-top:16px;padding:16px}.decision .barrow{padding:3px 0}}
+.zhou{display:flex;align-items:center;gap:12px;margin:16px 0;text-decoration:none;font-size:14px;color:var(--brass)}
+.zhou img{border-radius:6px;object-fit:cover}
+.zhou b{display:block;color:var(--ink);font-size:17px}
+.zhou:hover b{text-decoration:underline}

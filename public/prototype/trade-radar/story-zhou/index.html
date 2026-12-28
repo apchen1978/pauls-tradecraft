@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=auto">
+  <title>老周的雷達 · 空掛鉤</title>
+</head>
+<body>
+  <nav><a id="home" href="../?lang=zh">← TradeRadar</a><span id="disclosure"></span><button id="lang" type="button">English</button></nav>
+  <main>
+    <article>
+      <section class="opening">
+        <figure><img src="01.webp" srcset="01-800.webp 800w, 01.webp 1440w" sizes="(max-width:800px) 94vw, 620px" width="1440" height="960" alt="" id="hero"></figure>
+        <div>
+          <small id="series"></small>
+          <h1 id="title"></h1>
+          <p id="meet"></p>
+          <p id="photo"></p>
+        </div>
+      </section>
+      <div class="question">
+        <h2 id="ask"></h2>
+        <div id="choices" role="group" aria-labelledby="ask"></div>
+        <p id="response" role="status"></p>
+      </div>
+      <section id="reveal" hidden>
+        <div class="next">
+          <div>
+            <small id="place"></small>
+            <h2 tabindex="-1" id="answer"></h2>
+            <p id="clerk"></p>
+            <p id="box"></p>
+          </div>
+          <figure><img src="02.webp" srcset="02-800.webp 800w, 02.webp 1440w" sizes="(max-width:800px) 94vw, 610px" width="1440" height="960" loading="lazy" alt="" id="stock"></figure>
+        </div>
+        <div class="end">
+          <p id="call"></p>
+          <blockquote id="last"></blockquote>
+          <details><summary id="try"></summary><p id="prompt"></p><button id="copy" type="button"></button><span id="status" role="status"></span></details>
+          <div class="links"><button id="again" type="button"></button><a id="tools" href="../../tools-us-deal/?lang=zh"></a></div>
+        </div>
+      </section>
+    </article>
+  </main>
+  <script type="module" src="story.js?v=auto"></script>
+</body></html>
