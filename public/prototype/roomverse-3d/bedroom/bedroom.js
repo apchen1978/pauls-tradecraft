@@ -2208,7 +2208,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     for (let i = 0; i < 4; i++) p(new THREE.CylinderGeometry(.004, .004, .07, 5), i % 2 ? accentMat : blackMat, "pen", -.5 + (i - 1.5) * .01, .86, -.2).rotation.z = (i - 1.5) * .12;
   });
   // The seat and back share one mesh. Walnut and brass share the other.
-  const chair = new THREE.Group(); chair.name = "chair"; chair.position.set(-.93, 0, -1.75); chair.rotation.y = -Math.PI / 2 + .1; root.add(chair);
+  // Nudge chair slightly closer to the desk so the glowing turntable ring reads unobstructed from the opening view.
+  const chair = new THREE.Group(); chair.name = "chair"; chair.position.set(-1.10, 0, -1.60); chair.rotation.y = -Math.PI / 2 + .24; root.add(chair);
   const bedsidePocket = buildTableProps();
   const deskChair = buildDeskChair(chair, compact);
 
@@ -2847,6 +2848,29 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   ledGlowPlane.name = "turntable-led-glow";
   ledGlowPlane.rotation.x = -Math.PI / 2; ledGlowPlane.position.set(.112, TT.top + TT.plinthH + .002, .152);
   ledGlowPlane.renderOrder = 2; vin.add(ledGlowPlane);
+  // Mini "NOW PLAYING" vinyl sleeve stand resting atop the right speaker, echoing Room 04's listening corner.
+  {
+    const sleeveTex = canvasTex(512, 512, (g) => {
+      g.fillStyle = "#18212b"; g.fillRect(0, 0, 512, 512);
+      g.strokeStyle = "#d9b46c"; g.lineWidth = 8; g.strokeRect(24, 24, 464, 464);
+      g.fillStyle = "#0f1114"; g.beginPath(); g.arc(256, 286, 122, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#2b3540"; g.lineWidth = 2; for (const r of [104, 86, 68]) { g.beginPath(); g.arc(256, 286, r, 0, Math.PI * 2); g.stroke(); }
+      g.fillStyle = "#c98b44"; g.beginPath(); g.arc(256, 286, 36, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#18212b"; g.beginPath(); g.arc(256, 286, 7, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#e8ca8a"; g.font = "700 32px Georgia, serif"; g.textAlign = "center";
+      g.fillText("NOW PLAYING", 256, 94);
+      g.fillStyle = "#dde7f0"; g.font = "500 26px serif";
+      g.fillText("Brooklyn Blue Hour", 256, 134);
+      g.fillStyle = "#9fb3c8"; g.font = "italic 22px Georgia, serif";
+      g.fillText("Side A · 33⅓ RPM", 256, 456);
+    });
+    const stand = new THREE.Group(); stand.name = "vinyl-now-playing-stand";
+    const sBase = new THREE.Mesh(box(.12, .010, .058), turntablePlinth); sBase.position.set(0, .005, 0); stand.add(sBase);
+    const sCard = new THREE.Mesh(box(.138, .138, .006), [blackMat, blackMat, blackMat, blackMat, new THREE.MeshStandardMaterial({ map: sleeveTex, roughness: .56 }), blackMat]);
+    sCard.position.set(0, .074, -.004); sCard.rotation.x = -.16; stand.add(sCard);
+    stand.position.set(.40, .752, -.02); stand.rotation.y = -.18;
+    vin.add(stand);
+  }
   // Card I (2026-11-18), copied from Room 04's deck: while the music plays the record turns at 33 1/3 rpm and the arm swings from its rest onto the
   // record in 650 ms; when it stops the arm swings back and the loop ends, so a stopped room draws nothing extra. The power lamp is bright while
   // playing and back to its mood level (the old standby look) when stopped.
