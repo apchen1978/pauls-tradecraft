@@ -1,4 +1,5 @@
 /* TradeRadar Parameter-Driven Diagnostic Engine */
+body.diag-active #viewPick,
 body.diag-active #pitch,
 body.diag-active #markets,
 body.diag-active #marketsFoot,
@@ -24,6 +25,7 @@ body.diag-active #findCard,
 body.diag-active #method,
 body.diag-active #toSteps,
 body.diag-active #sideTools,
+body.diag-active .field-launch,
 body.diag-active .fn-strip,
 body.diag-active [id^="fieldNotes"] {
   display: none !important;
@@ -770,42 +772,76 @@ body.diag-active #diagnosticEngine:not([hidden]) {
 }
 
 /* Cross-Industry Switcher & SME First-Glance Decision Card (P12-B / P12-C) */
-.diag-industry-bar {
+.check-picker {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(8,minmax(0,1fr));
+  gap: 8px;
 }
-.diag-industry-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  gap: 3px;
-  padding: 12px 16px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: #fff;
-  color: var(--ink);
-  min-height: 54px;
+.check-picker button {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:6px;
+  padding:5px;
+  font-size:14px;
+  min-width:0;
+  min-height:48px;
+  border:1px solid #d9d4c9;
+  background:#fffdf8;
+  color:#123933;
+  border-radius:10px;
 }
-.diag-industry-btn strong {
-  font-size: 15px;
-  font-weight: 700;
+.check-picker img {width:38px; height:38px; object-fit:cover; border-radius:6px}
+.check-picker button[aria-pressed=true], .check-spread [data-choice][aria-pressed=true] {
+  background:#103934;
+  color:#fff6d9;
+  border-color:#103934;
 }
-.diag-industry-btn small {
-  font-size: 12px;
-  color: var(--muted);
+.check-picker button:hover {border-color:#a87932}
+.check-spread {
+  display:grid;
+  grid-template-columns:minmax(210px, 29%) minmax(0,1fr);
+  border:1px solid #ded4be;
+  border-radius:16px;
+  background:#fffdf8;
+  overflow:clip;
 }
-.diag-industry-btn[aria-pressed="true"] {
-  background: #103934;
-  border-color: #103934;
-  color: #fffdf8;
-  box-shadow: 0 2px 10px #10393426;
+.check-cover {margin:0; position:relative; background:#eee9df; min-height:290px}
+.check-cover img {position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+.check-cover figcaption {
+  position:absolute; left:12px; bottom:12px; padding:6px 12px; border-radius:7px;
+  background:#103934; color:#fff1c7; font-size:14px; font-weight:650;
 }
-.diag-industry-btn[aria-pressed="true"] small {
-  color: #e6c688;
+.check-spread .diag-quick-card {margin:0; border:0; padding:clamp(16px,2vw,32px); align-content:center}
+.check-spread .diag-quick-top h3 {font-size:clamp(19px,1.7vw,27px); text-wrap:balance}
+.check-spread button, .diag-header-actions button, .diag-desk .diag-first-time summary {min-height:44px}
+.check-spread p,.check-source {margin:0; line-height:1.6}
+.check-source {color:var(--muted); font-size:13px}
+.check-result {background:#eff4ef; padding:12px 16px; border-radius:10px; color:#103934}
+.check-result strong {display:block; font-size:clamp(22px,2.5vw,32px); font-variant-numeric:tabular-nums}
+.check-result s {color:#546c66; font-size:.76em;text-decoration:none}
+.check-next {padding-top:12px; border-top:1px solid #ded4be}
+.check-next b {color:#835c22; margin-right:6px}
+.diag-desk :focus-visible {outline:3px solid #bd8334;outline-offset:2px}
+@media(max-width:1180px) {
+  .check-picker {grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-
+@media(max-width:760px) {
+  .diag-desk {gap:10px}
+  .diag-desk .diag-header {padding:12px; gap:8px}
+  .diag-header h2 {font-size:19px}
+  .check-picker {gap:5px}
+  .check-picker button {font-size:clamp(11px,3.2vw,14px); padding:4px 1px}
+  .check-picker img {display:none}
+  .check-spread {grid-template-columns:minmax(0,1fr)}
+  .check-cover {min-height:123px; background:#103934}
+  .check-cover img {left:auto; right:0; width:45%; object-fit:cover; object-position:50% 52%}
+  .check-cover figcaption {bottom:auto; top:50%; transform:translateY(-50%); max-width:51%; left:4px; font-size:16px; line-height:1.4}
+  .check-spread .diag-quick-card {gap:9px; padding:13px}
+  .check-spread p {font-size:14px}
+  .check-spread .diag-quick-diff {gap:6px}
+  .check-spread .diag-quick-card {min-width:0}
+}
 .diag-quick-card {
   background: #fffdf8;
   border: 1px solid #dfd3ba;
@@ -992,9 +1028,6 @@ body.diag-active #diagnosticEngine:not([hidden]) {
   }
 }
 @media (max-width: 640px) {
-  .diag-industry-bar {
-    grid-template-columns: 1fr;
-  }
   .diag-quick-card {
     padding: 13px 14px;
   }

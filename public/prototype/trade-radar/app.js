@@ -1,3 +1,4 @@
+import { isProduct } from './engine/product-checks.js?v=auto'
 import { renderFollowUp } from './follow-up-ui.js?v=auto'
 import { storageKey as followUpKey } from './follow-up.js?v=auto'
 import {openCard} from './opportunity.js?v=auto'
@@ -47,6 +48,7 @@ const narrow = matchMedia('(max-width: 760px)')
 const key = 'trade-radar.demo.v1'
 const params = new URLSearchParams(location.search)
 let zh = (params.get('lang') || navigator.language).startsWith('zh')
+let pickedWallpaper = false
 let diagnosticOpen = params.get('mode') === 'engine'
 const diagnosticDesk = $('diagnosticEngine')
   ? createDiagnosticDesk($('diagnosticEngine'), {
@@ -55,7 +57,7 @@ const diagnosticDesk = $('diagnosticEngine')
       onIndustryChange: (industryId) => {
         if (!diagnosticOpen) return
         const u = new URL(location.href)
-        if (industryId === 'wallpaper-ae') u.searchParams.set('industry', 'wallpaper-ae')
+        if (industryId !== 'hardware-us') u.searchParams.set('industry', industryId)
         else u.searchParams.delete('industry')
         try { history.replaceState(null, '', u.pathname + u.search + u.hash) } catch {}
       },
@@ -70,27 +72,28 @@ async function setDiagnosticMode(on, opts = null) {
   const heroLink = $('diagnosticHero')
   if (heroLink) heroLink.setAttribute('aria-current', diagnosticOpen ? 'page' : 'false')
   const u = new URL(location.href)
-  const requestedIndustry =
-    opts?.industry ||
-    (u.searchParams.get('industry') === 'wallpaper-ae' ? 'wallpaper-ae' : null)
+  const market = deskMarket()
+  const fromRadar = market === 'ae' && pickedWallpaper ? 'wallpaper-ae' : market
+  const requestedIndustry = opts?.industry || (u.searchParams.has('mode')
+    ? u.searchParams.get('industry') : fromRadar)
+  const industry = isProduct(requestedIndustry) ? requestedIndustry : 'hardware-us'
   if (diagnosticOpen) {
     u.searchParams.set('mode', 'engine')
-    if (requestedIndustry === 'wallpaper-ae') u.searchParams.set('industry', 'wallpaper-ae')
-    else if (opts?.industry === 'hardware-us') u.searchParams.delete('industry')
+    if (industry !== 'hardware-us') u.searchParams.set('industry', industry)
+    else u.searchParams.delete('industry')
   } else {
     u.searchParams.delete('mode')
     u.searchParams.delete('industry')
   }
   try { history.replaceState(null, '', u.pathname + u.search + u.hash) } catch {}
   if (diagnosticOpen) {
-    const syncOpts =
-      opts ||
-      (requestedIndustry
-        ? { industry: requestedIndustry }
-        : deskMarket() === 'tools-us'
-          ? { industry: 'hardware-us', skuId: 'socket-wrench-set', ...toolsOffer() }
-          : null)
+    const syncOpts = opts || (market === 'tools-us' && industry === 'hardware-us'
+      ? { industry, skuId: 'socket-wrench-set', ...toolsOffer() }
+      : { industry })
     await diagnosticDesk?.open(syncOpts)
+    const desk = $('diagnosticEngine')
+    desk.scrollIntoView({ block: 'start', behavior: 'instant' })
+    desk.querySelector('[data-diag-industry][aria-pressed=true]')?.focus({ preventScroll: true })
   } else {
     diagnosticDesk?.close()
   }
@@ -1047,7 +1050,8 @@ function shareUrl(){
   u.searchParams.set('lang',lang())
   if(diagnosticOpen) {
     u.searchParams.set('mode','engine')
-    if(diagnosticDesk?.getIndustry()==='wallpaper-ae') u.searchParams.set('industry','wallpaper-ae')
+    const industry = diagnosticDesk.getIndustry()
+    if(industry !== 'hardware-us') u.searchParams.set('industry',industry)
     return u.href
   }
   if(!entry.hidden) {
@@ -1198,7 +1202,10 @@ document.addEventListener('click',async e=>{
     window.print()
     return
   }
-  if(market!==undefined) return run(preset(Number(market)))
+  if(market!==undefined) {
+    pickedWallpaper = markets[Number(market)]?.id === 'ae'
+    return run(preset(Number(market)))
+  }
   if(tab) {
     view=tab
     compareOn=false
@@ -1383,7 +1390,7 @@ document.addEventListener('click',async e=>{
     const jpActive=query.product===markets[pet].product[0]
     const nextSearch='?lang='+lang()+
       (diagnosticOpen
-        ? '&mode=engine'+(diagnosticDesk?.getIndustry()==='wallpaper-ae'?'&industry=wallpaper-ae':'')
+        ? '&mode=engine'+(diagnosticDesk.getIndustry() !== 'hardware-us'?'&industry='+diagnosticDesk.getIndustry():'')
         : (!entry.hidden?'&case='+scene:!listOpen?'&task=P':jpActive?'&product=jp'+(handoffScenario?'&handoff='+handoffScenario:''):query.product===markets[curtain].product[0]?'&product=de':matchesPreset(flask)?'&product=au':matchesPreset(toolsMarketIdx)?'&product=tools-us':matchesPreset(umbrella)?'&product=uk':query.product===markets[luggage].product[0]?'&product=us':matchesPreset(backpack)?'&product=sg':''))
     history.replaceState(null,'',nextSearch)
     shell()
