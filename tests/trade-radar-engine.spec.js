@@ -12,6 +12,7 @@ test.describe('TradeRadar Parameter-Driven Diagnostic Engine', () => {
     await page.goto('/prototype/trade-radar/?lang=zh&mode=engine')
     const desk = page.locator('#diagnosticEngine')
     await expect(desk).toBeVisible()
+    await desk.locator('[data-diag-more] > summary').click()
 
     // SITE_RULES + Codex financial wording audit
     const initialText = await desk.innerText()
@@ -185,6 +186,7 @@ test.describe('TradeRadar Parameter-Driven Diagnostic Engine', () => {
       await expect(page.locator('#diagnosticEngine')).toBeVisible()
       expect(page.url()).toContain('mode=engine')
       const tabs = page.locator('#diagnosticEngine .diag-tabs')
+      await page.locator('[data-diag-more] > summary').click()
       await tabs.locator('[data-diag-tab="reorder"]').click()
       await expect(page.locator('[data-diag-reorder-pair]').first()).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
@@ -206,6 +208,7 @@ test.describe('TradeRadar Parameter-Driven Diagnostic Engine', () => {
     await page.goto('/prototype/trade-radar/?lang=zh&mode=engine')
     const desk = page.locator('#diagnosticEngine')
     await expect(desk).toBeVisible()
+    await desk.locator('[data-diag-more] > summary').click()
 
     // Import orders with:
     // - b-t: 2 clean historical POs (2026-06-02 -> 2026-08-01 => 60d cycle => 89d overdue on 2026-12-28!)
@@ -273,6 +276,7 @@ test.describe('TradeRadar Parameter-Driven Diagnostic Engine', () => {
     await page.goto('/prototype/trade-radar/?lang=zh&mode=engine')
     const desk = page.locator('#diagnosticEngine')
     await expect(desk).toBeVisible()
+    await desk.locator('[data-diag-more] > summary').click()
 
     await desk.locator('[data-diag-tab="connectors"]').click()
     const mixed5Csv = [
@@ -342,11 +346,21 @@ test.describe('TradeRadar Parameter-Driven Diagnostic Engine', () => {
 
         // 2. Verify Hardware default + quick single-term FX toggle + collapsible first-time guide
         await expect(desk.locator('[data-diag-kpi="margin"]')).toHaveText('17.21%')
+        const full = desk.locator('[data-diag-more] > summary')
+        await expect(full).toBeVisible()
+        await expect(desk.locator('.diag-tabs')).toBeHidden()
+        await expect(desk.locator('[data-diag-order-value]')).toContainText('US$')
+        const initialAmount = await desk.locator('[data-diag-order-value]').innerText()
         await expect(desk.locator('[data-diag-first-time]')).not.toHaveAttribute('open', '')
         await desk.locator('[data-diag-first-time] summary').click()
         await expect(desk.locator('[data-diag-first-time]')).toHaveAttribute('open', '')
         await desk.locator('[data-diag-quick-fx="29.5"]').click()
         await expect(desk.locator('[data-diag-kpi="margin"]')).toHaveText('12.77%')
+        await expect(desk.locator('.diag-quick-diff')).toContainText('12.77%')
+        await expect(desk.locator('[data-diag-order-value]')).not.toHaveText(initialAmount)
+        await expect(desk.locator('.diag-tabs')).toBeHidden()
+        await full.press('Enter')
+        await expect(desk.locator('.diag-tabs')).toBeVisible()
         await desk.locator('[data-diag-quick-card="hardware-us"] [data-diag-reset-all]').click()
         await expect(desk.locator('[data-diag-kpi="margin"]')).toHaveText('17.21%')
 
@@ -354,6 +368,17 @@ test.describe('TradeRadar Parameter-Driven Diagnostic Engine', () => {
         await desk.locator('[data-diag-industry="wallpaper-ae"]').click()
         await expect(desk.locator('[data-diag-quick-card="wallpaper-ae"]')).toBeVisible()
         expect(page.url()).toContain('industry=wallpaper-ae')
+        await expect(desk.locator('.diag-tabs')).toBeVisible()
+        await full.click()
+        await expect(desk.locator('.diag-kpi-grid')).toBeHidden()
+        await desk.locator('[data-diag-reserve-mode="buyer_commits"]').click()
+        await expect(desk.locator('[data-diag-wp-quick-tieup]')).toContainText('US$0.00')
+        await expect(desk.locator('[data-diag-wp-quick-rev]')).toContainText('US$3,300.00')
+        await desk.locator('[data-diag-reserve-mode="supplier_holds"]').click()
+        await expect(desk.locator('[data-diag-wp-quick-tieup]')).toContainText('US$180.00')
+        await expect(desk.locator('[data-diag-wp-quick-rev]')).toContainText('US$3,000.00')
+        await full.press('Space')
+        await expect(desk.locator('.diag-kpi-grid')).toBeVisible()
 
         // US-only assumptions MUST NOT appear in UAE Wallpaper mode
         const wpText = await desk.innerText()
@@ -382,6 +407,9 @@ test.describe('TradeRadar Parameter-Driven Diagnostic Engine', () => {
         await desk.locator('[data-diag-wp-field="baseOrderQty"]').fill('0')
         await desk.locator('[data-diag-wp-field="baseOrderQty"]').dispatchEvent('change')
         await expect(desk.locator('[data-diag-wp-error]')).toBeVisible()
+        await full.click()
+        await expect(desk.locator('.diag-brief-warning')).toBeVisible()
+        await full.click()
         await expect(desk.locator('[data-diag-kpi="margin"]')).toHaveText('US$3,300.00')
 
         // Reset restores Option B defaults
@@ -457,6 +485,7 @@ test.describe('TradeRadar Parameter-Driven Diagnostic Engine', () => {
     await page.goto('/prototype/trade-radar/?lang=zh&mode=engine')
     const desk = page.locator('#diagnosticEngine')
     await expect(desk).toBeVisible()
+    await desk.locator('[data-diag-more] > summary').click()
 
     // --- 1. P1: Bidirectional async file-import race (Wallpaper Orders -> Hardware, then Hardware Buyers -> Wallpaper) ---
     await desk.locator('[data-diag-industry="wallpaper-ae"]').click()
@@ -625,6 +654,7 @@ test.describe('TradeRadar Parameter-Driven Diagnostic Engine', () => {
     await page.goto('/prototype/trade-radar/?lang=zh&mode=engine&industry=wallpaper-ae')
     const desk = page.locator('#diagnosticEngine')
     await expect(desk).toBeVisible()
+    await desk.locator('[data-diag-more] > summary').click()
     await desk.locator('[data-diag-tab="connectors"]').click()
 
     // --- 1. Counter-example 1: Slow old orders A starts before fast new orders B -> B MUST stay, A MUST NOT overwrite B ---

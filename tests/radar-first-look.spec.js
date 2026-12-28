@@ -13,8 +13,11 @@ for (const [width, height, lang] of [[390, 844, "zh"], [1440, 900, "en"]]) {
     for (const [id, values] of Object.entries(CASES)) {
       await page.goto(url(id, lang));
       await expect(page.locator("#pitch a")).toHaveAttribute("href", `find/?lang=${lang}`);
-      for (const b of await page.locator("#pitch button, #pitch a").all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
-      await expect(page.locator("#pitch a")).toBeInViewport({ ratio: 1 });
+      const useOwn = page.locator("#pitch a:visible, #findOpen:visible");
+      await expect(useOwn).toHaveCount(1);
+      await expect(useOwn).toHaveAttribute("href", `find/?lang=${lang}`);
+      for (const b of await page.locator("#pitch button:visible, #pitch a:visible, #findOpen:visible").all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await expect(useOwn).toBeInViewport({ ratio: 1 });
       await expect(page.locator(".ans-sample")).toBeVisible();
       for (const v of values) {
         await page.locator(`[data-ez="${v}"]`).click();
@@ -68,5 +71,22 @@ for (const [lang, name, hold] of [["zh", "換成我的產品", "如果你供的�
     for (const at of ["#findOpen", "#pitch a", "#realRun .rr-go", "#findCard em"]) await expect(page.locator(at)).toContainText(name);
     await expect(page.locator("#realRun")).toContainText(hold);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
+}
+
+for (const lang of ["zh", "en"]) {
+  test(`simple mode shows the lead and the complete first question on arrival · ${lang}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(url("ae", lang));
+    await expect(page.locator("#findOpen")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("#pitch .fl-ways")).toBeHidden();
+    await expect(page.locator("#markets [data-market]")).toHaveCount(8);
+    await expect(page.locator(".ans-who strong")).toContainText("Saffron Arch");
+    for (const selector of [".ans-who strong", ".ans-ask dd"]) {
+      await expect(page.locator(selector)).toBeInViewport({ ratio: 1 });
+    }
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await page.locator('#viewPick [data-view=full]').click();
+    await expect(page.locator("#findOpen")).toBeVisible();
   });
 }

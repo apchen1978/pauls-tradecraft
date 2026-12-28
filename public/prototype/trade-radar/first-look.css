@@ -52,3 +52,11 @@ html:not(.is-easy) #pitch,#realRun[hidden]{display:none}
   .rr-tally b{font-size:36px}
 }
 @media print{#pitch,#realRun{display:none}}
+
+/* One route to a visitor's own product. On phones the sample strip is the picker. */
+@media(max-width:760px){
+  .is-easy #pitch :is(.fl-ways,p){display:none}
+}
+@media(min-width:761px){
+  .is-easy body:not(.diag-active) header #findOpen{display:none}
+}

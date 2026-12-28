@@ -128,6 +128,7 @@ const emptyImportState = () => ({
  */
 export function createDiagnosticDesk(container, host) {
   let activeIndustry = DEFAULT_INDUSTRY_ID // 'hardware-us' | 'wallpaper-ae'
+  let fullOpen = false
   let activeTab = 'tariff' // 'tariff' | 'buyers' | 'reorder' | 'connectors'
 
   // Strict per-industry connector & import isolation (switching industries NEVER mixes data)
@@ -469,40 +470,35 @@ export function createDiagnosticDesk(container, host) {
     const diffPts = res.active.adjustedContributionRatePct - baseRes.active.adjustedContributionRatePct
     const driverPair = DRIVER_LABELS[res.primaryErosionDriver] || DRIVER_LABELS.none
     const belowRedline = res.active.adjustedContributionRatePct < thresholds.minContributionRatePct
-    const nextAction = belowRedline
-      ? t(
-          'Below redline: confirm Taiwan-origin HTS duty with a licensed US customs broker, then counter with FOB or lower seller duty share before quoting.',
-          '已低於貢獻率紅線：先請美國報關行核對台灣產地實際稅率，再改提台灣 FOB 或降低賣方關稅分攤比例，未核准前先暫緩鎖價。'
-        )
-      : t(
-          'Above redline in this demo: confirm US Importer of Record, broker-verified HTS rate, and a 30-day FX validity clause before issuing a firm quote.',
-          '目前試算守住紅線：正式報價前仍須向買方核對美國進口商身分、報關行稅率及 30 天匯率效期。'
-        )
+    const nextAction = res.antiDumpingWarning || res.valuationGuardWarning
+      ? t('Hold the quote. Ask a US customs broker to check duty and valuation first.', '先暫緩報價，請美國報關行核對稅率與申報貨值。')
+      : belowRedline
+        ? t('Hold the price. Check duty with the broker and ask the buyer to cover more of it.', '先別鎖價。請報關行核對稅率，再跟買方談多分攤一些關稅。')
+        : t('Confirm the importer with the buyer, the duty rate with the broker and the 30-day exchange rate window before quoting.', '先跟買方確認誰進口、匯率能否只保留 30 天，再請報關行核對稅率。')
 
     return `
       <section class="diag-quick-card" data-diag-quick-card="hardware-us">
         <div class="diag-quick-top">
           <div>
             <span class="diag-quick-eyebrow">${esc(zh() ? input.productNameZh : input.productName)}</span>
-            <h3>${t(`Will this order still meet the ${thresholds.minContributionRatePct}% floor if the exchange rate or duty split changes?`, `匯率或關稅分攤一變，這筆訂單還守得住 ${thresholds.minContributionRatePct}% 底線嗎？`)}</h3>
+            <h3>${t(`If the exchange rate changes, can we still clear ${thresholds.minContributionRatePct}%?`, `台幣升值，這筆訂單還守得住 ${thresholds.minContributionRatePct}% 底線嗎？`)}</h3>
           </div>
           ${statusBadge(res.status)}
         </div>
         <div class="diag-quick-actions" role="group" aria-label="${t('Quick single-term test', '單一條件快速測試')}">
           <button type="button" class="diag-chip" data-diag-quick-fx="32" aria-pressed="${Math.abs(fxRate - 32) < 0.05}">${t('FX 32.0', '基準匯率 32.0')}</button>
           <button type="button" class="diag-chip" data-diag-quick-fx="29.5" aria-pressed="${Math.abs(fxRate - 29.5) < 0.05}">${t('FX 29.5', '台幣升值 29.5')}</button>
-          <button type="button" class="diag-chip" data-diag-quick-share="50" aria-pressed="${Math.round(input.sellerDutySharePct) === 50}">${t('50/50 Duty Split', '關稅 50/50 分攤')}</button>
-          <button type="button" class="diag-chip" data-diag-quick-share="0" aria-pressed="${Math.round(input.sellerDutySharePct) === 0}">${t('Buyer pays duty', '買方付全額關稅')}</button>
           <button type="button" class="diag-chip" data-diag-reset-all>${t('Reset', '還原預設')}</button>
         </div>
         <div class="diag-quick-diff">
           <div>
-            <small>${t('Before → Now (Adjusted Contribution)', '變動前後（調整後貢獻率）')}</small>
+            <small>${t('Sample → now · adjusted contribution rate', '原範例 → 目前（調整後貢獻率）')}</small>
             <strong>${fmtNum(baseRes.active.adjustedContributionRatePct, 2)}% → ${fmtNum(res.active.adjustedContributionRatePct, 2)}% <em class="diag-diff-tag">${diffPts >= 0 ? '+' : ''}${fmtNum(diffPts, 2)} pts</em></strong>
           </div>
           <div>
-            <small>${t('Primary Driver', '主要原因')}</small>
-            <strong>${esc(t(driverPair[0], driverPair[1]))}</strong>
+            <small>${t('Estimated order contribution', '這筆預計留下多少（預估訂單貢獻）')}</small>
+            <strong data-diag-order-value>${money(res.active.orderContributionUsd, fxRate)}</strong>
+            <small>${t('Largest cost pressure', '主要成本壓力')} · ${esc(t(driverPair[0], driverPair[1]))}</small>
           </div>
           <div>
             <small>${t('Next Step (Who to Ask)', '下一步先問誰')}</small>
@@ -518,31 +514,32 @@ export function createDiagnosticDesk(container, host) {
     const bc = res.buyerCommits
     const sh = res.supplierHolds
     const badgeLabel = isCommit
-      ? t('Buyer Commits All — Verify in Writing', '買方全數承購・仍須書面確認')
-      : t('Supplier Holds Reserve — Working Capital Tied Up', '我方先備存貨・有墊款占用待核')
+      ? t('Buyer takes all · confirm in writing', '買方全數承購・仍須書面確認')
+      : t('Supplier holds stock · cash tied up', '我方先備存貨・有墊款占用待核')
 
     return `
       <section class="diag-quick-card" data-diag-quick-card="wallpaper-ae">
         <div class="diag-quick-top">
           <div>
-            <span class="diag-quick-eyebrow">${t(profile().firstQuestion.en, profile().firstQuestion.zh)}</span>
-            <h3>${t(profile().scenarioPrompt.en, profile().scenarioPrompt.zh)}</h3>
+            <h3>${t('Who pays for the extra rolls from the same dye lot?', profile().scenarioPrompt.zh)}</h3>
           </div>
           ${statusBadge(res.status, badgeLabel)}
         </div>
         <div class="diag-quick-actions" role="group" aria-label="${t('Compare reserve arrangements', '比較預留備貨方案')}">
           <button type="button" class="diag-chip" data-diag-reserve-mode="buyer_commits" aria-pressed="${isCommit}">
-            ${t(`Buyer takes all (${bc.soldQty} rolls)`, `買方全數承購（${bc.soldQty} 卷）`)}
+            ${t(`Buyer takes ${bc.soldQty}`, `買方買 ${bc.soldQty} 卷`)}
           </button>
           <button type="button" class="diag-chip" data-diag-reserve-mode="supplier_holds" aria-pressed="${!isCommit}">
-            ${t(`Supplier holds (${sh.heldReserveQty} rolls)`, `我方先備（${sh.heldReserveQty} 卷）`)}
+            ${t(`We hold ${sh.heldReserveQty}`, `我方留 ${sh.heldReserveQty} 卷`)}
           </button>
           <button type="button" class="diag-chip" data-diag-reset-all>${t('Reset', '還原預設')}</button>
         </div>
         <div class="diag-quick-diff">
           <div>
-            <small>${t('Revenue · buyer takes all vs supplier holds', '收入對照（全數承購／我方先備）')}</small>
-            <strong data-diag-wp-quick-rev>${money(bc.recognizedRevenueUsd)} → ${money(sh.recognizedRevenueUsd)} <em class="diag-diff-tag">${t('Gap', '差額')} -${money(res.revenueGapUsd)}</em></strong>
+            <small>${t('Order revenue · selected option', '依目前選擇，這筆訂單收入')}</small>
+            <strong data-diag-wp-quick-rev>${money(res.active.recognizedRevenueUsd)}
+              <em class="diag-diff-tag">${isCommit ? '+' : '−'}${money(res.revenueGapUsd)} ${t('vs other option', '相較另一案')}</em>
+            </strong>
           </div>
           <div>
             <small>${t('Cash outlay & inventory', '目前生產墊款與存貨占用')}</small>
@@ -550,7 +547,7 @@ export function createDiagnosticDesk(container, host) {
           </div>
           <div>
             <small>${t('Next step', '下一步先問誰（試算與核准分開）')}</small>
-            <p>${esc(zh() ? res.nextStep.zh : res.nextStep.en)}</p>
+            <p>${t('Confirm stock with the mill. Get the quantity, hold period and leftover terms in writing from the buyer before approval.', '先問工廠同批貨夠不夠。請買方書面確認買幾卷、留多久、剩貨怎麼辦，再送核准。')}</p>
           </div>
         </div>
       </section>
@@ -1691,7 +1688,18 @@ export function createDiagnosticDesk(container, host) {
 
     container.innerHTML = `
       ${productHeader(activeIndustry)}
-      ${activeTab === 'tariff' ? featuredCheck(activeIndustry, wp ? renderWallpaperQuickCard(reserveResult) : renderHardwareQuickCard(input, tariffResult)) : ''}
+      ${featuredCheck(activeIndustry, wp ? renderWallpaperQuickCard(reserveResult) : renderHardwareQuickCard(input, tariffResult))}
+      ${wp && wallpaperValidationError ? `<p class="diag-brief-warning">${esc(wallpaperValidationError)}</p>` : ''}
+      ${!wp && (tariffResult.antiDumpingWarning || tariffResult.valuationGuardWarning) ? `<p class="diag-brief-warning">${t('Check before quoting', '報價前須核對')} · ${[
+        tariffResult.antiDumpingWarning && t('Anti-dumping and countervailing duties', '反傾銷與反補貼稅'),
+        tariffResult.valuationGuardWarning && t('Customs valuation', '海關估價')
+      ].filter(Boolean).join(' / ')}</p>` : ''}
+      ${connectorMode !== 'mock' ? `<p class="check-source">${esc(activeLabel)}</p>` : ''}
+      <details class="diag-more" data-diag-more${fullOpen ? ' open' : ''}>
+      <summary><span>${t('Full calculation', '完整試算')}<small>${wp ? t('Reserve costs, buyers, repeat orders and imports', '預留成本、買家、返單與資料匯入') : t('Duty split, buyers, repeat orders and imports', '關稅分攤、買家、返單與資料匯入')}</small></span>
+        <b>${t('Show', '展開')} ＋</b><b>${t('Hide', '收合')} −</b>
+      </summary>
+      <div class="diag-full">
       <p class="check-source">${esc(activeLabel)} · ${esc(zh() ? prof.dataSourceNote.zh : prof.dataSourceNote.en)}</p>
       <section class="diag-kpi-grid" aria-label="${t('Key diagnostic indicators', '關鍵風控指標')}">
         ${firstTwoKpis}
@@ -1731,6 +1739,8 @@ export function createDiagnosticDesk(container, host) {
 
       <nav class="diag-tabs" role="tablist">${tabItems}</nav>
       <div class="diag-panel" role="tabpanel">${bodyHtml}</div>
+      </div>
+      </details>
     `
   }
 
@@ -1871,6 +1881,7 @@ export function createDiagnosticDesk(container, host) {
   }
 
   container.addEventListener('toggle', (e) => {
+    if (e.target.hasAttribute('data-diag-more')) fullOpen = e.target.open
     if (e.target?.hasAttribute?.('data-diag-first-time')) {
       firstTimeOpen = Boolean(e.target.open)
     }
@@ -1959,14 +1970,13 @@ export function createDiagnosticDesk(container, host) {
       }
       return
     }
-    if (btn.dataset.diagShare !== undefined || btn.dataset.diagQuickShare !== undefined) {
-      const isQuick = btn.dataset.diagQuickShare !== undefined
-      const val = btn.dataset.diagShare ?? btn.dataset.diagQuickShare
+    if (btn.dataset.diagShare !== undefined) {
+      const val = btn.dataset.diagShare
       const target = workingInputsByIndustry['hardware-us'][selectedSkuByIndustry['hardware-us']]
       if (target) {
         target.sellerDutySharePct = Number(val)
         render()
-        restoreFocus(isQuick ? `[data-diag-quick-share="${val}"]` : `[data-diag-share="${val}"]`)
+        restoreFocus(`[data-diag-share="${val}"]`)
       }
       return
     }
@@ -2161,6 +2171,7 @@ export function createDiagnosticDesk(container, host) {
         }
         if (opts.tab && ['tariff', 'buyers', 'reorder', 'connectors'].includes(opts.tab)) {
           activeTab = opts.tab
+          fullOpen = true
         }
       }
       container.hidden = false
