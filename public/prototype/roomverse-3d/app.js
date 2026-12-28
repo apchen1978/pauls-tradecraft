@@ -796,13 +796,35 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   };
   const PAGES = 0xeee6d2, BAND = 0xe3d3a8;
   // Standing upright: thickness along x, height along y (bottom at 0), the spine towards the room (-z), the fore-edge at +z.
+  // Realistic hardcover build (zero extra meshes/draw calls): rounded 12-seg spine, raised bookbinder cords, top/bottom headbands, gilt title plate & subtly ribbed cream page edges.
   const bookGeometry = (width, height, depth, cover, band = BAND, flat = false) => {
-    const t = .0022, o = .003, r = width / 2, sz = .55, spineZ = -depth / 2 + r * sz, parts = [];
+    const t = .0024, o = .0032, r = width / 2, sz = .56, spineZ = -depth / 2 + r * sz, parts = [];
+    // Front & back cloth hardcover boards with overhang on three open edges.
     for (const side of [-1, 1]) parts.push(painted(new THREE.BoxGeometry(t, height, depth / 2 - spineZ).translate(side * (r - t / 2), height / 2, (spineZ + depth / 2) / 2), cover));
-    parts.push(painted(new THREE.CylinderGeometry(r, r, height, 8, 1, false, Math.PI / 2, Math.PI).scale(1, 1, sz).translate(0, height / 2, spineZ), cover));
-    parts.push(painted(new THREE.BoxGeometry(width - 2 * t, height - 2 * o, depth / 2 - o - spineZ).translate(0, height / 2, (spineZ + depth / 2 - o) / 2), PAGES));
-    const bandH = Math.min(.012, height * .06), trimR = flat ? r : r + .0006;
-    parts.push(painted(new THREE.CylinderGeometry(trimR, trimR, bandH, 8, 1, false, Math.PI / 2, Math.PI).scale(1, 1, sz).translate(0, height * .8, spineZ - .0003), band));
+    // Smooth rounded spine facing the room.
+    parts.push(painted(new THREE.CylinderGeometry(r, r, height, 12, 1, false, Math.PI / 2, Math.PI).scale(1, 1, sz).translate(0, height / 2, spineZ), cover));
+    // Subtle French-groove hinge creases flanking the spine.
+    for (const side of [-1, 1]) parts.push(painted(new THREE.BoxGeometry(.0009, height - .002, .0018).translate(side * (r - t * .5), height / 2, spineZ + .0012), new THREE.Color(cover).multiplyScalar(.72).getHex()));
+    // Cream page block with slightly recessed tone variations so edges read as stacked paper.
+    const pageW = width - 2 * t, pageH = height - 2 * o, pageD = depth / 2 - o - spineZ, pageZ = (spineZ + depth / 2 - o) / 2;
+    parts.push(painted(new THREE.BoxGeometry(pageW, pageH, pageD).translate(0, height / 2, pageZ), PAGES));
+    if (!flat) {
+      for (const frac of [.22, .50, .78]) parts.push(painted(new THREE.BoxGeometry(pageW - .0004, .0008, pageD * .96).translate(0, o + pageH * frac, pageZ), 0xe2d8c0));
+    }
+    // Woven top/bottom headband cloth strips tucked behind the spine lips.
+    const headCol = new THREE.Color(band).lerp(new THREE.Color(0xf6efe0), .35).getHex();
+    for (const sy of [-1, 1]) parts.push(painted(new THREE.CylinderGeometry(r * .88, r * .88, .0045, 6, 1, false, Math.PI / 2, Math.PI).scale(1, 1, sz * .85).translate(0, height / 2 + sy * (pageH / 2 + .0012), spineZ + .002), headCol));
+    // Raised bookbinder cords (ribs) across the rounded spine (open-ended strips: half the vertices, identical silhouette).
+    const ribR = flat ? r : r + .0008;
+    for (const f of [.14, .26, .74, .88]) {
+      parts.push(painted(new THREE.CylinderGeometry(ribR, ribR, Math.min(.0042, height * .018), 8, 1, true, Math.PI / 2, Math.PI).scale(1, 1, sz).translate(0, height * f, spineZ - .0002), band));
+    }
+    // Inset gilt-framed title label plate near upper middle of the spine.
+    const plateR = flat ? r : r + .0007, plateH = Math.min(.040, height * .16), plateY = height * .59;
+    parts.push(painted(new THREE.CylinderGeometry(plateR, plateR, plateH, 8, 1, true, Math.PI / 2, Math.PI).scale(1, 1, sz).translate(0, plateY, spineZ - .0002), band));
+    const darkPlate = new THREE.Color(cover).multiplyScalar(.78).getHex();
+    parts.push(painted(new THREE.CylinderGeometry(plateR + .00015, plateR + .00015, plateH * .76, 8, 1, true, Math.PI / 2, Math.PI).scale(1, 1, sz).translate(0, plateY, spineZ - .00035), darkPlate));
+    parts.push(painted(new THREE.CylinderGeometry(plateR + .0003, plateR + .0003, plateH * .18, 8, 1, true, Math.PI / 2, Math.PI).scale(1, 1, sz).translate(0, plateY + plateH * .10, spineZ - .00045), 0xf4ecd8));
     const geo = mergeGeometries(parts, false); parts.forEach((p) => p.dispose()); geo.computeVertexNormals(); return geo;
   };
 
@@ -856,13 +878,24 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     const bookMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82 });
     // Paul 2026-12-22 (he saw it as crowded and untidy, with the light strips hidden): six books on the upper left shelf, all standing straight, 3 mm apart, tallest to
     // shortest from the left, in the middle of the shelf so the warm strip on each side shows. Colours from the room: rust, navy, olive, cream with a rust band, mustard, plum.
-    const uprights = [["rust", .043, .330, 0x9c4f35], ["navy", .040, .315, 0x34445e], ["olive", .038, .300, 0x6f7a4e], ["cream", .036, .288, 0xe2d9c4, 0xa65a3c],
-      ["mustard", .035, .276, 0xc19243], ["plum", .036, .264, 0x6e3b52]];
+    // Six realistic upright hardcovers on the upper left shelf with organic z stagger and a gentle end-book lean.
+    const uprights = [
+      ["rust", .044, .332, 0x9c4f35, 0xe0c888, .092, .000, 0],
+      ["navy", .040, .316, 0x2d3f5a, 0xd8b874, .086, .006, 0],
+      ["olive", .039, .302, 0x5c6d42, 0xe6d6ad, .090, -.004, 0],
+      ["cream", .036, .288, 0xe2d9c4, 0xa65a3c, .084, .005, 0],
+      ["mustard", .036, .276, 0xc19243, 0xf2e4bf, .088, -.003, 0],
+      ["plum", .036, .266, 0x6a384e, 0xdcb978, .086, .002, .085],
+    ];
     let edge = -(uprights.reduce((sum, [, w]) => sum + w, 0) + .003 * (uprights.length - 1)) / 2;
-    for (const [name, w, h, cover, band] of uprights) {
+    for (const [name, w, h, cover, band, d, dz, lean] of uprights) {
       const volume = new THREE.Group(); volume.name = `shelf-book-${name}`;
-      mesh(volume, bookGeometry(w, h, .086, cover, band), bookMat, 0, 0, 0);
-      place(volume, "left-upper", edge + w / 2, w + .002, .091); edge += w + .003;
+      const bGeo = bookGeometry(w, h, d, cover, band);
+      const liftY = lean ? (w / 2) * Math.sin(Math.abs(lean)) : 0;
+      const bm = mesh(volume, bGeo, bookMat, 0, liftY, dz);
+      if (lean) bm.rotation.z = lean;
+      const shiftX = lean ? h * Math.sin(lean) - .003 : 0;
+      place(volume, "left-upper", edge + w / 2 + shiftX, w + .004, d + .008); edge += w + .003;
     }
     const frame = new THREE.Group(); frame.name = "shelf-small-frame";
     mesh(frame, new THREE.BoxGeometry(.205, .252, .014), oak, 0, .126, 0);
@@ -905,11 +938,15 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     const celadon = ceramic.clone(); celadon.map = glaze;
     mesh(vessel, new THREE.LatheGeometry(vesselProfile, 32), celadon, 0, 0, 0);
     place(vessel, "right-middle", -.075, .13, .094);
-    // Three books lying flat, flush on one another (covers on covers), each turned and shifted a touch so the pile looks set down by hand. One mesh.
+    // Three realistic hardcovers lying flat, flush on one another with distinct spine band accents & hand-set offsets.
     const stack = new THREE.Group(); stack.name = "shelf-horizontal-book-stack";
     { let y = 0; const lying = [];
-      for (const [len, thick, d, cover, yaw, dx] of [[.274, .050, .091, 0x3f6466, .03, .004], [.252, .052, .088, 0x9c4f35, -.04, -.006], [.263, .048, .090, 0x6f7a4e, .02, .008]]) {
-        lying.push(bookGeometry(thick, len, d, cover).rotateZ(Math.PI / 2).translate(len / 2, thick / 2, 0).rotateY(yaw).translate(dx, y, 0)); y += thick;
+      for (const [len, thick, d, cover, band, yaw, dx, dz] of [
+        [.274, .050, .092, 0x355a5d, 0xdfc282, .04, .004, .000],
+        [.252, .052, .088, 0x9c4f35, 0xefe0be, -.05, -.007, .003],
+        [.262, .046, .090, 0x606e44, 0xd8b46e, .025, .009, -.002],
+      ]) {
+        lying.push(bookGeometry(thick, len, d, cover, band).rotateZ(Math.PI / 2).translate(len / 2, thick / 2, 0).rotateY(yaw).translate(dx, y, dz)); y += thick;
       }
       mesh(stack, mergeGeometries(lying, false), bookMat, 0, 0, 0); lying.forEach((g) => g.dispose()); }
     // Keep the full 286 mm stack footprint inside the 500 mm clear opening.
@@ -980,8 +1017,11 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
       const accent = new THREE.Group(); accent.name = "shelf-right-upper-accent";
       const accParts = [];
       let y0 = 0;
-      for (const [len, thick, d, cover, yaw] of [[.19, .030, .086, 0x3b585c, .04], [.165, .025, .082, 0xb2643d, -.05]]) {
-        accParts.push(bookGeometry(thick, len, d, cover).rotateZ(Math.PI / 2).translate(0, y0 + thick / 2, 0).rotateY(yaw));
+      for (const [len, thick, d, cover, band, yaw, dz] of [
+        [.196, .031, .088, 0x355359, 0xdcb974, .045, .000],
+        [.170, .026, .084, 0xaa5c36, 0xf0e2c2, -.06, .003],
+      ]) {
+        accParts.push(bookGeometry(thick, len, d, cover, band).rotateZ(Math.PI / 2).translate(0, y0 + thick / 2, dz).rotateY(yaw));
         y0 += thick;
       }
       // Mini antique-brass hourglass resting on the top book
