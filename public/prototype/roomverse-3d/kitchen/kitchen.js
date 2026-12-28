@@ -1179,6 +1179,28 @@ function buildKitchen(b, m) {
     addGeometryToBucket(b, "backsplash", m.hobTile, new THREE.PlaneGeometry(1.0, 0.5).translate(0.82, 1.21, -2.2655), [0, 0, 0]);
     for (const sy of [-1, 1]) addBox(b, "kitchen", m.brass, [1.02, 0.01, 0.007], [0.82, 1.21 + sy * 0.255, -2.2635]); // a slim brass frame round the panel
     for (const sx of [-1, 1]) addBox(b, "kitchen", m.brass, [0.01, 0.5, 0.007], [0.82 + sx * 0.505, 1.21, -2.2635]);
+    // Minimalist brushed-brass utensil rail right of the hob panel (spoon, spatula & folded linen towel).
+    {
+      const rx0 = 1.44, rx1 = 1.98, rx = (rx0 + rx1) / 2, ry = 1.38, rz = -2.232;
+      addGeometryToBucket(b, "kitchen", m.satinBrass, new THREE.CylinderGeometry(0.0055, 0.0055, rx1 - rx0, 12).rotateZ(Math.PI / 2), [rx, ry, rz]);
+      for (const sx of [rx0 + 0.025, rx1 - 0.025]) {
+        addGeometryToBucket(b, "kitchen", m.satinBrass, new THREE.CylinderGeometry(0.0045, 0.0045, 0.036, 10).rotateX(Math.PI / 2), [sx, ry, rz - 0.018]);
+        addGeometryToBucket(b, "kitchen", m.satinBrass, new THREE.CylinderGeometry(0.012, 0.012, 0.006, 12).rotateX(Math.PI / 2), [sx, ry, rz - 0.034]);
+      }
+      // Three hanging brass S-hooks + oak spoon, oak spatula & folded linen dish towel
+      for (const hx of [1.54, 1.66, 1.84]) {
+        addGeometryToBucket(b, "kitchen", m.satinBrass, new THREE.TorusGeometry(0.010, 0.0022, 6, 12), [hx, ry - 0.012, rz]);
+      }
+      // Wooden spoon
+      addBox(b, "kitchen", m.oak, [0.012, 0.21, 0.006], [1.54, ry - 0.125, rz]);
+      addGeometryToBucket(b, "kitchen", m.oak, new THREE.SphereGeometry(0.022, 10, 8).scale(1, 1.35, 0.35), [1.54, ry - 0.245, rz]);
+      // Wooden spatula
+      addBox(b, "kitchen", m.oak, [0.011, 0.20, 0.006], [1.66, ry - 0.120, rz]);
+      addBox(b, "kitchen", m.oak, [0.044, 0.072, 0.006], [1.66, ry - 0.245, rz]);
+      // Folded terracotta-and-cream linen kitchen towel draped cleanly over the right end of the rail
+      addBox(b, "kitchen", m.red, [0.13, 0.22, 0.014], [1.84, ry - 0.105, rz + 0.008]);
+      addBox(b, "kitchen", m.stone, [0.132, 0.022, 0.016], [1.84, ry - 0.185, rz + 0.008]);
+    }
   }
   addBox(b, "kitchen", m.olive, [4.24, 0.66, 0.42], [0, 1.78, -2.16]);
   // Handle-less push-to-open doors with a slim shadow gap along the lower edge (Paul 2026-10-29: make the top row more modern and technical), and the
@@ -9797,6 +9819,30 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
   const wallArt = buildRoomWallArt(scene, materials, woodGeometries);
   const grasscloth = makeGrasscloth(scene);
   credenza = buildRightWallCredenza(scene, materials);
+  // Folded cream-and-terracotta linen napkins + mini "Autumn Harvest" oak card on the right credenza near the red box.
+  {
+    const g = new THREE.Group(); g.name = "credenza-autumn-story";
+    const clothA = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.014, 0.13), materials.loungeFabric);
+    clothA.position.set(2.70, 0.822, -0.34); clothA.rotation.y = 0.12; clothA.castShadow = true; clothA.receiveShadow = true; g.add(clothA);
+    const clothB = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.012, 0.115), materials.loungeThrow);
+    clothB.position.set(2.70, 0.835, -0.34); clothB.rotation.y = -0.06; clothB.castShadow = true; clothB.receiveShadow = true; g.add(clothB);
+    const cv = document.createElement("canvas"); cv.width = 512; cv.height = 384;
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = "#f4ece0"; ctx.fillRect(0, 0, 512, 384);
+    ctx.strokeStyle = "#b58a50"; ctx.lineWidth = 8; ctx.strokeRect(20, 20, 472, 344);
+    ctx.fillStyle = "#3a2d22"; ctx.font = "600 44px Georgia, serif"; ctx.textAlign = "center";
+    ctx.fillText("AUTUMN HARVEST", 256, 152);
+    ctx.fillStyle = "#a5563b"; ctx.font = "500 32px serif";
+    ctx.fillText("灣區秋日 · 餐桌時光", 256, 224);
+    ctx.fillStyle = "#7a6856"; ctx.font = "italic 24px Georgia, serif";
+    ctx.fillText("Bay Area Kitchen", 256, 294);
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+    const cardBase = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.012, 0.12), materials.oak);
+    cardBase.position.set(2.72, 0.821, -0.52); cardBase.rotation.y = 0.25; g.add(cardBase);
+    const card = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.095, 0.125), [materials.oak, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65 }), materials.oak, materials.oak, materials.oak, materials.oak]);
+    card.position.set(2.72, 0.872, -0.52); card.rotation.set(0, 0.25, -0.14); g.add(card);
+    scene.add(g);
+  }
   const credenzaDecor = buildRoom03CredenzaDecor(scene);
   const recordPlayer = buildRoom03RecordPlayer(scene);
   // Paul 2026-12-07: desktop carved wooden plaque ("The Lord is my Shepherd") on the credenza front strip
