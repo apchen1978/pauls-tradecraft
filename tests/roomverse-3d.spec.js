@@ -310,6 +310,20 @@ for (const width of [390, 1440]) {
   });
 }
 
+test("Room 01 the TV is a 75 inch one, hung clear of the speakers and inside the panel and the console", async ({ page }) => {
+  await page.goto(`${PAGE}?lang=zh&mood=golden&view=tv`);
+  await page.locator("#enter").click();
+  await page.waitForFunction(() => window.__room?.consoleDetails().ready, null, { timeout: 60000 });
+  const { tv, speakers } = await page.evaluate(() => ({ tv: window.__room.tvScreen(), speakers: window.__room.consoleDetails().speakers }));
+  expect(Math.hypot(tv.w, tv.h) / .0254).toBeCloseTo(75, 1);
+  expect(tv.w / tv.h).toBeCloseTo(16 / 9, 3);
+  const width = tv.w + tv.border * 2, bottom = tv.y - tv.h / 2 - tv.border, top = tv.y + tv.h / 2 + tv.border;
+  expect(width, "narrower than the console").toBeLessThan(2.05);
+  expect(bottom - .02 - speakers.max[1], "the light under it clears the speakers").toBeGreaterThan(.06);
+  expect(top, "below the shelf tops").toBeLessThan(2.17);
+  expect(tv.y, "near eye level, not above the visitor's head").toBeLessThan(1.6);
+});
+
 test("console picture failure still leaves all solid decor objects", async ({ page }) => {
   await page.route("**/console-art-river-v1.webp", (route) => route.abort());
   await page.goto(`${PAGE}?lang=zh&mood=rain`);

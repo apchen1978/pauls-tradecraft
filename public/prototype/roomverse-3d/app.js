@@ -748,8 +748,12 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     tvWallPiece(new THREE.PlaneGeometry(.57, 1.54), tvWashMat, x, 1.36, FRONT - .041, "tv-shelf-wash", false).rotation.y = Math.PI;
   }
   // A slim, blank television on the central panel; its glass stays dark in every mood.
-  tvWallPiece(new THREE.BoxGeometry(1.58, .94, .075), tvFrameMat, 0, 1.76, FRONT - .24, "tv-frame");
-  const tvScreen = tvWallPiece(new THREE.PlaneGeometry(1.48, .84), tvScreenMat, 0, 1.76, FRONT - .282, "tv-screen", false);
+  // Paul 2026-12-29: a bigger TV. The old one was 67 inches already, but a 5 cm border and a centre 1.76 m up made it look small. TV.inch is the one number to change:
+  // the 16:9 screen, its thin border, the light under it and the glass all follow. The lower edge keeps 11 cm clear of the speakers.
+  const TV = { inch: 75, border: .014, bottom: .985 };
+  TV.w = TV.inch * .0254 * 16 / Math.hypot(16, 9); TV.h = TV.w * 9 / 16; TV.y = TV.bottom + TV.border + TV.h / 2;
+  tvWallPiece(new THREE.BoxGeometry(TV.w + TV.border * 2, TV.h + TV.border * 2, .075), tvFrameMat, 0, TV.y, FRONT - .24, "tv-frame");
+  const tvScreen = tvWallPiece(new THREE.PlaneGeometry(TV.w, TV.h), tvScreenMat, 0, TV.y, FRONT - .282, "tv-screen", false);
   tvScreen.rotation.y = Math.PI;
   // Paul 2026-12-23: switched off, the screen was one flat black sheet. A second plane 2 mm in front carries what its glass would mirror from the sofa side, soft and faint: the window (to the visitor's
   // right, as in a mirror), the framed painting, the paper lantern and the two lamps, and a long diagonal sheen. It adds light only; its strength follows the feeling and almost vanishes on series night.
@@ -767,14 +771,14 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     // the paper lantern on its cord, and the two lamp shades, each with a small warm halo
     const halo = (x, y, r, a) => { const g = ctx.createRadialGradient(X(x), Y(y), 0, X(x), Y(y), r * S); g.addColorStop(0, `rgba(255,170,70,${a})`); g.addColorStop(1, "rgba(255,150,60,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); };
     halo(.02, 1.97, .20, .30); halo(-.33, 1.50, .16, .26); halo(.66, 1.42, .18, .26);
-    ctx.fillStyle = "#ffbe6a"; ctx.beginPath(); ctx.arc(X(.02), Y(1.97), .062 * S, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(X(.02) - 1, Y(2.18), 2, .16 * S);
+    ctx.fillStyle = "#ffbe6a"; ctx.beginPath(); ctx.ellipse(X(.02), Y(1.97), .105 * S, .036 * S, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(X(.02) - 1, Y(2.18), 2, .16 * S);
     ctx.fillStyle = "#f2a24e"; for (const [x, y, k] of [[-.33, 1.50, 1], [.66, 1.42, .9]]) { ctx.beginPath(); ctx.moveTo(X(x) - .042 * S * k, Y(y + .05)); ctx.lineTo(X(x) + .042 * S * k, Y(y + .05)); ctx.lineTo(X(x) + .058 * S * k, Y(y - .05)); ctx.lineTo(X(x) - .058 * S * k, Y(y - .05)); ctx.fill(); }
     ctx.filter = "none";
   });
   const tvGlassMat = new THREE.MeshBasicMaterial({ map: tvGlassTex, transparent: true, opacity: .2, depthWrite: false, blending: THREE.AdditiveBlending });
-  tvWallPiece(new THREE.PlaneGeometry(1.48, .84), tvGlassMat, 0, 1.76, FRONT - .284, "tv-glass-reflection", false).rotation.y = Math.PI;
-  tvWallPiece(new THREE.BoxGeometry(1.5, .014, .012), tvStripMat, 0, 1.285, FRONT - .282, "tv-screen-lower-light", false);
-  tvWallPiece(new THREE.PlaneGeometry(1.85, .28), tvWashMat, 0, 1.19, FRONT - .165, "tv-screen-wall-wash", false).rotation.y = Math.PI;
+  tvWallPiece(new THREE.PlaneGeometry(TV.w, TV.h), tvGlassMat, 0, TV.y, FRONT - .284, "tv-glass-reflection", false).rotation.y = Math.PI;
+  tvWallPiece(new THREE.BoxGeometry(TV.w + .01, .014, .012), tvStripMat, 0, TV.bottom - .012, FRONT - .282, "tv-screen-lower-light", false);
+  tvWallPiece(new THREE.PlaneGeometry(TV.w + .36, .28), tvWashMat, 0, TV.bottom - .11, FRONT - .165, "tv-screen-wall-wash", false).rotation.y = Math.PI;
   // Grounded low cabinet with two quiet door faces and small brass pulls; no exposed wires.
   tvWallPiece(new THREE.BoxGeometry(2.05, .5, .4), tvCabinetMat, 0, .34, FRONT - .32, "tv-console");
   tvWallPiece(new THREE.BoxGeometry(1.74, .075, .36), tvOakMat, 0, .04, FRONT - .32, "tv-console-plinth");
@@ -7387,7 +7391,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     },
     loadTvWallTextures,
     tvWallTexturesReady: () => tvWallTexturesLoaded,
-    tvScreen() { return { loaded: tvScreenArtLoaded, file: tvScreenMat.map?.image?.src?.split("/").pop() ?? null, width: tvScreenMat.map?.image?.width ?? 0, height: tvScreenMat.map?.image?.height ?? 0, brightness: tvScreenMat.color.r }; },
+    tvScreen() { return { ...TV, loaded: tvScreenArtLoaded, file: tvScreenMat.map?.image?.src?.split("/").pop() ?? null, width: tvScreenMat.map?.image?.width ?? 0, height: tvScreenMat.map?.image?.height ?? 0, brightness: tvScreenMat.color.r }; },
     tableLampLighting() {
       scene.updateMatrixWorld(true);
       const source = lampLight.getWorldPosition(new THREE.Vector3());
