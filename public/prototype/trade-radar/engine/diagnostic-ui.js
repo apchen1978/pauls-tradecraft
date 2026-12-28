@@ -505,6 +505,9 @@ export function createDiagnosticDesk(container, host) {
             <p>${esc(nextAction)}</p>
           </div>
         </div>
+        <a class="tools-case" href="/prototype/tools-us-deal/?lang=${zh() ? 'zh' : 'en'}" target="_blank" rel="noopener noreferrer">
+          ${t('Five-act case · Half of which duty?', '五幕案例 · 五五分，分的是哪一筆？')} ↗
+        </a>
       </section>
     `
   }

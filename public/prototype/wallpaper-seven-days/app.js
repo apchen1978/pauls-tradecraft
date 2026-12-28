@@ -1,3 +1,4 @@
+import {basis} from '../wallpaper-seven-days/basis.js?v=auto'
 import {sellerView,sellerNote} from './seller.js?v=auto'
 import {acts,facts as f,windows,fresh,revise,review,canEnter,annual} from './model.js?v=auto'
 import {story,reminders} from './story.js?v=auto'
@@ -138,6 +139,7 @@ function sceneView(){
         ${sellerView('wallpaper',index,seller,t)}
         <div class="paul"><small>${t('PAUL CHEN　／　經驗判斷','PAUL CHEN　/　FIELD JUDGMENT')}</small>
         <blockquote>${scene.paul}</blockquote></div>
+        ${basis('WP',index,t)}
         <details ${index===3?'open':''}><summary>${scene.evidence}</summary><p>${scene.source}</p></details>
       </div></div>`:''}
     <div class="actions">${index?button('back',t('← 上一幕','← Back')):badge(t('合成案例 · 成效未驗證','Illustrative case · Outcomes unverified'))}
