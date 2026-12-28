@@ -389,7 +389,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // The fourth look, "centre", is absolute: the camera walks to the middle of the room at eye height and the head can turn a full circle.
   // The bed look is tilted up by 0.12 (phones 0.14) and zoomed in a little more than before (2026-12-09): from this high corner the sofa back sat in the middle of the bottom edge,
   // a large, faceted blue-grey shape that read as unfinished, and on a phone it also covered the tap hint. Looking slightly higher keeps the bed, nightstand and record cabinet and drops the sofa out of the frame.
-  const LOOKS = { center: { pos: CENTER, yaw: compact ? -.06 : 0, pitch: compact ? -.2 : -.09, zoom: compact ? .76 : .92 }, work: compact ? [.1, .0, 1.4] : [.22, .12, 1.35], tv: compact ? [.43, -.03] : [.43, .01], bed: compact ? [-.4, .17, 2.13] : [-.4, .20, 1.71] }; // [yaw, pitch, zoom]: the bed look leans in so the pillows and the quilt fill the frame instead of the empty east wall
+  const LOOKS = { center: { pos: CENTER, yaw: compact ? -.06 : 0, pitch: compact ? -.2 : -.09, zoom: compact ? .76 : .92 }, work: compact ? [.1, .0, 1.4] : [.22, .12, 1.35], tv: compact ? [.43, -.03, 1.5] : [.43, .02, 1.6], bed: compact ? [-.4, .17, 2.13] : [-.4, .20, 1.71] }; // [yaw, pitch, zoom]: the bed look leans in so the pillows and the quilt fill the frame instead of the empty east wall
   // The "Sofa corner" look (Paul 2026-11-28: the sofa, its stone table and the rug were hardly visible from any look): an absolute look like "Stand in the middle", the camera walks to the middle of the room and
   // turns east to the sofa from about 1.8 m, about 30 degrees down, so the sofa, the table with its mug and books, and the rug with the slippers are all in the picture. Any other look button walks back out.
   { const from = compact ? new THREE.Vector3(-.4, 1.35, .55) : new THREE.Vector3(-.75, 1.4, .5), to = compact ? new THREE.Vector3(1.0, .3, .95) : new THREE.Vector3(1.0, .42, .95), d = to.clone().sub(from);
@@ -3451,21 +3451,109 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const ledStrip = root.getObjectByName("led-strip"), ledGlow = root.getObjectByName("led-glow"), ceilingLight = root.getObjectByName("ceiling-light");
   const tvFace = root.getObjectByName("tv-screen");
   tvFace.material.emissive.set("#ffffff");
+  // Designer pass (Paul, 2026-12-29: make the TV corner prettier and let one time of day show a game on it). Both big pictures are drawn on first use,
+  // not at load, so the first screen pays nothing for them. No words, no logos, no real game or film.
+  const hz = (i, s = 1) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); };
+  const drawTvFilm = (ctx, w, h) => { // a wide film still: a dusk over ridges, a lone cabin with one lit window, letterboxed
+    const sky = ctx.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, "#102c3d"); sky.addColorStop(.42, "#3b6670"); sky.addColorStop(.66, "#e2a066"); sky.addColorStop(.8, "#f4c88a"); sky.addColorStop(1, "#8a5a46");
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+    const sun = ctx.createRadialGradient(w * .62, h * .66, 0, w * .62, h * .66, h * .55); sun.addColorStop(0, "rgba(255,214,150,.75)"); sun.addColorStop(1, "rgba(255,200,130,0)"); ctx.fillStyle = sun; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#fff0c8"; ctx.beginPath(); ctx.arc(w * .62, h * .66, h * .028, 0, Math.PI * 2); ctx.fill();
+    for (const [x, y, rw, a] of [[.3, .34, .22, .22], [.72, .42, .26, .18], [.5, .52, .3, .2]]) { ctx.fillStyle = `rgba(255,205,150,${a})`; ctx.beginPath(); ctx.ellipse(w * x, h * y, w * rw, h * .012, 0, 0, Math.PI * 2); ctx.fill(); }
+    const ridge = (base, amp, seed, color) => {
+      ctx.beginPath(); ctx.moveTo(0, h);
+      for (let x = 0; x <= w + 14; x += 14) ctx.lineTo(x, base - amp * (Math.sin(x * .006 + seed) * .5 + Math.sin(x * .013 + seed * 2.1) * .3 + .6));
+      ctx.lineTo(w + 14, h); ctx.closePath(); ctx.fillStyle = color; ctx.fill(); ctx.save(); ctx.clip(); // the mist stays inside the ridge
+      const m = ctx.createLinearGradient(0, base - amp, 0, base + 24); m.addColorStop(0, "rgba(255,205,150,0)"); m.addColorStop(1, "rgba(255,205,150,.2)"); ctx.fillStyle = m; ctx.fillRect(0, base - amp, w, h); ctx.restore();
+    };
+    ridge(h * .70, h * .12, 1, "#7a6f82"); ridge(h * .76, h * .12, 4, "#4a5266"); ridge(h * .83, h * .1, 7, "#262f42"); ridge(h * .92, h * .08, 2, "#10151f");
+    ctx.fillStyle = "#0b0f17"; // a cabin on the near ridge, one window lit
+    ctx.fillRect(w * .2, h * .8, w * .06, h * .045); ctx.beginPath(); ctx.moveTo(w * .19, h * .8); ctx.lineTo(w * .23, h * .765); ctx.lineTo(w * .27, h * .8); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#ffcf7a"; ctx.fillRect(w * .225, h * .812, w * .014, h * .016);
+    for (let i = 0; i < 9; i++) { const x = w * (.1 + i * .012 + hz(i, 5) * .01), t = h * (.76 + hz(i, 6) * .05); ctx.fillStyle = "#0b0f17"; ctx.beginPath(); ctx.moveTo(x, h * .86); ctx.lineTo(x - w * .008, t + h * .06); ctx.lineTo(x, t); ctx.lineTo(x + w * .008, t + h * .06); ctx.closePath(); ctx.fill(); }
+    const v = ctx.createRadialGradient(w / 2, h / 2, h * .3, w / 2, h / 2, h * .95); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.5)"); ctx.fillStyle = v; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1400; i++) { ctx.fillStyle = `rgba(255,255,255,${hz(i, 8) * .05})`; ctx.fillRect(hz(i, 9) * w, hz(i, 10) * h, 1.4, 1.4); }
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h * .13); ctx.fillRect(0, h * .87, w, h * .13); // a 2.4 : 1 frame inside the 16 : 9 panel
+  };
+  const drawTvPlay = (ctx, w, h) => { // a two-player night adventure: a moon, floating islands with lanterns, two round heroes, glowing gems, a heads-up display of icons only
+    const sky = ctx.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, "#050d27"); sky.addColorStop(.45, "#12335f"); sky.addColorStop(.8, "#2f6b8e"); sky.addColorStop(1, "#4b8fa0");
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 110; i++) { ctx.fillStyle = `rgba(235,245,255,${.2 + hz(i, 3) * .55})`; const s = .8 + hz(i, 4) * 1.6; ctx.fillRect(hz(i, 1) * w, hz(i, 2) * h * .5, s, s); }
+    const halo = (x, y, r, rgb, a) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); };
+    const mx = w * .78, my = h * .24, mr = h * .085; halo(mx, my, mr * 5, "190,225,255", .4);
+    ctx.fillStyle = "#f4f1da"; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(205,200,170,.45)"; for (const [dx, dy, r] of [[-.3, -.2, .22], [.25, .15, .17], [-.05, .35, .12]]) { ctx.beginPath(); ctx.arc(mx + dx * mr, my + dy * mr, r * mr, 0, Math.PI * 2); ctx.fill(); }
+    const ridge = (base, amp, seed, color) => {
+      ctx.beginPath(); ctx.moveTo(0, h);
+      for (let x = 0; x <= w + 14; x += 14) ctx.lineTo(x, base - amp * (Math.sin(x * .006 + seed) * .5 + Math.sin(x * .013 + seed * 2.1) * .3 + .6));
+      ctx.lineTo(w + 14, h); ctx.closePath(); ctx.fillStyle = color; ctx.fill(); ctx.save(); ctx.clip(); // the mist stays inside the ridge
+      const m = ctx.createLinearGradient(0, base - amp, 0, base + 24); m.addColorStop(0, "rgba(120,190,210,0)"); m.addColorStop(1, "rgba(120,190,210,.22)"); ctx.fillStyle = m; ctx.fillRect(0, base - amp, w, h); ctx.restore();
+    };
+    ridge(h * .72, h * .15, 1, "#1d4c72"); ridge(h * .8, h * .12, 4, "#12385a");
+    const island = (cx, cy, rw, rh, lantern) => { // a floating island: a rocky underside, a grassy top with a lit rim, one hanging lantern
+      const rock = ctx.createLinearGradient(0, cy, 0, cy + rh); rock.addColorStop(0, "#3b4a78"); rock.addColorStop(1, "#141b3a");
+      ctx.beginPath(); ctx.moveTo(cx - rw, cy); ctx.quadraticCurveTo(cx - rw * .55, cy + rh * .55, cx - rw * .12, cy + rh * .8); ctx.quadraticCurveTo(cx, cy + rh * 1.15, cx + rw * .14, cy + rh * .78); ctx.quadraticCurveTo(cx + rw * .6, cy + rh * .5, cx + rw, cy); ctx.closePath(); ctx.fillStyle = rock; ctx.fill();
+      ctx.fillStyle = "#43b595"; ctx.beginPath(); ctx.ellipse(cx, cy, rw, rw * .13, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#9af2cc"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, cy - 1, rw * .97, rw * .115, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+      for (let i = 0; i < 7; i++) { const tx = cx + (hz(i, 11 + cx) - .5) * rw * 1.5; ctx.fillStyle = "#2c8f7a"; ctx.beginPath(); ctx.moveTo(tx - 3, cy); ctx.lineTo(tx, cy - 9 - hz(i, 12) * 8); ctx.lineTo(tx + 3, cy); ctx.fill(); }
+      if (lantern) { const lx = cx + rw * .45, ly = cy + rh * .72; ctx.strokeStyle = "rgba(255,220,150,.5)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(lx, cy + rh * .3); ctx.lineTo(lx, ly - 9); ctx.stroke(); halo(lx, ly, 46, "255,196,110", .55); ctx.fillStyle = "#ffd98a"; ctx.beginPath(); ctx.ellipse(lx, ly, 7, 9, 0, 0, Math.PI * 2); ctx.fill(); }
+    };
+    island(w * .12, h * .46, w * .09, h * .08, true); island(w * .56, h * .36, w * .06, h * .05, false); island(w * .72, h * .55, w * .11, h * .09, true);
+    const mainX = w * .36, mainY = h * .66; island(mainX, mainY, w * .25, h * .14, true);
+    const hero = (x, y, r, light, mid, dark, look) => { // a round hero: soft body, two eyes, two feet
+      ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.beginPath(); ctx.ellipse(x, y + r * .98, r * .8, r * .16, 0, 0, Math.PI * 2); ctx.fill();
+      const g = ctx.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r * 1.1); g.addColorStop(0, light); g.addColorStop(.6, mid); g.addColorStop(1, dark);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, r, r * .94, 0, 0, Math.PI * 2); ctx.fill();
+      for (const sx of [-1, 1]) { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(x + sx * r * .36, y - r * .15, r * .26, r * .32, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#16203f"; ctx.beginPath(); ctx.arc(x + sx * r * .36 + look * r * .09, y - r * .12, r * .13, 0, Math.PI * 2); ctx.fill(); }
+      ctx.strokeStyle = "rgba(60,30,30,.55)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y + r * .22, r * .22, .15 * Math.PI, .85 * Math.PI); ctx.stroke();
+    };
+    hero(mainX - w * .05, mainY - h * .052, h * .052, "#ffd2a0", "#ff9a5a", "#c2582c", 1);
+    ctx.strokeStyle = "rgba(94,194,164,.35)"; ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(mainX + w * .03, mainY - h * .1); ctx.quadraticCurveTo(mainX + w * .05, mainY - h * .24, mainX + w * .085, mainY - h * .2); ctx.stroke(); // the second hero is mid-jump: a short trail behind it
+    hero(mainX + w * .095, mainY - h * .205, h * .046, "#b9f2de", "#5ec2a4", "#2a7566", 1);
+    for (let i = 0; i < 7; i++) { // a string of gems over the gap
+      const t = i / 6, gx = w * (.47 + t * .22), gy = h * (.45 - Math.sin(t * Math.PI) * .09), s = h * .022;
+      halo(gx, gy, 38, i % 2 ? "255,130,190" : "120,220,255", .45);
+      const gg = ctx.createLinearGradient(gx, gy - s, gx, gy + s); gg.addColorStop(0, "#ffffff"); gg.addColorStop(1, i % 2 ? "#ff7fbd" : "#58cdf2");
+      ctx.fillStyle = gg; ctx.beginPath(); ctx.moveTo(gx, gy - s * 1.2); ctx.lineTo(gx + s * .8, gy); ctx.lineTo(gx, gy + s * 1.2); ctx.lineTo(gx - s * .8, gy); ctx.closePath(); ctx.fill();
+    }
+    for (let i = 0; i < 26; i++) { const fx = hz(i, 20) * w, fy = h * (.25 + hz(i, 21) * .6); halo(fx, fy, 14 + hz(i, 22) * 10, "255,214,130", .5); ctx.fillStyle = "#fff3c4"; ctx.fillRect(fx - 1, fy - 1, 2.4, 2.4); }
+    ctx.fillStyle = "#08172b"; ctx.beginPath(); ctx.moveTo(0, h); for (let x = 0; x <= w + 18; x += 18) ctx.lineTo(x, h * .93 - Math.sin(x * .01) * h * .015 - hz(x, 30) * h * .01); ctx.lineTo(w + 18, h); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#2f9c86"; ctx.lineWidth = 3; ctx.beginPath(); for (let x = 0; x <= w + 18; x += 18) { const y = h * .93 - Math.sin(x * .01) * h * .015 - hz(x, 30) * h * .01; if (x) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke();
+    const plate = (x, y, pw, ph) => { ctx.fillStyle = "rgba(5,10,30,.5)"; ctx.beginPath(); ctx.roundRect(x, y, pw, ph, ph * .3); ctx.fill(); };
+    const heart = (x, y, s, lit) => { ctx.fillStyle = lit ? "#ff6f9c" : "rgba(255,255,255,.18)"; ctx.beginPath(); ctx.moveTo(x, y + s * .35); ctx.bezierCurveTo(x - s * .9, y - s * .35, x - s * .3, y - s * .85, x, y - s * .3); ctx.bezierCurveTo(x + s * .3, y - s * .85, x + s * .9, y - s * .35, x, y + s * .35); ctx.fill(); };
+    plate(w * .025, h * .04, w * .17, h * .085); for (let i = 0; i < 4; i++) heart(w * .052 + i * w * .036, h * .088, h * .036, i < 3);
+    plate(w * .79, h * .04, w * .18, h * .085); for (let i = 0; i < 5; i++) { ctx.fillStyle = i < 3 ? "#7fe0ff" : "rgba(255,255,255,.18)"; ctx.beginPath(); ctx.moveTo(w * .82 + i * w * .028, h * .062); ctx.lineTo(w * .832 + i * w * .028, h * .083); ctx.lineTo(w * .82 + i * w * .028, h * .104); ctx.lineTo(w * .808 + i * w * .028, h * .083); ctx.closePath(); ctx.fill(); }
+    plate(w * .4, h * .04, w * .2, h * .06); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(w * .42, h * .07); ctx.lineTo(w * .58, h * .07); ctx.stroke(); halo(w * .49, h * .07, 12, "255,154,90", .9); halo(w * .53, h * .07, 12, "94,194,164", .9);
+    const v = ctx.createRadialGradient(w / 2, h / 2, h * .35, w / 2, h / 2, h); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.42)"); ctx.fillStyle = v; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(0,0,0,.05)"; for (let y = 0; y < h; y += 3) ctx.fillRect(0, y, w, 1);
+  };
   const tvTex = {
-    film: canvasTex(256, 144, (ctx, w, h) => { // a film playing: warm dusk tones, no picture detail, no text
-      const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#f2b36b"); g.addColorStop(.5, "#b2566a"); g.addColorStop(1, "#2c2f5e");
-      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); ctx.fillStyle = "rgba(20,16,30,.55)"; ctx.fillRect(0, h * .72, w, h * .28);
-    }),
     game: canvasTex(256, 144, (ctx, w, h) => { // a console home screen made of coloured tiles only (no words, no logos)
       const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#10173d"); g.addColorStop(1, "#2a1a52"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
       const rr = (x, y, ww, hh, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(x, y, ww, hh, 5); ctx.fill(); };
       rr(14, 30, 78, 78, "#3f6cf0"); rr(98, 30, 44, 36, "#e0679a"); rr(98, 72, 44, 36, "#f2b36b"); rr(148, 30, 44, 36, "#5ec2a4"); rr(148, 72, 44, 36, "#8f7bff"); rr(198, 30, 44, 78, "#2f3a66");
       ctx.fillStyle = "rgba(255,255,255,.7)"; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(16 + i * 12, 12, 3, 0, 7); ctx.fill(); }
     }),
+    film: null, play: null,
   };
-  const applyTv = (moodName) => { // "auto": the TV plays a film on the weekend mood and is off otherwise; the visitor can force it
-    const mode = chosen.tv === "auto" ? (moodName === "weekend" || moodName === "series" ? "film" : "off") : chosen.tv;
-    tvFace.material.emissiveMap = mode === "off" ? null : tvTex[mode]; tvFace.material.emissiveIntensity = mode === "off" ? 0 : .9; tvFace.material.needsUpdate = true;
+  const tvTexOf = (mode) => (tvTex[mode] ??= canvasTex(1024, 576, mode === "play" ? drawTvPlay : drawTvFilm));
+  // The TV lights its corner: a soft halo on the wall behind the panel and a pool of screen light on the floor in front. Two flat additive planes,
+  // hidden while the TV is off, so the dark room is lit by what is on, not by a new light.
+  const tvUnit = root.getObjectByName("tv-unit"); // the glow planes sit in their own group at the same place, so the cabinet's own bounds stay what they were
+  const tvLight = new THREE.Group(); tvLight.name = "tv-light"; tvLight.position.copy(tvUnit.position); tvLight.rotation.copy(tvUnit.rotation); root.add(tvLight);
+  const tvGlowMap = canvasTex(128, 128, (ctx, w, h) => { const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.35, "rgba(255,255,255,.45)"); g.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); });
+  const tvGlowMat = () => new THREE.MeshBasicMaterial({ map: tvGlowMap, color: "#ffffff", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const tvBias = new THREE.Mesh(new THREE.PlaneGeometry(1.95, 1.2), tvGlowMat()); tvBias.name = "tv-bias-light"; tvBias.position.set(0, .76, -.185); tvBias.visible = false; tvBias.renderOrder = 2; tvLight.add(tvBias);
+  const tvSpill = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.5).rotateX(-Math.PI / 2), tvGlowMat()); tvSpill.name = "tv-floor-spill"; tvSpill.position.set(0, .03, .85); tvSpill.visible = false; tvSpill.renderOrder = 2; tvLight.add(tvSpill);
+  const TV_GLOW = { film: { tint: "#ffa66a", bias: .7, spill: .3 }, play: { tint: "#7fd4ff", bias: .9, spill: .45 }, game: { tint: "#7f8fff", bias: .7, spill: .3 } };
+  const consoleLed = root.getObjectByName("game-console-light"), padLed = root.getObjectByName("game-pad-light");
+  const applyTv = (moodName) => { // "auto": a film on the weekend and series moods, a game in the late-night game mood, off otherwise; the visitor can force it
+    const mode = chosen.tv === "auto" ? (moodName === "weekend" || moodName === "series" ? "film" : moodName === "night" ? "play" : "off") : chosen.tv;
+    const on = mode !== "off", glow = TV_GLOW[mode], k = MOODS[moodName]?.time === "night" ? 1 : .3; // a lit screen glows less in daylight
+    tvFace.material.emissiveMap = on ? (mode === "game" ? tvTex.game : tvTexOf(mode)) : null; tvFace.material.emissiveIntensity = !on ? 0 : mode === "play" ? 1.05 : .9; tvFace.material.needsUpdate = true;
+    for (const [m, level] of [[tvBias, glow?.bias], [tvSpill, glow?.spill]]) { m.visible = on; if (on) { m.material.color.set(glow.tint); m.material.opacity = level * k; } }
+    if (consoleLed) consoleLed.material.emissiveIntensity = mode === "play" ? 3 : 1.4; // the console and the pad are in use when the game is on
+    if (padLed) padLed.material.emissiveIntensity = mode === "play" ? 2.6 : 1.2;
   };
   const blindFabric = root.getObjectByName("blind-fabric"), blindBar = root.getObjectByName("blind-bar");
   const setBlind = (drop) => { blindFabric.scale.y = drop / .18; blindFabric.position.y = wTop - drop / 2; blindBar.position.y = wTop - drop; };
@@ -3639,7 +3727,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     screen: ["city", "grid", "work", "calm"],
     sofa: { slate: "#8197ab", sand: "#e2cfae", moss: "#9aab8a", charcoal: "#666a72", terracotta: "#cf8f74" },
     shelf: ["mixed", "airy", "library"],
-    tv: ["auto", "off", "film", "game"],
+    tv: ["auto", "off", "film", "game", "play"],
   };
   const rugCache = {};
   async function setChoice(kind, value) {
@@ -3894,7 +3982,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     vinylPoint() { scene.updateMatrixWorld(true); camera.updateMatrixWorld(); const r = el.getBoundingClientRect(), c = new THREE.Box3().setFromObject(root.getObjectByName("turntable-plinth") ?? root.getObjectByName("vinyl-corner")).getCenter(new THREE.Vector3()).project(camera); return { x: r.left + ((c.x + 1) / 2) * r.width, y: r.top + ((1 - c.y) / 2) * r.height, front: c.z < 1 }; }, // QA: the turntable on screen
     tvState() { // local QA only
       const m = tvFace.material, on = !!m.emissiveMap;
-      return { mode: !on ? "off" : m.emissiveMap === tvTex.film ? "film" : "game", reflection: !!m.map };
+      return { mode: !on ? "off" : m.emissiveMap === tvTex.film ? "film" : m.emissiveMap === tvTex.play ? "play" : "game", reflection: !!m.map, glow: tvBias.visible && tvSpill.visible, glowOpacity: +tvBias.material.opacity.toFixed(2) };
     },
     bedSoft() { // local QA only
       const bx = (n) => { const b = new THREE.Box3().setFromObject(root.getObjectByName(n)); return { min: b.min.toArray(), max: b.max.toArray() }; };
