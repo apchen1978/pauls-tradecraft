@@ -462,6 +462,55 @@ export function createDiagnosticDesk(container, host) {
     return `<div class="check-spread">${cover(id, zh())}${card}</div>${renderFirstTimeGuide()}`
   }
 
+  function targetRate(thresholds) {
+    return Number((thresholds.minContributionRatePct + thresholds.warningMarginBufferPct).toFixed(2))
+  }
+
+  function contributionBadge(status) {
+    const label = status === 'green' ? t('Target met', '綠燈・達到目標')
+      : status === 'yellow' ? t('Watch · below target', '黃燈・守住底線，未達目標')
+        : t('Risk Alert · below floor', '紅燈・低於底線')
+    return statusBadge(status, label)
+  }
+
+  function companyControls(thresholds, full = false) {
+    const prefix = full ? 'full' : 'company'
+    return `<div class="floor-edit" role="group" aria-label="${t('Adjusted contribution rate', '調整後貢獻率')}">
+      <label>${t('Target (%)', '經營目標 (%)')}
+        <input id="${prefix}Target" data-rate-target type="number" inputmode="decimal" required min="0.01" max="100" step="0.01" value="${targetRate(thresholds)}">
+      </label>
+      <label>${t('Floor (%)', '接單底線 (%)')}
+        <input id="${prefix}Floor" data-rate-floor type="number" inputmode="decimal" required min="0" max="80" step="0.01" value="${thresholds.minContributionRatePct}">
+      </label>
+      <button type="button" data-apply-floor>${t('Apply', '套用')}</button>
+      <small role="alert" hidden></small>
+    </div>`
+  }
+
+  function applyCompanyRates(group) {
+    const target = group.querySelector('[data-rate-target]')
+    const floor = group.querySelector('[data-rate-floor]')
+    const error = group.querySelector('[role="alert"]')
+    error.hidden = true
+    if (!target.reportValidity() || !floor.reportValidity()) return
+    const gap = Number((target.valueAsNumber - floor.valueAsNumber).toFixed(2))
+    if (gap <= 0 || gap > 30) {
+      error.textContent = gap <= 0
+        ? t('Set the target above the floor.', '經營目標要高於接單底線。')
+        : t('Keep the gap within 30 percentage points.', '目標與底線最多相差 30 個百分點。')
+      error.hidden = false
+      target.focus()
+      return
+    }
+    thresholdsByIndustry[activeIndustry] = {
+      ...curThresholds(), minContributionRatePct: floor.valueAsNumber,
+      minNetMarginPct: floor.valueAsNumber, warningMarginBufferPct: gap,
+    }
+    const focusId = group.querySelector('input:focus')?.id || target.id
+    render()
+    restoreFocus('#' + focusId)
+  }
+
   function renderHardwareQuickCard(input, res) {
     const thresholds = curThresholds()
     const fxRate = input.fxRateTwdPerUsd
@@ -490,6 +539,16 @@ export function createDiagnosticDesk(container, host) {
     const diffPts = res.active.adjustedContributionRatePct - baseRes.active.adjustedContributionRatePct
     const driverPair = DRIVER_LABELS[res.primaryErosionDriver] || DRIVER_LABELS.none
     const belowRedline = res.active.adjustedContributionRatePct < thresholds.minContributionRatePct
+    const target = targetRate(thresholds)
+    const floor = thresholds.minContributionRatePct
+    const rate = res.active.adjustedContributionRatePct
+    const distance = fmtNum(Math.abs(rate - (belowRedline ? floor : target)), 2)
+    const floorResult = belowRedline
+      ? t(`${distance} pts below the floor`, `低於底線 ${distance} 個百分點`)
+      : rate < target
+        ? t(`${distance} pts short of target`, `距目標還差 ${distance} 個百分點`)
+        : rate === target ? t('Exactly on target', '剛好達標')
+          : t(`${distance} pts above target`, `高於目標 ${distance} 個百分點`)
     const nextAction = res.antiDumpingWarning || res.valuationGuardWarning
       ? t('Hold the quote. Ask a US customs broker to check duty and valuation first.', '先暫緩報價，請美國報關行核對稅率與申報貨值。')
       : belowRedline
@@ -501,9 +560,9 @@ export function createDiagnosticDesk(container, host) {
         <div class="diag-quick-top">
           <div>
             <span class="diag-quick-eyebrow">${esc(zh() ? input.productNameZh : input.productName)}</span>
-            <h3>${t(`If the exchange rate changes, can we still clear ${thresholds.minContributionRatePct}%?`, `匯率變動，這筆訂單還守得住 ${thresholds.minContributionRatePct}% 底線嗎？`)}</h3>
+            <h3>${t(`Can this order still hit our ${target}% target at this exchange rate?`, `匯率變動後，這筆訂單還能達到 ${target}% 的目標嗎？`)}</h3>
           </div>
-          ${statusBadge(res.status)}
+          ${contributionBadge(res.status)}
         </div>
         <div class="fx-controls" role="group" aria-labelledby="fxPair">
           <div class="fx-caption">
@@ -523,10 +582,18 @@ export function createDiagnosticDesk(container, host) {
           </div>
           <p class="fx-impact" role="status">${impact}</p>
         </div>
+        <div class="order-floor">
+          <div>
+            <b>${t('What does your company need to earn?', '你的公司，接單底線是多少？')}</b>
+            <small>${t(`Per $100 of sales, aim to keep $${target}. Below $${floor}, renegotiate or seek approval.`, `每 100 元營收，目標留 ${target} 元。低於 ${floor} 元，先重談或請負責人核准。`)}</small>
+          </div>
+          ${companyControls(thresholds)}
+        </div>
         <div class="diag-quick-diff">
           <div>
             <small>${t('Sample → now · adjusted contribution rate', '原範例 → 目前（調整後貢獻率）')}</small>
             <strong>${fmtNum(baseRes.active.adjustedContributionRatePct, 2)}% → ${fmtNum(res.active.adjustedContributionRatePct, 2)}% <em class="diag-diff-tag">${diffPts >= 0 ? '+' : ''}${fmtNum(diffPts, 2)} ${t('pts','個百分點')}</em></strong>
+            <span class="floor-result" role="status">${floorResult}</span>
             <div class="fx-factors">${factors.map(factor=>`<span>${esc(factor)}</span>`).join('')}</div>
           </div>
           <div>
@@ -838,7 +905,7 @@ export function createDiagnosticDesk(container, host) {
         <section class="diag-card">
           <div class="diag-card-head">
             <h3>${t('Tariff & Order Contribution Verdict', '關稅與訂單貢獻風控診斷')}</h3>
-            ${statusBadge(res.status)}
+            ${contributionBadge(res.status)}
           </div>
 
           ${res.antiDumpingWarning ? `<div class="diag-alert diag-alert--red" role="alert">
@@ -1697,7 +1764,7 @@ export function createDiagnosticDesk(container, host) {
           <small>${t('Adjusted Contribution Rate', '調整後貢獻率')}</small>
           <strong class="diag-kpi-val" data-diag-kpi="margin">${fmtNum(tariffResult.active.adjustedContributionRatePct, 2)}%</strong>
           <div class="diag-kpi-foot">
-            ${statusBadge(tariffResult.status)}
+            ${contributionBadge(tariffResult.status)}
             <span>${t('Top driver:', '主侵蝕因子：')} ${esc(t(driverPair[0], driverPair[1]))}</span>
           </div>
         </article>
@@ -1766,10 +1833,10 @@ export function createDiagnosticDesk(container, host) {
 
       <section class="diag-thresholds" aria-label="${t('Decision-maker thresholds', '負責人核心門檻設定')}">
         <span class="diag-thresholds-title">${t('Decision-Maker Thresholds', '負責人核心門檻')}</span>
-        <label>
+        ${wp ? `<label>
           <span>${t('Contribution Redline (%)', '調整後貢獻率紅線（%）')}</span>
-          <input type="number" min="0" max="80" step="1" data-diag-threshold="minContributionRatePct" value="${esc(thresholds.minContributionRatePct)}">
-        </label>
+          <input type="number" min="0" max="80" step="0.01" required data-diag-threshold="minContributionRatePct" value="${esc(thresholds.minContributionRatePct)}">
+        </label>` : companyControls(thresholds, true)}
         <label>
           <span>${t('Overdue Alert (days)', '逾期預警（天）')}</span>
           <input type="number" min="1" max="365" step="1" data-diag-threshold="overdueAlertDays" value="${esc(thresholds.overdueAlertDays)}">
@@ -1988,6 +2055,10 @@ export function createDiagnosticDesk(container, host) {
       restoreFocus(`[data-diag-sku="${btn.dataset.diagSku}"]`)
       return
     }
+    if (btn.hasAttribute('data-apply-floor')) {
+      applyCompanyRates(btn.closest('.floor-edit'))
+      return
+    }
     if (btn.hasAttribute('data-fx-help')) {
       const help = container.querySelector('#fxHelp')
       help.hidden = !help.hidden
@@ -2125,6 +2196,11 @@ export function createDiagnosticDesk(container, host) {
   })
 
   container.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.matches('.floor-edit input')) {
+      e.preventDefault()
+      applyCompanyRates(e.target.closest('.floor-edit'))
+      return
+    }
     if (e.key === 'Enter' && e.target.hasAttribute('data-custom-fx')) {
       e.preventDefault()
       container.querySelector('[data-apply-fx]').click()
