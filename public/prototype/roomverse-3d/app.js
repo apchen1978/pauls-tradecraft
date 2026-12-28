@@ -5175,6 +5175,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   const roomMusic = createRoomMusic();
   let musicTrack = -1, musicTimer = 0, musicHinted = false, lastTouch = performance.now(), musicStopped = false, musicAuto = false;
   const musicOptions = { playlist: true, fade: 0.5, onTrack: (index) => { musicTrack = index; if (roomMusic.state().playing) announceMusic(index); } };
+  const playOptions = () => ({ ...musicOptions, rain: !document.hidden && state.mood === "rain" });
   const MUSIC_LINES = {
     zh: ["♪ 晨曦。🎹 明亮的鋼琴。再點我，就換下一首！", "♪ 追劇夜。🎬 電影感的配樂，低音沉穩。再點我，就換下一首！", "♪ 十里洋場。🎺 單簧管和小號的搖擺樂，好開心！再點我，就換下一首！", "♪ 午後上行。🎹 一小段主題慢慢長大，bossa 的鼓在後面輕輕推著走。再點我，就換下一首！", "♪ 早安咖啡。☕ 陽光 D 大調，鋼琴、木箱鼓和鐵琴的輕快早晨律動。再點我，就換下一首！", "♪ 週日華爾滋。🎹 三拍子的鋼琴，在午後慢慢轉圈。再點我，就換下一首！", "♪ 金色潮汐。🌅 112 BPM 陽光 F 大調，平台鋼琴、長笛、寬廣墊音與 808 律動。再點我，就換下一首！", "♪ 雨霽首班車。雨停了，尼龍弦接著唱。再點我，就換下一首！", "♪ 留燈的人。巷口有一扇窗亮著，鋼琴慢慢走回家。再點我，就換下一首！", "♪ 渡口的燈。船繞過橋墩，弦樂又回來了。再點我，就換下一首！", "♪ 海灣傍晚的窗。法國號起句，長笛回答。再點我，就換下一首！"],
     en: ["♪ Afternoon at the window. 🎹 Bright piano. Tap me again for the next one!", "♪ Series night. 🎬 A cinematic score with a deep bass. Tap me again for the next one!", "♪ Bund Swing (十里洋場). 🎺 Clarinet and trumpet swing, so happy! Tap me again for the next one!", "♪ Afternoon Ascending. 🎹 A small theme that slowly grows, with a bossa kit pushing gently underneath. Tap me again for the next one!", "♪ Morning Pour. ☕ Sunlit D major: bright piano, cajon and vibraphone in an upbeat groove. Tap me again for the next one!", "♪ Sunday Waltz. 🎹 A piano turning slowly in three, on a Sunday afternoon. Tap me again for the next one!", "♪ Golden Tide. 🌅 112 BPM sunlit F major: grand piano, concert flute, wide pad and crisp 808. Tap me again for the next one!", "♪ First Train After Rain. Nylon strings in the morning light. Tap me again for the next one!", "♪ A Light Left On. A lit window, and a piano walking home. Tap me again for the next one!", "♪ Lights at the Landing. Tap me again for the next one!", "♪ Windows at the Bay. The flute answers the horn. Tap me again for the next one!"],
@@ -5202,7 +5203,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   function djTap() { // the window-side robot is the DJ (Paul, 2026-11-17): a tap starts the music, and each next tap changes the piece
     musicHinted = true; musicStopped = false; musicAuto = true; musicFromRecord = false;
     musicTrack = roomMusic.state().playing ? (musicTrack + 1) % MUSIC_COVERS.length : openingTrack();
-    roomMusic.start(musicTrack, musicOptions); announceMusic(musicTrack);
+    roomMusic.start(musicTrack, playOptions()); announceMusic(musicTrack);
   }
   const showCaption = (text, ms) => { noteCaption.textContent = text; noteCaption.style.opacity = "1"; clearTimeout(noteTimer); noteTimer = setTimeout(() => { noteCaption.style.opacity = "0"; }, ms); };
   function toggleMusic(fromRecord = false) {
@@ -5211,20 +5212,20 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
       if (bubbleTarget === sideboard.recordPlayer.group) { clearTimeout(robotBubbleTimer); robotBubble.hidden = true; robotCustomLine = null; bubbleTarget = robotObj; } return; }
     musicFromRecord = fromRecord;
     musicTrack = openingTrack();
-    if (roomMusic.start(musicTrack, musicOptions)) { announceMusic(musicTrack); } /* no time limit */
+    if (roomMusic.start(musicTrack, playOptions())) { announceMusic(musicTrack); } /* no time limit */
   }
   // Paul 2026-12-22: the painting by the front door is First Train After Rain, so a tap on it plays the piece of the same name (track 7); a second tap while it plays stops it.
   function paintingTap() {
     musicHinted = true;
     if (roomMusic.state().playing && roomMusic.state().track === 7) { toggleMusic(); return; }
     musicStopped = false; musicAuto = true; musicFromRecord = false; musicTrack = 7;
-    if (roomMusic.start(musicTrack, musicOptions)) announceMusic(musicTrack);
+    if (roomMusic.start(musicTrack, playOptions())) announceMusic(musicTrack);
   }
   // Series night and the TV wall can start music on a gesture. Respect a manual stop.
   function autoMusic() {
     if (musicAuto || musicStopped || roomMusic.state().playing || document.hidden || (state.mood !== "tv" && currentView !== "tv")) return;
     musicAuto = true; musicHinted = true; musicFromRecord = false; musicTrack = openingTrack();
-    if (roomMusic.start(musicTrack, musicOptions)) { announceMusic(musicTrack); } /* no time limit */
+    if (roomMusic.start(musicTrack, playOptions())) { announceMusic(musicTrack); } /* no time limit */
   }
   window.addEventListener("pointerup", () => autoMusic(), { passive: true });
   // The record player turns while the music plays, whoever started it (the TV, the speakers, the DJ robot or the record player itself); a stopped room draws nothing extra.
@@ -5250,11 +5251,13 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   musicSync = () => {
     const previous = moodTrack;
     moodTrack = openingTrack();
-    if (previous === moodTrack || !roomMusic.state().playing || musicTrack === moodTrack) return;
-    // Keep a DJ selection across daytime moods. Series night still has its own score.
-    if (previous !== 1 && moodTrack !== 1 && musicTrack !== previous) return;
-    musicTrack = moodTrack;
-    if (roomMusic.start(musicTrack, musicOptions)) announceMusic(musicTrack);
+    const trackSwitched = previous !== moodTrack && roomMusic.state().playing && musicTrack !== moodTrack
+      && (previous === 1 || moodTrack === 1 || musicTrack === previous);
+    if (trackSwitched) {
+      musicTrack = moodTrack;
+      if (roomMusic.start(musicTrack, playOptions())) announceMusic(musicTrack);
+    }
+    roomMusic.setRain?.(!document.hidden && state.mood === "rain");
   };
   window.addEventListener("click", () => autoMusic(), { passive: true }); // the view and mood buttons change the state in their own click handlers, which run before this one
   document.addEventListener("visibilitychange", () => { if (document.hidden) { roomMusic.stop(); clearTimeout(musicTimer); } });
@@ -6717,7 +6720,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     coffeeMugSteamSample() { const points = coffeeMugSteam.points; return { visible: points.visible, position: Array.from(points.geometry.attributes.position.array.slice(0, 3)) }; }, // local QA: confirm the hot coffee's steam is present and drifting
     setLang(l) { state.lang = l; showBoardLanguage(l); renderer.domElement.setAttribute("aria-label", TEXT[l].canvas); if (!robotBubble.hidden) robotBubble.querySelector("[data-bubble-copy]").textContent = bubbleTarget === guidePivot ? GUIDE_LINE[l] : robotCustomLine ? (robotCustomLine[l] || robotCustomLine.zh) : ROBOT_MOOD_LINES[state.mood][l]; showDirectorStop(); drawPanel(); },
     set(k, v) { choose(k, v); }, // used by tests
-    musicState: () => roomMusic.state(), musicNext: () => roomMusic.next(), playMusicTrack: (n) => roomMusic.start(n, musicOptions), /* QA: start a given record */ musicTracks: () => roomMusic.tracks(), tapRecordPlayer: () => { recordFound = true; recordRing.hidden = true; return toggleMusic(true); }, recordRingInfo: () => { placeRecordRing(); return { visible: !recordRing.hidden, found: recordFound, w: recordRing.offsetWidth }; }, recordCard: () => ({ shown: !robotBubble.hidden && bubbleTarget === sideboard.recordPlayer.group, text: robotBubble.querySelector("[data-bubble-copy]").textContent, cover: robotBubble.querySelector("[data-cover]")?.hidden === false ? robotBubble.querySelector("[data-cover]").src : null }), playMusic: () => toggleMusic(), stopMusic: () => { roomMusic.stop(); clearTimeout(musicTimer); },
+    musicState: () => roomMusic.state(), musicNext: () => roomMusic.next(), playMusicTrack: (n) => roomMusic.start(n, playOptions()), /* QA: start a given record */ musicTracks: () => roomMusic.tracks(), tapRecordPlayer: () => { recordFound = true; recordRing.hidden = true; return toggleMusic(true); }, recordRingInfo: () => { placeRecordRing(); return { visible: !recordRing.hidden, found: recordFound, w: recordRing.offsetWidth }; }, recordCard: () => ({ shown: !robotBubble.hidden && bubbleTarget === sideboard.recordPlayer.group, text: robotBubble.querySelector("[data-bubble-copy]").textContent, cover: robotBubble.querySelector("[data-cover]")?.hidden === false ? robotBubble.querySelector("[data-cover]").src : null }), playMusic: () => toggleMusic(), stopMusic: () => { roomMusic.stop(); clearTimeout(musicTimer); },
     speakerScreen() { const g = scene.getObjectByName("tv-wall-speakers"); if (!g) return null; scene.updateMatrixWorld(true); camera.updateMatrixWorld(); const r = renderer.domElement.getBoundingClientRect(), c = g.localToWorld(g.userData.unitBoxes[0].getCenter(new THREE.Vector3())).project(camera); return { x: r.left + ((c.x + 1) / 2) * r.width, y: r.top + ((1 - c.y) / 2) * r.height, front: c.z < 1 }; }, // QA: where the left speaker is on screen
     freezeAmbient(on = true) { ambientFrozen = on; },
     lanternInfo() {

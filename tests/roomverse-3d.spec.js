@@ -1803,3 +1803,25 @@ test("Room 01 the record player shows its own card over the record player: the p
   expect((await page.evaluate(() => window.__room.recordCard())).shown).toBe(false);
   expect(errors).toEqual([]);
 });
+
+test("Room 01 layers Room 04's soft rain sound under music in the rainy-day staying-in mood", async ({ page }) => {
+  test.setTimeout(120000);
+  const errors = []; page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto(`${PAGE}?lang=zh&mood=rain&hint=0`);
+  await page.locator("#enter").click(); await page.waitForFunction(() => window.__room);
+  await page.waitForFunction(() => window.__room.robotPoint()?.front);
+  const state = () => page.evaluate(() => window.__room.musicState());
+  expect((await state()).playing, "silent until the visitor starts the music").toBe(false);
+  expect((await state()).rain).toBe(false);
+  const p = await page.evaluate(() => window.__room.robotPoint());
+  await page.mouse.click(p.x, p.y);
+  await expect.poll(async () => (await state()).playing, { timeout: 8000 }).toBe(true);
+  await expect.poll(async () => (await state()).rain, { timeout: 4000, message: "rain sound starts under music in rain mood" }).toBe(true);
+  await page.evaluate(() => window.__room.set("mood", "golden"));
+  await expect.poll(async () => (await state()).rain, { timeout: 4000, message: "rain fades out when leaving rain mood" }).toBe(false);
+  await page.evaluate(() => window.__room.set("mood", "rain"));
+  await expect.poll(async () => (await state()).rain, { timeout: 4000, message: "rain fades back in on switching back to rain mood" }).toBe(true);
+  await page.evaluate(() => window.__room.stopMusic());
+  await expect.poll(async () => (await state()).rain, { timeout: 4000, message: "rain stops when music stops" }).toBe(false);
+  expect(errors).toEqual([]);
+});
