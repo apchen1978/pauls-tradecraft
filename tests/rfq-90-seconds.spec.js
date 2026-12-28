@@ -87,6 +87,43 @@ test("90-second read: the language switch changes every part and the two languag
   await expect(page).toHaveURL(/lang=en/);
 });
 
+for (const lang of ["zh", "en"]) {
+  test(`90-second read ${lang}: the clock shows how the first decision went stale, finished at once and replayable`, async ({ page }) => {
+    const problems = [];
+    page.on("pageerror", (error) => problems.push(error.message));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${base}?lang=${lang}`);
+    // read without clicking: four stops in order, the first decision already stamped stale, nothing hidden
+    await expect(page.locator("#stops .stop")).toHaveCount(4);
+    expect(await page.locator("#stops .stop").evaluateAll((items) => items.map((item) => item.className.split(" ")[1]))).toEqual(["ok", "new", "hold", "next"]);
+    await expect(page.locator("#stops .stop.gone")).toHaveCount(1);
+    await expect(page.locator("#stops .stop.wait")).toHaveCount(0);
+    await expect(page.locator("#stops .stop").first().locator(".chip")).toHaveText(lang === "en" ? "Quote ready" : "可報價");
+    await expect(page.locator("#stops .stop.hold .chip")).toHaveText(lang === "en" ? "Conditional hold" : "有條件暫緩");
+    await expect(page.locator("#stops .stamp")).toBeVisible();
+    // the clock must not disturb the evidence below it: still three pieces, in order
+    expect(await page.locator("#path > .ev").evaluateAll((items) => items.map((item) => item.dataset.ev))).toEqual(["judgment", "hold", "handover"]);
+    // replay: the stops wait, then come one at a time, the stamp lands on "now"
+    await page.locator("#replay").click();
+    await expect(page.locator("#replay")).toHaveText(lang === "en" ? "■ Skip to the result" : "■ 跳過，看結果");
+    await expect(page.locator("#stops .stop.wait")).toHaveCount(3, { timeout: 5000 }); // the first stop is on, the rest wait
+    await expect(page.locator("#stops .stop.gone")).toHaveCount(0);
+    await expect(page.locator("#stops .stop.hold.wait")).toHaveCount(1);
+    // skipping shows everything again, with the old decision stamped
+    await page.locator("#replay").click();
+    await expect(page.locator("#stops .stop.wait")).toHaveCount(0);
+    await expect(page.locator("#stops .stop.gone")).toHaveCount(1);
+    await expect(page.locator("#replay")).toHaveText(lang === "en" ? "▶ Replay this morning" : "▶ 重播這個早上");
+    // a language switch in the middle of a replay stops it and rebuilds the clock
+    await page.locator("#replay").click();
+    await page.locator(`.lang button[data-lang="${lang === "en" ? "zh" : "en"}"]`).click();
+    await expect(page.locator("#stops .stop.wait")).toHaveCount(0);
+    await expect(page.locator("#stops .stop")).toHaveCount(4);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+    expect(problems).toEqual([]);
+  });
+}
+
 test("home: the Garage has an entry to the 90-second read, in both languages", async ({ page }) => {
   for (const lang of ["zh", "en"]) {
     await page.goto(`/?lang=${lang}#garage`);
