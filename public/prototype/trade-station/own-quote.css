@@ -1,0 +1,51 @@
+#own-quote{width:min(960px,96vw);padding:0;color:#133b35;background:#fffdf7;overscroll-behavior:contain;font-variant-numeric:tabular-nums}
+#own-quote button{font-size:15px;font-weight:650;min-height:44px}
+.oq-top,.oq-switch,.oq-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.oq-top{padding:22px 26px;border-bottom:1px solid #e6dfcf;background:linear-gradient(115deg,#f6e7ca,#fffcf5)}
+.oq-top small{color:#805816;letter-spacing:.13em;font-weight:700;font-size:12px}
+.oq-top h2{margin:5px 0 0;font:700 clamp(22px,3vw,31px)/1.25 Georgia,"Songti TC",serif;text-wrap:balance}
+.oq-top>div:last-child{display:flex;gap:6px}
+.oq-top button{padding:5px;min-width:44px;background:#fff9;border-color:#c1b99f}
+.oq-main{display:grid;grid-template-columns:1.08fr 1fr;gap:24px;padding:24px}
+.oq-main>*{min-width:0}
+.oq-switch{margin-bottom:14px;font-size:19px}
+.oq-switch button,.oq-foot button{background:transparent;border-color:#99b3a7;color:#155448}
+.oq-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.oq-fields label{min-width:0}
+#own-quote :is(input,select){display:block;width:100%;min-width:0;height:46px;padding:8px 10px;margin-top:4px;border:1px solid #b7cbc2;border-radius:9px;font:16px system-ui;color:var(--ink);background:white}
+#own-quote [aria-invalid=true]{border-color:#a75b29;background:#fff5e7}
+.oq-note,.oq-foot{font-size:14px;color:#50665f;line-height:1.55}
+.oq-note{margin-top:14px}
+.oq-result{background:linear-gradient(135deg,#0e3933,#1b534b);border-radius:16px;color:white;padding:22px;overflow-wrap:anywhere}
+.oq-offer{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-bottom:19px}
+.oq-offer button{flex:1;padding:7px;background:transparent;color:#fcfaf3;border-color:#82a09a;white-space:nowrap}
+.oq-offer button[aria-pressed=true]{background:#f8d99f;color:var(--forest);border-color:#f8d99f}
+.oq-offer label{flex:1;min-width:76px;color:#ebf4ee}
+#own-quote .oq-offer input{height:44px}
+.oq-result small{font-size:15px;color:#d4ebe2}
+#quote-now{display:block;font:700 clamp(30px,4vw,42px)/1.2 Georgia,serif;color:#ffdc95;margin:4px 0}
+#oq-change{font-size:15px}
+.oq-result dl{margin:16px 0;padding:10px 0;border-block:1px solid #ffffff45}
+.oq-result dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 12px;line-height:1.8;font-size:15px}
+.oq-result dt{color:#d7ebe5}
+.oq-result dd{font-weight:700}
+#oq-next,#oq-error{font-size:15px;color:#ffedc7}
+.oq-foot{padding:16px 24px;border-top:1px solid #e6dfcf}
+.oq-foot button{flex:none}
+@media(max-width:740px){
+ #own-quote{width:100%;border-radius:0;height:100dvh;max-height:100dvh}
+ .oq-top{padding:12px 14px;align-items:flex-start}
+ .oq-top small{letter-spacing:.06em;font-size:11px}
+ .oq-top h2{font-size:20px}
+ .oq-main{grid-template-columns:minmax(0,1fr);gap:10px;padding:10px 14px}
+ .oq-switch{margin-bottom:6px;font-size:16px}
+ .oq-fields{gap:7px 10px}
+ .oq-fields label,.oq-offer label{font-size:13px;line-height:1.4}
+ #own-quote :is(input,select){margin-top:2px;height:44px;padding:6px}
+ .oq-note{font-size:13px;line-height:1.4;margin-top:8px}
+ .oq-result{padding:12px 15px}
+ .oq-offer{margin-bottom:9px}
+ .oq-result dl{margin:9px 0;padding:6px 0}
+ .oq-result dl div{font-size:14px;line-height:1.55}
+ .oq-foot{padding:12px 14px;align-items:stretch;flex-direction:column}
+}

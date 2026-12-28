@@ -150,6 +150,7 @@ test("own product: paste an answer from any AI, or use a key that is never kept"
   await page.goto(`${PAGE}?lang=en`);
   const mine = page.locator("#mine");
   await page.locator("#new").click();
+  await page.locator("[data-q-research]").click();
   await expect(page.locator("#prompt")).toBeHidden();
   await mine.locator("[name=product]").fill("tote bags");
   await mine.locator("[name=market]").fill("Australia");
@@ -164,6 +165,7 @@ test("own product: paste an answer from any AI, or use a key that is never kept"
   await expect(page.locator(".cos b b")).toHaveCount(0);
   expect(outside).toEqual([]);
   await page.locator("#new").click();
+  await page.locator("[data-q-research]").click();
   await mine.locator("details summary").click();
   await mine.locator("[name=key]").fill("SECRET-KEY");
   await mine.locator("#go").click();
