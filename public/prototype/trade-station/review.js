@@ -16,7 +16,7 @@ function readBook(key) {
   } catch { return null }
 }
 
-export function renderReview(host, { c, id, zh, orderId, fx, startNext }) {
+export function renderReview(host, { c, id, zh, orderId, fx, startNext, reconcile = false }) {
   const product = samples.find(row => row[0] === id)
   if (!product) return
   const plan = money(c)
@@ -112,6 +112,16 @@ export function renderReview(host, { c, id, zh, orderId, fx, startNext }) {
     return lines.join(' ')
   }
 
+  function receiptHistory(row) {
+    const s=row.settlement
+    if (!reconcile || s?.currency!=='USD' || !Array.isArray(s.receipts)) return ''
+    const entries=s.receipts.map(r=>escape(r?.on)+' · '+amount(+r?.usd)).join(' / ')
+    return `<br>${t('簽收','Signed')} ${escape(s.signed)} · ${t('到期','Due')} ${escape(s.due)}
+      <br>${t('退貨','Returns')} ${number(+s.returned)} · ${t('折讓','Allowance')} ${amount(+s.allowance)}
+      <br>${t('銀行入帳','Bank receipts')} · ${entries}
+      ${+s.refund>0 ? '<br>'+t('退款','Refund')+' '+escape(s.refundedOn)+' · '+amount(+s.refund) : ''}`
+  }
+
   function history() {
     const current = ruleAt(book)
     const applied = get('.review-applied')
@@ -138,6 +148,7 @@ export function renderReview(host, { c, id, zh, orderId, fx, startNext }) {
       const result = variance(row)
       const compare = current && result ? stress(row,current) : null
       return `<p>#${i+1} · ${new Date(row.time).toISOString().slice(0,10)} · ${statusNames[outcomes.indexOf(row.status)]} · ${number(row.qty)} ${t('件','units')}<br>${result ? t('預估','Plan')+' '+amount(result.plan)+' → '+t('結算','Actual')+' '+amount(result.actual) : reasonNames[reasons.indexOf(row.reason)]}
+        ${receiptHistory(row)}
         ${compare ? '<br>'+t('按現行版本回算','At current settings')+' '+amount(compare.left) : ''}</p>`
     }).reverse().join('') + book.versions.map((version,i)=> {
       const rule = ruleAt(book,i)
@@ -206,7 +217,12 @@ export function renderReview(host, { c, id, zh, orderId, fx, startNext }) {
       sales.value = row.received ?? ''
       cost.value = row.spent ?? ''
     }
-    if (!stored) {
+    if (reconcile && paid && !locked) {
+      const save = adviceBox.querySelector('[data-review-action="save"]')
+      save.textContent=t('先到交貨與收款對帳','Reconcile delivery and payments first')
+      save.dataset.reviewAction='reconcile'
+    }
+    if (!stored && !locked && !(reconcile && paid)) {
       adviceBox.querySelector('[data-review-action="save"]').disabled = true
       message.textContent = t('瀏覽器無法讀取紀錄，本次只能試算。','History unavailable. Preview only.')
     }
@@ -260,7 +276,18 @@ export function renderReview(host, { c, id, zh, orderId, fx, startNext }) {
       sales.value = cents(plan.sales)
       update()
     }
-    if(cmd==='save')commit(next=>next.rows.push(draft()))
+    if(cmd==='reconcile') {
+      const section=document.querySelector('#sg-close .settle')
+      if(section) {
+        section.open=true
+        section.querySelector('summary').focus()
+        section.scrollIntoView({block:'start'})
+      }
+    }
+    if(cmd==='save' && !(reconcile && sold(status))) {
+      commit(next=>next.rows.push(draft()))
+      if(reconcile && saved()) document.querySelector('#sg-close').textContent=t('已保存未成交紀錄。','Non-sale outcome saved.')
+    }
     if(cmd==='adopt'||cmd==='original'||cmd?.startsWith('restore-')){
       const version=cmd==='adopt'?{source:book.versions.length+1,end:book.rows.length}:
         cmd==='original'?{source:0,end:book.rows.length}:book.versions[Number(cmd.slice(8))]
@@ -276,4 +303,15 @@ export function renderReview(host, { c, id, zh, orderId, fx, startNext }) {
     }
   }
   history()
+  return {
+    saved:!!existing,
+    post(values) {
+      if (!reconcile || saved()) return false
+      status='paid'
+      commit(next=>next.rows.push({...draft(), ...values}))
+      if (!saved()) return false
+      if (body.hidden) start.click()
+      return true
+    }
+  }
 }

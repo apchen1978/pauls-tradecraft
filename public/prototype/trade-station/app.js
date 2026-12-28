@@ -1,3 +1,4 @@
+import { renderClose } from './sg-close.js?v=auto'
 import { SG, caseFile, matchesBaseline, currentRevision } from './sg-order.js?v=auto'
 import { fulfilmentDialog, fulfilmentPanel, reviewStatus, clearFactory, setFactory } from './sg-fulfilment.js?v=auto'
 import { openTool, toolsPanel } from './sg-tools.js?v=auto'
@@ -205,6 +206,7 @@ function draw(keep){
     <img src="${esc(c.product.image)}" alt="${esc(c.product.name)}" width="1200" height="900">
     <dl><div><dt>${t(m.left<0?'第一批會賠':'第一批剩下',m.left<0?'First order loses':'First order leaves')}</dt><dd>${usd(Math.abs(m.left))}</dd></div><div><dt>${t('打樣到抵達','Sample to arrival')}</dt><dd>${days(c).total} ${t('天','days')}</dd></div><div><dt>${t('還沒有答案','Still open')}</dt><dd>${openItems(c).length} ${t('件事','items')}</dd></div></dl></section>`
   $('#app').innerHTML=`${summary}
+    ${shown === SG.id ? '<div id="sg-close"></div>' : ''}
     <div id="review-host"></div>
     <nav aria-label="${t('六站','Six stops')}">${STOPS.map((s,k)=>`<button type="button" data-stop="${s}" aria-current="${s===stop?'step':'false'}" class="${settled(s)?'is-done':''}"><i>${settled(s)?'✓':k+1}</i>${say2(NAME[s])}</button>`).join('')}</nav>
     <article data-at="${stop}"><div class="head"><h2 tabindex="-1"><small>${t('目前位置 · ','Viewing · ')}${t(`第 ${i+1} 站`,`Stop ${i+1}`)} · ${say2(NAME[stop])}</small>${say2(ASKS[stop])}</h2><img src="${PIC[stop]}" alt="" width="800" height="356" loading="lazy"></div>${VIEW[stop]()}<div class="more"><b>${t('想看深一點','Look closer')}</b>${MORE[stop](l).map(([href,name,what])=>`<a href="${href}"${href.startsWith('https')?' target="_blank" rel="noopener noreferrer"':''}><strong>${name} ${href.startsWith('https')?'↗':'→'}</strong><span>${what}</span></a>`).join('')}</div><footer>${i?arrow(STOPS[i-1],-1):'<span></span>'}${i<5?arrow(STOPS[i+1],1):''}</footer></article>
@@ -242,7 +244,8 @@ function draw(keep){
     head.insertAdjacentHTML('afterend',stationScene(c,relay,zh,writeOff))
   }
   for(const x of document.querySelectorAll('[data-grow]')) x.style.flexGrow=x.dataset.grow
-  renderReview($('#review-host'), { c, id: shown, zh, orderId, fx: fxEstimate, startNext: nextOrder })
+  const review = renderReview($('#review-host'), { c, id: shown, zh, orderId, fx: fxEstimate, startNext: nextOrder, reconcile:shown===SG.id })
+  if(shown===SG.id) renderClose($('#sg-close'),{c,zh,orderId,review,invalidOffer})
   if(keep) document.querySelector(keep)?.focus({preventScroll:true})
 }
 const say=x=>{$('#say').textContent=x;clearTimeout(say.t);say.t=setTimeout(()=>{$('#say').textContent=''},4000)}
