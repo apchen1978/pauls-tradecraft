@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const PAGE = "/prototype/trade-station/";
-const CASES = ["jp-pet-bowl", "de-curtain", "ae-wallpaper", "us-carryon", "sg-backpack", "uk-umbrella", "au-flask"];
+const CASES = ["jp-pet-bowl", "de-curtain", "ae-wallpaper", "us-carryon", "sg-backpack", "uk-umbrella", "au-flask", "us-tools"];
 const STOPS = ["find", "contact", "sample", "deal", "make", "ship"];
 const ANSWER = {
   title: "Tote bags to Australia", unit: "bags", port: "Sydney", currency: "Australian dollars",
@@ -20,6 +20,14 @@ for (const [width, lang] of [[1440, "zh"], [1440, "en"], [390, "zh"], [390, "en"
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
     await page.setViewportSize({ width, height: 844 });
     await page.goto(`${PAGE}?lang=${lang}`);
+    const thumbnails = page.locator('#cases [data-case] img')
+    await expect(thumbnails).toHaveCount(CASES.length)
+    const sources = await thumbnails.evaluateAll(images=>Promise.all(images.map(async image=>{
+      await image.decode()
+      return new URL(image.currentSrc).pathname
+    })))
+    expect(new Set(sources).size).toBe(CASES.length)
+    await expect(page.locator('[data-case="us-tools"] img')).toHaveAttribute('src', /\/tools-800\.webp/)
     for (const id of CASES) {
       const chosen = page.locator(`[data-case=${id}]`);
       await chosen.click();
