@@ -1637,6 +1637,12 @@ test("Room 01 the lantern is the light source: the room's fill light sits at the
   expect(Math.abs(info.ceilingGapMm)).toBeLessThan(.1);
   for (let axis = 0; axis < 3; axis++) expect(info.fill[axis], `fill light axis ${axis}`).toBeCloseTo(info.globe[axis], 3);
   expect(info.globe[1]).toBeGreaterThan(1.9); expect(info.globe[1]).toBeLessThan(2.7); // it hangs from the ceiling, above head height
+  // Paul 2026-12-29: the lamp itself is a light in every feeling, and it lights the ceiling above it.
+  for (const mood of ["rain", "family", "tech", "chic", "slow", "golden", "tv"]) {
+    await page.evaluate((m) => window.__room.set("mood", m), mood);
+    await expect.poll(() => page.evaluate(() => window.__room.lanternInfo().bulb), { message: `${mood}: the bulb is on` }).toBeGreaterThan(.3);
+    expect(await page.evaluate(() => window.__room.lanternInfo().pool), `${mood}: the ceiling is lit`).toBeGreaterThan(.3);
+  }
   expect(errors).toEqual([]);
 });
 

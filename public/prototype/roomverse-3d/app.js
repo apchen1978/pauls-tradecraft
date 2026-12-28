@@ -1862,6 +1862,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   };
   stepDust(0);
 let lanternMat = null;
+const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by mood (LANTERN_BULB)
   const dustAmount = (sun) => Math.min(1, Math.max(0, (sun - 1.8) / 2)) * .9; // none in the dim moods, the most at golden hour (sun 4.8)
   // A beam of sunlight through the window (Paul, 2026-11-17: golden hour should look like the sun really comes in). Two crossed soft planes along the sun's direction, in the same rig as the dust motes
   // so the motes drift through it; one mesh, additive, painted with a soft gradient (bright at the window, fading across and along). It shows with the sun, like the motes.
@@ -1894,6 +1895,22 @@ let lanternMat = null;
     });
     lanternMat = new THREE.MeshStandardMaterial({ map: silk, vertexColors: true,
       emissive: "#ffcd8b", emissiveMap: silk, emissiveIntensity: .9, roughness: .88 });
+    // Paul 2026-12-29: the lamp itself must be a light. A bulb hangs inside the silk: each point of the cloth glows by how near the line of sight passes to it
+    // (so the hot spot stays in the middle of the lamp as the visitor turns) and by how close the cloth is to the bulb. No extra mesh or light: the room's fill light already sits here.
+    lanternMat.onBeforeCompile = (sh) => {
+      sh.uniforms.uBulb = lanternBulb;
+      sh.vertexShader = "varying vec3 vSilk; varying vec3 vSilkEye;\n" + sh.vertexShader.replace("#include <project_vertex>",
+        "#include <project_vertex>\nvSilk = transformed; vSilkEye = (inverse(modelMatrix) * vec4(cameraPosition, 1.)).xyz;");
+      sh.fragmentShader = "uniform float uBulb; varying vec3 vSilk; varying vec3 vSilkEye;\n" + sh.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+        vec3 _toBulb = vec3(0., -.03, 0.) - vSilk, _look = normalize(vSilk - vSilkEye);
+        float _miss = dot(_toBulb, _toBulb) - pow(dot(_toBulb, _look), 2.);
+        float _core = exp(-_miss / .0052), _body = exp(-_miss / .034), _near = .0075 / (dot(_toBulb, _toBulb) + .0045);
+        // Amber at the rim, warm white over the bulb. The daylight cream underneath steps back, or the glow would only wash it to grey.
+        vec3 _weave = mix(vec3(1.), diffuseColor.rgb, .6);
+        totalEmissiveRadiance = totalEmissiveRadiance * vec3(.52, .40, .26) + uBulb * _weave * (vec3(1., .44, .12) * (.85 * _body + .6 * _near) + vec3(1., .60, .21) * 2.7 * _core);
+        diffuseColor.rgb *= vec3(.80, .66, .47);`);
+    };
+    lanternMat.customProgramCacheKey = () => "room01-silk-pendant-bulb-v3";
     // The silk is pinched at both hoops. Each fold dies away towards the
     // neck so the fabric sits flush inside the machined brass collars.
     const shade = (section, pleated) => {
@@ -1933,6 +1950,16 @@ let lanternMat = null;
     fixture.name = "living-room-lantern-fittings";
     fill.position.set(x, y, z);
   }
+  // What the lamp throws up: a pool on the ceiling round its canopy, with the lamp's own soft shadow in the middle.
+  const lanternPoolMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, map: canvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
+    const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    for (const [at, colour] of [[0, "#6d4a2a"], [.12, "#8d6238"], [.27, "#c98f55"], [.42, "#83592f"], [.62, "#38240f"], [.82, "#0d0803"], [1, "#000"]]) g.addColorStop(at, colour);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  }) });
+  lanternPoolMat.map.wrapS = lanternPoolMat.map.wrapT = THREE.ClampToEdgeWrapping;
+  { const pool = new THREE.Mesh(new THREE.CircleGeometry(.70, 40).rotateX(Math.PI / 2).translate(LANTERN.x, H - .004, LANTERN.z), lanternPoolMat);
+    pool.name = "living-room-lantern-pool"; pool.raycast = () => {}; scene.add(pool); }
 
 
   // Paul 2026-11-19: four recessed ceiling downlights over the living area (cream trim, warm lens, the same model as Room 02's desk downlight), in a rectangle
@@ -4306,6 +4333,8 @@ let lanternMat = null;
     slow: { hemiSky: "#f2eee4", sideWall: "#e4ddd0", entryWall: "#d9dcd9" },
     chic: { hemiSky: "#f4e8e4", sideWall: "#e7dedb", entryWall: "#d9dde0" },
   };
+  // The pendant is lit in every feeling: amber on dim days and nights (any stronger and the page's vignette turns the white-hot middle grey), warm white by day. It lights itself, its halo and the ceiling; the room's own light level is unchanged.
+  const LANTERN_BULB = { rain: .62, family: .7, tech: .36, chic: .7, slow: .7, golden: .85, tv: .4 };
   const lightForMood = (mood) => {
     const m = MOODS[mood];
     const tint = { ...COOL_ROOM_TINT, ...MOOD_ROOM_TINT[mood] };
@@ -4314,7 +4343,7 @@ let lanternMat = null;
     return {
       tvGlass, hemi: m.hemi, win: m.win, lamp: m.lamp, fill: m.fill, floor: m.floor, exposure: m.exposure, sunY: m.sunY ?? 2.6, shadowRadius: m.shadowRadius ?? 8, led: m.led ? .5 : 0,
       sofaBounce: mood === "tv" ? .72 : 0,
-      floorHalo: m.floor ? m.glow : 0, tableHalo: m.glow, lanternHalo: m.glow * .7 + .05, down: DOWNLIGHT_LEVEL[mood] ?? 0,
+      floorHalo: m.floor ? m.glow : 0, tableHalo: m.glow, lanternHalo: m.glow * .7 + .05, bulb: LANTERN_BULB[mood], down: DOWNLIGHT_LEVEL[mood] ?? 0,
       shade: m.floor ? (mood === "tv" ? .34 : .55) : 0, table: m.glow > .3 ? .45 : .18, // the AI shade is a solid shape: a soft glow keeps its form; dimmer in daylight
       winCol: new THREE.Color(m.winCol), out: new THREE.Color(m.out), hemiSky: new THREE.Color(tint.hemiSky), sideWall: new THREE.Color(tint.sideWall), entryWall: new THREE.Color(tint.entryWall), tvWall: TV_STRIP_GLOW[mood], wallWarmth: WALLS_WITHOUT_WARM_WASH.has(state.wall) ? 0 : TV_WALL_WASH[mood], screenReflection: mood === "tv" ? .17 : 0, screenLevel,
     };
@@ -4327,7 +4356,7 @@ let lanternMat = null;
     sofaBounce.value = v.sofaBounce;
     hemi.intensity = v.hemi; windowLight.intensity = v.win; windowLight.color.copy(v.winCol); windowLight.position.y = v.sunY; windowLight.shadow.radius = v.shadowRadius;
     downSpot.intensity = v.down * DOWNLIGHT_CANDELA; downLensMat.emissiveIntensity = v.down * 1.6; lampLight.intensity = v.lamp; fill.intensity = v.fill; outMat.color.copy(v.out); hemi.color.copy(v.hemiSky); sideMat.color.copy(v.sideWall); entrySideMat.color.copy(v.entryWall);
-    floorLight.intensity = v.floor; floorHalo.material.opacity = v.floorHalo; tableHalo.material.opacity = v.tableHalo; lanternHalo.material.opacity = v.lanternHalo; sconceHalo.material.opacity = Math.min(.64, .075 + v.lanternHalo * .96); sconceHaloLow.material.opacity = Math.min(.46, .04 + v.lanternHalo * .68); sconceMat.emissiveIntensity = .34 + v.lanternHalo * 1.3; downHalos.visible = v.down > .02; downHaloMat.opacity = v.down * .85; floorPool.visible = v.floorHalo > .02; floorPool.material.opacity = v.floorHalo * .55;
+    floorLight.intensity = v.floor; floorHalo.material.opacity = v.floorHalo; tableHalo.material.opacity = v.tableHalo; lanternHalo.material.opacity = Math.max(v.lanternHalo, .14 + v.bulb * .26); lanternBulb.value = v.bulb; lanternPoolMat.opacity = .3 + v.bulb * .6; sconceHalo.material.opacity = Math.min(.64, .075 + v.lanternHalo * .96); sconceHaloLow.material.opacity = Math.min(.46, .04 + v.lanternHalo * .68); sconceMat.emissiveIntensity = .34 + v.lanternHalo * 1.3; downHalos.visible = v.down > .02; downHaloMat.opacity = v.down * .85; floorPool.visible = v.floorHalo > .02; floorPool.material.opacity = v.floorHalo * .55;
     dustPoints.material.opacity = dustAmount(v.win); dustPoints.visible = dustPoints.material.opacity > .02; sunBeamMaterial.opacity = dustAmount(v.win) * .38; sunBeam.visible = sunBeamMaterial.opacity > .01;
     shadeGlow.value = v.shade; if (lanternMat) lanternMat.emissiveIntensity = Math.min(1.12, .13 + v.fill * .60); /* follows the main light: bright by day, dim at night */ tableGlow.value = v.table; renderer.toneMappingExposure = v.exposure; ledGlow.intensity = v.led;
     tvStripMat.emissiveIntensity = v.tvWall; tvWashMat.opacity = v.tvWall * .45; tvWallWashMat.opacity = v.wallWarmth; screenReflectionMat.opacity = v.screenReflection;
@@ -6697,7 +6726,7 @@ let lanternMat = null;
       const box = new THREE.Box3().setFromObject(globe, true);
       const ceilingGap = H - new THREE.Box3().setFromObject(frame, true).max.y;
       return { fill: fill.position.toArray(), globe: globe.position.toArray(),
-        diameterMm: (box.max.x - box.min.x) * 1000, headroom: box.min.y, ceilingGapMm: ceilingGap * 1000 };
+        diameterMm: (box.max.x - box.min.x) * 1000, headroom: box.min.y, bulb: lanternBulb.value, pool: lanternPoolMat.opacity, ceilingGapMm: ceilingGap * 1000 };
     },
     robotPoint() { robotObj.updateWorldMatrix(true, true); camera.updateMatrixWorld(); const r = renderer.domElement.getBoundingClientRect(), c = new THREE.Box3().setFromObject(robotObj).getCenter(new THREE.Vector3()).project(camera); return { x: r.left + ((c.x + 1) / 2) * r.width, y: r.top + ((1 - c.y) / 2) * r.height, front: c.z < 1 }; }, // QA: the window-side robot on screen
     tvScreenPoint() { scene.updateMatrixWorld(true); camera.updateMatrixWorld(); const r = renderer.domElement.getBoundingClientRect(), c = new THREE.Box3().setFromObject(tvScreen).getCenter(new THREE.Vector3()).project(camera); return { x: r.left + ((c.x + 1) / 2) * r.width, y: r.top + ((1 - c.y) / 2) * r.height, front: c.z < 1 }; }, // QA: the TV screen on screen
