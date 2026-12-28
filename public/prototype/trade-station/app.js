@@ -1,3 +1,4 @@
+import {addExercise,rememberExercise} from './judgment/desk.js?v=auto'
 import { ownQuote } from './own-quote.js?v=auto'
 import {cycleProfile} from './cycle-profiles.js?v=auto'
 import { renderLessons, lessonChecks } from './sg-lessons.js?v=auto'
@@ -265,6 +266,7 @@ function draw(keep){
     head.insertAdjacentHTML('afterend',stationScene(c,relay,zh,writeOff))
   }
   for(const x of document.querySelectorAll('[data-grow]')) x.style.flexGrow=x.dataset.grow
+  if(sg || standard) addExercise($(sg ? '.sg-next' : '.answer'),shown,zh)
   const review = renderReview($('#review-host'), { c, id: shown, zh, orderId, fx: fxEstimate, startNext: nextOrder, reconcile:reconcileOrder })
   if((sg || standard) && !invalidOffer && !review?.saved) {
     renderLessons($('#sg-lessons, #order-lessons'),c,zh,()=>{
@@ -428,6 +430,7 @@ async function show(name,keep,entry=false){
     if (!r.ok) throw Error()
     const x = await r.json()
     if (name === SG.id && !matchesBaseline(x)) throw Error()
+    if(name===x.id && cycleProfile(name)) rememberExercise(x)
     if (keep) keep(x)
     const at = keep ? stop : params.get('stop') === 'make' && name === params.get('case') ? 'make' : undefined
     const incoming=entry && name===x.id && !location.hash

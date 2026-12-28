@@ -23,6 +23,9 @@ export function validScenario({caseId,mode,value}){
 const dollars=n=>'US$'+n
 const cm=n=>Number(n.toFixed(2))+' cm'
 const colours=[[100,100,100],[150,150],[150,100,50]]
+export function wheelCosts(mode,kits){
+  return {parts:kits*2,shipping:[12*kits,kits?20:0,0][mode]}
+}
 export function evaluate(id,m,v,t){
   const days=n=>n+t(' 天',' days')
   switch(id){
@@ -46,7 +49,7 @@ export function evaluate(id,m,v,t){
         lesson:t('多留長度也可能過長。請買方簽認洗法與量法，再用整片成品複測。布樣的縮率只能拿來估。','Extra length can overshoot. Agree on washing and measuring with the buyer, then test a finished panel. A swatch gives only an estimate.')}
     }
     case 'us':{
-      const parts=v*2, shipping=[12*v,v?20:0,0][m]
+      const {parts,shipping}=wheelCosts(m,v)
       return {
         metric:dollars(parts+shipping),label:t('我方已列費用','Our listed costs'),
         delta:t('平均每箱 ','Per case sold ')+dollars(((parts+shipping)/500).toFixed(2)),
