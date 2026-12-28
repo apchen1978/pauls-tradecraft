@@ -4868,7 +4868,9 @@ let lanternMat = null;
     // A speaker who is behind the camera or outside the picture (the mood line is spoken by the window-side robot even while the TV wall is in view) would pin the bubble
     // to a corner with a mirrored projection: speak from the lower middle of the picture instead.
     const offScreen = head.z > 1 || Math.abs(head.x) > 1.1 || Math.abs(head.y) > 1.1;
-    const left = offScreen ? rect.width / 2 : THREE.MathUtils.clamp((head.x + 1) * rect.width / 2, half + 8, rect.width - half - 8);
+    // Shift the speech bubble right when the window-side robot sits below the plant pot's yellow sticky note so both stay legible.
+    const noteOffset = !offScreen && bubbleTarget === robotObj && head.x < -0.25 ? 115 : 0;
+    const left = offScreen ? rect.width / 2 : THREE.MathUtils.clamp((head.x + 1) * rect.width / 2 + noteOffset, half + 8, rect.width - half - 8);
     let top = offScreen ? rect.height - bubbleHeight - 76 : THREE.MathUtils.clamp((1 - head.y) * rect.height / 2 - bubbleHeight - 10, 8, rect.height - bubbleHeight - 8);
     // Keep clear of the picture's own controls (Full screen, Tap to restyle): lift the bubble above a control it would cover, or drop it below one at the top.
     for (const control of stage.querySelectorAll(".immersive-enter, #panelToggle")) {
