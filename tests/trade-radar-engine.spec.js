@@ -832,3 +832,58 @@ test('Immediate edits preserve the disclosure state before the queued toggle eve
   await expect(page.locator('.diag-brief-warning')).toBeVisible()
   await expect(page.locator('[data-diag-wp-quick-rev]')).toContainText('US$3,300.00')
 })
+
+for (const lang of ['zh', 'en']) {
+  test(`Story labels, compact mode bar and wallpaper case entry · ${lang}`, async ({page,context}) => {
+    const url = '/prototype/trade-radar/?lang=' + lang
+    const widths = [1440,1180,1081,390]
+    const resize = width => page.setViewportSize({width,height:width === 390 ? 844 : 900})
+    const fit = async width => expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    await resize(1440)
+    await page.goto(url)
+    await expect(page.locator('.story-count:visible')).toHaveText(lang === 'zh' ? '3 個故事' : '3 stories')
+    await expect(page.locator('.story-door:visible')).toHaveCount(3)
+    for(const link of await page.locator('.story-door').all()) await expect(link).toHaveAccessibleName(/看故事|read the story/)
+    for(const width of widths){
+      await resize(width)
+      if(width > 390){
+        const title = await page.locator('#hero h1').boundingBox()
+        const controls = await page.locator('#hero .radar-actions').boundingBox()
+        expect(controls.x).toBeGreaterThanOrEqual(title.x + title.width - 1)
+        expect(controls.y).toBeLessThan(title.y + title.height)
+        await expect(page.locator('#hero #guideOpen')).toBeInViewport({ratio:1})
+      }else{
+        await expect(page.locator('.story-count:visible')).toHaveCount(0)
+        await expect(page.locator('.ans-ask dd')).toBeInViewport({ratio:1})
+      }
+      await fit(width)
+    }
+    await resize(1440)
+    await page.goto(url+'&mode=engine&industry=wallpaper-ae')
+    const pick = page.locator('.check-picker button')
+    const link = page.locator('.wallpaper-case')
+    await expect(pick).toHaveCount(8)
+    await expect(link).toHaveAttribute('href','/prototype/wallpaper-seven-days/?lang='+lang)
+    for(const width of widths){
+      await resize(width)
+      if(width > 390){
+        expect(await pick.evaluateAll(els=>new Set(els.map(el=>el.offsetTop)).size)).toBe(1)
+        for(const sel of ['.diag-quick-card h3','[data-diag-reserve-mode]','[data-diag-wp-quick-rev]','.diag-quick-diff p','.wallpaper-case','.diag-first-time summary','.diag-more > summary']){
+          const items = page.locator(sel)
+          expect(await items.count()).toBeGreaterThan(0)
+          for(const item of await items.all())await expect(item).toBeInViewport({ratio:1})
+        }
+      }
+      await fit(width)
+    }
+    await page.click('[data-diag-reserve-mode=buyer_commits]')
+    const [story] = await Promise.all([context.waitForEvent('page'),link.click()])
+    await expect(story).toHaveURL(new RegExp('/wallpaper-seven-days/[?]lang='+lang+'$'))
+    await expect(story.locator('html')).toHaveAttribute('lang',lang==='zh'?'zh-Hant':'en')
+    await expect(story.locator('h1')).toBeVisible()
+    await story.close()
+    await expect(page.locator('[data-diag-wp-quick-rev]')).toContainText('3,300.00')
+    await page.click('[data-diag-industry=hardware-us]')
+    await expect(link).toHaveCount(0)
+  })
+}

@@ -69,3 +69,7 @@
   .is-easy .ans-ask dd{font-size:16px}
 }
 @media print{#easyMore{display:none}}
+
+@media (min-width:1081px) and (max-width:1180px){
+  .is-easy #hero .radar-actions{grid-column:2;justify-content:flex-end;gap:5px}
+}

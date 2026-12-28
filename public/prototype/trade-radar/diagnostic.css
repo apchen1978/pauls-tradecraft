@@ -1049,3 +1049,12 @@ body.diag-active #diagnosticEngine:not([hidden]) {
 .diag-brief-warning{margin:0;color:#872d15;padding:10px 14px;background:#fff1df;border-left:4px solid #bf6c34}
 .diag-desk:has(.diag-more[open] [data-diag-tab="tariff"][aria-selected="true"])>.diag-brief-warning{display:none}
 .diag-quick-diff :is([data-diag-order-value],[data-diag-wp-quick-rev]){font-size:19px;color:var(--forest)}
+
+@media (min-width:1081px) and (max-width:1180px){
+  .check-picker:has([data-diag-industry="wallpaper-ae"][aria-pressed=true]){
+    grid-template-columns:repeat(8,minmax(0,1fr));gap:5px
+  }
+  .check-picker:has([data-diag-industry="wallpaper-ae"][aria-pressed=true]) img{width:30px;height:30px}
+}
+.wallpaper-case{display:inline-flex;align-items:center;min-height:44px;justify-self:start;
+  color:#805520;font-size:14px;font-weight:600;text-underline-offset:4px}
