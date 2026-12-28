@@ -550,6 +550,9 @@ export function createDiagnosticDesk(container, host) {
             <p>${t('Confirm stock with the mill. Get the quantity, hold period and leftover terms in writing from the buyer before approval.', '先問工廠同批貨夠不夠。請買方書面確認買幾卷、留多久、剩貨怎麼辦，再送核准。')}</p>
           </div>
         </div>
+        <a class="wallpaper-case" href="/prototype/wallpaper-seven-days/?lang=${zh() ? 'zh' : 'en'}" target="_blank" rel="noopener noreferrer">
+          ${t('Five-act case · Seven days to opening', '五幕案例 · 飯店開幕倒數七天')} ↗
+        </a>
       </section>
     `
   }

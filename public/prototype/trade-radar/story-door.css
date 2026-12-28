@@ -50,3 +50,10 @@
   #hero>div:first-child .radar-signature{white-space:normal;line-height:1.1}
 }
 @media print{#playStories{display:none}}
+
+.story-count{display:none}
+@media screen and (min-width:761px) and (max-width:1560px){
+  html[lang^="zh"] .story-count[lang="zh-Hant"],html[lang="en"] .story-count[lang="en"]{
+    display:inline-block;white-space:nowrap;font-size:13px;font-weight:650;color:#805520
+  }
+}
