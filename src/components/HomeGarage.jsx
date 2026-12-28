@@ -1,0 +1,98 @@
+import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
+import { useLang } from "../i18n.jsx";
+import { pageUrl } from "../portfolioPages.js";
+
+// Paul 2026-12-29: Digital Garage was only a text row near the bottom of the homepage. These three are the ones to try first,
+// each with the result you get, in the same row pattern as the four tools above. Every link and result comes from the work itself.
+const GAMES = [
+  {
+    href: "/prototype/four-decisions/", thumb: "four",
+    title: ["四個決定", "Four Decisions"],
+    question: ["樣本寄給誰、讓到哪裡、話怎麼傳、大單接不接？", "Who gets the samples, how far to bend, how a message travels, whether to take the big order?"],
+    result: ["做完決定 →| 看一週後、半年後發生了什麼", "Decide →| see what happened a week and half a year later"],
+    note: [null, "Chinese only"],
+  },
+  {
+    href: "/prototype/eight-weeks/", thumb: "water",
+    title: ["錢，像水位一樣", "Money, like a water level"],
+    question: ["300 萬的大單，錢撐得到收款那天嗎？", "A 3,000,000 order: will the cash last until it pays?"],
+    result: ["接下這張單 →| 第 8 週缺 140 萬", "Take the order →| short by 1,400,000 in week 8"],
+    note: [null, "Chinese only"],
+  },
+  {
+    href: "/prototype/rfq-90-seconds/", thumb: "rfq",
+    title: ["90 秒看懂", "90 seconds to read"],
+    question: ["這張海外訂單，現在該不該報價？", "Should this overseas order be quoted right now?"],
+    result: ["上午 09:40 可報價 →| 新訊息進來就過期", "09:40 “quote ready” →| stale once the new message arrives"],
+    note: [null, null],
+  },
+];
+
+// One quiet line under the hero, before the first work: a way into a 3-minute game for the visitor who would rather play than read.
+export function HomePlayLine() {
+  const { lang } = useLang();
+  return (
+    <div id="home-play" className="mx-auto max-w-7xl px-4 pt-1 md:px-6">
+      <a
+        href={`/prototype/four-decisions/?lang=${lang}`}
+        className="home-play-link inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-gold hover:underline focus-visible:outline-2 focus-visible:outline-gold"
+      >
+        {lang === "en" ? "Or play a 3-minute business call first" : "或先玩一個 3 分鐘的商業判斷"} <ArrowRight size={15} aria-hidden />
+      </a>
+    </div>
+  );
+}
+
+export default function HomeGarage() {
+  const { lang } = useLang();
+  const en = lang === "en";
+  const i = en ? 1 : 0;
+  return (
+    <section id="home-garage" aria-labelledby="home-garage-heading" className="scroll-mt-24 px-4 py-6 md:px-6 md:py-10">
+      <div className="mx-auto max-w-[1232px]">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 id="home-garage-heading">{en ? "Three minutes. Try one business call" : "三分鐘，試一個商業判斷"}</h2>
+          <p className="text-sm text-ondark">{en ? "Digital Garage · example cases" : "Digital Garage · 示範情境"}</p>
+        </div>
+        <p className="mt-2 max-w-[40em] text-sm leading-relaxed text-ondark md:text-base">
+          {en ? "Small experiments grown from the floor of export sales. Play one, and see how you would decide." : "從出口業務現場長出來的小實驗。玩一個，看看你會怎麼決定。"}
+        </p>
+        <ol className="mt-4 grid gap-x-12 md:grid-cols-3">
+          {GAMES.map((game) => (
+            <li key={game.href} className="border-t border-gold/25">
+              <a
+                href={`${game.href}?lang=${lang}`}
+                className="home-row group flex min-h-11 items-center justify-between gap-4 py-5 focus-visible:outline-2 focus-visible:outline-gold md:flex-col md:items-stretch md:gap-3"
+              >
+                <img
+                  src={`/images/home-thumb-garage-${game.thumb}.webp`}
+                  width="384"
+                  height="256"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[3/2] w-[104px] shrink-0 rounded-lg object-cover md:w-full"
+                />
+                <span className="flex-1">
+                  <strong className="home-row-title text-lg group-hover:underline">{game.title[i]}</strong>
+                  {game.note[i] && <>{" "}<span className="ml-1 whitespace-nowrap text-xs font-normal text-ondark">{game.note[i]}</span></>}
+                  <span className="mt-1 block text-sm leading-relaxed text-ondark">{game.question[i]}</span>
+                  <span className="home-result mt-1 block text-[.9375rem] font-semibold leading-snug text-gold md:text-base">
+                    {game.result[i].split("|").map((part, k) => [k && part.startsWith(" ") ? " " : "", <span key={part} className="inline-block max-w-full">{part.trim()}</span>])}
+                  </span>
+                </span>
+                <ArrowUpRight className="shrink-0 text-gold md:hidden" size={20} aria-hidden />
+              </a>
+            </li>
+          ))}
+        </ol>
+        <a
+          href={pageUrl("more", lang)}
+          className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-gold hover:underline focus-visible:outline-2 focus-visible:outline-gold"
+        >
+          {en ? "See all 30+ experiments" : "看全部 30 多個小實驗"} <ArrowRight size={15} aria-hidden />
+        </a>
+      </div>
+    </section>
+  );
+}
