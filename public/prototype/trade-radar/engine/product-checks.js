@@ -85,5 +85,6 @@ export function quickCheck(id, variant, zh) {
       <strong>${variant ? `<s>${a.metric}${units}</s> → ` : ''}${current.metric}${units}</strong>
       <b>${current.delta}</b></div>
     <p>${reason}</p><p class="check-next"><b>${l('下一步','Next')}</b> ${next}</p>
+    ${id === 'us' ? `<a class="carry-on-case" href="/prototype/carry-on-service/?lang=${zh ? 'zh' : 'en'}" target="_blank" rel="noopener noreferrer">${l('五幕案例 · 兩美元的輪子','Five-act case · The two-dollar wheel')} ↗</a>` : ''}
   </section>`
 }

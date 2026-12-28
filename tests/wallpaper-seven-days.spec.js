@@ -153,6 +153,15 @@ for(const lang of ['zh','en'])for(const width of [390,1440]){
       await pick(k)
       await expect(at('.paul')).toBeVisible()
       await expect(at('.challenge')).toBeVisible()
+      const metric=await at('#metric').innerText()
+      const notes=new Set()
+      for(const role of [0,1,2]){
+        await p.click(`[data-seller="${role}"]`)
+        notes.add(await at('.seller-view p').innerText())
+        await expect(at('#metric')).toHaveText(metric)
+      }
+      expect(notes.size).toBe(3)
+      if(i===4 && process.env.LG_SHOTS)await p.screenshot({path:process.env.LG_SHOTS+'/'+lang+width+'-wp.png',fullPage:true,animations:'disabled'})
       if(i===1){
         await expect(at('#metric')).toContainText('140')
         await p.check('[data-tick=signed]')
@@ -223,6 +232,7 @@ for(const lang of ['zh','en'])for(const width of [390,1440]){
     expect(download.suggestedFilename()).toBe('WP-01-'+lang+'.txt')
     for(const s of ['US$18,000','US$10,000','Carve-out','90','US$940,000','US$60,000','100%','owner-private <x>','other-private'])expect(text).toContain(s)
     for(const term of ['Credit Note','Marketing Support',zh?'書面確認':'in writing',zh?'調降年度採購目標':'I’d ask the mill'])expect(text).toContain(term)
+    expect(text).toContain(zh?'品牌商':'Brand')
     expect(text.match(/□ /g)).toHaveLength(1)
     if(!zh)expect(text).not.toMatch(/[\u3400-\u9fff]/)
     await p.click('#reset');await p.keyboard.press('Escape')
