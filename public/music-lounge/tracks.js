@@ -196,7 +196,7 @@ export const TRACKS = [
   {
     id: "fire-escape-rain", title: { zh: "防火梯的雨", en: "Fire Escape Rain" }, rooms: ["Room 02"], engine: "bedroom", index: 1, cover: "/music-lounge/covers/fire-escape-rain.webp?v=1",
     mood: { zh: "深夜，雨打在紐約的鐵窗上", en: "Late at night, rain strikes an iron window in New York." },
-    made: { zh: "68 BPM 的刷鼓與鋼琴走過 Fmaj9、Em7、Dm9、G13，16 小節再走一遍，最後兩小節落在 F，一共 32 小節。這是 Room 02 唱片的 B 面，窗雨聲取代黑膠底聲。", en: "At 68 BPM, brushed drums and piano move through Fmaj9, Em7, Dm9 and G13. Those 16 bars play again, then two bars land on F, 32 bars in all. It is side B of the Room 02 record, with window rain instead of vinyl noise." },
+    made: { zh: "這首 32 小節的曲子講一場夜雨：深夜雨開始打在鐵窗上，越下越大，到第二次高音那句下得最大，之後慢慢變小，停在一個長長的 F 上。旋律每個音都和原本一樣，改的是各聲部怎麼進場：一開始只有雨聲、鋼琴和弦和低音，第 3 小節加入細碎的鈸聲，第 5 小節刷鼓和大鼓進來，旋律回來時多一層輕柔的墊音，第 25 小節弦樂和旋律下方的和聲一起把音量推到最高。68 BPM，走 Fmaj9、Em7、Dm9、G13。這是 Room 02 唱片的 B 面，窗雨聲取代黑膠底聲。", en: "A 32-bar piece about a night of rain: late at night it starts on the iron window, gets heavier, pours hardest at the second high phrase, then eases off and stops on one long F. Every note of the tune is as it was; what changed is how the parts come in. At first there is only rain, piano chords and bass; light hi-hats join at bar 3, brushes and kick at bar 5, a soft pad when the tune comes back, and at bar 25 strings and a harmony under the tune lift it to its loudest. 68 BPM through Fmaj9, Em7, Dm9 and G13. It is side B of the Room 02 record, with window rain instead of vinyl noise." },
   },
   {
     id: "late-night-game", title: { zh: "夜戰", en: "Late-Night Game" }, rooms: ["Room 02"], engine: "game", index: 0, cover: "/music-lounge/covers/late-night-game.webp?v=2",

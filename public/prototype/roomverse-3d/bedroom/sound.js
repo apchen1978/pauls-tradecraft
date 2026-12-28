@@ -120,6 +120,17 @@ const VARIANT = CLASSIC ? null : (TAKE === "v2-rnb" || TAKE === "v2-hook" || TAK
 const RNB = VARIANT === "v2-rnb";
 const HOOK_V2 = VARIANT === "v2-hook";
 const MELODY_B_V2 = VARIANT === "v2-melody";
+// Side B take 2 (Paul 2026-12-27, after he kept Brooklyn Windowsill's original tune: 「原本的比較好聽」). The melody of Fire Escape Rain keeps every note it had
+// (MELODY_B_A and MELODY_B_B, played as before); what changes is the shape around it. The story in one sentence: late at night the rain starts on the iron
+// window, gets heavier until it pours at the second high phrase, then eases off and stops on one long F. So the parts come in one after another
+// (rain, the piano chords and the bass alone; the hats at bar 3; the brushes and kick at bar 5; a soft pad when the tune comes back at bar 17; strings and a
+// third below the tune for the second high phrase at bar 25) and leave the same way, the level rises to one peak at bar 25 (about 8 dB above the start), and
+// the last bar holds F with the strings. The old take is kept at ?take=fire-escape-v1, with ?take=v2-melody and ?take=classic as they were.
+const FIRE_V1 = TAKE === "fire-escape-v1";
+const NEW_B = !CLASSIC && !VARIANT && !FIRE_V1;
+// The level of each of the 32 bars (1 = the old take's level); the peak is the second high phrase (bar 25, index 24).
+const RAIN_LEVEL = [.58,.6,.64,.68,.74,.76,.78,.8,.86,.88,.88,.84,.72,.7,.8,.86,.92,.94,.96,.98,1.04,1.06,1.1,1.14,1.42,1.26,1.16,1.06,.9,.8,.7,.62];
+export const rainTake = { level: RAIN_LEVEL };
 let LEAD = (() => { const v = typeof location !== "undefined" ? new URLSearchParams(location.search).get("lead") : null; return ["orchestra", "rhodes", "sax", "guitar", "piano"].includes(v) ? v : (RNB ? "rhodes" : "orchestra"); })(); // the organ voice below is kept in the code but not offered for now (Paul, 2026-11-27)
 let SECTION_NOW = 0; // the bar of the form being scheduled, so the orchestral voice can bring in the horns at the answer
 const LEAD_K = { orchestra: 0.7, orchestraHorn: 0.4, rhodes: 0.53, organ: 0.7, sax: 0.47, guitar: 1.3 };
@@ -198,7 +209,7 @@ const SCALE = [0, 2, 4, 5, 7, 9, 11]; // C major, the key of all four chords
 const thirdBelow = (midi) => { const pc = ((midi % 12) + 12) % 12, i = SCALE.indexOf(pc); if (i < 0) return midi - 4; const j = i - 2, octave = Math.floor(midi / 12) + (j < 0 ? -1 : 0); return octave * 12 + SCALE[(j + 7) % 7]; };
 
 export function createRoomRecord() {
-  let side = 0, ctx = null, bus = null, master = null, crackle = null, timer = 0, playing = false, nextTime = 0, barIndex = 0, noteCount = 0, seed = 11, rseed = 53, noise = null, reverbBuffer = null, hallBuffer = null, hallSend = null, runId = 0;
+  let side = 0, ctx = null, bus = null, master = null, crackle = null, timer = 0, playing = false, nextTime = 0, barIndex = 0, noteCount = 0, seed = 11, rseed = 53, noise = null, reverbBuffer = null, hallBuffer = null, hallSend = null, runId = 0, shape = null, rainKeep = null;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; // fixed seed: the same small variations every time, like a record
   const rrnd = () => (rseed = (rseed * 16807) % 2147483647) / 2147483647; // independent seed for ?take=v2-rnb so default rnd() never shifts
   const jitter = (ms) => (rnd() - 0.5) * 2 * ms / 1000;
@@ -474,9 +485,13 @@ export function createRoomRecord() {
   const scheduleBarB = () => { // side B: slower, softer, more space
     if (nextTime < ctx.currentTime) nextTime = ctx.currentTime + 0.05; // after a background pause (a throttled timer or a suspended context) pick up from now instead of piling the missed notes on top of one another
     const STEPB = 60 / BPM_B / 4, section = barIndex % FORM_BARS, local = section < 16 ? section : Math.min(section - 16, 15), ending = section >= FORM_BARS - 2, chord = CHORDS_B[barIndex % 4], t0 = nextTime, at = (i) => t0 + i * STEPB + (i % 2 ? SWING_B * STEPB : 0);
+    if (NEW_B && shape) { const level = RAIN_LEVEL[section]; shape.gain.setTargetAtTime(level, Math.max(t0 - 0.05, ctx.currentTime), 0.35); rainKeep?.gain.setTargetAtTime(1 / level, Math.max(t0 - 0.05, ctx.currentTime), 0.35); } // take 2: the whole mix rides the bar's level, the rain on the window stays as it is
+    // take 2 holds the drums back in the first half: hats from bar 3 (index 2), brushes and kick from bar 5 (index 4); the skipped hits still draw their random numbers (and make the noise when the old take did), so every note that stays keeps its old timing
+    const drumsIn = !NEW_B || section >= 4, hatsIn = !NEW_B || section >= 2;
     // a brushed backbeat from bar 2: a soft kick on the one (and the "and" of three on odd bars), a light snare on two and four, quiet eighth-note hats; bars 12 and 13 of each half thin out to hats
-    if (!ending && local >= 2 && local !== 12 && local !== 13) { kick(at(0) + jitter(6), 0.29); if (barIndex % 2) kick(at(10) + jitter(6), 0.16); rainSweep(at(4) + jitter(6), false); rainSweep(at(12) + jitter(6), true); }
-    if (local >= 2 || ending) for (let i = 0; i < BAR_STEPS; i += 2) hat(at(i) + jitter(5), (i % 4 === 0 ? 0.046 : 0.023) * (1 + 0.12 * Math.sin(i + section)), false);
+    const kickB = drumsIn ? kick : () => {}, sweepB = drumsIn ? rainSweep : () => noiseBuffer(), hatB = hatsIn ? hat : () => noiseBuffer();
+    if (!ending && local >= 2 && local !== 12 && local !== 13) { kickB(at(0) + jitter(6), 0.29); if (barIndex % 2) kickB(at(10) + jitter(6), 0.16); sweepB(at(4) + jitter(6), false); sweepB(at(12) + jitter(6), true); }
+    if (local >= 2 || ending) for (let i = 0; i < BAR_STEPS; i += 2) hatB(at(i) + jitter(5), (i % 4 === 0 ? 0.046 : 0.023) * (1 + 0.12 * Math.sin(i + section)), false);
     // the bass: the root on the one, the fifth on beat three; the last bar holds F
     bass(at(0), ending && section === FORM_BARS - 1 ? 41 : chord.bass, 0.214, STEPB * (ending ? 12 : 5.5)); if (!ending) bass(at(8), chord.bass + 7, 0.125, STEPB * 4);
     // the piano comp: one long rolled chord, a quieter answer on beat three
@@ -495,8 +510,13 @@ export function createRoomRecord() {
         const accent = n === 0 ? 1.05 : 1;
         piano(pos(at(i) + 0.02 + rjitter(7)), midi, rvary(0.082) * strength * accent, STEPB * (length + 1), 0.2);
       });
-    } else if (ending) { const line = section === FORM_BARS - 2 ? [[2, 72, 6], [10, 71, 4]] : [[0, 65, 14]]; for (const [i, midi, length] of line) piano(at(i) + 0.018 + 0.008 * Math.sin(section + i) + jitter(9), midi, vary(0.085) * (i >= 10 ? 0.90 : 1), STEPB * (length + 1), 0.2); }
-    else if (local >= 2) { const phrase = local >= 8 && local <= 11 ? MELODY_B_B : MELODY_B_A; for (const [i, midi, length] of phrase[local % 4]) piano(at(i) + 0.018 + 0.008 * Math.sin(section + i) + jitter(9), midi, vary(0.085) * (i >= 10 ? 0.90 : 1), STEPB * (length + 1), 0.2); }
+    } else if (ending) { const line = section === FORM_BARS - 2 ? [[2, 72, 6], [10, 71, 4]] : [[0, 65, 14]]; for (const [i, midi, length] of line) piano(at(i) + 0.018 + 0.008 * Math.sin(section + i) + jitter(9), midi, vary(0.085) * (i >= 10 ? 0.90 : 1), STEPB * (NEW_B && midi === 65 ? 30 : length + 1), 0.2); }
+    else if (local >= 2) { const phrase = local >= 8 && local <= 11 ? MELODY_B_B : MELODY_B_A; for (const [i, midi, length] of phrase[local % 4]) { piano(at(i) + 0.018 + 0.008 * Math.sin(section + i) + jitter(9), midi, vary(0.085) * (i >= 10 ? 0.90 : 1), STEPB * (length + 1), 0.2); if (NEW_B && section >= 24 && section <= 27 && length >= 6) piano(pos(at(i) + 0.03 + rjitter(6)), midi - ([0, 2, 4, 5, 7, 9, 11].includes((midi - 3) % 12) ? 3 : 4), rvary(0.04), STEPB * (length + 1), -0.15); } } // take 2: in the second high phrase the long notes get a soft third below
+    if (NEW_B) { // take 2: the layers that come in for the second half, and the strings that hold the last F
+      if (section >= 16 && section <= 29) pad(pos(at(0)), chord.comp, section < 20 ? 0.007 : section < 24 ? 0.011 : section < 28 ? 0.016 : 0.008, STEPB * 15, 0);
+      if (section === 24) { chord.comp.forEach((midi, k) => strings(pos(at(0) + k * 0.03), midi + 12, 0.018, STEPB * 60, -0.3 + k * 0.2, false)); bell(pos(at(0) + 0.02), 91, 0.012, STEPB * 24, 0.3); }
+      if (section === FORM_BARS - 1) [53, 60, 65].forEach((midi, k) => strings(pos(at(0) + k * 0.04), midi, 0.016, STEPB * 30, -0.2 + k * 0.2, false));
+    }
     barIndex += 1; nextTime += BAR_STEPS * STEPB;
     timer = setTimeout(scheduleBar, Math.max(50, (nextTime - ctx.currentTime - 0.6) * 1000));
   };
@@ -511,7 +531,8 @@ export function createRoomRecord() {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext; if (!AudioContextClass) return false;
       try {
         ctx ??= new AudioContextClass(); ctx.resume?.(); seed = 11; rseed = 53;
-        master = ctx.createGain(); master.gain.setValueAtTime(0.0001, ctx.currentTime); master.gain.exponentialRampToValueAtTime(side ? 0.8 : 0.56, ctx.currentTime + 0.6); master.connect(ctx.destination);
+        master = ctx.createGain(); master.gain.setValueAtTime(0.0001, ctx.currentTime); master.gain.exponentialRampToValueAtTime(side ? 0.8 : 0.56, ctx.currentTime + 0.6);
+        if (side === 1 && NEW_B) { shape = ctx.createGain(); shape.gain.value = RAIN_LEVEL[0]; master.connect(shape); shape.connect(ctx.destination); } else { shape = null; master.connect(ctx.destination); } // take 2: the bar-by-bar level rides on the whole mix
         const dusty = ctx.createBiquadFilter(); dusty.type = "lowpass"; dusty.frequency.value = 6500; // a little dust off the top
         const compressor = ctx.createDynamicsCompressor(); compressor.threshold.value = -18; compressor.knee.value = 8; compressor.ratio.value = 4; compressor.attack.value = 0.004; compressor.release.value = 0.14;
         bus = ctx.createGain(); bus.connect(dusty); dusty.connect(compressor); compressor.connect(master);
@@ -519,7 +540,8 @@ export function createRoomRecord() {
         if (!CLASSIC) { const hallRoom = ctx.createConvolver(), hallWet = ctx.createGain(); hallBuffer ??= hall(); hallRoom.buffer = hallBuffer; hallSend = ctx.createGain(); hallSend.gain.value = 0.34; hallWet.gain.value = 0.8; hallSend.connect(hallRoom); hallRoom.connect(hallWet); hallWet.connect(master); }
         crackle = ctx.createBufferSource(); const buffer = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate), data = buffer.getChannelData(0);
         for (let i = 0; i < data.length; i++) data[i] = (rnd() < (side ? 0.0002 : 0.0005) ? (rnd() * 2 - 1) * (side ? 0.054 : 0.047) : 0) + (rnd() * 2 - 1) * (side ? 0.02 : 0.004); // side A: a faint record crackle and a very little hiss; side B: fewer pops and a soft steady hush, like rain on the window
-        crackle.buffer = buffer; crackle.loop = true; const high = ctx.createBiquadFilter(), crackleGain = ctx.createGain(); high.type = "highpass"; high.frequency.value = 1400; crackleGain.gain.value = 0.12; crackle.connect(high); high.connect(crackleGain); crackleGain.connect(master); crackle.start();
+        crackle.buffer = buffer; crackle.loop = true; const high = ctx.createBiquadFilter(), crackleGain = ctx.createGain(); high.type = "highpass"; high.frequency.value = 1400; crackleGain.gain.value = 0.12; crackle.connect(high); high.connect(crackleGain);
+        if (shape) { rainKeep = ctx.createGain(); rainKeep.gain.value = 1 / RAIN_LEVEL[0]; crackleGain.connect(rainKeep); rainKeep.connect(master); } else { rainKeep = null; crackleGain.connect(master); } // the rain on the window stays level while the music rises and falls crackle.start();
         playing = true; barIndex = 0; noteCount = 0; const run = ++runId;
         Promise.all([realPiano.load(ctx), LEAD === "orchestra" ? realStrings.load(ctx) : true]).then(() => { if (!playing || run !== runId) return; nextTime = ctx.currentTime + 0.25; scheduleBar(); }); // the piano samples load on the first tap (about 1 MB, once); the first bar waits for them
         return true;
