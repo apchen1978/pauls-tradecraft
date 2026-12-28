@@ -53,9 +53,10 @@ function recheckTerms() {
   toolResults = {}
   fxEstimate = null
   c.choices.closed = []
-  const previous = approved(c)
+  // Further edits must not dismiss a pending reapproval.
+  const mustRecheck = approved(c) || c.choices.recheck === true
   setApproval(c,false)
-  c.choices.recheck = previous
+  c.choices.recheck = mustRecheck
 }
 
 function applyTerms(tool, proposal, value) {
