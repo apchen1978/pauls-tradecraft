@@ -71,11 +71,11 @@ dialog.challenge{padding:0;width:min(720px,94vw);height:fit-content;max-height:9
  .challenge-foot{font-size:13px}
 }
 @media print{.challenge-start,dialog.challenge{display:none}}
-.hotel-story{display:flex;gap:14px;align-items:center;border-radius:14px;background:#113836;color:white;text-decoration:none;overflow:hidden;padding:9px;margin:14px 0}
-.hotel-story img{object-fit:cover;border-radius:8px}
-.hotel-story small{display:block;color:#f3cb8a;font-weight:650}
-.hotel-story strong{font-size:18px}
-.hotel-story b{margin-left:auto;padding:8px;color:#ffd898}
-.hotel-story:hover{background:#20574b}
-@media(max-width:500px){.hotel-story{gap:9px}.hotel-story strong{font-size:16px}.hotel-story img{width:70px}.hotel-story b{padding:3px}}
-@media print{.hotel-story{display:none}}
+:is(.hotel-story,.carry-on-story){display:flex;gap:14px;align-items:center;border-radius:14px;background:#113836;color:white;text-decoration:none;overflow:hidden;padding:9px;margin:14px 0}
+:is(.hotel-story,.carry-on-story) img{object-fit:cover;border-radius:8px}
+:is(.hotel-story,.carry-on-story) small{display:block;color:#f3cb8a;font-weight:650}
+:is(.hotel-story,.carry-on-story) strong{font-size:18px}
+:is(.hotel-story,.carry-on-story) b{margin-left:auto;padding:8px;color:#ffd898}
+:is(.hotel-story,.carry-on-story):hover{background:#20574b}
+@media(max-width:500px){:is(.hotel-story,.carry-on-story){gap:9px}:is(.hotel-story,.carry-on-story) strong{font-size:16px}:is(.hotel-story,.carry-on-story) img{width:70px}:is(.hotel-story,.carry-on-story) b{padding:3px}}
+@media print{:is(.hotel-story,.carry-on-story){display:none}}

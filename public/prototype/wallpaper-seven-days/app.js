@@ -1,3 +1,4 @@
+import {sellerView,sellerNote} from './seller.js?v=auto'
 import {acts,facts as f,windows,fresh,revise,review,canEnter,annual} from './model.js?v=auto'
 import {story,reminders} from './story.js?v=auto'
 import {highlights,breakdown,feedback,usd} from './analysis.js?v=auto'
@@ -8,7 +9,7 @@ const number=n=>String(n).padStart(2,'0')
 let zh=new URLSearchParams(location.search).get('lang')!=='en'
 const t=(cn,en)=>zh?cn:en
 let index=0, answers=fresh(), selected=new Set(), note='', objection=''
-let pending=null
+let pending=null,seller=1
 const badge=t=>`<span class="badge">${t}</span>`
 const rows=list=>`<dl>${list.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`
 const end=acts.length
@@ -134,6 +135,7 @@ function sceneView(){
       </div>
       <div class="advice">
         <div class="challenge"><small>${t('AI 反問 · 預寫示範','AI CHALLENGE · PREPARED')}</small><p>${info.ai}</p></div>
+        ${sellerView('wallpaper',index,seller,t)}
         <div class="paul"><small>${t('PAUL CHEN　／　經驗判斷','PAUL CHEN　/　FIELD JUDGMENT')}</small>
         <blockquote>${scene.paul}</blockquote></div>
         <details ${index===3?'open':''}><summary>${scene.evidence}</summary><p>${scene.source}</p></details>
@@ -198,6 +200,7 @@ function brief(ai=false){
     for(const [key,value] of breakdown(i,answers,t))lines.push(key+' · '+value)
     if(i===3) lines.push(t('可抵發票 / 額外預算 / 可核銷支出','Invoice / incremental budget / eligible spend')+' · '+[o.payable,o.increment,o.usable].map(usd).join(' / '))
     if(i===4) lines.push(t('原目標 US$1,000,000，已採購 US$700,000，年底前再估 US$150,000。','Original target US$1,000,000. Booked US$700,000 plus US$150,000 forecast.'),t('已核對品質缺口（追回前）','Quality shortfall before reversals')+' · '+usd(review(answers).performance.direct+review(answers).performance.deferred))
+    lines.push(sellerNote('wallpaper',i,seller,t))
     if(!ai)lines.push(story(t)[i].source,t('AI 反問（預寫）','Prepared AI challenge')+' · '+r.ai,
       t('Paul 的經驗判斷','Paul’s field judgment')+' · '+story(t)[i].paul)
   }
@@ -268,6 +271,12 @@ $('#play').onclick=async e=>{
   if(!btn)return
   const d=btn.dataset
   if(d.act!==undefined)return navigate(Number(d.act))
+  if(d.seller!==undefined){
+    seller=Number(d.seller)
+    btn.closest('.seller-view').outerHTML=sellerView('wallpaper',index,seller,t)
+    document.querySelector(`[data-seller="${seller}"]`).focus({preventScroll:true})
+    return
+  }
   if(d.field){
     const value=typeof answers[index][d.field]==='number'?Number(d.value):d.value
     return change(d.field,value)
@@ -311,7 +320,7 @@ $('#rail').onclick=e=>{
 }
 $('#lang').onclick=()=>{zh=!zh;render()}
 $('#reset').onclick=()=>{
-  const clear=()=>{answers=fresh();selected.clear();note='';objection='';navigate(0)}
+  const clear=()=>{seller=1;answers=fresh();selected.clear();note='';objection='';navigate(0)}
   if(answers.some(a=>a.choice)||note||objection)confirmAction(clear,true)
   else clear()
 }

@@ -187,3 +187,8 @@ button.peek:hover{background:#d4eadb}
 .compare summary{font-size:15px;color:#ffda9c}
 .compare dl{margin:0 0 10px}
 .compare dd{font-size:15px}
+
+.seller-view{margin:16px 0;padding:14px 0;border-block:1px solid var(--line)}
+.seller-view b{font-size:15px}
+.seller-view p{font-size:15px;line-height:1.55}
+.seller-view .chips button{padding:7px 10px}

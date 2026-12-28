@@ -1056,5 +1056,5 @@ body.diag-active #diagnosticEngine:not([hidden]) {
   }
   .check-picker:has([data-diag-industry="wallpaper-ae"][aria-pressed=true]) img{width:30px;height:30px}
 }
-.wallpaper-case{display:inline-flex;align-items:center;min-height:44px;justify-self:start;
+:is(.wallpaper-case,.carry-on-case){display:inline-flex;align-items:center;min-height:44px;justify-self:start;
   color:#805520;font-size:14px;font-weight:600;text-underline-offset:4px}
