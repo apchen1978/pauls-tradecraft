@@ -8,6 +8,7 @@ for(const lang of ['zh','en']) for(const width of [390,1440]){
     await page.goto('/?lang='+lang)
     await page.locator('#four-decisions a[href*="trade-station"]').first().click()
     const at=s=>page.locator(s),field=k=>at('[data-q='+k+']')
+    await expect(at('#new')).toBeEnabled()
     await at('#new').press('Enter')
     const dialog=at('#own-quote')
     await expect(dialog).toBeVisible()
