@@ -18,6 +18,10 @@ import {
   todayIsoDate,
   validateBuyerRecord,
 } from '../services/dataConnectors/interfaces.js?v=auto'
+import {
+  DEFAULT_MAX_ANNUAL_ROLLS,
+  validateWallpaperBuyerRecord,
+} from './wallpaper-reserve-engine.js?v=auto'
 
 const MS_PER_DAY = 86_400_000
 
@@ -290,7 +294,8 @@ export function detectCrossSellOpportunities(
   buyers,
   products,
   rawThresholds = {},
-  referenceDate = todayIsoDate()
+  referenceDate = todayIsoDate(),
+  options = {}
 ) {
   if (!Array.isArray(orders) || !orders.length || !Array.isArray(buyers) || !buyers.length) {
     return []
@@ -298,6 +303,12 @@ export function detectCrossSellOpportunities(
   if (!isValidIsoCalendarDate(referenceDate)) {
     throw new RangeError(`Invalid referenceDate: "${referenceDate}"`)
   }
+  const industryId = options?.industryId === 'wallpaper-ae' ? 'wallpaper-ae' : 'hardware-us'
+  const isWallpaper = industryId === 'wallpaper-ae'
+  const maxAnnualRolls = Math.max(
+    100,
+    Math.round(Number(options?.maxAnnualRolls ?? DEFAULT_MAX_ANNUAL_ROLLS) || DEFAULT_MAX_ANNUAL_ROLLS)
+  )
   const thresholds = normalizeThresholds(rawThresholds)
   const { records } = dedupeOrderRecords(orders)
   const refMs = parseUtcDate(referenceDate)
@@ -320,20 +331,32 @@ export function detectCrossSellOpportunities(
     perPeer.get(order.buyerId).push(order)
   }
 
+  const isExcludedChannel = (role) =>
+    isWallpaper ? role === 'mega_developer_procurement' : role === 'national_big_box'
+
+  const isOverCap = (b) =>
+    isWallpaper
+      ? typeof b?.estAnnualRolls === 'number' && b.estAnnualRolls > maxAnnualRolls
+      : typeof b?.estAnnualContainers === 'number' && b.estAnnualContainers > thresholds.maxAnnualContainers
+
+  const hasValidPeerVolume = (b) =>
+    isWallpaper
+      ? Boolean(b && typeof b.estAnnualRolls === 'number' && b.estAnnualRolls <= maxAnnualRolls)
+      : Boolean(b && typeof b.estAnnualContainers === 'number' && b.estAnnualContainers <= thresholds.maxAnnualContainers)
+
   const opportunities = []
 
   for (const buyer of buyers) {
-    const knownOverCap =
-      typeof buyer.estAnnualContainers === 'number' &&
-      buyer.estAnnualContainers > thresholds.maxAnnualContainers
-    if (buyer.channelRole === 'national_big_box' || knownOverCap) {
+    if (isExcludedChannel(buyer.channelRole) || isOverCap(buyer)) {
       continue
     }
 
     const owned = buyerPurchasedSkus.get(buyer.buyerId) || new Set()
     if (!owned.size) continue
 
-    const buyerCheck = validateBuyerRecord(buyer, { allowIncomplete: true })
+    const buyerCheck = isWallpaper
+      ? validateWallpaperBuyerRecord(buyer, { allowIncomplete: true })
+      : validateBuyerRecord(buyer, { allowIncomplete: true })
     const candidateSkus = new Set(buyer.skuTags || [])
     for (const prod of products || []) {
       if (prod.specGroup && (buyer.specGroups || []).includes(prod.specGroup)) {
@@ -376,13 +399,9 @@ export function detectCrossSellOpportunities(
         const peerChannelOk = Boolean(
           peerProfile &&
             peerProfile.channelRole &&
-            peerProfile.channelRole !== 'national_big_box'
+            !isExcludedChannel(peerProfile.channelRole)
         )
-        const peerVolumeOk = Boolean(
-          peerProfile &&
-            typeof peerProfile.estAnnualContainers === 'number' &&
-            peerProfile.estAnnualContainers <= thresholds.maxAnnualContainers
-        )
+        const peerVolumeOk = hasValidPeerVolume(peerProfile)
 
         // At least one line from THIS SAME peer must match specGroup & carry substantive specNotes
         const matchingSpecLine = lines.find((l) => {
@@ -400,7 +419,7 @@ export function detectCrossSellOpportunities(
       const missingEvidence = []
       if (!buyerCheck.complete) missingEvidence.push('buyer_profile')
 
-      const targetChannelOk = Boolean(buyer.channelRole && buyer.channelRole !== 'national_big_box')
+      const targetChannelOk = Boolean(buyer.channelRole && !isExcludedChannel(buyer.channelRole))
       if (!targetChannelOk) missingEvidence.push('channel_role')
 
       if (anySpecGroupConflict) missingEvidence.push('spec_group_conflict')
@@ -418,8 +437,8 @@ export function detectCrossSellOpportunities(
         missingEvidence.push('peer_unified_evidence')
       }
 
-      const overlapOk =
-        typeof buyer.categoryOverlapPct === 'number' && buyer.categoryOverlapPct >= 75
+      const overlapMetric = isWallpaper ? buyer.specMatchPct : buyer.categoryOverlapPct
+      const overlapOk = typeof overlapMetric === 'number' && overlapMetric >= 75
       if (!overlapOk) missingEvidence.push('category_overlap')
 
       const evidenceTier =

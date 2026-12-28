@@ -7,6 +7,10 @@ import {
   validateOrderRecord,
 } from './interfaces.js?v=auto'
 import { createMockProvider } from './mock-provider.js?v=auto'
+import {
+  WALLPAPER_DEMO_PRODUCTS,
+  validateWallpaperBuyerRecord,
+} from '../../engine/wallpaper-reserve-engine.js?v=auto'
 
 const parseOptionalNumber = (raw) => {
   if (raw === null || raw === undefined) return null
@@ -93,7 +97,8 @@ export function parseCsv(text) {
  *   incompleteBuyerCount: number,
  * }}
  */
-export function parseLocalImport(rawText, kind = 'auto') {
+export function parseLocalImport(rawText, kind = 'auto', options = {}) {
+  const industryId = options?.industryId === 'wallpaper-ae' ? 'wallpaper-ae' : 'hardware-us'
   const trimmed = String(rawText ?? '').trim()
   if (!trimmed) {
     return {
@@ -226,36 +231,70 @@ export function parseLocalImport(rawText, kind = 'auto') {
   // Buyers import: NEVER fill blank numeric/enum fields with 0, 60, 75, or guessed categories.
   const records = []
   let incompleteBuyerCount = 0
-  rawRows.forEach((r, idx) => {
-    const region = parseOptionalString(r.region) || ''
-    const regionZh = parseOptionalString(r.regionZh) || region
-    const normalized = {
-      buyerId: String(r.buyerId || `imp-b${idx + 1}`).trim(),
-      companyAlias: String(r.companyAlias ?? '').trim(),
-      region,
-      regionZh,
-      channelRole: parseOptionalString(r.channelRole),
-      chinaImportSharePct: parseOptionalNumber(r.chinaImportSharePct),
-      chinaImportTrend: parseOptionalString(r.chinaImportTrend),
-      estAnnualContainers: parseOptionalNumber(r.estAnnualContainers),
-      avgReorderCycleDays: parseOptionalNumber(r.avgReorderCycleDays),
-      categoryOverlapPct: parseOptionalNumber(r.categoryOverlapPct),
-      priceTolerance: parseOptionalString(r.priceTolerance),
-      skuTags: Array.isArray(r.skuTags)
-        ? r.skuTags
-        : String(r.skuTags ?? '').split('|').map((s) => s.trim()).filter(Boolean),
-      specGroups: Array.isArray(r.specGroups)
-        ? r.specGroups
-        : String(r.specGroups ?? '').split('|').map((s) => s.trim()).filter(Boolean),
-    }
-    const check = validateBuyerRecord(normalized, { allowIncomplete: true })
-    if (check.valid) {
-      if (!check.complete) incompleteBuyerCount++
-      records.push(normalized)
-    } else {
-      errors.push(`Row ${idx + 1}: ${check.errors.join('; ')}`)
-    }
-  })
+  if (industryId === 'wallpaper-ae') {
+    rawRows.forEach((r, idx) => {
+      const region = parseOptionalString(r.region) || ''
+      const regionZh = parseOptionalString(r.regionZh) || region
+      const normalized = {
+        buyerId: String(r.buyerId || `ae-imp-b${idx + 1}`).trim(),
+        companyAlias: String(r.companyAlias ?? '').trim(),
+        region,
+        regionZh,
+        channelRole: parseOptionalString(r.channelRole),
+        switchingPressurePct: parseOptionalNumber(r.switchingPressurePct),
+        supplyFitTrend: parseOptionalString(r.supplyFitTrend) || 'flat',
+        estAnnualRolls: parseOptionalNumber(r.estAnnualRolls),
+        volumeDimension: parseOptionalString(r.volumeDimension) || 'rolls_per_year',
+        specMatchPct: parseOptionalNumber(r.specMatchPct),
+        priceTolerance: parseOptionalString(r.priceTolerance),
+        cadenceType: parseOptionalString(r.cadenceType),
+        skuTags: Array.isArray(r.skuTags)
+          ? r.skuTags
+          : String(r.skuTags ?? '').split('|').map((s) => s.trim()).filter(Boolean),
+        specGroups: Array.isArray(r.specGroups)
+          ? r.specGroups
+          : String(r.specGroups ?? '').split('|').map((s) => s.trim()).filter(Boolean),
+      }
+      const check = validateWallpaperBuyerRecord(normalized, { allowIncomplete: true })
+      if (check.valid) {
+        if (!check.complete) incompleteBuyerCount++
+        records.push(normalized)
+      } else {
+        errors.push(`Row ${idx + 1}: ${check.errors.join('; ')}`)
+      }
+    })
+  } else {
+    rawRows.forEach((r, idx) => {
+      const region = parseOptionalString(r.region) || ''
+      const regionZh = parseOptionalString(r.regionZh) || region
+      const normalized = {
+        buyerId: String(r.buyerId || `imp-b${idx + 1}`).trim(),
+        companyAlias: String(r.companyAlias ?? '').trim(),
+        region,
+        regionZh,
+        channelRole: parseOptionalString(r.channelRole),
+        chinaImportSharePct: parseOptionalNumber(r.chinaImportSharePct),
+        chinaImportTrend: parseOptionalString(r.chinaImportTrend),
+        estAnnualContainers: parseOptionalNumber(r.estAnnualContainers),
+        avgReorderCycleDays: parseOptionalNumber(r.avgReorderCycleDays),
+        categoryOverlapPct: parseOptionalNumber(r.categoryOverlapPct),
+        priceTolerance: parseOptionalString(r.priceTolerance),
+        skuTags: Array.isArray(r.skuTags)
+          ? r.skuTags
+          : String(r.skuTags ?? '').split('|').map((s) => s.trim()).filter(Boolean),
+        specGroups: Array.isArray(r.specGroups)
+          ? r.specGroups
+          : String(r.specGroups ?? '').split('|').map((s) => s.trim()).filter(Boolean),
+      }
+      const check = validateBuyerRecord(normalized, { allowIncomplete: true })
+      if (check.valid) {
+        if (!check.complete) incompleteBuyerCount++
+        records.push(normalized)
+      } else {
+        errors.push(`Row ${idx + 1}: ${check.errors.join('; ')}`)
+      }
+    })
+  }
 
   return {
     kind: 'buyers',
@@ -277,6 +316,7 @@ export function parseLocalImport(rawText, kind = 'auto') {
  */
 export function createLocalFileProvider(imported = {}) {
   const base = createMockProvider()
+  const isWallpaper = imported.industryId === 'wallpaper-ae'
   const hasBuyers = Array.isArray(imported.buyers) && imported.buyers.length > 0
   const hasOrders = Array.isArray(imported.orders) && imported.orders.length > 0
   const customBuyers = hasBuyers ? imported.buyers : []
@@ -297,7 +337,10 @@ export function createLocalFileProvider(imported = {}) {
       fileName: imported.fileName || '',
     },
     market: {
-      listProducts: () => base.market.listProducts(),
+      listProducts: () =>
+        isWallpaper
+          ? Promise.resolve(WALLPAPER_DEMO_PRODUCTS.map((p) => ({ ...p })))
+          : base.market.listProducts(),
       async listBuyers(skuId) {
         if (!hasBuyers) return []
         const list = skuId
@@ -333,4 +376,17 @@ export const SAMPLE_BUYERS_CSV = [
   'buyerId,companyAlias,region,channelRole,chinaImportSharePct,chinaImportTrend,estAnnualContainers,avgReorderCycleDays,categoryOverlapPct,priceTolerance,skuTags,specGroups',
   'imp-b1,Midwest Fastener Co.,US Midwest,regional_wholesaler,70,declining,10,60,92,high,socket-wrench-set|ss-self-tapping-screws,CRV-HandTools-Pro|304SS-Fasteners-Pro',
   'imp-b2,Pacific Pro Hardware,US West Coast,pro_contractor_supply,65,declining,8,45,88,high,ss-self-tapping-screws|socket-wrench-set,304SS-Fasteners-Pro|CRV-HandTools-Pro',
+].join('\n')
+
+export const SAMPLE_WALLPAPER_ORDERS_CSV = [
+  'orderId,orderDate,buyerId,buyerAlias,skuId,productName,specGroup,shipDate,quantity,unitPriceUsd,specNotes',
+  'AE-IMP-1,2026-06-01,ae-imp-1,Emirates Wallcovering Co.,ae-nonwoven-project-roll,Non-Woven Project Wallpaper,UAE-NonWoven-53cm-Project,2026-06-14,110,30.0,53cm x 10m 10 linear m/roll buyer committed reserve',
+  'AE-IMP-2,2026-08-20,ae-imp-1,Emirates Wallcovering Co.,ae-nonwoven-project-roll,Non-Woven Project Wallpaper,UAE-NonWoven-53cm-Project,2026-09-02,100,30.0,53cm x 10m 10 linear m/roll same dye lot',
+  'AE-IMP-3,2026-10-10,ae-imp-2,Oasis Hotel Fit-Out,ae-hospitality-wide-roll,Hospitality Wide Wallpaper,UAE-Hospitality-106cm-FR,2026-10-25,120,54.0,106cm x 15.6m ASTM E84 Class A lobby mockup',
+].join('\n')
+
+export const SAMPLE_WALLPAPER_BUYERS_CSV = [
+  'buyerId,companyAlias,region,channelRole,switchingPressurePct,supplyFitTrend,estAnnualRolls,specMatchPct,priceTolerance,cadenceType,skuTags,specGroups',
+  'ae-imp-1,Emirates Wallcovering Co.,Dubai,regional_decor_distributor,76,active,2200,92,high,recurring,ae-nonwoven-project-roll|ae-hospitality-wide-roll,UAE-NonWoven-53cm-Project|UAE-Hospitality-106cm-FR',
+  'ae-imp-2,Oasis Hotel Fit-Out,Abu Dhabi,hospitality_project_contractor,80,active,1600,90,high,project,ae-hospitality-wide-roll|ae-nonwoven-project-roll,UAE-Hospitality-106cm-FR|UAE-NonWoven-53cm-Project',
 ].join('\n')

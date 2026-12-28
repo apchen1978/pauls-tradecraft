@@ -311,4 +311,397 @@ test.describe('TradeRadar Parameter-Driven Diagnostic Engine', () => {
     await expect(desk.locator('[data-diag-date-anomalies]')).toContainText('entire PO: 3 lines quarantined')
     expect(errors).toEqual([])
   })
+
+  for (const lang of ['zh', 'en']) {
+    for (const width of [390, 1440]) {
+      test(`P12 Batch 2 Cross-Industry (Hardware <-> UAE Wallpaper) from homepage, reserve math, isolation, share & reset · ${width} ${lang}`, async ({ page, context }) => {
+        await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+        const errors = []
+        page.on('pageerror', (e) => errors.push(e.message))
+        page.on('console', (m) => {
+          if (m.type() === 'error') errors.push(m.text())
+        })
+
+        const zh = lang === 'zh'
+        const height = width === 390 ? 844 : 900
+        await page.setViewportSize({ width, height })
+
+        // 1. Enter from homepage -> TradeRadar -> Diagnostic Engine
+        await page.goto(`/?lang=${lang}`)
+        await page.locator('#trade-radar a').first().click()
+        await page.waitForURL(/\/prototype\/trade-radar\//)
+        if (width === 390) {
+          await page.locator('#easyMore [data-open-diagnostic]').click()
+        } else {
+          await page.locator('#diagnosticHero').click()
+        }
+
+        const desk = page.locator('#diagnosticEngine')
+        await expect(desk).toBeVisible()
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+
+        // 2. Verify Hardware default + quick single-term FX toggle + collapsible first-time guide
+        await expect(desk.locator('[data-diag-kpi="margin"]')).toHaveText('17.21%')
+        await expect(desk.locator('[data-diag-first-time]')).not.toHaveAttribute('open', '')
+        await desk.locator('[data-diag-first-time] summary').click()
+        await expect(desk.locator('[data-diag-first-time]')).toHaveAttribute('open', '')
+        await desk.locator('[data-diag-quick-fx="29.5"]').click()
+        await expect(desk.locator('[data-diag-kpi="margin"]')).toHaveText('12.77%')
+        await desk.locator('[data-diag-quick-card="hardware-us"] [data-diag-reset-all]').click()
+        await expect(desk.locator('[data-diag-kpi="margin"]')).toHaveText('17.21%')
+
+        // 3. Switch to UAE Wallpaper & Building Materials (wallpaper-ae)
+        await desk.locator('[data-diag-industry="wallpaper-ae"]').click()
+        await expect(desk.locator('[data-diag-quick-card="wallpaper-ae"]')).toBeVisible()
+        expect(page.url()).toContain('industry=wallpaper-ae')
+
+        // US-only assumptions MUST NOT appear in UAE Wallpaper mode
+        const wpText = await desk.innerText()
+        expect(wpText).not.toMatch(/301 \/ 232|19 U\.S\.C\.|海外倉後段服務|反傾銷|Anti-dumping|containers\/yr/i)
+        expect(wpText).toContain(zh ? '直米' : 'linear m')
+        expect(wpText).toContain('5%')
+
+        // Exact hand-verifiable math: 100 base + 10 reserve @ US$30 / US$18
+        await expect(desk.locator('[data-diag-wp-cell="bc-outlay"]')).toContainText('US$1,980.00')
+        await expect(desk.locator('[data-diag-wp-cell="sh-outlay"]')).toContainText('US$1,980.00')
+        await expect(desk.locator('[data-diag-wp-cell="bc-revenue"]')).toContainText('US$3,300.00')
+        await expect(desk.locator('[data-diag-wp-cell="sh-revenue"]')).toContainText('US$3,000.00')
+        await expect(desk.locator('[data-diag-wp-cell="rev-gap"]')).toContainText('US$300.00')
+        await expect(desk.locator('[data-diag-wp-cell="sh-contrib"]')).toContainText('US$1,200.00')
+        await expect(desk.locator('[data-diag-wp-cell="sh-tieup"]')).toContainText('US$180.00')
+        await expect(desk.locator('[data-diag-wp-cell="sh-cash"]')).toContainText('US$1,020.00')
+        await expect(desk.locator('[data-diag-kpi="margin"]')).toHaveText('US$3,000.00')
+        await expect(desk.locator('[data-diag-kpi="reserve"]')).toHaveText('US$180.00')
+
+        // Toggle Option A (Buyer Commits All) -> US$3,300.00 revenue & US$0.00 tie-up
+        await desk.locator('[data-diag-reserve-mode="buyer_commits"]').click()
+        await expect(desk.locator('[data-diag-kpi="margin"]')).toHaveText('US$3,300.00')
+        await expect(desk.locator('[data-diag-kpi="reserve"]')).toHaveText('US$0.00')
+
+        // Quantity validation rejects 0 rolls cleanly without crashing
+        await desk.locator('[data-diag-wp-field="baseOrderQty"]').fill('0')
+        await desk.locator('[data-diag-wp-field="baseOrderQty"]').dispatchEvent('change')
+        await expect(desk.locator('[data-diag-wp-error]')).toBeVisible()
+        await expect(desk.locator('[data-diag-kpi="margin"]')).toHaveText('US$3,300.00')
+
+        // Reset restores Option B defaults
+        await desk.locator('.diag-header [data-diag-reset-all]').click()
+        await expect(desk.locator('[data-diag-kpi="margin"]')).toHaveText('US$3,000.00')
+        await expect(desk.locator('[data-diag-kpi="reserve"]')).toHaveText('US$180.00')
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+
+        // 4. Tab 2: UAE Buyers in rolls/yr (over-cap excluded, incomplete paused)
+        await desk.locator('[data-diag-tab="buyers"]').click()
+        await expect(desk.locator('[data-diag-buyer-id="ae-b4"]')).toHaveClass(/is-whale/)
+        await expect(desk.locator('[data-diag-buyer-id="ae-b5"]')).toHaveClass(/is-incomplete/)
+        await expect(desk.locator('[data-diag-missing-fields="ae-b5"]')).toBeVisible()
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+
+        // 5. Tab 3: Project-based buyer displays milestone tracking (never fake fixed cycle), 390px no overflow
+        await desk.locator('[data-diag-tab="reorder"]').click()
+        await expect(desk.locator('[data-diag-project-milestone]')).toBeVisible()
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+
+        // 6. Tab 4: Cross-industry import isolation (import wallpaper CSV -> switch back to Hardware -> zero bleed!)
+        await desk.locator('[data-diag-tab="connectors"]').click()
+        await desk.locator('[data-diag-load-sample-csv]').click()
+        await expect(desk.locator('[data-diag-source="orders"]')).toContainText(zh ? '本機匯入' : 'Local CSV')
+        await expect(desk.locator('[data-diag-source="buyers"]')).toContainText(zh ? '尚未匯入' : 'Not imported')
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+
+        // Switch back to Hardware -> Hardware retains its own built-in demo & exact 17.21% / 3 overdue
+        await desk.locator('[data-diag-industry="hardware-us"]').click()
+        await expect(desk.locator('[data-diag-kpi="margin"]')).toHaveText('17.21%')
+        await expect(desk.locator('[data-diag-kpi="overdue"]')).toHaveText('3')
+        await expect(desk.locator('[data-diag-source="orders"]')).toContainText(zh ? '內建範例' : 'Built-in Demo')
+
+        // 7. Switch back to Wallpaper, copy Share URL, reopen cleanly directly into UAE Wallpaper
+        await desk.locator('[data-diag-industry="wallpaper-ae"]').click()
+        await page.locator('#share').click()
+        const shared = await page.evaluate(() => navigator.clipboard.readText())
+        expect(shared).toContain(`lang=${lang}`)
+        expect(shared).toContain('mode=engine')
+        expect(shared).toContain('industry=wallpaper-ae')
+
+        await page.goto(shared)
+        await expect(desk).toBeVisible()
+        await expect(desk.locator('[data-diag-industry="wallpaper-ae"]')).toHaveAttribute('aria-pressed', 'true')
+        await expect(desk.locator('[data-diag-kpi="margin"]')).toHaveText('US$3,000.00')
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+
+        expect(errors).toEqual([])
+      })
+    }
+  }
+
+  test('P12 Batch 2 Codex Round 1 guardrails: async cross-industry file-import race (orders & buyers), per-industry reset isolation, roll dimension bounds, clean wallpaper copy, and keyboard focus restoration', async ({ page }) => {
+    const errors = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text())
+    })
+
+    // Simulate slow File.prototype.text() to reproduce async cross-industry import race deterministically
+    await page.addInitScript(() => {
+      const origText = File.prototype.text
+      File.prototype.text = function delayedText() {
+        return new Promise((resolve, reject) => {
+          setTimeout(() => {
+            origText.call(this).then(resolve, reject)
+          }, 300)
+        })
+      }
+    })
+
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/prototype/trade-radar/?lang=zh&mode=engine')
+    const desk = page.locator('#diagnosticEngine')
+    await expect(desk).toBeVisible()
+
+    // --- 1. P1: Bidirectional async file-import race (Wallpaper Orders -> Hardware, then Hardware Buyers -> Wallpaper) ---
+    await desk.locator('[data-diag-industry="wallpaper-ae"]').click()
+    await desk.locator('[data-diag-tab="connectors"]').click()
+
+    const wpOrderCsv = [
+      'orderId,orderDate,buyerId,buyerAlias,skuId,productName,specGroup,shipDate,quantity,unitPriceUsd,specNotes',
+      'AE-RACE-1,2026-07-01,ae-race-b1,Race Wallpaper Co.,ae-nonwoven-project-roll,Non-Woven Project Wallpaper,UAE-NonWoven-53cm-Project,2026-07-10,110,30,53cm x 10m race test',
+    ].join('\n')
+
+    await desk.locator('[data-diag-file-input]').setInputFiles({
+      name: 'wp-orders-race.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(wpOrderCsv, 'utf8'),
+    })
+    // Immediately switch to Hardware BEFORE delayed file.text() resolves!
+    await desk.locator('[data-diag-industry="hardware-us"]').click()
+    await page.waitForTimeout(550)
+
+    // Hardware MUST stay on its own mock orders (zero wallpaper bleed!)
+    await desk.locator('[data-diag-tab="reorder"]').click()
+    await expect(desk.locator('.diag-panel')).not.toContainText('Race Wallpaper Co.')
+    await expect(desk.locator('.diag-panel')).toContainText('Heartland Tool Supply')
+    await expect(desk.locator('[data-diag-kpi="overdue"]')).toHaveText('3')
+
+    // Switching back to Wallpaper shows the async-imported Wallpaper order cleanly inside Wallpaper!
+    await desk.locator('[data-diag-industry="wallpaper-ae"]').click()
+    await expect(desk.locator('.diag-panel')).toContainText('Race Wallpaper Co.')
+    await desk.locator('[data-diag-tab="connectors"]').click()
+    await desk.locator('[data-diag-reset-mock]').click()
+
+    // Reverse direction: start slow Hardware Buyers upload, immediately switch to Wallpaper!
+    await desk.locator('[data-diag-industry="hardware-us"]').click()
+    await desk.locator('[data-diag-tab="connectors"]').click()
+    const hwBuyerCsv = [
+      'buyerId,companyAlias,region,channelRole,chinaImportSharePct,chinaImportTrend,estAnnualContainers,avgReorderCycleDays,categoryOverlapPct,priceTolerance,skuTags,specGroups',
+      'hw-race-b1,Race Hardware Supply,US Midwest,regional_wholesaler,70,declining,10,60,92,high,socket-wrench-set,CRV-HandTools-Pro',
+    ].join('\n')
+    await desk.locator('[data-diag-file-input]').setInputFiles({
+      name: 'hw-buyers-race.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(hwBuyerCsv, 'utf8'),
+    })
+    await desk.locator('[data-diag-industry="wallpaper-ae"]').click()
+    await page.waitForTimeout(550)
+
+    // Wallpaper Buyers MUST stay clean (zero hardware buyer bleed!)
+    await desk.locator('[data-diag-tab="buyers"]').click()
+    await expect(desk.locator('.diag-panel')).not.toContainText('Race Hardware Supply')
+    await expect(desk.locator('.diag-panel')).toContainText('Saffron Arch Interiors')
+
+    // Switching back to Hardware shows the async-imported Hardware buyer cleanly inside Hardware!
+    await desk.locator('[data-diag-industry="hardware-us"]').click()
+    await expect(desk.locator('.diag-panel')).toContainText('Race Hardware Supply')
+    await desk.locator('[data-diag-tab="connectors"]').click()
+    await desk.locator('[data-diag-reset-mock]').click()
+
+    // --- 2. P1: Per-industry Reset isolation (Wallpaper cap 1200 survives Hardware reset & vice versa) ---
+    await desk.locator('[data-diag-industry="wallpaper-ae"]').click()
+    await desk.locator('[data-diag-tab="buyers"]').click()
+    await desk.locator('[data-diag-wp-threshold="maxAnnualRolls"]').fill('1200')
+    await desk.locator('[data-diag-wp-threshold="maxAnnualRolls"]').dispatchEvent('input')
+    await desk.locator('[data-diag-threshold="minContributionRatePct"]').fill('25')
+    await desk.locator('[data-diag-threshold="minContributionRatePct"]').dispatchEvent('input')
+    await expect(desk.locator('[data-diag-kpi="topBuyer"]')).toHaveText('無符合條件')
+
+    await desk.locator('[data-diag-industry="hardware-us"]').click()
+    await desk.locator('.diag-header [data-diag-reset-all]').click()
+    await expect(desk.locator('[data-diag-threshold="maxAnnualContainers"]')).toHaveValue('24')
+    await expect(desk.locator('[data-diag-threshold="minContributionRatePct"]')).toHaveValue('15')
+
+    await desk.locator('[data-diag-industry="wallpaper-ae"]').click()
+    await expect(desk.locator('[data-diag-wp-threshold="maxAnnualRolls"]')).toHaveValue('1200')
+    await expect(desk.locator('[data-diag-threshold="minContributionRatePct"]')).toHaveValue('25')
+    await expect(desk.locator('[data-diag-kpi="topBuyer"]')).toHaveText('無符合條件')
+
+    // Restore Wallpaper and verify clean copy (P2: zero hardware/container wording on Wallpaper Buyers tab in ZH & EN)
+    await desk.locator('.diag-header [data-diag-reset-all]').click()
+    await expect(desk.locator('[data-diag-wp-threshold="maxAnnualRolls"]')).toHaveValue('5000')
+    await expect(desk.locator('.diag-panel')).not.toContainText(/五金|櫃數|containers/i)
+    await page.locator('#language').click()
+    await expect(desk.locator('.diag-panel')).not.toContainText(/hardware|containers/i)
+    await page.locator('#language').click()
+
+    // --- 3. P2: Unified roll width/length bounds (10..300 cm, 1..100 m) retain previous valid value ---
+    await desk.locator('[data-diag-tab="tariff"]').click()
+    const widthInput = desk.locator('[data-diag-wp-field="rollWidthCm"]')
+    const lengthInput = desk.locator('[data-diag-wp-field="rollLengthM"]')
+
+    await widthInput.fill('301')
+    await widthInput.dispatchEvent('change')
+    await expect(desk.locator('[data-diag-wp-error]')).toBeVisible()
+    await expect(widthInput).toHaveValue('53')
+
+    await widthInput.fill('9')
+    await widthInput.dispatchEvent('change')
+    await expect(desk.locator('[data-diag-wp-error]')).toBeVisible()
+    await expect(widthInput).toHaveValue('53')
+
+    await widthInput.fill('300')
+    await widthInput.dispatchEvent('change')
+    await expect(desk.locator('[data-diag-wp-error]')).toHaveCount(0)
+    await expect(widthInput).toHaveValue('300')
+
+    await lengthInput.fill('101')
+    await lengthInput.dispatchEvent('change')
+    await expect(desk.locator('[data-diag-wp-error]')).toBeVisible()
+    await expect(lengthInput).toHaveValue('10')
+
+    await lengthInput.fill('0.5')
+    await lengthInput.dispatchEvent('change')
+    await expect(desk.locator('[data-diag-wp-error]')).toBeVisible()
+    await expect(lengthInput).toHaveValue('10')
+
+    await lengthInput.fill('100')
+    await lengthInput.dispatchEvent('change')
+    await expect(desk.locator('[data-diag-wp-error]')).toHaveCount(0)
+    await expect(lengthInput).toHaveValue('100')
+
+    // --- 4. P2: Keyboard focus restoration on Reset & Tab switching + Tab / Shift+Tab navigation ---
+    const headerReset = desk.locator('.diag-header [data-diag-reset-all]')
+    await headerReset.focus()
+    await page.keyboard.press('Enter')
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('data-diag-reset-all'))).toBe('')
+    expect(await page.evaluate(() => Boolean(document.activeElement?.closest('.diag-header')))).toBe(true)
+
+    await page.keyboard.press('Tab')
+    expect(await page.evaluate(() => document.activeElement?.hasAttribute('data-diag-exit'))).toBe(true)
+    await page.keyboard.press('Shift+Tab')
+    expect(await page.evaluate(() => document.activeElement?.hasAttribute('data-diag-reset-all'))).toBe(true)
+
+    const buyersTab = desk.locator('[data-diag-tab="buyers"]')
+    await buyersTab.focus()
+    await page.keyboard.press('Enter')
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('data-diag-tab'))).toBe('buyers')
+
+    await page.keyboard.press('Tab')
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('data-diag-tab'))).toBe('reorder')
+    await page.keyboard.press('Shift+Tab')
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('data-diag-tab'))).toBe('buyers')
+
+    expect(errors).toEqual([])
+  })
+
+  test('P12 Batch 2 Codex Round 2 guardrails: same-industry async import ordering (stale A never overwrites B, reset invalidates pending A, buyers & orders coexist)', async ({ page }) => {
+    const errors = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text())
+    })
+
+    // Deterministic per-filename delay on File.prototype.text()
+    await page.addInitScript(() => {
+      const origText = File.prototype.text
+      File.prototype.text = function delayedByName() {
+        const delayMs = this.name.includes('slow-') ? 400 : 30
+        return new Promise((resolve, reject) => {
+          setTimeout(() => {
+            origText.call(this).then(resolve, reject)
+          }, delayMs)
+        })
+      }
+    })
+
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/prototype/trade-radar/?lang=zh&mode=engine&industry=wallpaper-ae')
+    const desk = page.locator('#diagnosticEngine')
+    await expect(desk).toBeVisible()
+    await desk.locator('[data-diag-tab="connectors"]').click()
+
+    // --- 1. Counter-example 1: Slow old orders A starts before fast new orders B -> B MUST stay, A MUST NOT overwrite B ---
+    const oldOrdersCsv = [
+      'orderId,orderDate,buyerId,buyerAlias,skuId,productName,specGroup,shipDate,quantity,unitPriceUsd,specNotes',
+      'AE-OLD-A,2026-06-01,ae-old,Old Order A Co.,ae-nonwoven-project-roll,Non-Woven Project Wallpaper,UAE-NonWoven-53cm-Project,2026-06-15,100,30,53cm x 10m old A',
+    ].join('\n')
+    const newOrdersCsv = [
+      'orderId,orderDate,buyerId,buyerAlias,skuId,productName,specGroup,shipDate,quantity,unitPriceUsd,specNotes',
+      'AE-NEW-B,2026-09-01,ae-new,New Order B Co.,ae-nonwoven-project-roll,Non-Woven Project Wallpaper,UAE-NonWoven-53cm-Project,2026-09-15,150,30,53cm x 10m new B',
+    ].join('\n')
+
+    await desk.locator('[data-diag-file-input]').setInputFiles({
+      name: 'slow-orders-a.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(oldOrdersCsv, 'utf8'),
+    })
+    await desk.locator('[data-diag-file-input]').setInputFiles({
+      name: 'fast-orders-b.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(newOrdersCsv, 'utf8'),
+    })
+
+    // Wait until both fast B (30ms) and slow A (400ms) have resolved
+    await page.waitForTimeout(700)
+    await desk.locator('[data-diag-tab="reorder"]').click()
+    await expect(desk.locator('.diag-panel')).toContainText('New Order B Co.')
+    await expect(desk.locator('.diag-panel')).not.toContainText('Old Order A Co.')
+
+    // --- 2. Counter-example 2: Slow orders A starts, user clicks "還原內建範例" before A finishes -> stays on built-in demo ---
+    await desk.locator('[data-diag-tab="connectors"]').click()
+    await desk.locator('[data-diag-file-input]').setInputFiles({
+      name: 'slow-orders-reset.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(oldOrdersCsv, 'utf8'),
+    })
+    await desk.locator('[data-diag-reset-mock]').click()
+    await expect(desk.locator('[data-diag-source="orders"]')).toContainText('內建範例')
+
+    // Wait past the slow file delay to confirm A never resurrects local-import mode
+    await page.waitForTimeout(700)
+    await expect(desk.locator('[data-diag-source="orders"]')).toContainText('內建範例')
+    await desk.locator('[data-diag-tab="reorder"]').click()
+    await expect(desk.locator('.diag-panel')).toContainText('Saffron Arch Interiors')
+    await expect(desk.locator('.diag-panel')).not.toContainText('Old Order A Co.')
+
+    // --- 3. Normal coexistence: slow Buyers A + fast Orders B MUST NOT cancel each other ---
+    await desk.locator('[data-diag-tab="connectors"]').click()
+    const buyersACsv = [
+      'buyerId,companyAlias,region,channelRole,switchingPressurePct,supplyFitTrend,estAnnualRolls,specMatchPct,priceTolerance,cadenceType,skuTags,specGroups',
+      'ae-co-b1,Coexist Decor LLC,Dubai,regional_decor_distributor,76,active,2200,92,high,recurring,ae-nonwoven-project-roll,UAE-NonWoven-53cm-Project',
+    ].join('\n')
+    const ordersBCsv = [
+      'orderId,orderDate,buyerId,buyerAlias,skuId,productName,specGroup,shipDate,quantity,unitPriceUsd,specNotes',
+      'AE-CO-1,2026-08-01,ae-co-b1,Coexist Decor LLC,ae-nonwoven-project-roll,Non-Woven Project Wallpaper,UAE-NonWoven-53cm-Project,2026-08-15,120,30,53cm x 10m coexist',
+    ].join('\n')
+
+    await desk.locator('[data-diag-file-input]').setInputFiles({
+      name: 'slow-buyers-a.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(buyersACsv, 'utf8'),
+    })
+    await desk.locator('[data-diag-file-input]').setInputFiles({
+      name: 'fast-orders-b.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(ordersBCsv, 'utf8'),
+    })
+
+    await page.waitForTimeout(700)
+    await expect(desk.locator('[data-diag-source="orders"]')).toContainText('本機匯入')
+    await expect(desk.locator('[data-diag-source="buyers"]')).toContainText('本機匯入')
+
+    await desk.locator('[data-diag-tab="buyers"]').click()
+    await expect(desk.locator('.diag-panel')).toContainText('Coexist Decor LLC')
+    await desk.locator('[data-diag-tab="reorder"]').click()
+    await expect(desk.locator('.diag-panel')).toContainText('Coexist Decor LLC')
+
+    expect(errors).toEqual([])
+  })
 })

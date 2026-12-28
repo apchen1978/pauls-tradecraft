@@ -33,6 +33,26 @@ import {
   detectCrossSellOpportunities,
   hasSubstantiveSpecEvidence,
 } from '../public/prototype/trade-radar/engine/reorder-radar-engine.js'
+import {
+  PROFILE_SCHEMA_VERSION,
+  checkVolumeDimensionCompatibility,
+  getIndustryProfile,
+  normalizeIndustryId,
+} from '../public/prototype/trade-radar/engine/industry-profiles.js'
+import {
+  DEFAULT_WALLPAPER_CASE,
+  WALLPAPER_DEMO_BUYERS,
+  WALLPAPER_DEMO_ORDERS,
+  WALLPAPER_DEMO_REFERENCE_DATE,
+  annotateWallpaperReorderCadence,
+  evaluateWallpaperReserve,
+  scoreWallpaperBuyers,
+  validateWallpaperReserveInput,
+} from '../public/prototype/trade-radar/engine/wallpaper-reserve-engine.js'
+import {
+  SAMPLE_WALLPAPER_BUYERS_CSV,
+  SAMPLE_WALLPAPER_ORDERS_CSV,
+} from '../public/prototype/trade-radar/services/dataConnectors/local-file-provider.js'
 
 test('Schema JSON parses cleanly and defines ERP order fields & core contracts', () => {
   const schemaPath = resolve('public/prototype/trade-radar/schemas/diagnostic.schema.json')
@@ -473,4 +493,135 @@ test('Module 3 (Round 5 Mixed 5-row Counter-Example @ refDate 2026-06-01) — PO
   ]
   const crossRes = detectCrossSellOpportunities(taintedCrossRaw, crossBuyers, crossProds, { maxAnnualContainers: 24 }, '2026-06-01')
   assert.equal(crossRes.length, 0, 'Tainted PO sibling line must NOT leak into cross-sell evidence')
+})
+
+test('P12-A — Versioned cross-industry profiles enforce strict unit boundaries & schema definitions', () => {
+  const schemaPath = resolve('public/prototype/trade-radar/schemas/diagnostic.schema.json')
+  const schema = JSON.parse(readFileSync(schemaPath, 'utf8'))
+  assert.ok(schema.$defs?.IndustryProfile, 'Missing $defs.IndustryProfile')
+  assert.ok(schema.$defs?.WallpaperReserveInput, 'Missing $defs.WallpaperReserveInput')
+
+  const hw = getIndustryProfile('hardware-us')
+  const wp = getIndustryProfile('wallpaper-ae')
+  assert.equal(hw.version, PROFILE_SCHEMA_VERSION)
+  assert.equal(wp.version, PROFILE_SCHEMA_VERSION)
+  assert.equal(normalizeIndustryId('unknown-industry'), 'hardware-us')
+  assert.equal(normalizeIndustryId('wallpaper-ae'), 'wallpaper-ae')
+
+  // Market-specific features stay strictly isolated
+  assert.equal(hw.features.usTariff, true)
+  assert.equal(hw.features.usWarehouseSplit, true)
+  assert.equal(wp.features.usTariff, false)
+  assert.equal(wp.features.usWarehouseSplit, false)
+  assert.equal(wp.features.antiDumping, false)
+  assert.equal(wp.features.reserveStock, true)
+
+  // Incompatible volume dimensions (containers/yr vs rolls/yr) must NEVER silently compare
+  const compat = checkVolumeDimensionCompatibility(hw.volumeDimension, wp.volumeDimension)
+  assert.equal(compat.compatible, false)
+  assert.equal(checkVolumeDimensionCompatibility(wp.volumeDimension, wp.volumeDimension).compatible, true)
+})
+
+test('P12-C — UAE Wallpaper dye-lot reserve math (100+10 @ US$30/US$18), zero double-deduction, and quantity/unit validation', () => {
+  const res = evaluateWallpaperReserve(DEFAULT_WALLPAPER_CASE, { minContributionRatePct: 15 })
+  assert.equal(res.producedQty, 110)
+  assert.equal(res.totalMfgOutlayUsd, 1980)
+  assert.equal(res.revenueGapUsd, 300)
+  assert.equal(res.unitSpec.linearMetersPerRoll, 10)
+  assert.equal(res.unitSpec.sqmPerRoll, 5.3)
+  assert.equal(res.buyerCommits.producedLinearMeters, 1100)
+  assert.equal(res.buyerCommits.producedAreaSqm, 583)
+
+  // Option A: Buyer commits all 110 rolls
+  assert.equal(res.buyerCommits.soldQty, 110)
+  assert.equal(res.buyerCommits.heldReserveQty, 0)
+  assert.equal(res.buyerCommits.recognizedRevenueUsd, 3300)
+  assert.equal(res.buyerCommits.soldCogsUsd, 1980)
+  assert.equal(res.buyerCommits.orderContributionUsd, 1320)
+  assert.equal(res.buyerCommits.adjustedContributionRatePct, 40)
+  assert.equal(res.buyerCommits.inventoryTieUpUsd, 0)
+  assert.equal(res.buyerCommits.netCashAfterProductionUsd, 1320)
+
+  // Option B: Supplier holds 10 reserve rolls (NO double-deduction, NOT booked as realized loss)
+  assert.equal(res.supplierHolds.soldQty, 100)
+  assert.equal(res.supplierHolds.heldReserveQty, 10)
+  assert.equal(res.supplierHolds.recognizedRevenueUsd, 3000)
+  assert.equal(res.supplierHolds.soldCogsUsd, 1800)
+  assert.equal(res.supplierHolds.orderContributionUsd, 1200)
+  assert.equal(res.supplierHolds.adjustedContributionRatePct, 40)
+  assert.equal(res.supplierHolds.inventoryTieUpUsd, 180)
+  assert.equal(res.supplierHolds.inventoryNotRealizedLoss, true)
+  assert.equal(res.supplierHolds.netCashAfterProductionUsd, 1020)
+  assert.equal(res.approvalStatus, 'pending_written_confirmation')
+
+  // Quantity & roll dimension validation rejects invalid inputs and enforces UI-aligned min/max bounds
+  assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, baseOrderQty: 0 }).valid, false)
+  assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, baseOrderQty: 10.5 }).valid, false)
+  assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, reserveQty: -1 }).valid, false)
+  assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, rollWidthCm: 0 }).valid, false)
+  assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, rollWidthCm: 9.9 }).valid, false)
+  assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, rollWidthCm: 10 }).valid, true)
+  assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, rollWidthCm: 300 }).valid, true)
+  assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, rollWidthCm: 301 }).valid, false)
+  assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, rollLengthM: -5 }).valid, false)
+  assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, rollLengthM: 0.9 }).valid, false)
+  assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, rollLengthM: 1 }).valid, true)
+  assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, rollLengthM: 100 }).valid, true)
+  assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, rollLengthM: 101 }).valid, false)
+  assert.equal(validateWallpaperReserveInput({ ...DEFAULT_WALLPAPER_CASE, unitPriceUsd: 0 }).valid, false)
+  assert.throws(() => evaluateWallpaperReserve({ ...DEFAULT_WALLPAPER_CASE, rollWidthCm: 301 }))
+  assert.throws(() => evaluateWallpaperReserve({ ...DEFAULT_WALLPAPER_CASE, rollLengthM: 101 }))
+})
+
+test('P12-A/C — UAE Wallpaper buyer scoring (rolls/yr), project-milestone cadence, and cross-industry data isolation', async () => {
+  const scored = scoreWallpaperBuyers(WALLPAPER_DEMO_BUYERS, { maxAnnualRolls: 5000 })
+  const top = pickTopEligibleBuyer(scored)
+  assert.ok(top && top.buyerId === 'ae-b1')
+
+  // Over-cap mega developer (14,000 > 5,000 rolls/yr) excluded from priority
+  const mega = scored.find((b) => b.buyerId === 'ae-b4')
+  assert.equal(mega.overCapacityCap, true)
+  assert.equal(mega.eligibleForPriority, false)
+
+  // Tight cap excludes all buyers cleanly
+  const allOver = scoreWallpaperBuyers(WALLPAPER_DEMO_BUYERS, { maxAnnualRolls: 1000 })
+  assert.equal(pickTopEligibleBuyer(allOver), null)
+
+  // Incomplete showroom NEVER auto-filled with 0
+  const incomplete = scored.find((b) => b.buyerId === 'ae-b5')
+  assert.equal(incomplete.incomplete, true)
+  assert.equal(incomplete.totalScore, null)
+  assert.deepEqual(incomplete.missingFields, ['estAnnualRolls', 'priceTolerance'])
+
+  // Project-based buyer with 1 PO shows milestone tracking instead of fake fixed reorder cycle
+  const reorderMeta = analyzeReordersWithMeta(WALLPAPER_DEMO_ORDERS, { overdueAlertDays: 15 }, WALLPAPER_DEMO_REFERENCE_DATE)
+  const annotated = annotateWallpaperReorderCadence(reorderMeta.items, WALLPAPER_DEMO_BUYERS)
+  const projectRow = annotated.find((r) => r.buyerId === 'ae-b2')
+  assert.ok(projectRow)
+  assert.equal(projectRow.avgCycleDays, null)
+  assert.equal(projectRow.isProjectMilestoneTrack, true)
+  assert.ok(projectRow.milestoneGuidance?.zh.includes('工程節點'))
+
+  // Cross-industry mock bundles & local CSV parsing stay strictly isolated
+  const wpBundle = resolveConnector('mock', { industryId: 'wallpaper-ae' })
+  const hwBundle = resolveConnector('mock', { industryId: 'hardware-us' })
+  const [wpProds, hwProds] = await Promise.all([wpBundle.market.listProducts(), hwBundle.market.listProducts()])
+  assert.ok(wpProds.every((p) => p.skuId.startsWith('ae-')))
+  assert.ok(hwProds.every((p) => !p.skuId.startsWith('ae-')))
+
+  const parsedWpOrders = parseLocalImport(SAMPLE_WALLPAPER_ORDERS_CSV, 'orders', { industryId: 'wallpaper-ae' })
+  assert.equal(parsedWpOrders.records.length, 3)
+  const parsedWpBuyers = parseLocalImport(SAMPLE_WALLPAPER_BUYERS_CSV, 'buyers', { industryId: 'wallpaper-ae' })
+  assert.equal(parsedWpBuyers.records.length, 2)
+  assert.equal(parsedWpBuyers.incompleteBuyerCount, 0)
+
+  // Blank fields in wallpaper buyer CSV stay null (never fabricated as 0)
+  const sparseWpCsv = [
+    'buyerId,companyAlias,region,channelRole,switchingPressurePct,supplyFitTrend,estAnnualRolls,specMatchPct,priceTolerance,cadenceType,skuTags',
+    'ae-sparse,Sparse Decor LLC,Dubai,boutique_showroom,60,flat,,,,project,ae-nonwoven-project-roll',
+  ].join('\n')
+  const parsedSparse = parseLocalImport(sparseWpCsv, 'buyers', { industryId: 'wallpaper-ae' })
+  assert.equal(parsedSparse.records[0].estAnnualRolls, null)
+  assert.equal(parsedSparse.records[0].priceTolerance, null)
+  assert.equal(parsedSparse.incompleteBuyerCount, 1)
 })

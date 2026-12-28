@@ -55,4 +55,9 @@ test("TradeRadar share button follows language switch and preserves active case 
   await page.goto("/prototype/trade-radar/?guide=0&lang=zh&product=tools-us");
   await page.locator("#share").click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${origin}/prototype/trade-radar/?lang=zh&product=tools-us`);
+
+  // Cross-industry Diagnostic Engine (UAE Wallpaper) preserves mode=engine & industry=wallpaper-ae
+  await page.goto("/prototype/trade-radar/?lang=zh&mode=engine&industry=wallpaper-ae");
+  await page.locator("#share").click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${origin}/prototype/trade-radar/?lang=zh&mode=engine&industry=wallpaper-ae`);
 });

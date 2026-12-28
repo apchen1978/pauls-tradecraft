@@ -52,6 +52,13 @@ const diagnosticDesk = $('diagnosticEngine')
   ? createDiagnosticDesk($('diagnosticEngine'), {
       getZh: () => zh,
       onExit: () => { void setDiagnosticMode(false) },
+      onIndustryChange: (industryId) => {
+        if (!diagnosticOpen) return
+        const u = new URL(location.href)
+        if (industryId === 'wallpaper-ae') u.searchParams.set('industry', 'wallpaper-ae')
+        else u.searchParams.delete('industry')
+        try { history.replaceState(null, '', u.pathname + u.search + u.hash) } catch {}
+      },
     })
   : null
 
@@ -63,11 +70,26 @@ async function setDiagnosticMode(on, opts = null) {
   const heroLink = $('diagnosticHero')
   if (heroLink) heroLink.setAttribute('aria-current', diagnosticOpen ? 'page' : 'false')
   const u = new URL(location.href)
-  if (diagnosticOpen) u.searchParams.set('mode', 'engine')
-  else u.searchParams.delete('mode')
+  const requestedIndustry =
+    opts?.industry ||
+    (u.searchParams.get('industry') === 'wallpaper-ae' ? 'wallpaper-ae' : null)
+  if (diagnosticOpen) {
+    u.searchParams.set('mode', 'engine')
+    if (requestedIndustry === 'wallpaper-ae') u.searchParams.set('industry', 'wallpaper-ae')
+    else if (opts?.industry === 'hardware-us') u.searchParams.delete('industry')
+  } else {
+    u.searchParams.delete('mode')
+    u.searchParams.delete('industry')
+  }
   try { history.replaceState(null, '', u.pathname + u.search + u.hash) } catch {}
   if (diagnosticOpen) {
-    const syncOpts = opts || (deskMarket() === 'tools-us' ? { skuId: 'socket-wrench-set', ...toolsOffer() } : null)
+    const syncOpts =
+      opts ||
+      (requestedIndustry
+        ? { industry: requestedIndustry }
+        : deskMarket() === 'tools-us'
+          ? { industry: 'hardware-us', skuId: 'socket-wrench-set', ...toolsOffer() }
+          : null)
     await diagnosticDesk?.open(syncOpts)
   } else {
     diagnosticDesk?.close()
@@ -1025,6 +1047,7 @@ function shareUrl(){
   u.searchParams.set('lang',lang())
   if(diagnosticOpen) {
     u.searchParams.set('mode','engine')
+    if(diagnosticDesk?.getIndustry()==='wallpaper-ae') u.searchParams.set('industry','wallpaper-ae')
     return u.href
   }
   if(!entry.hidden) {
@@ -1359,7 +1382,9 @@ document.addEventListener('click',async e=>{
     zh=!zh
     const jpActive=query.product===markets[pet].product[0]
     const nextSearch='?lang='+lang()+
-      (!entry.hidden?'&case='+scene:!listOpen?'&task=P':jpActive?'&product=jp'+(handoffScenario?'&handoff='+handoffScenario:''):query.product===markets[curtain].product[0]?'&product=de':matchesPreset(flask)?'&product=au':matchesPreset(toolsMarketIdx)?'&product=tools-us':matchesPreset(umbrella)?'&product=uk':query.product===markets[luggage].product[0]?'&product=us':matchesPreset(backpack)?'&product=sg':'')
+      (diagnosticOpen
+        ? '&mode=engine'+(diagnosticDesk?.getIndustry()==='wallpaper-ae'?'&industry=wallpaper-ae':'')
+        : (!entry.hidden?'&case='+scene:!listOpen?'&task=P':jpActive?'&product=jp'+(handoffScenario?'&handoff='+handoffScenario:''):query.product===markets[curtain].product[0]?'&product=de':matchesPreset(flask)?'&product=au':matchesPreset(toolsMarketIdx)?'&product=tools-us':matchesPreset(umbrella)?'&product=uk':query.product===markets[luggage].product[0]?'&product=us':matchesPreset(backpack)?'&product=sg':''))
     history.replaceState(null,'',nextSearch)
     shell()
     await refresh()

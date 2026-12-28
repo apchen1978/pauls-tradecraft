@@ -111,6 +111,33 @@
         "authHeader": { "type": "string" },
         "timeoutMs": { "type": "integer", "minimum": 1000, "maximum": 60000 }
       }
+    },
+    "IndustryProfile": {
+      "type": "object",
+      "required": ["id", "version", "currency", "volumeDimension", "capacityThresholdKey", "defaultCapacityCap", "cadenceMode"],
+      "properties": {
+        "id": { "type": "string", "enum": ["hardware-us", "wallpaper-ae"] },
+        "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "currency": { "type": "string", "enum": ["USD", "TWD", "AED"] },
+        "volumeDimension": { "type": "string", "enum": ["containers_per_year", "rolls_per_year"] },
+        "capacityThresholdKey": { "type": "string" },
+        "defaultCapacityCap": { "type": "number", "exclusiveMinimum": 0 },
+        "cadenceMode": { "type": "string", "enum": ["recurring_po", "project_or_repeat"] }
+      }
+    },
+    "WallpaperReserveInput": {
+      "type": "object",
+      "required": ["skuId", "baseOrderQty", "reserveQty", "unitPriceUsd", "unitMfgCostUsd", "rollWidthCm", "rollLengthM", "reserveArrangement"],
+      "properties": {
+        "skuId": { "type": "string", "minLength": 1 },
+        "baseOrderQty": { "type": "integer", "minimum": 1 },
+        "reserveQty": { "type": "integer", "minimum": 0 },
+        "unitPriceUsd": { "type": "number", "exclusiveMinimum": 0 },
+        "unitMfgCostUsd": { "type": "number", "minimum": 0 },
+        "rollWidthCm": { "type": "number", "minimum": 10, "maximum": 300 },
+        "rollLengthM": { "type": "number", "minimum": 1, "maximum": 100 },
+        "reserveArrangement": { "type": "string", "enum": ["buyer_commits", "supplier_holds"] }
+      }
     }
   }
 }
