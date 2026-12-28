@@ -5,7 +5,7 @@ const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : 
 const copy = COLLECTION[lang];
 const pairKeys = { taipei: "tp", bay: "bay", shanghai: "sh" };
 const roomPair = piece => piece.id.startsWith("roomverse-") && pairKeys[piece.id.split("-")[1]];
-const roomCollectionIds = new Set(["room02-la-coast-collection", "room01-corner-watercolour", "room02-city-new-york", "room02-city-san-francisco", "room02-city-brooklyn", "room03-bay-cable-car", "room03-ferry-building", "room03-marin-hills", "room01-amber-fig", "room02-blue-hour", "room03-lemons", "room04-rain-lane", "room01-alishan-forest-train", "room01-taipei-xiangshan", "room01-alishan-tea-mist", "room01-alishan-tea-garden", "room03-golden-gate-mist", "room04-shanghai-river-evening"]);
+const roomCollectionIds = new Set(["room01-taipei-golden-hour-rain", "room01-taipei-window-101", "room02-la-coast-collection", "room01-corner-watercolour", "room02-city-new-york", "room02-city-san-francisco", "room02-city-brooklyn", "room03-bay-cable-car", "room03-ferry-building", "room03-marin-hills", "room01-amber-fig", "room02-blue-hour", "room03-lemons", "room04-rain-lane", "room01-alishan-forest-train", "room01-taipei-xiangshan", "room01-alishan-tea-mist", "room01-alishan-tea-garden", "room03-golden-gate-mist", "room04-shanghai-river-evening"]);
 const $ = (id) => document.getElementById(id);
 document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
 document.title = `${copy.title} · Paul’s Tradecraft`;
@@ -172,10 +172,15 @@ function showPainting(index) {
   $("viewer-title").textContent = piece.title[lang];
   $("viewer-caption").textContent = piece.caption[lang];
   $("viewer-made").textContent = piece.made[lang];
-  if (exhibit || piece.roomHref) {
+  const film = roomFilms[piece.filmRoom];
+  if (film) {
+    roomLink.textContent = (english ? "Watch " : "觀看") + film[lang] + " ↗";
+    roomLink.href = film.url;
+    roomLink.hidden = false;
+  } else if (exhibit || piece.roomHref) {
     const url = new URL(exhibit?.roomHref ?? piece.roomHref, location.origin);
     url.searchParams.set("lang", lang);
-    roomLink.textContent = roomPair(piece) ? copy[roomPair(piece) + "PairLink"] : copy.viewInRoom;
+    roomLink.textContent = (piece.roomEntrance || roomPair(piece)) ? copy[(piece.roomEntrance || roomPair(piece)) + "PairLink"] : copy.viewInRoom;
     roomLink.href = url.pathname + url.search;
     roomLink.hidden = false;
   } else {
@@ -396,7 +401,7 @@ for (const row of document.querySelectorAll(".art-grid:not(.solo-grid,.harbours)
 
 // The exhibition uses the existing catalogue entry and its zoom viewer.
 function linkedPaintingIndex(slug) {
-  return PIECES.findIndex(piece => piece.id === slug && (piece.city || piece.id.startsWith("business-cover-") || piece.market || piece.track || ["mg-harbour", "room01-taipei-xiangshan", "starry-departure", "harbor-dusk", "modern-harbor", "imagined-harbor"].includes(piece.id)));
+  return PIECES.findIndex(piece => piece.id === slug && (piece.city || piece.id.startsWith("business-cover-") || piece.market || piece.track || piece.filmRoom || piece.roomEntrance || ["mg-harbour", "room01-taipei-xiangshan", "starry-departure", "harbor-dusk", "modern-harbor", "imagined-harbor"].includes(piece.id)));
 }
 
 const roomFilms = {

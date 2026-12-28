@@ -132,8 +132,9 @@ test("Bund Swing plays 48 bars (bridge + finale) deterministically while keeping
 
   // 2. Track 0 (Adagio / Morning Light): default 26 bars (bars 0-15 and 20-25 identical to #1250, bars 16-19 add +2 CC0 violin pad notes,
   // wrap at 26) vs ?take=classic 18 bars identical to origin/main (d5c35f48 / f7d538f9).
-  const adagioDef1 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 0, 27, { waitForStrings: true });
-  const adagioDef2 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 0, 27, { waitForStrings: true });
+  // Take 5 (Paul 2026-12-26, a written tune) is checked in its own test below; ?take=adagio-v4 keeps the take these counts describe.
+  const adagioDef1 = await stepCafeTrack(page, "/music-lounge/?lang=zh&take=adagio-v4", 0, 27, { waitForStrings: true });
+  const adagioDef2 = await stepCafeTrack(page, "/music-lounge/?lang=zh&take=adagio-v4", 0, 27, { waitForStrings: true });
   const adagioCls = await stepCafeTrack(page, "/music-lounge/?lang=zh&take=classic", 0, 19);
   expect({ n: adagioDef1.perBarNotes, o: adagioDef1.perBarOscs, b: adagioDef1.perBarBufs }, "Adagio default is deterministic across runs").toEqual({
     n: adagioDef2.perBarNotes, o: adagioDef2.perBarOscs, b: adagioDef2.perBarBufs,
@@ -201,6 +202,22 @@ test("Bund Swing plays 48 bars (bridge + finale) deterministically while keeping
   expect(nightDef1.perBarNotes[25], "Bund at Night shifted cadence bar 25 note count (+1 horn)").toBe(MAIN_CAFE_BAR_NOTES[2][17] + 1);
   expect(nightDef1.perBarOscs[26], "Bund at Night bar 26 wraps to bar 0 osc count").toBe(nightDef1.perBarOscs[0]);
   expect(nightCls.perBarOscs[18], "Bund at Night classic bar 18 wraps to bar 0 osc count").toBe(nightCls.perBarOscs[0]);
+});
+
+// Adagio take 5 (Paul 2026-12-26: rework 慢板 the way 追劇夜 is built): every bar's tune is written, so the take plays the same notes every time,
+// it is still 26 bars and wraps to bar 0, and the quiet first bars carry fewer notes than the swell (bars 20-22, the tune doubled an octave down).
+test("Adagio take 5 plays its written 26-bar score deterministically and swells once", async ({ page }) => {
+  test.setTimeout(240000);
+  const take1 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 0, 27, { waitForStrings: true });
+  const take2 = await stepCafeTrack(page, "/music-lounge/?lang=zh", 0, 27, { waitForStrings: true });
+  expect({ n: take1.perBarNotes, o: take1.perBarOscs, b: take1.perBarBufs }, "Adagio take 5 is deterministic across runs").toEqual({
+    n: take2.perBarNotes, o: take2.perBarOscs, b: take2.perBarBufs,
+  });
+  expect(take1.perBarNotes.every((n) => n > 0), "every bar plays").toBe(true);
+  expect(take1.perBarOscs[26], "bar 26 wraps to bar 0").toBe(take1.perBarOscs[0]);
+  expect(take1.perBarNotes[26], "bar 26 wraps to bar 0 notes").toBe(take1.perBarNotes[0]);
+  const intro = Math.max(...take1.perBarNotes.slice(0, 4)), swell = Math.min(...take1.perBarNotes.slice(20, 23));
+  expect(swell, "the swell carries more notes than the opening bars").toBeGreaterThan(intro);
 });
 
 // Frozen per-bar baseline from origin/main (b0311b7e) for Bund at Night (cafe/sound.js TRACKS[2], 18 bars):
@@ -424,9 +441,9 @@ test("Adagio violin pad loads in background after click, never blocks bar 0, deg
   expect(delayed.bar0ElapsedMs, "bar 0 schedules without waiting for 5s delayed strings").toBeLessThan(4000);
   await page.unroute("**/audio/strings/**");
 
-  // 4. Blocked /audio/strings/ (503) degrades cleanly: 0 pageerror, all 26 bars match #1250 note counts.
+  // 4. Blocked /audio/strings/ (503) degrades cleanly: 0 pageerror, all 26 bars match #1250 note counts. (take 4 at ?take=adagio-v4; take 5 has its own test)
   await page.route("**/audio/strings/**", (route) => route.fulfill({ status: 503, body: "" }));
-  const fallback = await stepCafeTrack(page, "/music-lounge/?lang=zh", 0, 26);
+  const fallback = await stepCafeTrack(page, "/music-lounge/?lang=zh&take=adagio-v4", 0, 26);
   expect(fallback.perBarNotes, "503 strings fallback matches #1250 26-bar note counts").toEqual(PR_I2_ADAGIO_BAR_NOTES);
   expect(pageErrors, "0 pageerrors across all strings-pad scenarios").toEqual([]);
 });

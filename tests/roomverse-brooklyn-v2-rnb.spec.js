@@ -367,11 +367,11 @@ test("Fire Escape Rain (Side B) ?take=v2-melody runs deterministically, preserve
   expect(sideAMelody.bars, "Side A under ?take=v2-melody is identical to Side A default").toEqual(MAIN_BROOKLYN_DEFAULT_BARS);
 
   // 2. Side B default, ?take=classic, ?take=v2-rnb, and ?take=v2-hook match frozen origin/main (060f3fe2).
-  const sideBDef = await stepBrooklyn(page, "/music-lounge/?lang=zh", 32, 1);
+  const sideBDef = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=fire-escape-v1", 32, 1); // take 1 kept by URL since the 2026-12-27 rewrite
   const sideBCls = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=classic", 32, 1);
   const sideBRnb = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=v2-rnb", 32, 1);
   const sideBHook = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=v2-hook", 32, 1);
-  expect(sideBDef.bars, "Side B default matches origin/main event-for-event").toEqual(MAIN_FIRE_ESCAPE_DEFAULT_BARS);
+  expect(sideBDef.bars, "Side B take 1 (?take=fire-escape-v1) matches origin/main event-for-event").toEqual(MAIN_FIRE_ESCAPE_DEFAULT_BARS);
   expect(sideBCls.bars, "Side B classic matches origin/main event-for-event").toEqual(MAIN_FIRE_ESCAPE_CLASSIC_BARS);
   expect(sideBRnb.bars, "Side B under ?take=v2-rnb stays identical to Side B default").toEqual(MAIN_FIRE_ESCAPE_DEFAULT_BARS);
   expect(sideBHook.bars, "Side B under ?take=v2-hook stays identical to Side B default").toEqual(MAIN_FIRE_ESCAPE_DEFAULT_BARS);
@@ -390,4 +390,32 @@ test("Fire Escape Rain (Side B) ?take=v2-melody runs deterministically, preserve
   expect(rain1.bars[17][3], "bar 17 spotlight Hook continues with lead").not.toBeNull();
   expect(rain1.bars[20], "bar 20 varied Hook differs from default").not.toEqual(MAIN_FIRE_ESCAPE_DEFAULT_BARS[20]);
   expect(rain1.bars[32][0], "bar 32 wraps to bar 0 note count").toBe(rain1.bars[0][0]);
+});
+
+test("Fire Escape Rain take 2 keeps every melody and chord note of take 1, rises to one peak at bar 25, and holds the last F", async ({ page }) => {
+  await page.goto("/music-lounge/?lang=zh");
+  const take = await page.evaluate(async () => {
+    const { rainTake } = await import("/prototype/roomverse-3d/bedroom/sound.js?v=auto");
+    return JSON.parse(JSON.stringify(rainTake));
+  });
+  expect(take.level).toHaveLength(32);
+  const top = Math.max(...take.level);
+  expect(take.level.indexOf(top), "the loudest bar is bar 25 (index 24), the second high phrase").toBe(24);
+  expect(take.level.filter((v) => v === top), "one peak").toHaveLength(1);
+  const range = 20 * Math.log10(top / Math.min(...take.level));
+  expect(range, "about 8 dB from quietest to loudest bar").toBeGreaterThan(7);
+  expect(range).toBeLessThan(10);
+
+  const runA = await stepBrooklyn(page, "/music-lounge/?lang=zh", 33, 1);
+  const runB = await stepBrooklyn(page, "/music-lounge/?lang=zh", 33, 1);
+  const takeOne = await stepBrooklyn(page, "/music-lounge/?lang=zh&take=fire-escape-v1", 33, 1);
+  expect(runA.bars, "the same every time").toEqual(runB.bars);
+  for (let b = 0; b < 32; b++) {
+    expect(runA.bars[b].slice(1), `bar ${b}: the chords and the tune keep take 1's timing and loudness`).toEqual(takeOne.bars[b].slice(1));
+  }
+  expect(runA.bars[2][0], "bar 3: hats only, no kick yet").toBeLessThan(takeOne.bars[2][0]);
+  expect(runA.bars[6][0], "bar 7: the whole groove is in").toBe(takeOne.bars[6][0]);
+  expect(runA.bars[24][0], "bar 25 adds strings, a bell and harmony").toBeGreaterThan(takeOne.bars[24][0]);
+  expect(runA.bars[31][3], "the last bar plays the long F").not.toBeNull();
+  expect(runA.bars[32][0], "bar 32 wraps to bar 0 note count").toBe(runA.bars[0][0]);
 });

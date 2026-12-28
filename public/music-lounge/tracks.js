@@ -151,7 +151,7 @@ export const TRACKS = [
   {
     id: "window-afternoon", title: { zh: "晨曦", en: "Morning Light" }, rooms: ["Room 01"], engine: "cafe", index: 0, room01Day: true, cover: "/music-lounge/covers/window-afternoon.webp?v=1",
     mood: { zh: "晨光裡，窗邊的鋼琴輕輕搖擺", en: "At the window, a piano sways in the morning light." },
-    made: { zh: "這首沿用 Room 04《慢板》的 26 小節音樂資料（含 C 大調級進下行的延伸段），在 Room 01 以 100 BPM 播放，並拿掉黑膠雜音。延伸段另鋪一層極輕的真小提琴長音（CC0 取樣）。", en: "This reuses the 26-bar score from Room 04’s “Adagio” (including its C-major stepwise descending extension), played at 100 BPM in Room 01 without the vinyl crackle. The extension carries a very soft sustained violin layer from CC0 samples." },
+    made: { zh: "這首用 Room 04《慢板》的譜：每一小節的旋律都寫好，開頭那句會原樣回來一次，全曲只推上一次高潮，最後停在一個長音。在 Room 01 以 100 BPM 播放，並拿掉黑膠雜音；安靜的轉折和高潮鋪一層極輕的真小提琴長音（CC0 取樣）。", en: "This plays the score of Room 04’s “Adagio”: every bar’s tune is written, the opening line comes back once unchanged, and the piece builds to a single swell before ending on a long note. Room 01 plays it at 100 BPM without the vinyl crackle; the quiet turn and the swell carry a very soft sustained violin layer (CC0 samples)." },
   },
   {
     id: "series-night", title: { zh: "追劇夜", en: "Series Night" }, rooms: ["Room 01", "Room 02", "Room 03", "Room 04"], engine: "night", index: 0, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-5-v1.webp",
@@ -165,13 +165,13 @@ export const TRACKS = [
   },
   {
     id: "afternoon-ascending", title: { zh: "午後上行", en: "Afternoon Ascending" }, home: "Room 04", rooms: ["Room 01", "Room 03", "Room 04"], engine: "night", index: 1, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-4-v1.webp",
-    mood: { zh: "鬆弛的爵士鼓上，右手即興慢慢上行", en: "The right hand climbs over a laid-back jazz groove." },
-    made: { zh: "這首 42 小節的作品以 comping 和爵士鼓為主，推進與高潮段鋪一層小提琴取樣長音（CC0 取樣）。重寫右手即興線，保留既有和弦、低音、鼓與曲式。", en: "This 42-bar piece centres on comping and jazz drums, with a sustained violin layer (CC0 samples) through the build and peak. Paul and AI revised only the right-hand improvisation, keeping the existing chords, bass, drums and form." },
+    mood: { zh: "午後沿著山坡小路往上走，鬆弛的爵士鼓一路陪著", en: "An afternoon walk up a hillside path over a laid-back jazz groove." },
+    made: { zh: "這首 42 小節的曲子講一個午後：沿著山坡小路走到坡頂，看見整片晴空，再慢慢走回家。右手旋律每個音都寫好了，開頭那句像一步一步往上，到了坡頂原樣回來；全曲只有一個最高點，在第 29 小節，最後停在一個長音上。鋼琴先出來，鼓、低音、小提琴長音（CC0 取樣）和銅管依序加入。", en: "This 42-bar piece tells one afternoon: up a hillside path to the top, a wide clear sky, then slowly back home. Every note of the right-hand tune is written out: the opening line climbs step by step, comes back unchanged at the top, reaches one high point in bar 29 and ends on a long held note. The piano starts alone, then drums, bass, a violin layer (CC0 samples) and brass come in one by one." },
   },
   {
     id: "bay-area-afternoon", title: { zh: "灣區晴日", en: "West Coast Sun" }, rooms: ["Room 03"], engine: "bay", index: 0, cover: "/music-lounge/covers/bay-area-afternoon.webp?v=1",
     mood: { zh: "晴朗的西岸，鋼琴和沙鈴一起亮著", en: "Piano and shaker shine in clear West Coast sun." },
-    made: { zh: "以 G 大調和四和弦循環寫成，一共 24 小節；後 8 小節加入高點變奏、呼吸留白與輕微漸慢收束並落回 G。Room 03 的唱片機也會播放這首。", en: "A 24-bar G-major four-chord piece; the final 8 bars introduce a syncopated high-phrase variation, open breathing space, and a slight ritardando cadence home to G. Room 03’s record player also plays it." },
+    made: { zh: "像西岸晴朗的一天：一開始只有鋼琴，太陽慢慢爬高，第 19 小節的高音 C 最亮，然後午後安靜下來，回到 G。旋律和和弦跟原版一模一樣；第 3 小節加入沙鈴，第 5 小節加入輕輕的大鼓，第 17 到 20 小節的高音句上方多一個小鈴，最後的 G 和和弦多響幾秒。以 G 大調四和弦循環寫成，92 BPM，一共 24 小節。Room 03 的唱片機也會播放這首。", en: "Like a clear West Coast day: it opens on the piano alone, the sun climbs, the high C in bar 19 is the brightest moment, then the afternoon settles and the tune comes home to G. The melody and chords are exactly as before; the shaker comes in at bar 3, a soft kick at bar 5, a small bell rings over the high phrases in bars 17 to 20, and the last G and its chord ring on for a few seconds. A 24-bar, four-chord piece in G major at 92 BPM. Room 03’s record player also plays it." },
   },
   {
     id: "afternoon-alley", title: { zh: "午後弄堂", en: "Afternoon Alley" }, home: "Room 04", rooms: ["Room 03", "Room 04"], engine: "cafe", index: 1, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-1-v1.webp",
@@ -186,7 +186,7 @@ export const TRACKS = [
   {
     id: "adagio", title: { zh: "慢板", en: "Adagio" }, rooms: ["Room 04"], engine: "cafe", index: 0, cover: "/gallery/assets/sleeve-adagio-mobile.webp?v=2",
     mood: { zh: "很慢的 swing，樂句之間留著空", en: "A slow swing, with space left between the phrases." },
-    made: { zh: "這首以 58 BPM 演奏 Dm9、G13、Cmaj9、Am9，主樂句走兩遍、經由 Am9 轉回後，再接一段 C 大調級進下行（Fmaj9–Em7–Dm9–G13）延伸並回到原進行，最後落在 C，一共 26 小節；延伸段鋪一層極輕的真小提琴長音（CC0 取樣）。Room 01 重用這段音樂時，改為 100 BPM 並拿掉黑膠底聲。", en: "At 58 BPM this moves through Dm9, G13, Cmaj9 and Am9, states the phrase twice and turns through Am9, then extends with a C-major stepwise descending turn (Fmaj9–Em7–Dm9–G13) back into the main progression before cadencing on C, 26 bars in all; the extension adds a very soft sustained violin layer (CC0 samples). Room 01 reuses it at 100 BPM without the vinyl crackle." },
+    made: { zh: "像午後在老咖啡館坐下，想起一件舊事：鋼琴先唱一句往下走的旋律，中段原樣回來一次，全曲只推上一次高潮，最後停在一個長長的 C。這是 58 BPM、C 大調的慢 swing，一共 26 小節；安靜的轉折和高潮鋪一層極輕的真小提琴長音（CC0 取樣）。Room 01 的《晨曦》用同一份譜，改為 100 BPM 並拿掉黑膠底聲。", en: "Like sitting down in an old café one afternoon and remembering something: the piano sings a falling line that comes back once, unchanged, builds to a single swell and settles on a long C. A slow swing in C major at 58 BPM, 26 bars in all; the quiet turn and the swell carry a very soft sustained violin layer (CC0 samples). Room 01’s “Morning Light” plays the same score at 100 BPM without the vinyl crackle." },
   },
   {
     id: "bund-at-night", title: { zh: "夜色外灘", en: "Bund at Night" }, rooms: ["Room 04"], engine: "cafe", index: 2, cover: "/gallery/assets/sleeve-bund-at-night-mobile.webp?v=2",
@@ -196,7 +196,7 @@ export const TRACKS = [
   {
     id: "fire-escape-rain", title: { zh: "防火梯的雨", en: "Fire Escape Rain" }, rooms: ["Room 02"], engine: "bedroom", index: 1, cover: "/music-lounge/covers/fire-escape-rain.webp?v=1",
     mood: { zh: "深夜，雨打在紐約的鐵窗上", en: "Late at night, rain strikes an iron window in New York." },
-    made: { zh: "68 BPM 的刷鼓與鋼琴走過 Fmaj9、Em7、Dm9、G13，16 小節再走一遍，最後兩小節落在 F，一共 32 小節。這是 Room 02 唱片的 B 面，窗雨聲取代黑膠底聲。", en: "At 68 BPM, brushed drums and piano move through Fmaj9, Em7, Dm9 and G13. Those 16 bars play again, then two bars land on F, 32 bars in all. It is side B of the Room 02 record, with window rain instead of vinyl noise." },
+    made: { zh: "這首 32 小節的曲子講一場夜雨：深夜雨開始打在鐵窗上，越下越大，到第二次高音那句下得最大，之後慢慢變小，停在一個長長的 F 上。旋律每個音都和原本一樣，改的是各聲部怎麼進場：一開始只有雨聲、鋼琴和弦和低音，第 3 小節加入細碎的鈸聲，第 5 小節刷鼓和大鼓進來，旋律回來時多一層輕柔的墊音，第 25 小節弦樂和旋律下方的和聲一起把音量推到最高。68 BPM，走 Fmaj9、Em7、Dm9、G13。這是 Room 02 唱片的 B 面，窗雨聲取代黑膠底聲。", en: "A 32-bar piece about a night of rain: late at night it starts on the iron window, gets heavier, pours hardest at the second high phrase, then eases off and stops on one long F. Every note of the tune is as it was; what changed is how the parts come in. At first there is only rain, piano chords and bass; light hi-hats join at bar 3, brushes and kick at bar 5, a soft pad when the tune comes back, and at bar 25 strings and a harmony under the tune lift it to its loudest. 68 BPM through Fmaj9, Em7, Dm9 and G13. It is side B of the Room 02 record, with window rain instead of vinyl noise." },
   },
   {
     id: "late-night-game", title: { zh: "夜戰", en: "Late-Night Game" }, rooms: ["Room 02"], engine: "game", index: 0, cover: "/music-lounge/covers/late-night-game.webp?v=2",

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-const ROOM_IDS = ["room01-alishan-forest-train", "room02-la-coast-collection", "room01-corner-watercolour", "room02-city-new-york", "room02-city-san-francisco", "room02-city-brooklyn", "room03-bay-cable-car", "room03-ferry-building", "room03-marin-hills", "room01-amber-fig", "room02-blue-hour", "room03-lemons", "room04-rain-lane", "room01-taipei-xiangshan", "room04-shanghai-river-evening", "room03-golden-gate-mist", "room01-alishan-tea-mist", "room01-alishan-tea-garden"];
+const ROOM_IDS = ["room01-alishan-forest-train", "room01-taipei-golden-hour-rain", "room01-taipei-window-101", "room02-la-coast-collection", "room01-corner-watercolour", "room02-city-new-york", "room02-city-san-francisco", "room02-city-brooklyn", "room03-bay-cable-car", "room03-ferry-building", "room03-marin-hills", "room01-amber-fig", "room02-blue-hour", "room03-lemons", "room04-rain-lane", "room01-taipei-xiangshan", "room04-shanghai-river-evening", "room03-golden-gate-mist", "room01-alishan-tea-mist", "room01-alishan-tea-garden"];
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
@@ -24,6 +24,11 @@ for (const lang of ["zh", "en"]) {
       const label = lang === "zh" ? "到房間看這幅" : "See this painting in the room";
       const open = (id) => page.locator(`#room-collection [data-piece="${id}"] button, #harbours [data-piece="${id}"] button`).click();
       const roomLink = page.getByRole("link", { name: label });
+      await open("room01-taipei-golden-hour-rain");
+      await loaded(page);
+      await expect(page.locator("#viewer-room-link")).toHaveAttribute("href", "https://youtu.be/elU0OpM6eho");
+      expect(await page.locator("#viewer-image").evaluate(img => img.naturalWidth / img.naturalHeight)).toBe(16 / 9);
+      await page.keyboard.press("Escape");
       await open("room01-alishan-forest-train");
       await expect(roomLink).toHaveAttribute("href", `/prototype/roomverse-3d/?mood=rain&print=alishan-forest-train&lang=${lang}`);
       await loaded(page);
@@ -56,7 +61,7 @@ for (const lang of ["zh", "en"]) {
 
 test("collection: bilingual records, local images, provenance and required-field rejection", () => {
   expect(() => validatePieces(PIECES)).not.toThrow();
-  expect(PIECES).toHaveLength(176);
+  expect(PIECES).toHaveLength(178);
   expect(PIECES.some(piece => piece.id === "room04-shanghai-bund-dawn")).toBe(false);
   expect(PIECES.slice(6, 11).map((piece) => piece.id)).toEqual([
     "roomverse-room01-concept",
@@ -79,6 +84,17 @@ test("collection: bilingual records, local images, provenance and required-field
         expect(() => validatePieces(broken)).toThrow();
       }
     }
+  }
+  const taipeiEntrance = manifest.find((record) => record.id === "room01-taipei-window-101");
+  const taipeiEntranceSource = readFileSync("public/prototype/roomverse-3d/taipei-2027-wide.webp");
+  expect(readFileSync(taipeiEntrance.source).equals(taipeiEntranceSource)).toBe(true);
+  expect(readFileSync("public/gallery/assets/room01-taipei-window-101.webp").equals(taipeiEntranceSource)).toBe(true);
+  expect(createHash("sha256").update(taipeiEntranceSource).digest("hex")).toBe(taipeiEntrance.sourceSha256);
+  for (const derivative of taipeiEntrance.derivatives) {
+    const bytes = readFileSync(resolve("public/gallery/assets", derivative.file));
+    expect(bytes.length).toBe(derivative.bytes);
+    expect(createHash("sha256").update(bytes).digest("hex")).toBe(derivative.sha256);
+    expect(Math.abs(derivative.width / derivative.height - 1800 / 858)).toBeLessThan(.005);
   }
   const laCoast = PIECES.find((piece) => piece.id === "room02-la-coast-collection");
   expect(laCoast).toBeDefined();
@@ -296,6 +312,10 @@ for (const width of [390, 768, 1440]) {
         if (PIECES[i].id.startsWith("roomverse-shanghai-")) {
           await expect(page.locator("#viewer-room-link")).toHaveAttribute("href", "/prototype/roomverse-3d/cafe/?lang=" + lang);
           await expect(page.locator("#viewer-room-link")).toHaveText(COLLECTION[lang].shPairLink);
+        }
+        if (PIECES[i].id === "room01-taipei-window-101") {
+          await expect(page.locator("#viewer-room-link")).toHaveAttribute("href", "/prototype/roomverse-3d/?lang=" + lang);
+          await expect(page.locator("#viewer-room-link")).toHaveText(COLLECTION[lang].tpPairLink);
         }
         if (PIECES[i].id.startsWith("roomverse-taipei-")) {
           await expect(page.locator("#viewer-room-link")).toHaveAttribute("href", "/prototype/roomverse-3d/?lang=" + lang);

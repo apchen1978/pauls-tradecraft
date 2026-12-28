@@ -150,3 +150,59 @@ test("West Coast Sun uses the EP03 voicings and timing while keeping the classic
   expect(def1[24].voices).toBe(def1[0].voices);
   expect(cls[24].t0 - cls[23].t0, "classic bar 23 duration remains 1.00x").toBeCloseTo(baseBarSec, 3);
 });
+
+async function bayPianoBars(page, url, barCount) {
+  await page.goto(url);
+  return page.evaluate(async ({ count }) => {
+    const nativeSetTimeout = window.setTimeout;
+    const origSet = AudioParam.prototype.setValueAtTime;
+    const seen = new WeakSet();
+    let notes = [];
+    let nextBarCb = null;
+    AudioParam.prototype.setValueAtTime = function (value, startTime) {
+      if (value > 0.01 && value < 2 && !seen.has(this)) { seen.add(this); notes.push([startTime, value]); }
+      return origSet.call(this, value, startTime);
+    };
+    window.setTimeout = (fn, ms, ...args) => {
+      if (typeof fn === "function" && fn.name === "scheduleBar") { nextBarCb = fn; return 1; }
+      return nativeSetTimeout(fn, ms, ...args);
+    };
+    try {
+      const { createBayRecord, bayTake } = await import("/prototype/roomverse-3d/kitchen/sound.js?v=auto");
+      const engine = createBayRecord();
+      if (!engine.start()) throw new Error("Bay record failed to start");
+      const deadline = Date.now() + 20000;
+      while (engine.state().bars === 0) {
+        if (Date.now() > deadline) throw new Error("timed out waiting for bar 0");
+        await new Promise((r) => nativeSetTimeout(r, 30));
+      }
+      const take = (rows) => { const t0 = rows[0][0]; return rows.map(([t, g]) => [Number((t - t0).toFixed(4)), Number(g.toFixed(4))]); };
+      const bars = [take(notes)];
+      for (let b = 1; b < count; b += 1) {
+        notes = [];
+        const cb = nextBarCb; nextBarCb = null; cb();
+        bars.push(take(notes));
+      }
+      engine.stop();
+      return { bars, level: bayTake.level };
+    } finally {
+      AudioParam.prototype.setValueAtTime = origSet;
+      window.setTimeout = nativeSetTimeout;
+    }
+  }, { count: barCount });
+}
+
+test("West Coast Sun take 2 keeps every piano note of take 1 and only shapes the level, entries and ending", async ({ page }) => {
+  const v1 = await bayPianoBars(page, "/music-lounge/?lang=zh&take=bay-v1", 24);
+  const now = await bayPianoBars(page, "/music-lounge/?lang=zh", 24);
+  const again = await bayPianoBars(page, "/music-lounge/?lang=zh", 24);
+  expect(now.bars, "take 2 is deterministic").toEqual(again.bars);
+  for (let b = 0; b < 24; b += 1) expect(now.bars[b], `bar ${b + 1}: same piano notes, times and touch as take 1`).toEqual(v1.bars[b]);
+  // One level arc over the 24 bars: it rises to one peak at bar 19 (the held high C) and comes down, about 8 dB from the quietest bar to the peak.
+  const level = now.level;
+  expect(level.length).toBe(24);
+  expect(level.indexOf(Math.max(...level))).toBe(18);
+  const range = 20 * Math.log10(Math.max(...level) / Math.min(...level));
+  expect(range).toBeGreaterThan(7);
+  expect(range).toBeLessThan(10);
+});

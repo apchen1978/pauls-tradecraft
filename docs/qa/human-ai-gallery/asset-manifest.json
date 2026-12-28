@@ -4409,5 +4409,66 @@
         "quality": 80
       }
     ]
+  },
+  {
+    "id": "room01-taipei-golden-hour-rain",
+    "source": "docs/gallery/sources/room01-taipei-golden-hour-rain.jpg",
+    "sourceSha256": "5df7ea1a0895c6e276626c185b652acb221164637994aa547635a48c3911619e",
+    "derivatives": [
+      {
+        "file": "room01-taipei-golden-hour-rain.webp",
+        "width": 1280,
+        "height": 720,
+        "bytes": 139186,
+        "sha256": "d157abc17a6ad59aaf733ff66db01123b631faee101ef4797b64f527931240e3",
+        "quality": 94
+      },
+      {
+        "file": "room01-taipei-golden-hour-rain-mobile.webp",
+        "width": 800,
+        "height": 450,
+        "bytes": 54026,
+        "sha256": "0053af573695e2d1faac4920e5f75140edee96da254c51803123d3593e0b84c1",
+        "quality": 91
+      },
+      {
+        "file": "room01-taipei-golden-hour-rain-thumb.webp",
+        "width": 480,
+        "height": 270,
+        "bytes": 22718,
+        "sha256": "0d6143c5a3d54e32128ee7b45983cbe6ed59fb42f013b6921b74ab768f2dc0c8",
+        "quality": 89
+      }
+    ]
+  },
+  {
+    "id": "room01-taipei-window-101",
+    "source": "docs/gallery/sources/room01-taipei-window-101.webp",
+    "sourceSha256": "8ae4192ba5419ea89111f914d050378071d23610be17138085e6bd848f376779",
+    "derivatives": [
+      {
+        "file": "room01-taipei-window-101.webp",
+        "width": 1800,
+        "height": 858,
+        "bytes": 258986,
+        "sha256": "8ae4192ba5419ea89111f914d050378071d23610be17138085e6bd848f376779"
+      },
+      {
+        "file": "room01-taipei-window-101-mobile.webp",
+        "width": 800,
+        "height": 381,
+        "bytes": 87028,
+        "sha256": "2834619dc52c1079128ef5c3c24fa67319ab906077aa4ce9a1fdf05826e5bcdd",
+        "quality": 91
+      },
+      {
+        "file": "room01-taipei-window-101-thumb.webp",
+        "width": 480,
+        "height": 229,
+        "bytes": 30764,
+        "sha256": "25df5813c9cbee49d02946b1621641ed7a736d33a0e9acc575940d7f25e19812",
+        "quality": 89
+      }
+    ]
   }
 ]

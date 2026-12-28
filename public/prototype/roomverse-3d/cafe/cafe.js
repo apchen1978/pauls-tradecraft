@@ -2576,7 +2576,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   const baySide = landingSide + 1;
   const extras = new Map([[trainSide, firstTrain], [landingSide, landing], [baySide, bayWindows]]);
   const mediaOrder = [...ROOM04_ORDER, ...extras.keys()];
-  const ROOM04_TRACK_VERSIONS = [["v4", "v3"], ["v3"], ["v6", "v5"], ["v4", "v3"]]; // Current recording first, then the previous release.
+  const ROOM04_TRACK_VERSIONS = [["v5", "v4"], ["v3"], ["v6", "v5"], ["v4", "v3"]]; // Current recording first, then the previous release.
   const player = createTrackPlayer({
     album: "Room 04 · Shanghai, Slowly",
     tracks: mediaOrder.map((index) => extras.has(index) ? {
