@@ -1058,3 +1058,33 @@ body.diag-active #diagnosticEngine:not([hidden]) {
 }
 :is(.wallpaper-case,.carry-on-case,.tools-case){display:inline-flex;align-items:center;min-height:44px;justify-self:start;
   color:#805520;font-size:14px;font-weight:600;text-underline-offset:4px}
+
+/* The compact controls and detailed slider share the same quote. */
+.fx-controls{min-width:0;font-size:14px}
+.fx-caption,.fx-options,.fx-custom,.fx-factors{display:flex;align-items:center}
+.fx-caption{color:var(--forest);margin-top:-6px}
+.fx-caption button{color:var(--forest);background:none;border:0;padding:0 6px;font-size:14px}
+.fx-caption [data-diag-reset-all]{margin-left:auto}
+.fx-caption [data-fx-help]{width:44px;display:grid;place-content:center}
+.fx-caption [data-fx-help]{font:700 16px Georgia;background:radial-gradient(circle, #e5eee9 10px,transparent 11px)}
+.fx-controls #fxHelp{padding:0 0 10px;color:var(--muted);font-size:14px}
+.fx-options{gap:8px;flex-wrap:wrap}
+.fx-options button{font-size:14px;white-space:nowrap}
+.fx-custom{min-width:0}
+.fx-custom input{margin:0;background:white;border:1px solid #b5c9c0;color:var(--ink);width:95px;border-radius:8px 0 0 8px;min-height:44px;font:16px system-ui;padding:0 6px;appearance:textfield}
+.fx-custom input::-webkit-inner-spin-button{appearance:none}
+.fx-custom button{padding:4px 10px;background:#f0f6f2;border:1px solid #b5c9c0;border-left:0;border-radius:0 8px 8px 0;color:var(--forest)}
+.fx-controls .fx-impact{margin:7px 0 0;color:var(--forest);font-size:14px;font-weight:600}
+.fx-factors{gap:4px 10px;flex-wrap:wrap;margin-top:6px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.fx-factors span{border-bottom:1px solid #dfd3ba}
+@media(max-width:760px){
+ .fx-options{gap:5px}
+ .fx-options button{padding:4px 7px;font-size:13px}
+ .fx-custom{flex:1}
+ .fx-custom input{min-width:66px;width:70px;flex:1}
+ .fx-caption{margin-block:-7px 0}
+}
+@media(max-width:365px){
+ .fx-custom{flex-basis:100%}
+ .fx-options .diag-chip{flex:1}
+}

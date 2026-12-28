@@ -467,6 +467,26 @@ export function createDiagnosticDesk(container, host) {
     const fxRate = input.fxRateTwdPerUsd
     const baseInput = curProducts().find((p) => p.skuId === input.skuId) || input
     const baseRes = evaluateTariffMargin(baseInput, thresholds)
+    const baseline = input.baselineFxRate
+    const rateLabel = rate => rate.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 2 })
+    const change = (fxRate / baseline - 1) * 100
+    const percent = Math.abs(change).toLocaleString('en-US', {
+      minimumFractionDigits: 1, maximumFractionDigits: Math.abs(change) < 0.1 ? 2 : 1
+    }) + '%'
+    const impact = change === 0
+      ? t(`Baseline · US$1 buys NT$${rateLabel(baseline)}`, `基準 · 每美元可換 ${rateLabel(baseline)} 元台幣`)
+      : change < 0
+        ? t(`Stronger TWD · ${percent} less TWD per US dollar vs ${rateLabel(baseline)}`, `台幣升值 · 每美元比 ${rateLabel(baseline)} 少換 ${percent} 台幣`)
+        : t(`Weaker TWD · ${percent} more TWD per US dollar vs ${rateLabel(baseline)}`, `台幣貶值 · 每美元比 ${rateLabel(baseline)} 多換 ${percent} 台幣`)
+    const split = `${input.sellerDutySharePct}/${100 - input.sellerDutySharePct}`
+    const factors = [
+      `USD/TWD ${rateLabel(fxRate)}`,
+      t(`Duty ${split} seller/buyer`, `關稅 賣／買 ${split}`),
+      input.incoterm !== baseInput.incoterm && input.incoterm,
+      res.activeModeKey === 'split' && t('Split pricing', '拆分試算'),
+      ['unitPriceUsd','unitMfgCostUsd','preExportCostPerUnitUsd','intlFreightInsPerUnitUsd','baseDutyPct','extraDutyPct','moq']
+        .some(key => input[key] !== baseInput[key]) && t('Edited terms', '條件已調整')
+    ].filter(Boolean)
     const diffPts = res.active.adjustedContributionRatePct - baseRes.active.adjustedContributionRatePct
     const driverPair = DRIVER_LABELS[res.primaryErosionDriver] || DRIVER_LABELS.none
     const belowRedline = res.active.adjustedContributionRatePct < thresholds.minContributionRatePct
@@ -481,19 +501,33 @@ export function createDiagnosticDesk(container, host) {
         <div class="diag-quick-top">
           <div>
             <span class="diag-quick-eyebrow">${esc(zh() ? input.productNameZh : input.productName)}</span>
-            <h3>${t(`If the exchange rate changes, can we still clear ${thresholds.minContributionRatePct}%?`, `台幣升值，這筆訂單還守得住 ${thresholds.minContributionRatePct}% 底線嗎？`)}</h3>
+            <h3>${t(`If the exchange rate changes, can we still clear ${thresholds.minContributionRatePct}%?`, `匯率變動，這筆訂單還守得住 ${thresholds.minContributionRatePct}% 底線嗎？`)}</h3>
           </div>
           ${statusBadge(res.status)}
         </div>
-        <div class="diag-quick-actions" role="group" aria-label="${t('Quick single-term test', '單一條件快速測試')}">
-          <button type="button" class="diag-chip" data-diag-quick-fx="32" aria-pressed="${Math.abs(fxRate - 32) < 0.05}">${t('FX 32.0', '基準匯率 32.0')}</button>
-          <button type="button" class="diag-chip" data-diag-quick-fx="29.5" aria-pressed="${Math.abs(fxRate - 29.5) < 0.05}">${t('FX 29.5', '台幣升值 29.5')}</button>
-          <button type="button" class="diag-chip" data-diag-reset-all>${t('Reset', '還原預設')}</button>
+        <div class="fx-controls" role="group" aria-labelledby="fxPair">
+          <div class="fx-caption">
+            <b id="fxPair">${t('FX', '匯率')} · USD/TWD</b>
+            <button type="button" data-fx-help aria-label="${t('Why FX matters', '匯率為什麼會影響報價')}" aria-controls="fxHelp" aria-expanded="false">?</button>
+            <button type="button" data-diag-reset-all>${t('Reset', '還原預設')}</button>
+          </div>
+          <p id="fxHelp" hidden>${t('With a USD quote and costs in TWD, a lower rate means fewer Taiwan dollars per US dollar and less contribution, all else equal.', '美元報價、台幣成本。其他條件相同時，匯率越低，每美元換回的台幣越少，訂單貢獻也越低。')}</p>
+          <div class="fx-options">
+            <button type="button" class="diag-chip" data-diag-quick-fx="32" aria-pressed="${fxRate === 32}">${t('Base 32.0', '基準 32.0')}</button>
+            <button type="button" class="diag-chip" data-diag-quick-fx="29.5" aria-pressed="${fxRate === 29.5}">${t('Stress 29.5', '升值 29.5')}</button>
+            <div class="fx-custom">
+              <input type="number" data-custom-fx inputmode="decimal" min="20" max="45" step="0.01" required
+                aria-label="${t('Custom USD/TWD rate', '自訂美元兌台幣匯率')}" placeholder="${t('Custom', '自訂')}" value="${fxRate === 32 || fxRate === 29.5 ? '' : esc(fxRate)}">
+              <button type="button" data-apply-fx>${t('Apply', '套用')}</button>
+            </div>
+          </div>
+          <p class="fx-impact" role="status">${impact}</p>
         </div>
         <div class="diag-quick-diff">
           <div>
             <small>${t('Sample → now · adjusted contribution rate', '原範例 → 目前（調整後貢獻率）')}</small>
-            <strong>${fmtNum(baseRes.active.adjustedContributionRatePct, 2)}% → ${fmtNum(res.active.adjustedContributionRatePct, 2)}% <em class="diag-diff-tag">${diffPts >= 0 ? '+' : ''}${fmtNum(diffPts, 2)} pts</em></strong>
+            <strong>${fmtNum(baseRes.active.adjustedContributionRatePct, 2)}% → ${fmtNum(res.active.adjustedContributionRatePct, 2)}% <em class="diag-diff-tag">${diffPts >= 0 ? '+' : ''}${fmtNum(diffPts, 2)} ${t('pts','個百分點')}</em></strong>
+            <div class="fx-factors">${factors.map(factor=>`<span>${esc(factor)}</span>`).join('')}</div>
           </div>
           <div>
             <small>${t('Estimated order contribution', '這筆預計留下多少（預估訂單貢獻）')}</small>
@@ -759,10 +793,10 @@ export function createDiagnosticDesk(container, host) {
 
           <div class="diag-slider-block">
             <div class="diag-slider-head">
-              <label for="diagFxRange">${t('Simulated FX Rate (TWD / USD)', '模擬匯率（TWD / USD）')}</label>
+              <label for="diagFxRange">${t('Simulated FX Rate (USD/TWD)', '模擬匯率（USD/TWD）')}</label>
               <strong class="diag-num">${fmtNum(input.fxRateTwdPerUsd, 2)} <small>(${t('Baseline', '基準')} ${fmtNum(input.baselineFxRate, 1)})</small></strong>
             </div>
-            <input id="diagFxRange" type="range" min="27.0" max="36.0" step="0.1" data-diag-field="fxRateTwdPerUsd" value="${esc(input.fxRateTwdPerUsd)}">
+            <input id="diagFxRange" type="range" min="20" max="45" step="0.01" data-diag-field="fxRateTwdPerUsd" value="${esc(input.fxRateTwdPerUsd)}">
             <p class="diag-micro">
               ${t(
                 `TWD-anchored cost: NT$${fmtNum(res.twdCostAnchor.mfgCostTwd + res.twdCostAnchor.preExportCostTwd, 1)}/unit → effective US$${fmtNum(res.twdCostAnchor.effectiveMfgUsd + res.twdCostAnchor.effectivePreExportUsd, 2)}/unit · FX impact: `,
@@ -1954,12 +1988,21 @@ export function createDiagnosticDesk(container, host) {
       restoreFocus(`[data-diag-sku="${btn.dataset.diagSku}"]`)
       return
     }
-    if (btn.dataset.diagQuickFx !== undefined) {
+    if (btn.hasAttribute('data-fx-help')) {
+      const help = container.querySelector('#fxHelp')
+      help.hidden = !help.hidden
+      btn.setAttribute('aria-expanded', String(!help.hidden))
+      return
+    }
+    if (btn.dataset.diagQuickFx !== undefined || btn.hasAttribute('data-apply-fx')) {
+      const custom = btn.hasAttribute('data-apply-fx')
+      const field = container.querySelector('[data-custom-fx]')
+      if (custom && !field.reportValidity()) return
       const target = workingInputsByIndustry['hardware-us'][selectedSkuByIndustry['hardware-us']]
       if (target) {
-        target.fxRateTwdPerUsd = Number(btn.dataset.diagQuickFx)
+        target.fxRateTwdPerUsd = custom ? field.valueAsNumber : Number(btn.dataset.diagQuickFx)
         render()
-        restoreFocus(`[data-diag-quick-fx="${btn.dataset.diagQuickFx}"]`)
+        restoreFocus(custom ? '[data-custom-fx]' : `[data-diag-quick-fx="${btn.dataset.diagQuickFx}"]`)
       }
       return
     }
@@ -2078,6 +2121,17 @@ export function createDiagnosticDesk(container, host) {
       apiProbeMessage = t('API key cleared from memory.', '已從記憶體清除 API 金鑰。')
       render()
       restoreFocus('[data-diag-clear-key]')
+    }
+  })
+
+  container.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.hasAttribute('data-custom-fx')) {
+      e.preventDefault()
+      container.querySelector('[data-apply-fx]').click()
+    }
+    if (e.key === 'Escape' && e.target.closest('.fx-controls')) {
+      const help = container.querySelector('[data-fx-help][aria-expanded=true]')
+      if (help) { help.click(); help.focus() }
     }
   })
 
