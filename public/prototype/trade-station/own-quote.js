@@ -46,6 +46,7 @@ export function ownQuote(dialog,openResearch) {
               <dl>${[['offer',t('試算單價','Quoted unit price')],['sales',t('訂單金額','Order value')],['listed',t('已列成本','Listed costs')],['rate',t('貢獻率','Contribution margin')]].map(([k,label])=>`<div><dt>${label}</dt><dd id="oq-${k}"></dd></div>`).join('')}</dl>
               <dl id="oq-breakdown" hidden></dl>
               <p id="oq-next"></p>
+              <a id="oq-judgment" href="judgment/?lang=${zh?'zh':'en'}" target="_blank" rel="noopener noreferrer">${t('獨立案例 · 便宜 30 美分，值得換廠嗎？','Separate case · Switch for 30¢ less?')} ↗</a>
             </div>
           </div>
         </div>
@@ -65,6 +66,7 @@ export function ownQuote(dialog,openResearch) {
   function update(){
     get('#oq-mode').textContent=example?t('範例資料','Sample data'):values.fromSample?t('修改範例','Edited example'):t('我的產品','My product')
     get('[data-q-switch]').textContent=example?(draft?t('回我的試算','Resume my quote'):t('換我的產品','Use my product')):t('看範例','View example')
+    get('#oq-judgment').hidden=!example
     const result=quote(values)
     const warning=showEffects(dialog,values,result,t,usd)
     get('[data-q-jump]').textContent=(result.error?t('檢查輸入','Check inputs'):t('預估貢獻 ','Contribution ')+usd(result.now))+' ↓'

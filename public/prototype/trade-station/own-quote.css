@@ -75,3 +75,4 @@
  [data-q-jump]{display:block;position:sticky;top:4px;width:100%;background:#123f38;color:#ffe4b4;margin:0 0 10px;z-index:1}
  #oq-options input{scroll-margin:60px 0}
 }
+#oq-judgment{display:flex;align-items:center;min-height:44px;color:#ffdda0;font-weight:620;margin-top:8px;border-top:1px solid #ffffff44;padding-top:7px}
