@@ -20,6 +20,17 @@ export function addExercise(element,id,zh){
   button.innerHTML=`<small>${zh?'換你判斷':'Your call'}</small><strong>${esc(exercise.question)}</strong><span>${zh?'看反例':'Test a case'} ↗</span>`
   button.onclick=()=>play(exercise,zh)
   element.after(button)
+  if(id==='ae-wallpaper'){
+    const story=document.createElement('a')
+    story.className='hotel-story'
+    story.href='../wallpaper-seven-days/?lang='+(zh?'zh':'en')
+    story.target='_blank'
+    story.rel='noopener noreferrer'
+    story.innerHTML=`<img width="88" height="62" loading="lazy" alt="" src="../wallpaper-seven-days/inspection-800.webp">
+      <span><small>${zh?'進階案例 · 五幕演練':'Advanced · Five acts'}</small>
+      <strong>${zh?'飯店開幕倒數七天':'Seven days to opening'}</strong></span><b>↗</b>`
+    button.after(story)
+  }
 }
 
 function play(x,zh){
