@@ -19,7 +19,7 @@ const COPY = {
       screen: ["螢幕畫面", { city: "夜城", grid: "霓虹地平線", work: "工作視窗", calm: "柔和桌布" }],
       sofa: ["沙發套", { slate: "灰藍", sand: "沙色", moss: "苔綠", charcoal: "炭灰", terracotta: "陶土" }],
       shelf: ["書架擺設", { mixed: "混搭", airy: "留白", library: "書滿" }],
-      tv: ["電視畫面", { auto: "跟著感覺", off: "關著", film: "電影", game: "遊戲主畫面" }],
+      tv: ["電視畫面", { auto: "跟著感覺", off: "關著", film: "電影", game: "遊戲主畫面", play: "遊戲中" }],
     },
     moods: {
       focus: ["專注工作日", "白天的窗光灑在桌上，燈條只留一點點，適合把事情做完。"],
@@ -47,7 +47,7 @@ const COPY = {
       screen: ["Screen", { city: "Night city", grid: "Neon horizon", work: "Work view", calm: "Calm wallpaper" }],
       sofa: ["Sofa cover", { slate: "Slate", sand: "Sand", moss: "Moss", charcoal: "Charcoal", terracotta: "Terracotta" }],
       shelf: ["Bookshelf", { mixed: "Mixed", airy: "Airy", library: "Full library" }],
-      tv: ["TV screen", { auto: "Follow the mood", off: "Off", film: "A film", game: "Console home" }],
+      tv: ["TV screen", { auto: "Follow the mood", off: "Off", film: "A film", game: "Console home", play: "In a game" }],
     },
     moods: {
       focus: ["Focus day", "Daylight on the desk and just a hint of the strip light: a day for getting things done."],

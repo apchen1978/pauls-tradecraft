@@ -411,8 +411,9 @@ test("series night ceiling fixture is visibly off while every other mood keeps i
     expect(ceilingLamp.color, mood).toBe("#f4efe6");
     expect(fillIntensity, `${mood} room fill`).toBeCloseTo(fill, 5);
     const phonePlanes = mood === "series" ? 2 : mood === "night" ? 1 : 0; // screen plus notification glow, or the screen alone
-    expect(vertices, `${mood} vertex count`).toBe(initial.vertices + 4 * phonePlanes);
-    expect(meshes, `${mood} mesh count`).toBe(initial.meshes + phonePlanes);
+    const tvPlanes = mood === "weekend" || mood === "night" || mood === "series" ? 2 : 0; // a lit TV adds its wall halo and floor pool of light (hidden, and not counted, while it is off)
+    expect(vertices, `${mood} vertex count`).toBe(initial.vertices + 4 * phonePlanes + 4 * tvPlanes);
+    expect(meshes, `${mood} mesh count`).toBe(initial.meshes + phonePlanes + tvPlanes);
   }
   expect(errors).toEqual([]);
 });
@@ -839,9 +840,29 @@ test("the TV is a glossy dark glass when off and plays a film or the console hom
   await page.waitForFunction(() => window.__bedroom.tvState().mode === "film");
   await page.locator('#swapGroups button[data-kind="tv"][data-choice="game"]').click();
   await page.waitForFunction(() => window.__bedroom.tvState().mode === "game");
+  await page.locator('#swapGroups button[data-kind="tv"][data-choice="play"]').click();
+  await page.waitForFunction(() => window.__bedroom.tvState().mode === "play");
+  expect(await page.evaluate(() => window.__bedroom.tvState().glow)).toBe(true); // a lit screen lights its corner: a wall halo and a pool of light on the floor
   await page.locator('#swapGroups button[data-kind="tv"][data-choice="auto"]').click();
   await page.locator('#moodRow button[data-mood="weekend"]').click();
   await page.waitForFunction(() => window.__bedroom.tvState().mode === "film"); // "follow the mood": a film on the weekend mood
+});
+
+test("the late-night game mood puts a game on the TV, lights the console, and the TV goes dark again in daylight", async ({ page }) => {
+  await enter(page);
+  await page.locator('#moodRow button[data-mood="night"]').click();
+  await page.waitForFunction(() => window.__bedroom.tvState().mode === "play");
+  const night = await page.evaluate(() => window.__bedroom.tvState());
+  expect(night.glow).toBe(true);
+  expect(night.glowOpacity).toBeGreaterThan(.6); // the room is dark, so the screen glows at full strength
+  await page.locator('#moodRow button[data-mood="series"]').click();
+  await page.waitForFunction(() => window.__bedroom.tvState().mode === "film");
+  await page.locator('#moodRow button[data-mood="focus"]').click();
+  await page.waitForFunction(() => window.__bedroom.tvState().mode === "off");
+  expect(await page.evaluate(() => window.__bedroom.tvState().glow)).toBe(false);
+  await page.locator('#moodRow button[data-mood="weekend"]').click();
+  await page.waitForFunction(() => window.__bedroom.tvState().mode === "film");
+  expect(await page.evaluate(() => window.__bedroom.tvState().glowOpacity)).toBeLessThan(.4); // daylight washes the glow out
 });
 
 test("stand in the middle: the camera walks to the room's centre and the head turns a full circle; the wardrobe stands clear of the door and the switch", async ({ page }) => {
