@@ -61,6 +61,10 @@ function status(c,zh,report) {
   return t('清單齊備，交負責人覆核','Checklist complete. Request manager approval.')
 }
 
+export function fulfilmentReady(c) {
+  return !c.sgPending && !!pack(c,true,done(c))?.ready
+}
+
 export function reviewStatus(c,zh) {
   return status(c,zh,pack(c,zh,done(c)))
 }

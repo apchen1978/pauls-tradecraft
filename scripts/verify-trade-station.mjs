@@ -260,3 +260,60 @@ test('SG cross-site preview reprices from the current route and sends only sampl
     assert.equal(sgToolPreview(c,...args),null)
   assert.deepEqual(c,before)
 })
+
+import { orderBasis, example, reconcileLot } from '../public/prototype/trade-station/sg-close-model.js'
+
+test('SG reconciliation uses the active price, partial receipts and separate credits in cents',()=>{
+  const c=each('sg-backpack')
+  c.inputs.price.v=19.48
+  const b=orderBasis(c,'lot-1'), d=example(b)
+  assert.equal(b.sales,584400)
+  assert.equal(b.cost,588000)
+  assert.equal(reconcileLot(b,d).balance,409080)
+  d.receipts.push({on:d.signed,usd:'1000.00'})
+  d.returned='2'
+  d.allowance='50.00'
+  d.spent='5900.00'
+  const r=reconcileLot(b,d)
+  assert.equal(r.credit,3896)
+  assert.equal(r.net,575504)
+  assert.equal(r.balance,300184)
+  assert.equal(r.delta,2000)
+  assert.equal(r.cash,-314680)
+  assert.equal(r.hold,'collect')
+  d.receipts.push({on:d.signed,usd:'3001.85'})
+  assert.equal(reconcileLot(b,d).hold,'refund')
+  const refunded=reconcileLot(b,{...d,refund:'0.01',refundedOn:d.signed})
+  assert.equal(refunded.balance,0)
+  assert.equal(refunded.received,575504)
+  assert.equal(refunded.gross,575505)
+  assert.equal(reconcileLot(b,{...d,refund:'0.01',refundedOn:'2026-02-01'}).error,'refundProof')
+  d.receipts.at(-1).usd='3001.84'
+  assert.equal(reconcileLot(b,d).hold,'terms')
+  assert.equal(reconcileLot(b,d).due,'')
+  assert.equal(reconcileLot({...b,payment:'net30'},d).hold,'proof')
+  d.proof=true
+  const paid=reconcileLot({...b,payment:'net30'},d)
+  assert.equal(paid.hold,null)
+  assert.equal(paid.cash,-14496)
+  assert.equal(paid.due,'2026-05-31')
+  assert.equal(paid.shippedLate,2)
+  assert.equal(reconcileLot({...b,payment:'net90'},d).due,'2026-07-30')
+  assert.equal(reconcileLot({...b,payment:'advance'},d).late,true)
+  assert.equal(reconcileLot(b,{...d,complaint:'open'}).hold,'complaint')
+  assert.equal(reconcileLot(b,{...d,delivered:'299'}).hold,'delivery')
+  assert.notEqual(orderBasis(c,'lot-2').key,b.key)
+  c.inputs.qty.v=500
+  assert.notEqual(orderBasis(c,'lot-1').key,b.key)
+})
+
+test('SG missing evidence, bad dates and impossible returns do not reconcile',()=>{
+  const b=orderBasis(each('sg-backpack'),'lot'),d=example(b)
+  for(const patch of [{planned:''},{shipped:'2026-02-30'},{signed:'2026-01-12'},{returned:'301'},
+    {returned:'1.5'},{delivered:'-1'},{allowance:'6150.01'},{spent:''},{spent:'0.003'},
+    {receipts:[{on:'',usd:'3'}]},{receipts:[{on:d.signed,usd:'-5'}]}]){
+    assert.ok(reconcileLot(b,{...d,...patch}).error)
+  }
+  assert.equal(reconcileLot(b,{...d,receipts:[]}).balance,b.sales)
+  assert.equal(reconcileLot(b,{...d,signed:'',shipped:''}).hold,'delivery')
+})
