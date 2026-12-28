@@ -422,3 +422,17 @@ test('Seven product loops use Station terms, isolated records and an explicit du
   assert.equal(keys.size,7)
   assert.equal(cycleProfile('private-case'),null)
 })
+
+import {quote} from '../public/prototype/trade-station/own-model.js'
+const own={product:'Lunch boxes',market:'Canada',unit:'set',qty:'2000',price:'12',cost:'8.5',cut:'5'}
+test('Local six-field quote uses the displayed price and rounds once per line',()=>{
+  const r=quote(own)
+  assert.deepEqual([r.baseSales,r.listed,r.base,r.sales,r.now,r.gap],[2400000,1700000,700000,2280000,580000,120000])
+  assert.equal(quote({...own,cut:'0'}).rate.toFixed(2),'29.17')
+  assert.equal(quote({...own,qty:'300',price:'20.50',cost:'19.60'}).now,-3600)
+  assert.equal(quote({...own,unit:'kg',qty:'0.125',cost:'0'}).sales,143)
+  for(const [key,value] of [['qty','2.1'],['qty','0'],['qty','1e5'],['qty','1,0'],['qty','1000001'],
+    ['price','0'],['price','1.006'],['cost',''],['cost','-1'],['cut','100'],['unit','unknown'],['market',' '],['product','']]){
+    assert.equal(quote({...own,[key]:value}).error,key)
+  }
+})

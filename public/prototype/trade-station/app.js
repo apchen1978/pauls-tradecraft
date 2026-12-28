@@ -1,3 +1,4 @@
+import { ownQuote } from './own-quote.js?v=auto'
 import {cycleProfile} from './cycle-profiles.js?v=auto'
 import { renderLessons, lessonChecks } from './sg-lessons.js?v=auto'
 import { renderClose } from './sg-close.js?v=auto'
@@ -506,7 +507,9 @@ $('#lang').onclick=async()=>{
 const mine=$('#mine'),f=mine.querySelector('form'),given=()=>Object.fromEntries([...new FormData(f)].filter(([k])=>['product','market','from','price','goods'].includes(k)))
 const tell=x=>{$('#mineSay').textContent=x}
 f.addEventListener('submit',e=>e.preventDefault())
-$('#new').onclick=()=>{tell('');mine.showModal()}
+const openQuote=ownQuote($('#own-quote'),()=>{tell('');mine.showModal()})
+$('#new').onclick=()=>openQuote(zh)
+$('#new').disabled=false
 mine.querySelector('[data-shut]').onclick=()=>mine.close()
 mine.addEventListener('close',()=>{f.elements.key.value=''})
 const take=answer=>{const r=read(answer,given(),zh);load(r.c);mine.close()
