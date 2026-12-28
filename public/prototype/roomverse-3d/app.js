@@ -5673,19 +5673,34 @@ let lanternMat = null;
     }
     // Paul 2026-11-01: the handle stays fully retracted and flush; the grip and its pocket go near-black so the "T" reads as one dark part instead
     // of a grey smudge, and the chrome bar under it stays thin and bright.
-    const topY = WHEEL_H + BODY_H;
-    darkG.push(new THREE.BoxGeometry(.225, .018, .076).translate(0, topY - .006, -.02)); // retraction pocket, near-black
-    metalG.push(new THREE.BoxGeometry(.178, .007, .04).translate(0, topY + .0025, -.02)); // flush chrome bar
-    darkG.push(new THREE.BoxGeometry(.155, .011, .032).translate(0, topY + .009, -.02)); // the black grip itself, proud by 1 mm only
-    for (const sx of [-1, 1]) metalG.push(new THREE.BoxGeometry(.024, .012, .052).translate(sx * .1, topY + .002, -.02)); // flush end caps
+    // True outer top of the red upper shell (WHEEL_H + .293 + .218 + bevelThickness .0128 = .5958) so hardware sits proud with zero clipping/Z-fighting.
+    const topY = WHEEL_H + BODY_H, SHELL_TOP = WHEEL_H + .293 + .218 + .016 * .8;
+    // Engineered telescopic trolley bezel: every primitive normalized via .toNonIndexed() so softMerge never splices indexed/non-indexed buffers.
+    const toNI = (g) => { const q = g.index ? g.toNonIndexed() : g; if (q.attributes.uv) q.deleteAttribute("uv"); return q; };
+    metalG.push(toNI(slab(.228, .072, .016, .004, .0015, 4, 1).translate(0, SHELL_TOP - .0002, -.025)));
+    darkG.push(toNI(new THREE.BoxGeometry(.200, .005, .048).translate(0, SHELL_TOP + .0055, -.025)));
+    for (const sx of [-1, 1]) {
+      chromeG.push(toNI(new THREE.CylinderGeometry(.012, .013, .010, 14).translate(sx * .082, SHELL_TOP + .011, -.025)));
+      darkG.push(toNI(new THREE.CylinderGeometry(.0075, .0075, .005, 12).translate(sx * .082, SHELL_TOP + .0145, -.025)));
+    }
+    darkG.push(toNI(new THREE.CapsuleGeometry(.0105, .144, 4, 12).rotateZ(Math.PI / 2).translate(0, SHELL_TOP + .019, -.025)));
+    chromeG.push(toNI(new THREE.BoxGeometry(.046, .005, .011).translate(0, SHELL_TOP + .028, -.025))); // centred push-button release
+    // Flush recessed TSA-style lock plate on the left top shoulder for authentic hardshell detail.
+    metalG.push(toNI(slab(.048, .062, .008, .003, .001, 3, 1).translate(-.142, SHELL_TOP - .0002, .016)));
+    darkG.push(toNI(new THREE.BoxGeometry(.024, .004, .036).translate(-.142, SHELL_TOP + .0048, .016)));
+    chromeG.push(toNI(new THREE.CylinderGeometry(.006, .006, .004, 12).translate(-.142, SHELL_TOP + .0065, .005)));
+    chromeG.push(toNI(new THREE.BoxGeometry(.010, .004, .006).translate(-.142, SHELL_TOP + .0065, .025)));
 
     // Low-profile carry grips, separate from the fully retracted telescopic trolley bar.
     // Their mounts overlap the shell and the grip, so each reads as one attached part.
     const carryParts = { top: [], side: [], front: [] }, carryG = [];
     const carry = (name, geometry) => { const g=geometry.index?geometry.toNonIndexed():geometry; carryParts[name].push(g); carryG.push(g); };
-    // Top grip: a softly rounded horizontal bar on two flush supports.
-    carry('top', new THREE.CapsuleGeometry(.012,.125,4,10).rotateZ(Math.PI/2).translate(0,topY+.024,.055));
-    for(const x of [-.062,.062]) carry('top',new THREE.BoxGeometry(.026,.024,.028).translate(x,topY+.012,.055));
+    // Top grip: contoured rounded bar on clean brushed-metal base collars + slim stanchions.
+    carry('top', new THREE.CapsuleGeometry(.011, .122, 4, 12).rotateZ(Math.PI/2).translate(0, SHELL_TOP + .026, .055));
+    for (const x of [-.062, .062]) {
+      metalG.push(toNI(new THREE.CylinderGeometry(.013, .016, .010, 14).translate(x, SHELL_TOP + .003, .055)));
+      carry('top', new THREE.CylinderGeometry(.009, .011, .022, 12).translate(x, SHELL_TOP + .015, .055));
+    }
     // Side grip: runs vertically along the narrow right side of the upright case.
     carry('side',new THREE.CapsuleGeometry(.011,.115,4,10).translate(CASE_W/2+.032,WHEEL_H+.40,-.015));
     for(const y of [-.055,.055]) carry('side',new THREE.BoxGeometry(.052,.022,.024).translate(CASE_W/2+.010,WHEEL_H+.40+y,-.015));
@@ -5709,7 +5724,7 @@ let lanternMat = null;
     const meshes = [];
     const addPart = (list, material, name) => {
       if (!list.length) return null;
-      const geometry = softMerge(list.map(place));
+      const geometry = softMerge(list.map((g) => place(g.index ? g.toNonIndexed() : g)));
       geometry.computeBoundingBox();
       const mesh = new THREE.Mesh(geometry, material);
       mesh.name = name; mesh.castShadow = true; mesh.receiveShadow = true;
@@ -5718,8 +5733,8 @@ let lanternMat = null;
     const shellMesh = addPart(shellG, new THREE.MeshPhysicalMaterial({
       color: RED, roughness: .26, metalness: .0, clearcoat: 1, clearcoatRoughness: .08, reflectivity: .5,
     }), "red-suitcase-shell");
-    addPart(metalG, new THREE.MeshStandardMaterial({ color: METAL, roughness: .22, metalness: .9 }), "red-suitcase-metal");
-    addPart(chromeG, new THREE.MeshStandardMaterial({ color: CHROME, roughness: .12, metalness: .95 }), "red-suitcase-chrome");
+    addPart(metalG, new THREE.MeshStandardMaterial({ color: METAL, roughness: .28, metalness: .62, emissive: 0x35383e, emissiveIntensity: .38 }), "red-suitcase-metal");
+    addPart(chromeG, new THREE.MeshStandardMaterial({ color: CHROME, roughness: .20, metalness: .72, emissive: 0x454952, emissiveIntensity: .42 }), "red-suitcase-chrome");
     addPart(darkG, new THREE.MeshStandardMaterial({ color: DARK, roughness: .6, metalness: .22 }), "red-suitcase-hardware");
     addPart(wheelG, new THREE.MeshStandardMaterial({ color: 0x37393a, roughness: .8, metalness: .03 }), "red-suitcase-wheels");
     addPart(wheelHubG, new THREE.MeshStandardMaterial({ color: 0xaaa9a5, roughness: .42, metalness: .6 }), "red-suitcase-wheel-hubs");
