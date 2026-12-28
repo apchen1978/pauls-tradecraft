@@ -9,7 +9,7 @@ export default function WellSaidFeature() {
       <div className="mx-auto max-w-7xl px-4 py-8 md:px-6 md:py-12">
         <a
           href="https://apchen1978.github.io/well-said/codex/negotiation.html"
-          className="group grid min-w-0 overflow-hidden rounded-card border border-gold/40 bg-[#121C28] transition-colors hover:border-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan md:grid-cols-[1.6fr_1fr]"
+          className="group grid min-w-0 overflow-hidden rounded-card border border-gold/40 bg-[#121C28] transition-colors hover:border-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan lg:grid-cols-[1fr_1fr]"
         >
           <div className="min-w-0 p-6 sm:p-8 md:p-10">
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-cyan">{en ? "Featured · Negotiation Studio" : "商務英文 · Negotiation Studio"}</p>
@@ -22,8 +22,8 @@ export default function WellSaidFeature() {
             </span>
             <p className="mt-3 text-xs leading-relaxed text-moss">{en ? "AI prototype · Chinese interface · Use your own AI to paste replies or connect Gemini · Outcomes unverified" : "AI 協作原型 · 文字練習 · 點「用自己的 AI」可改用貼回或連接 Gemini · 成效未驗證"}</p>
           </div>
-          <div aria-hidden="true" className="relative h-32 overflow-hidden bg-[#162534] sm:h-40 md:h-auto">
-            <img src="/images/showcase-well-said-practice.webp" alt="" width="800" height="1000" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-center" />
+          <div aria-hidden="true" className="relative order-first aspect-[800/533] overflow-hidden bg-[#162534] lg:order-last lg:aspect-auto">
+            <img src="/images/home-well-said-taipei.webp" alt="" width="800" height="533" fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover object-center" />
           </div>
         </a>
         <a
