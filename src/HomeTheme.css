@@ -42,17 +42,17 @@
 
 /* Let one result per comparison carry the gold accent. */
 #business-stories :is(dt, .sail-story p:first-child),
-#four-decisions :is(.home-result, .home-row-title span, svg),
+:is(#four-decisions, #home-garage) :is(.home-result, .home-row-title span, svg),
 #explore-work .home-row svg { color: var(--folio-secondary); }
 #business-stories :is(#trade-radar, #multi-agent-run) .text-xs { color: #9eb4c5; }
 #business-stories dl { border-color: var(--folio-rule); }
 #trade-radar dl > div:last-child dd,
 #multi-agent-run dl > div:first-child dd,
 #before-sailing dl > div:first-child dd { color: var(--folio-paper); }
-#four-decisions .home-result span:last-child { color: var(--folio-gold); }
-#four-decisions .home-result span { display: inline; }
+:is(#four-decisions, #home-garage) .home-result span:last-child { color: var(--folio-gold); }
+:is(#four-decisions, #home-garage) .home-result span { display: inline; }
 #business-stories dd,
-#four-decisions .home-result { font-variant-numeric: tabular-nums; }
+:is(#four-decisions, #home-garage) .home-result { font-variant-numeric: tabular-nums; }
 
 /* Paper and bronze belong only to About. Preserve the white photo credit. */
 .portfolio-home #about {
@@ -110,8 +110,8 @@
   .portfolio-home:lang(zh) .portfolio-brand small { font-size: 11px; }
   .portfolio-home:lang(zh) .portfolio-hero .hero-brief a { font-size: 14px; }
   .portfolio-home:lang(zh) :is(#trade-radar .text-pretty, #multi-agent-run p.text-ondark,
-      .sail-story .decision-result, #four-decisions .home-row-title + span, #explore-work .home-row span.block) { font-size: 15px; }
-  #four-decisions:lang(zh) .home-row-title { font-size: 17px; }
+      .sail-story .decision-result, #four-decisions .home-row-title + span, #home-garage .home-row-title + span, #explore-work .home-row span.block) { font-size: 15px; }
+  :is(#four-decisions, #home-garage):lang(zh) .home-row-title { font-size: 17px; }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
   .portfolio-home:lang(zh) .hero-brief { column-gap: 12px; }
