@@ -436,3 +436,35 @@ test('Local six-field quote uses the displayed price and rounds once per line',(
     assert.equal(quote({...own,[key]:value}).error,key)
   }
 })
+
+test('Custom traits charge once, keep inventory separate and combine discrete constraints',()=>{
+  const traits={print:true,batch:true,parts:true,event:true,freight:true,warranty:true,credit:true,fx:true}
+  const d={...own,traits,minimum:'2500',setup:'200',reserve:'100',per:'2',stock:'3800',make:'28',transit:'12',limit:'35',
+    service:'120',shipping:'300',duty:'0',rate:'8',days:'60',twd:'32'}
+  const r=quote(d)
+  assert.deepEqual(r.extra,{short:500,tied:85000,parts:4200,missing:400,buffer:-5,interest:23172,twd:32})
+  assert.equal(r.listed,1785172)
+  assert.equal(r.now,494828)
+  assert.equal(r.gap,120000)
+  assert.equal(quote({...d,traits:{batch:true}}).now,580000)
+  assert.equal(quote({...d,traits:{}}).now,580000)
+  assert.equal(quote({...d,unit:'kg'}).error,'parts')
+  assert.equal(quote({...d,days:''}).error,'days')
+  assert.equal(quote({...d,reserve:'0.1'}).error,'reserve')
+  assert.equal(quote({...d,limit:'30.5'}).error,'limit')
+  assert.equal(quote({...d,twd:'0'}).error,'twd')
+  assert.equal(quote({...d,duty:'-1'}).error,'duty')
+})
+
+test('Dimensions use the selected unit without equating rolls, length, area or weight',()=>{
+  const d={...own,unit:'roll',qty:'100',price:'30',cost:'18',cut:'0',traits:{size:true,batch:true},width:'53',length:'10',extra:'5',reserve:'10'}
+  const r=quote(d)
+  assert.deepEqual([r.extra.metres,r.extra.area,Math.round(r.extra.productionArea),Math.round(r.extra.prepared*100),r.extra.tied,r.now],[1000,530,583,61215,18000,120000])
+  assert.equal(quote({...d,unit:'metre',qty:'1000'}).extra.area,530)
+  assert.equal(quote({...d,unit:'sqm',qty:'530'}).extra.metres,1000)
+  assert.equal(quote({...d,unit:'kg'}).error,'size')
+  assert.equal(quote({...d,unit:'box'}).error,'size')
+  assert.equal(quote({...d,width:'0'}).error,'width')
+  assert.equal(quote({...d,length:''}).error,'length')
+  assert.equal(quote({...d,extra:'101'}).error,'extra')
+})

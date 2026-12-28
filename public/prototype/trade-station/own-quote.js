@@ -1,3 +1,4 @@
+import {optionsPanel,showOptions,toggleOption,optionError,showEffects} from './own-options.js?v=auto'
 import {quote, units, measured} from './own-model.js?v=auto'
 
 const usd = n => (n<0?'−':'')+'US$'+(Math.abs(n)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
@@ -10,6 +11,7 @@ export function ownQuote(dialog,openResearch) {
   const t = (cn,en)=>zh?cn:en
 
   function draw(){
+    const expanded=get('#oq-options')?.open
     const input=(key,label,limit=20,mode='decimal')=>`<label>${label}<input data-q="${key}" inputmode="${mode}" maxlength="${limit}" autocomplete="off" spellcheck="false"></label>`
     dialog.innerHTML=`<div class="oq-top">
       <div><small>MY BUSINESS　/　${t('本機試算','LOCAL ESTIMATE')}</small>
@@ -28,8 +30,9 @@ export function ownQuote(dialog,openResearch) {
             ${input('cost',t('每單位成本 · USD','Unit cost · USD'))}
           </div>
           <p class="oq-note">${t('售價和成本請用同一單位。關閉視窗後仍可續填，離開本頁即清除。','Use the same unit for both prices. Entries stay on this page until you leave or reload.')}</p>
+          ${optionsPanel(t)}
         </div>
-        <div class="oq-result">
+        <div class="oq-result" tabindex="-1">
           <div class="oq-offer" role="group" aria-label="${t('折扣試算','Discount comparison')}">
             <button type="button" data-quote-cut="0">${t('原價','List price')}</button>
             <button type="button" data-quote-cut="5">${t('折 5%','5% off')}</button>
@@ -41,6 +44,7 @@ export function ownQuote(dialog,openResearch) {
               <small>${t('預估訂單貢獻','Estimated order contribution')}</small>
               <strong id="quote-now"></strong><p id="oq-change"></p>
               <dl>${[['offer',t('試算單價','Quoted unit price')],['sales',t('訂單金額','Order value')],['listed',t('已列成本','Listed costs')],['rate',t('貢獻率','Contribution margin')]].map(([k,label])=>`<div><dt>${label}</dt><dd id="oq-${k}"></dd></div>`).join('')}</dl>
+              <dl id="oq-breakdown" hidden></dl>
               <p id="oq-next"></p>
             </div>
           </div>
@@ -48,8 +52,10 @@ export function ownQuote(dialog,openResearch) {
       </div>
       <div class="oq-foot"><p>${t('示範試算，成效未驗證。未填的運費、關稅及資金成本未計入，報價須由負責人確認。','Illustrative estimate. Results unverified. Unlisted freight, duty and financing are excluded. Confirm terms before quoting.')}</p>
         <button type="button" data-q-research>${t('另開 AI 找買家與六站流程','Open AI buyer research & six stops')} ↗</button></div>`
+    get('#oq-options').open=!!expanded
+    showOptions(dialog,values,t,example && draft)
     for(const el of dialog.querySelectorAll('[data-q]')) {
-      el.value=values[el.dataset.q]
+      el.value=values[el.dataset.q]??''
       // Preserve the visitor's draft while comparing it with the original example.
       el.disabled=!!(example && draft && el.dataset.q!=='cut')
     }
@@ -57,9 +63,11 @@ export function ownQuote(dialog,openResearch) {
   }
 
   function update(){
-    get('#oq-mode').textContent=example?t('範例資料','Sample data'):t('我的產品','My product')
+    get('#oq-mode').textContent=example?t('範例資料','Sample data'):values.fromSample?t('修改範例','Edited example'):t('我的產品','My product')
     get('[data-q-switch]').textContent=example?(draft?t('回我的試算','Resume my quote'):t('換我的產品','Use my product')):t('看範例','View example')
     const result=quote(values)
+    const warning=showEffects(dialog,values,result,t,usd)
+    get('[data-q-jump]').textContent=(result.error?t('檢查輸入','Check inputs'):t('預估貢獻 ','Contribution ')+usd(result.now))+' ↓'
     get('#oq-title').textContent=+values.cut>0 && result.error!=='cut'
       ? t(`折 ${+values.cut}% 後，還剩多少？`,`What’s left after ${+values.cut}% off?`)
       : t('客戶要折 5%，還剩多少？','What’s left after a 5% discount?')
@@ -78,7 +86,7 @@ export function ownQuote(dialog,openResearch) {
         cost:t('成本不能留白或為負，最多兩位小數。','Enter a nonnegative unit cost with up to two decimals.'),
         cut:t('折扣請填 0 到 99.99。','Enter a discount from 0 to 99.99.')
       }
-      error.textContent=messages[result.error]||t('請檢查輸入。','Check the highlighted value.')
+      error.textContent=messages[result.error]||optionError(values,result.error,t)||t('請檢查輸入。','Check the highlighted value.')
       return
     }
     const {offer,price,now,gap,base,sales,listed,rate}=result
@@ -90,30 +98,54 @@ export function ownQuote(dialog,openResearch) {
     get('#oq-listed').textContent=usd(listed)
     get('#oq-rate').textContent=rate.toFixed(2)+'%'
     get('#oq-next').textContent=now<=0?t('已無餘額。先重談單價或降低成本。','No cushion left. Revisit price or cost before quoting.'):
-      t('下一步，先確認運費和關稅由誰負擔。','Next, confirm who covers freight and duty.')
+      warning || (values.traits?.freight?t('請負責人確認費用與交期後再報價。','Confirm costs and delivery with the decision-maker before quoting.'):
+        t('下一步，先確認運費和關稅由誰負擔。','Next, confirm who covers freight and duty.'))
   }
 
   dialog.oninput=e=>{
     const {q}=e.target.dataset
     if(!q)return
-    if(q!=='cut')example=false
+    if(example && q!=='cut'){
+      if(draft)return
+      example=false
+      // Mark edits to a prefilled example separately from a blank, user-entered quote.
+      values.fromSample=true
+    }
+    if(q==='unit' && e.target.value!==values.unit) {
+      for(const k of ['reserve','minimum','per','length','width'])delete values[k]
+    }
     values[q]=e.target.value
+    if(q==='unit')showOptions(dialog,values,t,false)
     if(!example)draft=values
     update()
   }
   dialog.onclick=e=>{
     const btn=e.target.closest('button')
     if(!btn)return
+    if(btn.hasAttribute('data-q-jump')){
+      const target=get('.oq-result')
+      target.focus({preventScroll:true})
+      target.scrollIntoView({block:'center'})
+      return
+    }
+    if(btn.dataset.trait || btn.hasAttribute('data-q-clear')){
+      toggleOption(values,btn.dataset.trait||'clear',example)
+      showOptions(dialog,values,t,example && draft)
+      update()
+      if(!btn.dataset.trait)get('#oq-options summary').focus()
+      return
+    }
     if(btn.hasAttribute('data-q-close'))dialog.close()
     if(btn.hasAttribute('data-q-research')){dialog.close();openResearch()}
     if(btn.hasAttribute('data-q-lang')){
       zh=!zh
-      if(example)values={...sample(zh),cut:values.cut}
+      if(example)values={...values,product:sample(zh).product,market:sample(zh).market}
       dialog.lang=zh?'zh-Hant':'en'
       draw()
       get('[data-q-lang]').focus()
     }
     if(btn.hasAttribute('data-q-switch')){
+      get('#oq-options').open=false
       example=!example
       values=example?sample(zh):draft??{product:'',market:'',unit:'piece',qty:'',price:'',cost:'',cut:'0'}
       if(!example)draft=values

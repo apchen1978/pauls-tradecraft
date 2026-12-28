@@ -1,0 +1,88 @@
+// Fields in [label, label, precision, maximum, allowZero] order.
+// Empty enabled fields need explicit input. Disabled options contribute nothing.
+export const traits = {
+  print: {title:['客製印標','Branding'], fields:{
+    minimum:['最低訂量','Minimum quantity',0,1000000],
+    setup:['整批開版費 · USD','Setup per order · USD',2,1000000,true]
+  }},
+  size: {title:['依尺寸計價','Dimensions'], fields:{
+    width:['幅寬 · 公分','Width · cm',2,10000],
+    length:['每單位長度 · 直米','Length per unit · m',3,10000],
+    extra:['另備材料 %','Extra material %',2,100,true]
+  }},
+  batch: {title:['同批預留','Same-lot reserve'], fields:{
+    reserve:['另外預留數量','Extra quantity to hold',0,1000000]
+  }},
+  parts: {title:['零件組裝','Assembly'], fields:{
+    per:['每單位用幾個零件','Parts per unit',0,100000],
+    stock:['零件可用數量','Parts available',0,100000000000,true]
+  }},
+  event: {title:['活動交期','Event deadline'], fields:{
+    make:['生產天數','Production days',0,3650,true],
+    transit:['運送天數','Transit days',0,3650,true],
+    limit:['幾天內要到貨','Days to deadline',0,3650]
+  }},
+  warranty: {title:['售後保固','Warranty'], fields:{
+    service:['整批備品與補寄費 · USD','Parts and shipping per order · USD',2,1000000,true]
+  }},
+  freight: {title:['運費與關稅','Freight & duty'], fields:{
+    shipping:['我方運費 · USD','Our freight · USD',2,10000000,true],
+    duty:['我方關稅 · USD','Our duty · USD',2,10000000,true]
+  }},
+  credit: {title:['付款帳期','Payment terms'], fields:{
+    days:['墊款天數','Days financed',0,3650,true],
+    rate:['年利率 %','Annual rate %',2,100,true]
+  }},
+  fx: {title:['匯率換算','Exchange rate'], fields:{
+    twd:['1 美元換多少台幣','TWD per USD',4,1000]
+  }}
+}
+
+export const areaUnits=['piece','panel','roll','bag','metre','sqm']
+export const lengthNeeded=unit=>!['metre','sqm'].includes(unit)
+export function traitFields(id,unit,fraction){
+  return Object.entries(traits[id].fields).filter(([k])=>k!=='length'||lengthNeeded(unit))
+    .map(([key,[cn,en,precision,max,zero]])=>({
+      key,cn,en,max,zero,precision:fraction && ['minimum','reserve'].includes(key)?3:precision
+    }))
+}
+
+export function adjustments(d,q,cost,scaled,extend,fraction){
+  const active=d.traits||{}
+  const values={}
+  for(const id of Object.keys(traits)){
+    if(!active[id])continue
+    if(id==='size'&&!areaUnits.includes(d.unit))return {error:'size'}
+    if(id==='parts'&&fraction)return {error:'parts'}
+    for(const {key,precision,max,zero} of traitFields(id,d.unit,fraction)){
+      values[key]=scaled(d[key],precision,max,zero)
+      if(values[key]===null)return {error:key}
+    }
+  }
+  const extra={}
+  const multiplier=fraction?1:1000
+  if(active.print) extra.short=Math.max(0,values.minimum*multiplier-q)/1000
+  if(active.batch) extra.tied=extend(cost,values.reserve*multiplier)
+  if(active.size){
+    const width=values.width/10000
+    const metres=d.unit==='sqm'?q/1000/width:d.unit==='metre'?q/1000:q/1000*values.length/1000
+    extra.metres=metres
+    extra.area=metres*width
+    const reserve=active.batch ? values.reserve*multiplier : 0
+    extra.productionArea=extra.area*((q+reserve)/q)
+    extra.prepared=extra.productionArea*(1+values.extra/10000)
+  }
+  if(active.parts){
+    extra.parts=(q+(active.batch?values.reserve*1000:0))/1000*values.per
+    extra.missing=Math.max(0,extra.parts-values.stock)
+  }
+  if(active.event) extra.buffer=values.limit-values.make-values.transit
+  const fees=(values.setup??0)+(values.service??0)+(values.shipping??0)+(values.duty??0)
+  const cash=extend(cost,q)+fees
+  if(active.credit){
+    // Simple interest on listed order costs. No financing charge on unsold reserve stock.
+    extra.interest=Number((BigInt(cash)*BigInt(values.rate)*BigInt(values.days)+1825000n)/3650000n)
+  }
+  if(active.fx)extra.twd=values.twd/10000
+  return {extra,fees,listed:cash+(extra.interest??0)}
+}
