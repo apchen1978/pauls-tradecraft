@@ -93,6 +93,13 @@ for(const lang of ['zh','en']) for(const width of [390,1440]){
         }
         await pick(k)
         await expect(at('.paul')).toContainText(quotes[i][zh?0:1])
+        await expect(at('.basis')).not.toHaveAttribute('open','')
+        await at('.basis summary').click()
+        await expect(at('.basis p').first()).toBeVisible()
+        await expect(at('.basis a').first()).toHaveAttribute('href',/^https:/)
+        if(!zh)expect(await at('.basis').innerText()).not.toMatch(/[一-鿿]/)
+        await fit(p)
+        await at('.basis summary').click()
         const initial=await at('#metric').innerText()
         const roles=new Set()
         for(const n of [0,1,2]){

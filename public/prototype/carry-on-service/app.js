@@ -1,3 +1,4 @@
+import {basis} from '../wallpaper-seven-days/basis.js?v=auto'
 import {comparison,wheelDiagram} from './visuals.js?v=auto'
 import {sellerView,sellerNote} from '../wallpaper-seven-days/seller.js?v=auto'
 import {acts,fresh,revise,canEnter,model} from './model.js?v=auto'
@@ -81,7 +82,7 @@ function render(){
  ${i===4?'<p class="fine">'+t('三種求償方式分開比較，不重複計算。假設比例非 Paul 的報價。','Alternative terms only. Do not add them. Rates are illustrative.')+'</p>':''}</section>
  <aside class="advice"><div class="challenge"><small>${t('AI 反問 · 預寫','PREPARED AI CHALLENGE')}</small><p>${f.ai}</p></div>
  ${sellerView('luggage',i,seller,t)}
- <div class="paul"><small>${t('Paul 的經驗判斷 · 零售原案節錄（文字整理）','PAUL’S JUDGMENT · ORIGINAL RETAIL CASE')}</small><blockquote>${quote(i)}</blockquote>${i===4?'<p class="motto">'+quote(5)+'</p>':''}</div></aside></div>`:''}
+ <div class="paul"><small>${t('Paul 的經驗判斷 · 零售原案節錄（文字整理）','PAUL’S JUDGMENT · ORIGINAL RETAIL CASE')}</small><blockquote>${quote(i)}</blockquote>${i===4?'<p class="motto">'+quote(5)+'</p>':''}</div>${basis('LG',i,t)}</aside></div>`:''}
  <div class="actions"><button data-go="${i-1}" ${i?'':'disabled'}>← ${t('上一幕','Back')}</button><button class="primary" data-go="${i+1}" ${f?'':'disabled'}>${i===4?t('整理談判備忘','Review brief'):t('下一幕','Next')} →</button></div>`
  placeComparison()
 }

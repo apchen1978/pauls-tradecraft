@@ -20,18 +20,22 @@ export function addExercise(element,id,zh){
   button.innerHTML=`<small>${zh?'換你判斷':'Your call'}</small><strong>${esc(exercise.question)}</strong><span>${zh?'看反例':'Test a case'} ↗</span>`
   button.onclick=()=>play(exercise,zh)
   element.after(button)
-  const luggage=id==='us-carryon'
-  if(luggage || id==='ae-wallpaper'){
-    const story=document.createElement('a')
-    story.className=luggage?'carry-on-story':'hotel-story'
-    story.href=(luggage?'../carry-on-service/':'../wallpaper-seven-days/')+'?lang='+(zh?'zh':'en')
-    story.target='_blank'
-    story.rel='noopener noreferrer'
-    story.innerHTML=`<img width="88" height="62" loading="lazy" alt="" src="${luggage?'../carry-on-service/01-wheel-800.webp':'../wallpaper-seven-days/inspection-800.webp'}" >
-      <span><small>${zh?'進階案例 · 五幕演練':'Advanced · Five acts'}</small>
-      <strong>${luggage?(zh?'兩美元的輪子':'The two-dollar wheel'):(zh?'飯店開幕倒數七天':'Seven days to opening')}</strong></span><b>↗</b>`
-    button.after(story)
-  }
+  const entry={
+    'ae-wallpaper':['hotel-story','wallpaper-seven-days','inspection','飯店開幕倒數七天','Seven days to opening'],
+    'us-carryon':['carry-on-story','carry-on-service','01-wheel','兩美元的輪子','The two-dollar wheel'],
+    'us-tools':['tools-story','tools-us-deal','call','五五分，分的是哪一筆？','Half of which duty?']
+  }[id]
+  if(!entry)return
+  const [className,folder,art,cn,en]=entry
+  const story=document.createElement('a')
+  story.className='case-story '+className
+  story.href=`../${folder}/?lang=${zh?'zh':'en'}`
+  story.target='_blank'
+  story.rel='noopener noreferrer'
+  story.innerHTML=`<img width="88" height="62" loading="lazy" alt="" src="../${folder}/${art}-800.webp">
+    <span><small>${zh?'進階案例 · 五幕演練':'Advanced · Five acts'}</small>
+    <strong>${zh?cn:en}</strong></span><b>↗</b>`
+  button.after(story)
 }
 
 function play(x,zh){

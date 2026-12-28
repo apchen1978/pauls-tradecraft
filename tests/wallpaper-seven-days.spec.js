@@ -153,6 +153,13 @@ for(const lang of ['zh','en'])for(const width of [390,1440]){
       await pick(k)
       await expect(at('.paul')).toBeVisible()
       await expect(at('.challenge')).toBeVisible()
+      await expect(at('.basis')).not.toHaveAttribute('open','')
+      await at('.basis summary').click()
+      await expect(at('.basis p').first()).toBeVisible()
+      await expect(at('.basis a').first()).toHaveAttribute('href',/^https:/)
+      if(!zh)expect(await at('.basis').innerText()).not.toMatch(/[一-鿿]/)
+      await fit()
+      await at('.basis summary').click()
       const metric=await at('#metric').innerText()
       const notes=new Set()
       for(const role of [0,1,2]){
