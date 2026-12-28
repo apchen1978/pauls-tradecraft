@@ -64,7 +64,31 @@
     .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 999px; border: 2px solid var(--pine); background: var(--pine); color: var(--paper); font-weight: 700; text-decoration: none; }
     .btn.ghost { background: transparent; color: var(--ink); }
     .boundary { margin: 26px 0 0; padding-top: 12px; border-top: 2px dashed var(--line); color: var(--muted); font-size: 13px; }
+    .clock { margin: 30px 0 0; padding: 20px 20px 6px; border: 1.5px solid var(--ink); border-radius: 16px; background: var(--surface); }
+    .clock-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .clock h2 { font-size: clamp(18px, 3.2vw, 22px); }
+    .replay { min-height: 40px; padding: 6px 16px; border: 2px solid var(--pine); border-radius: 999px; background: transparent; color: var(--ink); font-weight: 700; cursor: pointer; }
+    .stops { list-style: none; margin: 16px 0 0; padding: 0; }
+    .stop { position: relative; padding: 0 0 18px 34px; transition: opacity .5s; }
+    .stop::before { content: ""; position: absolute; left: 5px; top: 6px; width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--ink); background: var(--paper); }
+    .stop::after { content: ""; position: absolute; left: 12px; top: 26px; bottom: -2px; width: 2px; background: var(--line); }
+    .stop:last-child::after { display: none; }
+    .stop.ok::before { border-color: #2f7d5b; background: #2f7d5b; }
+    .stop.new::before { border-color: var(--brass); background: var(--gold); }
+    .stop.hold::before { border-color: var(--pop); background: var(--pop); }
+    .stop.next::before { border-style: dashed; border-color: var(--muted); }
+    .stop.wait { opacity: .14; }
+    .when { display: block; color: var(--muted); font-size: 12.5px; font-weight: 700; letter-spacing: .06em; }
+    .chip { display: inline-block; margin-top: 2px; padding: 2px 12px; border: 2px solid currentColor; border-radius: 999px; font-size: 14px; font-weight: 700; }
+    .ok .chip { color: #2f7d5b; } .new .chip { color: var(--brass); } .hold .chip { color: var(--pop); } .next .chip { color: var(--muted); border-style: dashed; }
+    .stop p { margin: 6px 0 0; }
+    .stamp { display: none; margin-left: 8px; padding: 1px 10px; border: 2px solid var(--pop); border-radius: 6px; color: var(--pop); font-size: 13px; font-weight: 700; transform: rotate(-4deg); }
+    .stop.gone .stamp { display: inline-block; animation: stamp .35s ease-out; }
+    .stop.gone.ok .chip { text-decoration: line-through; opacity: .75; }
+    @keyframes stamp { from { transform: scale(1.7) rotate(-4deg); opacity: 0; } to { transform: scale(1) rotate(-4deg); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .stop { transition: none; } .stop.gone .stamp { animation: none; } }
     @media (max-width: 720px) {
+      .clock { padding: 16px 14px 4px; }
       .cols, .cols.three { grid-template-columns: 1fr; }
       .gaps li { grid-template-columns: 1fr; gap: 6px; }
       .ev { padding: 18px 14px; }
@@ -94,6 +118,10 @@
     <p class="lede" id="lede"></p>
     <ul class="meta" id="meta"></ul>
     <div class="answer" role="note"><small id="answer-l"></small><p id="answer"></p></div>
+    <section class="clock" id="clock" aria-labelledby="clock-h">
+      <div class="clock-top"><h2 id="clock-h"></h2><button type="button" class="replay" id="replay"></button></div>
+      <ol class="stops" id="stops"></ol>
+    </section>
     <ol class="path" id="path"></ol>
     <div class="role"><p id="role"></p></div>
     <div class="actions">
@@ -113,6 +141,11 @@
         h1: "這張海外訂單，現在該不該報價？",
         lede: "一封英文詢價進來：先判斷客戶值不值得跟進，再核對交付能力、條件與風險，最後留下一份團隊能接手的決策紀錄。新加坡經銷商，資料還不齊。三件證據，90 秒讀完。AI 負責整理與交接，決定留給人。",
         meta: ["約 90 秒", "三件證據", "不用操作也看得懂"],
+        clock: { h: "這個「可報價」的決定，是怎麼過期的", replay: "▶ 重播這個早上", skip: "■ 跳過，看結果", stamp: "已過期", nodes: [
+          { kind: "ok", when: "上午 09:40", chip: "可報價", body: "依舊證據做的決定：付款 30/70、規格 Rev A。" },
+          { kind: "new", when: "之後", chip: "新訊息", body: "買方改了兩個關鍵條件：付款變 90 天 OA，規格變 Rev B。" },
+          { kind: "hold", when: "現在", chip: "有條件暫緩", body: "舊決定已過期，先不發正式報價；等三件事確認。" },
+          { kind: "next", when: "三件事確認後", chip: "由人重新判斷", body: "用最新證據重新判斷，不沿用舊決定。" }] },
         answerL: "目前結論",
         answer: "先不發正式報價。繼續技術釐清，等買方確認三件事，再由人重新判斷。",
         ev: [
@@ -148,6 +181,11 @@
         h1: "Should this overseas order be quoted right now?",
         lede: "An English inquiry comes in: first judge whether the customer is worth following, then check delivery ability, terms and risk, and finally leave a decision record the team can pick up. A distributor in Singapore, with the facts still incomplete. Three pieces of evidence, read in 90 seconds. AI organizes and hands off; people decide.",
         meta: ["About 90 seconds", "Three pieces of evidence", "No clicking needed"],
+        clock: { h: "How the “quote ready” decision went stale", replay: "▶ Replay this morning", skip: "■ Skip to the result", stamp: "Stale", nodes: [
+          { kind: "ok", when: "09:40 a.m.", chip: "Quote ready", body: "Decided on the old evidence: payment 30/70, spec Rev A." },
+          { kind: "new", when: "Later", chip: "New message", body: "The buyer changed two key terms: payment became 90 days OA, the spec became Rev B." },
+          { kind: "hold", when: "Now", chip: "Conditional hold", body: "The old decision is stale. No formal quote yet; three things are to be confirmed." },
+          { kind: "next", when: "Once all three are confirmed", chip: "A person decides again", body: "Decide again on the latest evidence, not the old decision." }] },
         answerL: "CURRENT CONCLUSION",
         answer: "No formal quote yet. Keep clarifying the technical side, wait for the buyer to confirm three things, then a person decides again.",
         ev: [
@@ -182,7 +220,35 @@
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
     function list(items) { return "<ul>" + items.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"; }
     function head(e, n) { return '<div class="ev-head"><span class="no" aria-hidden="true">' + n + '</span><div><p class="ev-label">' + esc(e.label) + "</p><h2>" + esc(e.title) + "</h2></div></div>"; }
+    // The clock: the page already says "the first decision is stale"; this shows it. It opens on the finished picture (nothing is hidden), and
+    // "replay" runs the morning again, one stop at a time, each held for as long as its words take to read; the old decision is stamped stale at "now".
+    var run = null;
+    function dwell(text) { return Math.max(2400, 900 + Math.round(text.length * 110)); }
+    function stopClock(showAll) {
+      if (!run) return;
+      run.timers.forEach(clearTimeout); run = null;
+      document.querySelectorAll("#stops .stop").forEach(function (li) { li.classList.remove("wait"); });
+      var first = document.querySelector("#stops .stop.ok"); if (first) first.classList.add("gone");
+      $("replay").textContent = COPY[lang].clock.replay;
+    }
+    function playClock() {
+      stopClock();
+      var items = Array.prototype.slice.call(document.querySelectorAll("#stops .stop")), c = COPY[lang].clock, timers = [], t = 400;
+      run = { timers: timers };
+      items.forEach(function (li) { li.classList.add("wait"); });
+      items[0].classList.remove("gone");
+      $("replay").textContent = c.skip;
+      items.forEach(function (li, i) {
+        timers.push(setTimeout(function () {
+          li.classList.remove("wait");
+          if (i === 2) items[0].classList.add("gone"); // the new evidence has arrived: the first decision no longer holds
+        }, t));
+        t += dwell(c.nodes[i].body);
+      });
+      timers.push(setTimeout(function () { stopClock(); }, t));
+    }
     function render() {
+      stopClock();
       var c = COPY[lang];
       document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
       document.title = c.title;
@@ -190,6 +256,11 @@
       $("h1").textContent = c.h1; $("lede").textContent = c.lede;
       $("meta").innerHTML = c.meta.map(function (m) { return "<li>" + esc(m) + "</li>"; }).join("");
       $("answer-l").textContent = c.answerL; $("answer").textContent = c.answer;
+      $("clock-h").textContent = c.clock.h; $("replay").textContent = c.clock.replay;
+      $("stops").innerHTML = c.clock.nodes.map(function (n) {
+        return '<li class="stop ' + n.kind + (n.kind === "ok" ? " gone" : "") + '"><span class="when">' + esc(n.when) + '</span><span class="chip">' + esc(n.chip) + "</span>" +
+          (n.kind === "ok" ? '<span class="stamp">' + esc(c.clock.stamp) + "</span>" : "") + "<p>" + esc(n.body) + "</p></li>";
+      }).join("");
       var e = c.ev, a = e[0], b = e[1], d = e[2];
       $("path").innerHTML =
         '<li class="ev" data-ev="judgment">' + head(a, 1) +
@@ -211,6 +282,7 @@
       document.querySelectorAll(".lang button").forEach(function (btn) { btn.setAttribute("aria-pressed", String(btn.dataset.lang === lang)); });
     }
     document.addEventListener("click", function (ev) {
+      if (ev.target.closest("#replay")) { if (run) stopClock(); else playClock(); return; }
       var l = ev.target.closest(".lang button");
       if (l) { lang = l.dataset.lang; render(); var u = new URL(location.href); u.searchParams.set("lang", lang); history.replaceState(null, "", u); }
     });
