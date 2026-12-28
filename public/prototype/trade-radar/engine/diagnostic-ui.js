@@ -1,3 +1,4 @@
+import { isQuick, quickCheck, cover, productPicker } from './product-checks.js?v=auto'
 // Module 4 + Cross-Industry Diagnostic UI Layer (P12-A / P12-B / P12-C)
 // Parameter-driven, bilingual (zh/en) TradeRadar Diagnostic Desk bound to decoupled engines,
 // versioned industry profiles (Hardware Tools · USA + Wallpaper & Building Materials · UAE),
@@ -37,8 +38,6 @@ import {
 import {
   AED_PER_USD_PEG,
   DEFAULT_INDUSTRY_ID,
-  INDUSTRY_PROFILES,
-  VALID_INDUSTRY_IDS,
   WALLPAPER_ROLL_SPECS,
   getIndustryProfile,
   normalizeIndustryId,
@@ -431,18 +430,35 @@ export function createDiagnosticDesk(container, host) {
     return `<span class="diag-pill diag-pill--${esc(status)}"><i class="diag-dot" aria-hidden="true"></i>${esc(text)}</span>`
   }
 
+  // Short scenarios have no connector, threshold or imported evidence of their own.
+  let shortCase = null
+  const choices = new Map()
+
   function renderFirstTimeGuide() {
-    return `
-      <details class="diag-first-time" data-diag-first-time${firstTimeOpen ? ' open' : ''}>
-        <summary>${t('First time here? How to use this in 3 steps', '第一次用？三步驟看懂怎麼操作')}</summary>
-        <ol class="diag-guide-steps">
-          <li><strong>${t('Pick your industry above:', '1. 選產業：')}</strong> ${t('Hardware Tools (USA) or Wallpaper & Building Materials (UAE). Units and imported data stay strictly separate.', '先選「五金工具銷美」或「壁紙與建材・阿聯」，兩邊的計價單位與匯入資料各自獨立，不會混算。')}</li>
-          <li><strong>${t('Change one commercial term:', '2. 只改一個條件：')}</strong> ${t('Adjust FX / tariff share (hardware) or toggle Buyer Commits vs Supplier Holds Reserve (wallpaper) to see the before-and-after impact right away.', '五金改關稅分攤或匯率；壁紙切換「買方全數承購」與「我方自行先備」，馬上看到少留多少錢、墊多少款。')}</li>
-          <li><strong>${t('Check who to ask next:', '3. 看下一步先問誰：')}</strong> ${t('Numbers are calculation only—written buyer confirmation, broker duty checks, and decision-maker sign-off stay separate.', '試算不等於核准；每張畫面都會列出待補證據與先問哪一位窗口。')}</li>
-        </ol>
-        <p class="diag-micro">${t('Note: A 30-second first-visit understanding flow is a usability goal and has not yet been validated by live user testing.', '說明：30 秒看懂為可用性設計目標，尚未經外部真人盲測驗證。')}</p>
-      </details>
-    `
+    return `<details class="diag-first-time" data-diag-first-time${firstTimeOpen ? ' open' : ''}>
+      <summary>${t('First time here?', '第一次用？')}</summary>
+      <p>${t('Pick a product, change one term and compare the result. Get written approval before committing.', '選商品，改一個條件，看差多少。對外承諾前仍須書面核准。')}</p>
+      <p>${t('Future APS planning could check capacity, materials and delivery dates. No production is scheduled here.', '之後可接 APS 排程系統，核對產能、備料與交期。這裡只做試算。')}</p>
+      <p class="diag-micro">${t('30 seconds is a design goal, not yet tested with users.', '30 秒看懂是設計目標，尚待真人測試。')}</p>
+    </details>`
+  }
+
+  function productHeader(id) {
+    return `<div class="diag-header">
+      <div><span class="diag-kicker">TRADE RADAR · ${t('Sample data · Results unverified', '示範資料 · 成效未驗證')}</span>
+      <h2>${t('What happens if we change the deal?', '換個條件，這筆生意差多少？')}</h2></div>
+      <div class="diag-header-actions">
+        <button type="button" data-diag-reset-all>${t('Reset', '還原預設')}</button>
+        <button type="button" class="primary" data-diag-exit>${t('← Back to radar', '← 返回名單雷達')}</button>
+      </div>
+    </div>
+    <section class="check-picker" role="group" aria-label="${t('Choose a product', '選擇商品')}" data-diag-industry-bar>
+      ${productPicker(id, zh())}
+    </section>`
+  }
+
+  function featuredCheck(id, card) {
+    return `<div class="check-spread">${cover(id, zh())}${card}</div>${renderFirstTimeGuide()}`
   }
 
   function renderHardwareQuickCard(input, res) {
@@ -467,17 +483,17 @@ export function createDiagnosticDesk(container, host) {
       <section class="diag-quick-card" data-diag-quick-card="hardware-us">
         <div class="diag-quick-top">
           <div>
-            <span class="diag-quick-eyebrow">${t(profile().firstQuestion.en, profile().firstQuestion.zh)}</span>
-            <h3>${t(profile().scenarioPrompt.en, profile().scenarioPrompt.zh)}</h3>
+            <span class="diag-quick-eyebrow">${esc(zh() ? input.productNameZh : input.productName)}</span>
+            <h3>${t(`Will this order still meet the ${thresholds.minContributionRatePct}% floor if the exchange rate or duty split changes?`, `匯率或關稅分攤一變，這筆訂單還守得住 ${thresholds.minContributionRatePct}% 底線嗎？`)}</h3>
           </div>
           ${statusBadge(res.status)}
         </div>
         <div class="diag-quick-actions" role="group" aria-label="${t('Quick single-term test', '單一條件快速測試')}">
-          <button type="button" class="diag-chip" data-diag-quick-fx="32" aria-pressed="${Math.abs(fxRate - 32) < 0.05}">${t('Baseline FX 32.0', '基準匯率 32.0')}</button>
-          <button type="button" class="diag-chip" data-diag-quick-fx="29.5" aria-pressed="${Math.abs(fxRate - 29.5) < 0.05}">${t('TWD Stronger 29.5', '台幣升值 29.5')}</button>
+          <button type="button" class="diag-chip" data-diag-quick-fx="32" aria-pressed="${Math.abs(fxRate - 32) < 0.05}">${t('FX 32.0', '基準匯率 32.0')}</button>
+          <button type="button" class="diag-chip" data-diag-quick-fx="29.5" aria-pressed="${Math.abs(fxRate - 29.5) < 0.05}">${t('FX 29.5', '台幣升值 29.5')}</button>
           <button type="button" class="diag-chip" data-diag-quick-share="50" aria-pressed="${Math.round(input.sellerDutySharePct) === 50}">${t('50/50 Duty Split', '關稅 50/50 分攤')}</button>
-          <button type="button" class="diag-chip" data-diag-quick-share="0" aria-pressed="${Math.round(input.sellerDutySharePct) === 0}">${t('Buyer Pays Duty (0/100)', '買方全付關稅（0/100）')}</button>
-          <button type="button" class="diag-chip" data-diag-reset-all>${t('Restore Default', '還原預設')}</button>
+          <button type="button" class="diag-chip" data-diag-quick-share="0" aria-pressed="${Math.round(input.sellerDutySharePct) === 0}">${t('Buyer pays duty', '買方付全額關稅')}</button>
+          <button type="button" class="diag-chip" data-diag-reset-all>${t('Reset', '還原預設')}</button>
         </div>
         <div class="diag-quick-diff">
           <div>
@@ -493,7 +509,6 @@ export function createDiagnosticDesk(container, host) {
             <p>${esc(nextAction)}</p>
           </div>
         </div>
-        ${renderFirstTimeGuide()}
       </section>
     `
   }
@@ -517,28 +532,27 @@ export function createDiagnosticDesk(container, host) {
         </div>
         <div class="diag-quick-actions" role="group" aria-label="${t('Compare reserve arrangements', '比較預留備貨方案')}">
           <button type="button" class="diag-chip" data-diag-reserve-mode="buyer_commits" aria-pressed="${isCommit}">
-            ${t(`Option A: Buyer Commits All (${bc.soldQty} rolls)`, `方案 A：買方全數承購（${bc.soldQty} 卷）`)}
+            ${t(`Buyer takes all (${bc.soldQty} rolls)`, `買方全數承購（${bc.soldQty} 卷）`)}
           </button>
           <button type="button" class="diag-chip" data-diag-reserve-mode="supplier_holds" aria-pressed="${!isCommit}">
-            ${t(`Option B: Supplier Holds Reserve (${sh.heldReserveQty} rolls)`, `方案 B：供應商自行先備（${sh.heldReserveQty} 卷）`)}
+            ${t(`Supplier holds (${sh.heldReserveQty} rolls)`, `我方先備（${sh.heldReserveQty} 卷）`)}
           </button>
-          <button type="button" class="diag-chip" data-diag-reset-all>${t('Restore Default', '還原預設')}</button>
+          <button type="button" class="diag-chip" data-diag-reset-all>${t('Reset', '還原預設')}</button>
         </div>
         <div class="diag-quick-diff">
           <div>
-            <small>${t('Recognized Revenue (Buyer Commits vs Supplier Holds)', '可計收入對照（買方承購 vs 我方先備）')}</small>
+            <small>${t('Revenue · buyer takes all vs supplier holds', '收入對照（全數承購／我方先備）')}</small>
             <strong data-diag-wp-quick-rev>${money(bc.recognizedRevenueUsd)} → ${money(sh.recognizedRevenueUsd)} <em class="diag-diff-tag">${t('Gap', '差額')} -${money(res.revenueGapUsd)}</em></strong>
           </div>
           <div>
-            <small>${t('Active Cash Outlay & Inventory Tie-Up', '目前生產墊款與存貨占用')}</small>
+            <small>${t('Cash outlay & inventory', '目前生產墊款與存貨占用')}</small>
             <strong data-diag-wp-quick-tieup>${t('Outlay', '生產墊款')} ${money(res.totalMfgOutlayUsd)} · ${t('Inventory tie-up', '存貨占用')} ${money(res.active.inventoryTieUpUsd)}</strong>
           </div>
           <div>
-            <small>${t('Next Step (Separate from Calculation)', '下一步先問誰（試算與核准分開）')}</small>
+            <small>${t('Next step', '下一步先問誰（試算與核准分開）')}</small>
             <p>${esc(zh() ? res.nextStep.zh : res.nextStep.en)}</p>
           </div>
         </div>
-        ${renderFirstTimeGuide()}
       </section>
     `
   }
@@ -683,8 +697,6 @@ export function createDiagnosticDesk(container, host) {
       .join('')
 
     return `
-      ${renderHardwareQuickCard(input, res)}
-
       <div class="diag-sku-bar" role="group" aria-label="${t('Taiwan hardware demo SKUs', '台灣五金銷美範例品項')}">
         ${productPills}
       </div>
@@ -889,7 +901,7 @@ export function createDiagnosticDesk(container, host) {
     }).join('')
 
     return `
-      ${renderWallpaperQuickCard(res)}
+
 
       <div class="diag-sku-bar diag-sku-bar--two" role="group" aria-label="${t('UAE wallpaper demo SKUs', '阿聯壁紙工程範例品項')}">
         ${productPills}
@@ -979,8 +991,8 @@ export function createDiagnosticDesk(container, host) {
               <thead>
                 <tr>
                   <th>${t('Commercial Line Item', '試算項目')}</th>
-                  <th class="${isCommit ? 'is-active' : ''}">${t('Option A: Buyer Commits All', '方案 A：買方按原價承購全部')}</th>
-                  <th class="${!isCommit ? 'is-active' : ''}">${t('Option B: Supplier Holds Reserve', '方案 B：供應商自行先備')}</th>
+                  <th class="${isCommit ? 'is-active' : ''}">${t('Buyer takes all', '方案 A：買方按原價承購全部')}</th>
+                  <th class="${!isCommit ? 'is-active' : ''}">${t('Supplier holds', '我方先備')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1509,6 +1521,11 @@ export function createDiagnosticDesk(container, host) {
   }
 
   function render() {
+    if (shortCase) {
+      const card = quickCheck(shortCase, choices.get(shortCase) ?? 0, zh())
+      container.innerHTML = productHeader(shortCase) + featuredCheck(shortCase, card)
+      return
+    }
     if (!initializedByIndustry[activeIndustry]) return
     const {
       input,
@@ -1612,15 +1629,6 @@ export function createDiagnosticDesk(container, host) {
           `逾期 ≥ ${thresholds.overdueAlertDays} 天 · ${buyersAvailable ? `${crossSell.length} 組交叉銷售` : '交叉銷售待匯入買家'}${projectTrackCount ? ` · ${projectTrackCount} 家工程節點` : ''}${scheduled.length ? ` · ${scheduled.length} 筆未來排程` : ''}`
         )
 
-    const industryButtons = VALID_INDUSTRY_IDS.map((id) => {
-      const p = INDUSTRY_PROFILES[id]
-      const pressed = id === activeIndustry
-      return `<button type="button" class="diag-industry-btn" data-diag-industry="${esc(id)}" aria-pressed="${pressed}">
-        <strong>${esc(zh() ? p.label.zh : p.label.en)}</strong>
-        <small>${esc(zh() ? p.market.zh : p.market.en)} · ${esc(zh() ? p.pricingUnit.zh : p.pricingUnit.en)}</small>
-      </button>`
-    }).join('')
-
     let firstTwoKpis
     if (wp) {
       const act = reserveResult.active
@@ -1682,22 +1690,9 @@ export function createDiagnosticDesk(container, host) {
       .join('')
 
     container.innerHTML = `
-      <div class="diag-header">
-        <div>
-          <span class="diag-kicker">${t('CROSS-INDUSTRY DIAGNOSTIC ENGINE', '跨產業實戰診斷底座')} · ${esc(activeLabel)}</span>
-          <h2>${t('TradeRadar Diagnostic Desk', 'TradeRadar 實戰診斷引擎')}</h2>
-          <p class="diag-sub">${esc(zh() ? prof.dataSourceNote.zh : prof.dataSourceNote.en)}</p>
-        </div>
-        <div class="diag-header-actions">
-          <button type="button" data-diag-reset-all>${t('Reset Parameters', '重設範例參數')}</button>
-          <button type="button" class="primary" data-diag-exit>${t('← Back to Lead Desk', '← 返回名單雷達')}</button>
-        </div>
-      </div>
-
-      <section class="diag-industry-bar" role="group" aria-label="${t('Choose export industry', '選擇出口產業')}" data-diag-industry-bar>
-        ${industryButtons}
-      </section>
-
+      ${productHeader(activeIndustry)}
+      ${activeTab === 'tariff' ? featuredCheck(activeIndustry, wp ? renderWallpaperQuickCard(reserveResult) : renderHardwareQuickCard(input, tariffResult)) : ''}
+      <p class="check-source">${esc(activeLabel)} · ${esc(zh() ? prof.dataSourceNote.zh : prof.dataSourceNote.en)}</p>
       <section class="diag-kpi-grid" aria-label="${t('Key diagnostic indicators', '關鍵風控指標')}">
         ${firstTwoKpis}
 
@@ -1890,8 +1885,26 @@ export function createDiagnosticDesk(container, host) {
       return
     }
     if (btn.dataset.diagIndustry) {
-      await switchIndustry(btn.dataset.diagIndustry)
-      restoreFocus(`[data-diag-industry="${activeIndustry}"]`)
+      const id = btn.dataset.diagIndustry
+      if (isQuick(id)) {
+        shortCase = id
+        host.onIndustryChange?.(id)
+        render()
+      } else {
+        if (shortCase) activeTab = 'tariff'
+        shortCase = null
+        await switchIndustry(id)
+      }
+      restoreFocus(`[data-diag-industry="${id}"]`)
+      return
+    }
+    if (shortCase) {
+      const reset = btn.hasAttribute('data-diag-reset-all')
+      if (reset || btn.hasAttribute('data-choice')) {
+        choices.set(shortCase, reset ? 0 : Number(btn.dataset.choice))
+        render()
+        restoreFocus(reset ? '[data-diag-reset-all]' : `[data-choice="${btn.dataset.choice}"]`)
+      }
       return
     }
     if (btn.hasAttribute('data-diag-reset-all')) {
@@ -2115,6 +2128,13 @@ export function createDiagnosticDesk(container, host) {
 
   return {
     async open(opts = null) {
+      shortCase = isQuick(opts?.industry) ? opts.industry : null
+      if (shortCase) {
+        container.hidden = false
+        render()
+        return
+      }
+      if (opts?.industry && !opts.tab) activeTab = 'tariff'
       const requestedIndustry =
         opts && typeof opts === 'object' && opts.industry
           ? normalizeIndustryId(opts.industry)
@@ -2150,10 +2170,10 @@ export function createDiagnosticDesk(container, host) {
       container.hidden = true
     },
     getIndustry() {
-      return activeIndustry
+      return shortCase || activeIndustry
     },
     refreshLanguage() {
-      if (!container.hidden && initializedByIndustry[activeIndustry]) render()
+      if (!container.hidden && (shortCase || initializedByIndustry[activeIndustry])) render()
     },
   }
 }

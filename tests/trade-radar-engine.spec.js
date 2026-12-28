@@ -705,3 +705,77 @@ test.describe('TradeRadar Parameter-Driven Diagnostic Engine', () => {
     expect(errors).toEqual([])
   })
 })
+
+const quickResults = {
+  de: ['261.9 cm', '270.63 cm'],
+  us: ['US$140', 'US$40'],
+  sg: ['400', '0'],
+  jp: ['450', '300'],
+  uk: ['54', '47'],
+  au: ['US$560', 'US$0'],
+}
+
+for (const width of [390, 1440]) for (const lang of ['zh', 'en']) {
+  test(`Eight product checks from the homepage · ${width} ${lang}`, async ({ page, context }) => {
+    const errors = []
+    page.on('pageerror', e => errors.push(e.message))
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
+    await page.goto('/?lang=' + lang)
+    await page.locator('#trade-radar a').first().click()
+    await page.locator(width === 390 ? '#easyMore [data-open-diagnostic]' : '#diagnosticHero').click()
+    const desk = page.locator('#diagnosticEngine')
+    const choose = id => desk.locator(`[data-diag-industry="${id}"]`)
+    const covers = new Set()
+    await expect(desk.locator('[data-diag-industry]')).toHaveCount(8)
+    for (const id of ['hardware-us', 'wallpaper-ae', ...Object.keys(quickResults)]) {
+      await choose(id).click()
+      await expect(choose(id)).toBeFocused()
+      const cover = desk.locator('.check-cover img')
+      covers.add(await cover.evaluate(async img => { await img.decode(); return img.currentSrc }))
+      const card = desk.locator(`[data-diag-quick-card="${id}"]`)
+      await expect(card).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+      if (!quickResults[id]) continue
+      const [before, after] = quickResults[id]
+      const result = card.locator('.check-result strong')
+      await expect(result).toContainText(before)
+      await expect(desk.locator('[data-diag-file-input], [data-diag-kpi], .diag-tabs')).toHaveCount(0)
+      const other = card.locator('[data-choice="1"]')
+      await other.press('Enter')
+      await expect(other).toBeFocused()
+      await expect(result).toContainText('→ ' + after)
+      await expect(card.locator('.check-next')).toContainText(lang === 'zh' ? '下一步' : 'Next')
+      await desk.locator('.diag-header [data-diag-reset-all]').click()
+      await expect(card.locator('[data-choice="0"]')).toHaveAttribute('aria-pressed', 'true')
+      await expect(result).toContainText(before)
+      await expect(result.locator('s')).toHaveCount(0)
+    }
+    expect(covers.size).toBe(8)
+    await page.locator('#share').click()
+    const link = await page.evaluate(() => navigator.clipboard.readText())
+    expect(new URL(link).searchParams.get('industry')).toBe('au')
+    await page.goto(link)
+    await expect(choose('au')).toHaveAttribute('aria-pressed', 'true')
+    await page.locator('#language').click()
+    await expect(desk.locator('.check-cover')).toContainText(lang === 'zh' ? 'Bottle' : '保溫瓶')
+    await choose('hardware-us').click()
+    await expect(desk.locator('[data-diag-kpi="margin"]')).toHaveText('17.21%')
+    await desk.locator('[data-diag-exit]').click()
+    await expect(desk).toBeHidden()
+    await expect(page.locator('#markets')).toBeVisible()
+    expect(errors).toEqual([])
+  })
+}
+
+test('Explicit radar picks open the corresponding check, including both US products', async ({ page }) => {
+  await page.goto('/prototype/trade-radar/?lang=zh')
+  const ids = ['wallpaper-ae', 'de', 'us', 'sg', 'jp', 'uk', 'au', 'hardware-us']
+  for (const [index, id] of ids.entries()) {
+    await page.locator(`#markets [data-market="${index}"]`).click()
+    await page.locator('#diagnosticHero').click()
+    await expect(page.locator('[data-diag-industry][aria-pressed="true"]')).toHaveAttribute('data-diag-industry', id)
+    await expect(page.locator('.field-launch')).not.toBeVisible()
+    await page.locator('[data-diag-exit]').click()
+  }
+})

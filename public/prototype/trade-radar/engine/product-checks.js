@@ -1,0 +1,89 @@
+import { evaluate, products } from '../negotiation/terms.js?v=auto'
+import { bottleTrial } from '../trial-model.js?v=auto'
+
+// Only two products have complete industry datasets. The other checks use
+// the existing negotiation and trial models without opening a data connector.
+const covers = {
+  'hardware-us': ['tools', 'tools-us', '五金工具', 'Tools'],
+  'wallpaper-ae': ['wallpaper', 'ae', '壁紙', 'Wallpaper'],
+  de: ['curtain', 'de', '窗簾', 'Curtains'],
+  us: ['carryon', 'us', '登機箱', 'Carry-on'],
+  sg: ['backpack', 'sg', '背包', 'Backpack'],
+  jp: ['bowl', 'jp', '寵物水碗', 'Pet bowl'],
+  uk: ['umbrella', 'uk', '摺疊傘', 'Umbrella'],
+  au: ['flask', 'au', '保溫瓶', 'Bottle'],
+}
+export const isQuick = id => Object.hasOwn(covers, id) && covers[id][1] === id
+export const isProduct = id => Object.hasOwn(covers, id)
+
+export function productPicker(id, zh) {
+  return Object.entries(covers).map(([key, [image, code, cn, en]]) =>
+    `<button type="button" data-diag-industry="${key}" aria-pressed="${key === id}" title="${products[code][zh ? 0 : 1]}">
+      <img src="${image}-800.webp" alt="" width="64" height="48"><span>${zh ? cn : en}</span>
+    </button>`).join('')
+}
+
+export function cover(id, zh) {
+  const [image, code] = covers[id]
+  const title = id === 'hardware-us' ? (zh ? 'MIT 五金銷美' : 'Taiwan-made tools · USA') : products[code][zh ? 0 : 1]
+  return `<figure class="check-cover"><img src="${image}-800.webp" srcset="${image}-800.webp 800w, ${image}-1200.webp 1200w" sizes="(max-width:760px) 100vw, 360px" alt="${title}">
+    <figcaption>${title}</figcaption></figure>`
+}
+
+function scenario(id, l) {
+  const pair = (question, options, a, b, reason, next) => ({question, options, a, b, reason, next})
+  const run = (mode, value) => evaluate(id, mode, value, l)
+  switch (id) {
+    case 'de':
+      return pair(l('洗後要有 270 公分，洗前要做多長？','How long should the curtain be before washing?'),
+        ['270 cm','279 cm'], run(0,3), run(2,3),
+        l('假設縮水 3%，洗後須在 268–272 公分內。','Allow for 3% shrinkage. The finished panel must measure 268–272 cm.'),
+        l('請買方簽認洗法，再請工廠整片試洗。','Agree on the wash method with the buyer and have the factory test a full panel.'))
+    case 'us':
+      return pair(l('補寄 10 組輪子，怎麼寄才划算？','How should we ship 10 replacement wheel kits?'),
+        [l('逐組寄','Ship separately'),l('整批寄','Ship together')],run(0,10),run(1,10),
+        l('每組 US$2。分寄每組運費 US$12，合寄整批 US$20，未計當地分送和工資。','Each kit costs US$2. Postage is US$12 each or US$20 together, before local delivery and labour.'),
+        l('問經銷商能否收整批，並確認誰付當地分送費。','Ask the distributor who can receive the batch and cover local delivery.'))
+    case 'sg':
+      return pair(l('客戶要 100 個背包，夠開工嗎？','Can we start production for 100 backpacks?'),
+        [l('單筆 100 個','100 units'),l('併單至 500 個','Pool to 500')],run(1,100),run(1,500),
+        l('海外新製至少 500 個。只有同規格、已確認的訂單才能合併。','Factory minimum is 500. Only confirmed orders with matching specifications count.'),
+        l('請業務核對書面訂單，再向買方確認新廠准入。','Check written orders with sales and factory approval with the buyer.'))
+    case 'jp':
+      return pair(l('訂 300 個水碗，配幾色才不會多做？','How many colours avoid overproduction on 300 bowls?'),
+        [l('三色各 100','3 × 100'),l('兩色各 150','2 × 150')],run(0,150),run(1,150),
+        l('每色至少做 150 個，顏色間不能互抵。','The 150-unit minimum applies to each colour separately.'),
+        l('請買方簽認配色，再向工廠確認每色起訂量。','Get written colour approval and verify minimums with the factory.'))
+    case 'uk':
+      return pair(l('傘和背包一起出，50 天來得及嗎？','Can the umbrella and bag ship together in 50 days?'),
+        [l('先簽背包','Bag first'),l('先簽雨傘','Umbrella first')],run(0,50),run(2,50),
+        l('傘做 45 天、包做 30 天。第二件晚 7 天開工，兩件到齊再合包 2 天。','The umbrella takes 45 days and the bag 30. The second starts 7 days later. Allow 2 days to pack both.'),
+        l('跟買方敲定簽樣日，再請工廠確認出貨日。','Agree on sample sign-off with the buyer, then confirm dispatch with the factory.'))
+    case 'au': {
+      const bottle = route => {
+        const lot = bottleTrial(route,300)
+        return {metric:'US$'+(lot.heldCost/100).toLocaleString('en-US'),label:l('備料占用','Inventory tied up'),
+          delta:lot.parts ? l(`多備 ${lot.parts} 個蓋子`,`${lot.parts} spare lids`) : l('按單生產','Made to order')}
+      }
+      return pair(l('首批 300 瓶，瓶蓋要跟瓶身同色嗎？','Do 300 bottles need matching lids?'),
+        [l('同色蓋','Matching lids'),l('現貨黑蓋','Black lids')],bottle('lids'),bottle('stock'),
+        l('同色蓋最少做 1,000 個，每個 US$0.80。黑蓋可按單配，差額是庫存占用。','Matching lids require 1,000 at US$0.80 each. Black lids are available to order. The difference is cash tied up in stock.'),
+        l('請買方簽認蓋色，若要同色，先談餘蓋的承購期限。','Confirm the colour with the buyer and agree a purchase deadline for spare lids.'))
+    }
+  }
+}
+
+export function quickCheck(id, variant, zh) {
+  const l = (cn, en) => zh ? cn : en
+  const {question,options,a,b,reason,next} = scenario(id,l)
+  const current = variant ? b : a
+  const units = id === 'jp' || id === 'sg' ? l(' 個', ' units') : ''
+  return `<section class="diag-quick-card" data-diag-quick-card="${id}">
+    <div class="diag-quick-top"><div><span class="diag-quick-eyebrow">${l('改一個條件','Change one term')}</span><h3>${question}</h3></div></div>
+    <div class="diag-quick-actions">${options.map((text,i)=>`<button class="diag-chip" type="button" data-choice="${i}" aria-pressed="${i === variant}">${text}</button>`).join('')}</div>
+    <div role="status" class="check-result"><span>${current.label}</span>
+      <strong>${variant ? `<s>${a.metric}${units}</s> → ` : ''}${current.metric}${units}</strong>
+      <b>${current.delta}</b></div>
+    <p>${reason}</p><p class="check-next"><b>${l('下一步','Next')}</b> ${next}</p>
+  </section>`
+}
