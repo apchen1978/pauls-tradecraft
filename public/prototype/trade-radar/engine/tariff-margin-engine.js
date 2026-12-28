@@ -144,7 +144,7 @@ export function evaluateTariffMargin(input, rawThresholds = {}) {
   const status =
     active.adjustedContributionRatePct < redline
       ? 'red'
-      : active.adjustedContributionRatePct < redline + thresholds.warningMarginBufferPct
+      : active.adjustedContributionRatePct < round2(redline + thresholds.warningMarginBufferPct)
         ? 'yellow'
         : 'green'
 
