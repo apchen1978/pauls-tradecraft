@@ -1,3 +1,4 @@
+import { wheelCosts } from '../negotiation/terms.js?v=auto'
 import { isQuick, quickCheck, cover, productPicker } from './product-checks.js?v=auto'
 // Module 4 + Cross-Industry Diagnostic UI Layer (P12-A / P12-B / P12-C)
 // Parameter-driven, bilingual (zh/en) TradeRadar Diagnostic Desk bound to decoupled engines,
@@ -434,6 +435,48 @@ export function createDiagnosticDesk(container, host) {
   // Short scenarios have no connector, threshold or imported evidence of their own.
   let shortCase = null
   const choices = new Map()
+  const budgets = { us: {target: 1, limit: 2, extra: 0}, 'wallpaper-ae': {target: 0, limit: 10} }
+
+  function budgetCheck(id, cost, base) {
+    const bag = id === 'us'
+    const {target, limit, extra = 0} = budgets[id]
+    const rate = base > 0 ? Math.round((cost + extra) / base * 10000) / 100 : null
+    const status = rate === null ? 'yellow' : rate > limit ? 'red' : rate > target ? 'yellow' : 'green'
+    const verdict = rate === null ? t('Enter a production cost to compare', '填入製造成本後才能比較')
+      : status === 'red' ? t('Above limit · seek approval', '超過上限・送負責人核准')
+      : status === 'yellow' ? t('Within limit · review terms', '上限內・先確認條件')
+        : t('Target met · confirm terms', '達標・仍須確認條件')
+    const usd = value => 'US$' + fmtNum(value, 2)
+    return `<details class="order-floor product-budget">
+      <summary>
+        <b>${bag ? t('After-sales cost / order revenue', '售後費用／原單營收') : t('Reserve inventory / original production cost', '預留存貨／原單製造成本')}</b>
+        <span data-budget-status="${status}" role="status">
+          ${statusBadge(status, verdict)}
+          ${rate === null ? '' : `<strong>${usd(cost + extra)} / ${usd(base)} = ${fmtNum(rate, 2)}%</strong>`}
+        </span>
+      </summary>
+      <div>
+        <small>${bag
+          ? t('Demo: 2,000 cases × US$28.50. Add local labour, delivery or other costs below.', '示範：2,000 箱 × US$28.50。當地工資、分送等費用可在下方補入。')
+          : t('Only extra rolls held by the supplier count as inventory tied up.', '只計我方先備的額外卷數，這筆金額占用存貨資金。')}</small>
+      </div>
+      <form class="floor-edit" data-budget-form="${id}">
+        <label>${t('Target (%)', '目標 (%)')}
+          <input name="target" type="number" min="0" max="100" step="0.01" required value="${target}">
+        </label>
+        <label>${t('Limit (%)', '上限 (%)')}
+          <input name="limit" type="number" min="0" max="100" step="0.01" required value="${limit}">
+        </label>
+        ${bag ? `<label>${t('Other costs (US$)', '其他費用 (US$)')}
+          <input name="extra" type="number" min="0" max="1000000" step="0.01" required value="${extra}">
+        </label>` : ''}
+        <button type="submit" data-apply-budget>${t('Apply', '套用')}</button>
+        <small role="alert" hidden>${t('Set the limit above the target.', '上限須高於目標。')}</small>
+      </form>
+      ${bag ? `<small>${t('Confirm defect evidence and written responsibility. No unilateral deductions or unlimited retail-price claims. The decision-maker approves exceptions.', '先核對瑕疵證據與書面責任。不接受買方自行扣款或無上限零售價求償。例外須由負責人核准。')}</small>` : ''}
+    </details>`
+  }
+
 
   function renderFirstTimeGuide() {
     return `<details class="diag-first-time" data-diag-first-time${firstTimeOpen ? ' open' : ''}>
@@ -654,6 +697,7 @@ export function createDiagnosticDesk(container, host) {
             <p>${t('Confirm stock with the mill. Get the quantity, hold period and leftover terms in writing from the buyer before approval.', '先問工廠同批貨夠不夠。請買方書面確認買幾卷、留多久、剩貨怎麼辦，再送核准。')}</p>
           </div>
         </div>
+        ${budgetCheck('wallpaper-ae', res.active.inventoryTieUpUsd, res.input.baseOrderQty * res.input.unitMfgCostUsd)}
         <a class="wallpaper-case" href="/prototype/wallpaper-seven-days/?lang=${zh() ? 'zh' : 'en'}" target="_blank" rel="noopener noreferrer">
           ${t('Five-act case · Seven days to opening', '五幕案例 · 飯店開幕倒數七天')} ↗
         </a>
@@ -1629,7 +1673,10 @@ export function createDiagnosticDesk(container, host) {
     fullOpen = openFull || (container.querySelector('[data-diag-more]')?.open ?? fullOpen)
     firstTimeOpen = container.querySelector('[data-diag-first-time]')?.open ?? firstTimeOpen
     if (shortCase) {
-      const card = quickCheck(shortCase, choices.get(shortCase) ?? 0, zh())
+      const choice = choices.get(shortCase) ?? 0
+      const wheels = shortCase === 'us' ? wheelCosts(choice, 10) : null
+      const check = wheels ? budgetCheck('us', wheels.parts + wheels.shipping, 2000 * 28.50) : ''
+      const card = quickCheck(shortCase, choice, zh(), check)
       container.innerHTML = productHeader(shortCase) + featuredCheck(shortCase, card)
       return
     }
@@ -1990,6 +2037,24 @@ export function createDiagnosticDesk(container, host) {
     if (activeIndustry === id && isImportTokenFresh(token)) render()
   }
 
+  container.addEventListener('submit', (e) => {
+    const form = e.target
+    const id = form.dataset.budgetForm
+    if (!id) return
+    e.preventDefault()
+    const target = form.elements.target.valueAsNumber
+    const limit = form.elements.limit.valueAsNumber
+    if (limit <= target) {
+      form.querySelector('[role="alert"]').hidden = false
+      form.elements.limit.focus()
+      return
+    }
+    budgets[id] = {target, limit, extra: form.elements.extra?.valueAsNumber ?? 0}
+    render()
+    container.querySelector('.product-budget').open = true
+    restoreFocus('[data-apply-budget]')
+  })
+
   container.addEventListener('click', async (e) => {
     const btn = e.target.closest('button')
     if (!btn) return
@@ -2015,6 +2080,7 @@ export function createDiagnosticDesk(container, host) {
     if (shortCase) {
       const reset = btn.hasAttribute('data-diag-reset-all')
       if (reset || btn.hasAttribute('data-choice')) {
+        if (reset && shortCase === 'us') budgets.us = {target: 1, limit: 2, extra: 0}
         choices.set(shortCase, reset ? 0 : Number(btn.dataset.choice))
         render()
         restoreFocus(reset ? '[data-diag-reset-all]' : `[data-choice="${btn.dataset.choice}"]`)
@@ -2029,6 +2095,7 @@ export function createDiagnosticDesk(container, host) {
       workingInputsByIndustry[id] = {}
       thresholdsByIndustry[id] = { ...DEFAULT_OWNER_THRESHOLDS }
       if (id === 'wallpaper-ae') {
+        budgets['wallpaper-ae'] = {target: 0, limit: 10}
         maxAnnualRolls = DEFAULT_MAX_ANNUAL_ROLLS
         wallpaperValidationError = ''
       }
@@ -2196,6 +2263,13 @@ export function createDiagnosticDesk(container, host) {
   })
 
   container.addEventListener('keydown', e => {
+    const budgetForm = e.target.closest('[data-budget-form]')
+    if (budgetForm && e.key === 'Enter' && e.target.matches('input')) {
+      e.preventDefault()
+      budgetForm.requestSubmit()
+      return
+    }
+
     if (e.key === 'Enter' && e.target.matches('.floor-edit input')) {
       e.preventDefault()
       applyCompanyRates(e.target.closest('.floor-edit'))

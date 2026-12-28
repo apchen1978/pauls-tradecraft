@@ -73,7 +73,7 @@ function scenario(id, l) {
   }
 }
 
-export function quickCheck(id, variant, zh) {
+export function quickCheck(id, variant, zh, budgetHtml = '') {
   const l = (cn, en) => zh ? cn : en
   const {question,options,a,b,reason,next} = scenario(id,l)
   const current = variant ? b : a
@@ -85,6 +85,7 @@ export function quickCheck(id, variant, zh) {
       <strong>${variant ? `<s>${a.metric}${units}</s> → ` : ''}${current.metric}${units}</strong>
       <b>${current.delta}</b></div>
     <p>${reason}</p><p class="check-next"><b>${l('下一步','Next')}</b> ${next}</p>
+    ${budgetHtml}
     ${id === 'us' ? `<a class="carry-on-case" href="/prototype/carry-on-service/?lang=${zh ? 'zh' : 'en'}" target="_blank" rel="noopener noreferrer">${l('五幕案例 · 兩美元的輪子','Five-act case · The two-dollar wheel')} ↗</a>` : ''}
   </section>`
 }

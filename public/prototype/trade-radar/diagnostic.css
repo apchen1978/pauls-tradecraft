@@ -1105,3 +1105,13 @@ body.diag-active #diagnosticEngine:not([hidden]) {
   .floor-edit label{flex:1;min-width:78px}
   .floor-edit input{width:100%;min-width:0}
 }
+
+.product-budget { display: block; margin-block: 4px; padding: 6px 10px; }
+.product-budget > summary { display: block; position: relative; height: auto; min-height: 44px; padding: 0 20px 2px 0; cursor: pointer; }
+.product-budget > summary::after { position: absolute; top: 0; right: 0; }
+.product-budget [role=alert][hidden] { display: none; }
+.product-budget .floor-edit { margin-block: 8px; }
+.product-budget > div { flex-basis: 100%; }
+.product-budget [data-budget-status] { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; margin: 5px 0; }
+.product-budget .floor-edit input { max-width: 100%; }
+.product-budget > small { flex-basis: 100%; }
