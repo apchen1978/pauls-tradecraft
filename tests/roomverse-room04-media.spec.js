@@ -46,8 +46,8 @@ test("Room 04 native media survives a page hide and follows the media controls",
   await clickRecord(page);
   const state = () => page.evaluate(() => window.__room04.soundState());
   await expect.poll(async () => (await state()).currentTime, { timeout: 15000 }).toBeGreaterThan(0.1);
-  expect(requests.some((url) => /room04-track-0-v4\.(m4a|ogg)$/.test(url))).toBe(true);
-  expect(await page.locator("audio").getAttribute("src")).toMatch(/room04-track-0-v4\.(m4a|ogg)$/);
+  expect(requests.some((url) => /room04-track-0-v5\.(m4a|ogg)$/.test(url))).toBe(true);
+  expect(await page.locator("audio").getAttribute("src")).toMatch(/room04-track-0-v5\.(m4a|ogg)$/);
   expect(await page.evaluate(() => ({
     title: navigator.mediaSession.metadata.title,
     artist: navigator.mediaSession.metadata.artist,
@@ -110,13 +110,13 @@ test("Room 04 native media survives a page hide and follows the media controls",
 
 test("Room 04 retries in Opus and retains the synthesizer if both formats fail", async ({ page }) => {
   test.setTimeout(240000);
-  await page.route("**/audio/room04-track-0-v4.m4a", (route) => route.fulfill({ status: 503 }));
+  await page.route("**/audio/room04-track-0-v5.m4a", (route) => route.fulfill({ status: 503 }));
   await page.route("**/audio/room04-track-3-v*.*", (route) => route.fulfill({ status: 503 })); // the second side to play (block both v4 and v3 fallback to exercise synth)
   await openRecord(page);
   await clickRecord(page);
   // The m4a is forced to 503, so playback waits out that failure and then starts the Opus file.
   await expect.poll(() => page.locator("audio").evaluate((audio) => audio.currentTime), { timeout: 45000 }).toBeGreaterThan(0.1);
-  await expect(page.locator("audio")).toHaveAttribute("src", /room04-track-0-v4\.ogg$/);
+  await expect(page.locator("audio")).toHaveAttribute("src", /room04-track-0-v5\.ogg$/);
   await page.locator("#recordHit").dispatchEvent("click");
   await page.locator("#recordHit").dispatchEvent("click");
   await expect.poll(() => page.evaluate(() => window.__room04.soundState().backend), { timeout: 45000 }).toBe("synth");
@@ -131,11 +131,11 @@ test("Room 04 retries in Opus and retains the synthesizer if both formats fail",
   expect(hidden.record, "the record player shows stopped").toBe(false);
 });
 
-test("Adagio retains the original take when the new files are unavailable", async ({ page }) => {
-  await page.route("**/audio/room04-track-0-v4.*", route => route.fulfill({ status: 503 }));
+test("Adagio retains the previous take when the new files are unavailable", async ({ page }) => {
+  await page.route("**/audio/room04-track-0-v5.*", route => route.fulfill({ status: 503 }));
   await openRecord(page);
   await clickRecord(page);
-  await expect(page.locator("audio")).toHaveAttribute("src", /room04-track-0-v3\.(m4a|ogg)$/);
+  await expect(page.locator("audio")).toHaveAttribute("src", /room04-track-0-v4\.(m4a|ogg)$/);
   await expect.poll(() => page.evaluate(() => window.__room04.soundState().currentTime), { timeout: 15000 }).toBeGreaterThan(0.1);
 });
 
@@ -162,7 +162,7 @@ test("Room 04 serves all four tracks in both formats within the audio budget", a
   let total = 0;
   for (let index = 0; index < 4; index++) {
     for (const [extension, mime] of [["m4a", "audio/mp4"], ["ogg", "audio/ogg"]]) {
-      const version = ["v4", "v3", "v6", "v4"][index];
+      const version = ["v5", "v3", "v6", "v4"][index];
       const response = await request.get(`${room}audio/room04-track-${index}-${version}.${extension}`);
       expect(response.status()).toBe(200);
       expect(response.headers()["content-type"]).toContain(mime);
@@ -176,7 +176,7 @@ test("Room 04 serves all four tracks in both formats within the audio budget", a
   // Retained backups for Adagio (track 0), Night on the Bund (track 2) and Bund Swing (track 3) are also counted in the 8 MB folder budget.
   for (const index of [0, 2, 3]) {
     for (const [extension, mime] of [["m4a", "audio/mp4"], ["ogg", "audio/ogg"]]) {
-      const response = await request.get(`${room}audio/room04-track-${index}-${index === 2 ? "v4" : "v3"}.${extension}`);
+      const response = await request.get(`${room}audio/room04-track-${index}-${index === 3 ? "v3" : "v4"}.${extension}`);
       expect(response.status()).toBe(200);
       expect(response.headers()["content-type"]).toContain(mime);
       const bytes = (await response.body()).length;

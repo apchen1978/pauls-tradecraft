@@ -151,7 +151,7 @@ export const TRACKS = [
   {
     id: "window-afternoon", title: { zh: "晨曦", en: "Morning Light" }, rooms: ["Room 01"], engine: "cafe", index: 0, room01Day: true, cover: "/music-lounge/covers/window-afternoon.webp?v=1",
     mood: { zh: "晨光裡，窗邊的鋼琴輕輕搖擺", en: "At the window, a piano sways in the morning light." },
-    made: { zh: "這首沿用 Room 04《慢板》的 26 小節音樂資料（含 C 大調級進下行的延伸段），在 Room 01 以 100 BPM 播放，並拿掉黑膠雜音。延伸段另鋪一層極輕的真小提琴長音（CC0 取樣）。", en: "This reuses the 26-bar score from Room 04’s “Adagio” (including its C-major stepwise descending extension), played at 100 BPM in Room 01 without the vinyl crackle. The extension carries a very soft sustained violin layer from CC0 samples." },
+    made: { zh: "這首用 Room 04《慢板》的譜：每一小節的旋律都寫好，開頭那句會原樣回來一次，全曲只推上一次高潮，最後停在一個長音。在 Room 01 以 100 BPM 播放，並拿掉黑膠雜音；安靜的轉折和高潮鋪一層極輕的真小提琴長音（CC0 取樣）。", en: "This plays the score of Room 04’s “Adagio”: every bar’s tune is written, the opening line comes back once unchanged, and the piece builds to a single swell before ending on a long note. Room 01 plays it at 100 BPM without the vinyl crackle; the quiet turn and the swell carry a very soft sustained violin layer (CC0 samples)." },
   },
   {
     id: "series-night", title: { zh: "追劇夜", en: "Series Night" }, rooms: ["Room 01", "Room 02", "Room 03", "Room 04"], engine: "night", index: 0, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-5-v1.webp",
@@ -186,7 +186,7 @@ export const TRACKS = [
   {
     id: "adagio", title: { zh: "慢板", en: "Adagio" }, rooms: ["Room 04"], engine: "cafe", index: 0, cover: "/gallery/assets/sleeve-adagio-mobile.webp?v=2",
     mood: { zh: "很慢的 swing，樂句之間留著空", en: "A slow swing, with space left between the phrases." },
-    made: { zh: "這首以 58 BPM 演奏 Dm9、G13、Cmaj9、Am9，主樂句走兩遍、經由 Am9 轉回後，再接一段 C 大調級進下行（Fmaj9–Em7–Dm9–G13）延伸並回到原進行，最後落在 C，一共 26 小節；延伸段鋪一層極輕的真小提琴長音（CC0 取樣）。Room 01 重用這段音樂時，改為 100 BPM 並拿掉黑膠底聲。", en: "At 58 BPM this moves through Dm9, G13, Cmaj9 and Am9, states the phrase twice and turns through Am9, then extends with a C-major stepwise descending turn (Fmaj9–Em7–Dm9–G13) back into the main progression before cadencing on C, 26 bars in all; the extension adds a very soft sustained violin layer (CC0 samples). Room 01 reuses it at 100 BPM without the vinyl crackle." },
+    made: { zh: "像午後在老咖啡館坐下，想起一件舊事：鋼琴先唱一句往下走的旋律，中段原樣回來一次，全曲只推上一次高潮，最後停在一個長長的 C。這是 58 BPM、C 大調的慢 swing，一共 26 小節；安靜的轉折和高潮鋪一層極輕的真小提琴長音（CC0 取樣）。Room 01 的《晨曦》用同一份譜，改為 100 BPM 並拿掉黑膠底聲。", en: "Like sitting down in an old café one afternoon and remembering something: the piano sings a falling line that comes back once, unchanged, builds to a single swell and settles on a long C. A slow swing in C major at 58 BPM, 26 bars in all; the quiet turn and the swell carry a very soft sustained violin layer (CC0 samples). Room 01’s “Morning Light” plays the same score at 100 BPM without the vinyl crackle." },
   },
   {
     id: "bund-at-night", title: { zh: "夜色外灘", en: "Bund at Night" }, rooms: ["Room 04"], engine: "cafe", index: 2, cover: "/gallery/assets/sleeve-bund-at-night-mobile.webp?v=2",

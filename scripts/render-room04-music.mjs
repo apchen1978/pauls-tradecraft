@@ -33,13 +33,13 @@ try {
   await page.route(blank, (route) => route.fulfill({ contentType: "text/html", body: "<!doctype html>" }));
   await page.goto(blank);
   // The sides that are rendered files, and the generation each one ships (cafe.js ROOM04_TRACK_VERSIONS):
-  //   side 0 Adagio v4 (26 bars, voiced piano rolls, violin pad), side 1 Lane in the Afternoon v3 (26 bars, bossa bass, chromatic turn),
+  //   side 0 Adagio v5 (26 bars, written piano tune, a quiet-to-full swell, violin pad in the quiet turn and the swell), side 1 Lane in the Afternoon v3 (26 bars, bossa bass, chromatic turn),
   //   side 2 Night on the Bund v6 (26 bars, written piano tune, a quiet-to-full swell, Harmon replies, sampled rhythm section), side 3 Bund Swing v4 (48 bars, CC0 Harmon muted trumpet + clarinet, trimmed 1.1 dB).
   // Only the sides whose sound changed are listed below; rendering a side again gives slightly different bytes, so a finished side is left out.
   // To render a side again, add its job here with a new version name (a replaced file needs a new name, or the CDN keeps serving the old one).
   const jobs = [
-    // Bund at Night take 6 (written tune, Paul 2026-12-19) keeps v5 as its fallback. Its trim is in the score for parity with live playback.
-    { index: 2, version: "v6", passes: 1 },
+    // Adagio take 5 (written tune, Paul 2026-12-26) keeps v4 as its fallback. +0.2 dB puts it with the other three sides (about -23.4 LUFS).
+    { index: 0, version: "v5", passes: 1, gainDb: 0.2, aac: "40k", opus: "36k" }, // the lower rates keep the folder inside its 8 MB budget, as v4 did
   ];
   for (const { index, version, passes, gainDb = 0, aac = "56k", opus = "48k", aacRate = 44100 } of jobs) {
     const { encoded, seconds, peak, rmsDb } = await page.evaluate(async ({ track, passes, gainDb }) => {
