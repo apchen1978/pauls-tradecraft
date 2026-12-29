@@ -105,6 +105,12 @@ const scenes = [
   ["ws-dorrego","布宜諾斯艾利斯","Buenos Aires",600,400,"多雷戈廣場的海報","The Poster in Plaza Dorrego","手風琴和舊唱片之間，一張海報留住了兩人的腳步。這一次，舞者的臉清清楚楚。","An old poster among the records and a bandoneon stops the two men in their tracks. This time they can see the dancer’s face.","dorrego"],
   ["ws-milonga","布宜諾斯艾利斯","Buenos Aires",600,400,"相機先放一邊","Put the Camera Down","Lucía 向林凱伸出手。第一個舞步之前，他還有一點猶豫。","Lucía holds out her hand. For a beat, Kai hesitates at the edge of the dance floor.","milonga"],
   ["ws-hemline","布宜諾斯艾利斯","Buenos Aires",600,400,"開演前的四十分鐘","Forty Minutes to Curtain","燈泡沿著鏡框一盞盞亮著。Mateo 低頭縫補酒紅色裙襬，另兩人等他抬頭。","Bulbs glow around the dressing room mirror. Mateo bends over a wine-red hem as the others wait for him to look up.","hemline"],
+  ["ws-santa-luzia","里斯本","Lisbon",960,384,"花架下的河","Under the Bougainvillea","九重葛從聖露西亞觀景台的花架垂下。穿過阿爾法瑪的紅瓦，目光落在塔霍河的一葉白帆。","Bougainvillea spills over the pergola at Santa Luzia. Beyond the red roofs of Alfama, a white sail catches the light on the Tagus.","city-lisbon"],
+  ["ws-lisbon","里斯本","Lisbon",960,640,"跟著燕子下車","Follow the Swallow","二十八號電車靠站。阿澤問起路來，Teresa 的紙包裡露出一隻鈷藍色的燕子。","Tram 28 pulls up. As Ze asks for directions, a cobalt swallow peeks out of Teresa’s brown paper parcel.","lisbon"],
+  ["ws-nata","里斯本","Lisbon",600,400,"第一爐的香氣","The First Batch","Inês 拉出一盤蛋塔。桌上的那一個已經剝開，層層酥皮落在藍邊盤子裡。","Inês slides out a tray of custard tarts. One has already been broken open, scattering golden flakes across a blue-rimmed plate.","nata"],
+  ["ws-azulejo","里斯本","Lisbon",600,400,"最後一隻燕子","The Last Swallow","Teresa 把彩磚舉到窗邊。玻璃外，一隻燕子正好朝另一頭飛去。","Teresa lifts a painted tile to the window. Beyond the glass, a swallow flies the other way.","azulejo"],
+  ["ws-forno","里斯本","Lisbon",600,400,"六個一盒","Six to a Box","從打開的紙盒到烤爐，三個人算著明早能做幾爐，還要替街坊留下多少。","An open box sits between them as they count how many batches the oven can take and how many tarts to keep for the neighbours.","forno"],
+  ["ws-padaria-dawn","里斯本","Lisbon",840,560,"藍門又開了","The Blue Doors Open Again","燈亮了，街坊在老餅店外排起隊。Teresa 坐在門邊，看著外孫女招呼第一批客人。","The neighbours line up as light spills into the lane. Teresa sits by the door, watching her granddaughter welcome the first customers.","city-lisbon"],
 ];
 
 export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titleEn, sceneZh, sceneEn, lesson]) => {
@@ -112,7 +118,7 @@ export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titl
   const image = base + ".webp";
   const study = id.startsWith("ws-room-");
   return {
-    id, city: {zh, en}, lesson, date: ["Rovaniemi", "Kuala Lumpur", "Buenos Aires"].includes(en) ? "2026-12-30" : "2026-12-27", width, height,
+    id, city: {zh, en}, lesson, date: ["Rovaniemi", "Kuala Lumpur", "Buenos Aires", "Lisbon"].includes(en) ? "2026-12-30" : "2026-12-27", width, height,
     frame: study ? "walnut-gold" : "pale-oak",
     image,
     imageSmall: width > 800 ? base + "-mobile.webp" : image,

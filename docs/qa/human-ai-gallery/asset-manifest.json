@@ -4839,5 +4839,131 @@
         "sha256": "fa312a4a289e9ae9243e268d45784086df35b8d6e45d06ba99ea35d4ca2b7dc5"
       }
     ]
+  },
+  {
+    "id": "ws-santa-luzia",
+    "source": "well-said/codex/images/santa-luzia.webp",
+    "sourceSha256": "764a5a36b88a93520a6d00dd60285f6b2b61bcea4753401c0eb1ad5c8ecbe002",
+    "derivatives": [
+      {
+        "file": "ws-santa-luzia.webp",
+        "width": 960,
+        "height": 384,
+        "bytes": 81824,
+        "sha256": "764a5a36b88a93520a6d00dd60285f6b2b61bcea4753401c0eb1ad5c8ecbe002"
+      },
+      {
+        "file": "ws-santa-luzia-mobile.webp",
+        "width": 800,
+        "height": 320,
+        "bytes": 62632,
+        "sha256": "a470a071e9edcdf7d9d649c0dd34702b43e0c2fa327103b4dea2e5d6ab398dcd"
+      },
+      {
+        "file": "ws-santa-luzia-thumb.webp",
+        "width": 480,
+        "height": 192,
+        "bytes": 29692,
+        "sha256": "f45b0e98837197bbc15447cf1d1ca8f583836cc26e9efdb7fb8d995178090383"
+      }
+    ]
+  },
+  {
+    "id": "ws-lisbon",
+    "source": "well-said/codex/images/life-lisbon.webp",
+    "sourceSha256": "905d254153fa839f4525675fc5c931779d58e86090cc2f730a623dfcf0fbc63a",
+    "derivatives": [
+      {
+        "file": "ws-lisbon.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 105282,
+        "sha256": "905d254153fa839f4525675fc5c931779d58e86090cc2f730a623dfcf0fbc63a"
+      },
+      {
+        "file": "ws-lisbon-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 95300,
+        "sha256": "a199f4c6170669b56b69aea2c0d0ca36e139455da0f5fe04805a535528f53ba9"
+      },
+      {
+        "file": "ws-lisbon-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 56138,
+        "sha256": "44cca7501fbba017636f3a2a79adc69078dca064ea88d829f38ebd3d0d299660"
+      }
+    ]
+  },
+  {
+    "id": "ws-nata",
+    "source": "well-said/codex/images/city-nata.webp",
+    "sourceSha256": "09180c0ee2da0fc03a5bd274563c3bfecf6cc7da3785dd31d2eb8e46a0589486",
+    "derivatives": [
+      {
+        "file": "ws-nata.webp",
+        "width": 600,
+        "height": 400,
+        "bytes": 71636,
+        "sha256": "09180c0ee2da0fc03a5bd274563c3bfecf6cc7da3785dd31d2eb8e46a0589486"
+      }
+    ]
+  },
+  {
+    "id": "ws-azulejo",
+    "source": "well-said/codex/images/city-azulejo.webp",
+    "sourceSha256": "67ced8dadc148c00899795d1846e8f8b8a513cef921c9a3c9fbfd43dcfab81d1",
+    "derivatives": [
+      {
+        "file": "ws-azulejo.webp",
+        "width": 600,
+        "height": 400,
+        "bytes": 62762,
+        "sha256": "67ced8dadc148c00899795d1846e8f8b8a513cef921c9a3c9fbfd43dcfab81d1"
+      }
+    ]
+  },
+  {
+    "id": "ws-forno",
+    "source": "well-said/codex/images/city-forno.webp",
+    "sourceSha256": "7de57a5f8b6916871372bd3f028bc2a866e58df3f0d5fb59d9d400508cf9f1bf",
+    "derivatives": [
+      {
+        "file": "ws-forno.webp",
+        "width": 600,
+        "height": 400,
+        "bytes": 79598,
+        "sha256": "7de57a5f8b6916871372bd3f028bc2a866e58df3f0d5fb59d9d400508cf9f1bf"
+      }
+    ]
+  },
+  {
+    "id": "ws-padaria-dawn",
+    "source": "well-said/codex/images/padaria-dawn.webp",
+    "sourceSha256": "1d83a55c99bca8fee6daa2331aea2e337b954169b3f6f3015c821fb8b8aa70b5",
+    "derivatives": [
+      {
+        "file": "ws-padaria-dawn.webp",
+        "width": 840,
+        "height": 560,
+        "bytes": 117568,
+        "sha256": "1d83a55c99bca8fee6daa2331aea2e337b954169b3f6f3015c821fb8b8aa70b5"
+      },
+      {
+        "file": "ws-padaria-dawn-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 111274,
+        "sha256": "d97a16567741440152c09b4835f4bc77b45a55b41d11c15c99be2244a9fede7f"
+      },
+      {
+        "file": "ws-padaria-dawn-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 50398,
+        "sha256": "89d9cfaa3ed6f3311e11ad4d47ec7aad130852896ea0b3d63739b5f478688e57"
+      }
+    ]
   }
 ]
