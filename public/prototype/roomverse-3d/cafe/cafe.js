@@ -5627,8 +5627,8 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     };
     // Distribute the two sizes of ivory gravel between the actual stems.
     // Choose the freest spot on each spiral band, keeping the rim clear.
-    const dressSoil = (roots, collar, size, count, soilY, centreX, centreZ, emit) => {
-      const palette = [0xfaf8f3, 0xf0ece3, 0xffffff, 0xe7e3db, 0xf5f1e8];
+    const dressSoil = (roots, collar, size, count, soilY, centreX, centreZ, emit,
+      palette = [0xfaf8f3, 0xf0ece3, 0xffffff, 0xe7e3db, 0xf5f1e8]) => {
       const occupied = roots.map(({ x, z }) => ({ x, z, radius: collar }));
       for (let i = 0; i < count; i++) {
         const angle = i * 2.39996, distance = size * .86 * Math.sqrt((i + .45) / count);
@@ -5660,24 +5660,26 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     };
 
     const floorSurface = new THREE.Box3().setFromObject(floorMesh).max.y;
-    // Broad evergreen blades in a fluted ivory pot.
+    // A multi-stem fig by the outlet. The long lateral sweeps over the cord,
+    // while the leader grows into the light, clear of both walls.
     {
-      const px = 2.90, pz = 3.08, dz = pz - 2.43; // dz: how far the plant moved from its old spot; the z limits below (made for the old spot) move with it // Paul 2026-11-21: past the wall outlet (z 2.73), so the longer banquette has room and the phone's charging cord keeps its route
+      const px = 2.90, pz = 3.08;
       let seed = 21; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      const GREENS = [0x77a24d, 0x638e46, 0x819d4a, 0x437550, 0x579468, 0x699b56], NEW = [0xa9c564, 0xb3ce70];
+      const GREENS = [0x568564, 0x527a51, 0x759958, 0x417766, 0x7ca96d, 0x719052];
+      const NEW = [0xb0c978, 0xbac987, 0x92b65b];
       // The fluting dies away into a warm unglazed foot and a rolled rim.
       const profile = [[0,0],[.115,0],[.121,.004],[.123,.015],[.12,.019],[.126,.024],
-        [.141,.088],[.156,.18],[.167,.30],[.17,.37],[.17,.381],[.166,.386],
+        [.153,.088],[.171,.18],[.178,.30],[.17,.37],[.17,.381],[.166,.386],
         [.173,.39],[.173,.398],[.169,.404],[.16,.406],[.15,.404],[.144,.398],[.141,.387],[.139,.375]];
       const pot = colorize(new THREE.LatheGeometry(profile.map(([r,h]) => new THREE.Vector2(r,h)), 96), 0xe4d6bb);
       const pp = pot.attributes.position, glaze = new THREE.Color();
       for (let i = 0; i < pp.count; i++) {
         const y = pp.getY(i), angle = Math.atan2(pp.getZ(i), pp.getX(i));
         const groove = Math.cos(24 * angle) * THREE.MathUtils.smoothstep(y, .022, .088) * (1 - THREE.MathUtils.smoothstep(y, .3, .38));
-        const factor = 1 + .011 * groove;
+        const factor = 1 + .014 * groove;
         pp.setX(i, pp.getX(i) * factor); pp.setZ(i, pp.getZ(i) * factor);
-        glaze.setHex(y <= .019 ? 0x9e7858 : i % profile.length === 11 ? 0xb99668 : y > .39 ? 0xf5edd9 : 0xe8d9bc);
-        glaze.multiplyScalar(.84 + .16 * y / .40 + .085 * groove).toArray(pot.attributes.color.array, 3 * i);
+        glaze.setHex(y <= .019 ? 0x79523c : i % profile.length === 11 ? 0xaf824c : y > .39 ? 0xede8d9 : 0xd3d6c6);
+        glaze.multiplyScalar(.69 + .31 * y / .40 + .11 * groove).toArray(pot.attributes.color.array, 3 * i);
       }
       pot.computeVertexNormals(); pot.translate(px, floorSurface, pz); pot.computeBoundingBox();
       part("loungeDetail", pot);
@@ -5691,54 +5693,73 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
         const angle = i * Math.PI * 2 / 7 + .17, radius = .052 + i * .006;
         return new THREE.Vector3(px + Math.cos(angle) * radius, SOIL_Y - .02, pz + Math.sin(angle) * radius);
       });
-      dressSoil(roots, .012, .143, 44, SOIL_Y, px, pz, g => part("loungeDetail", g));
-      const leafGeometry = loungeBlade(.155, .055, 9, 7);
-      const leaves = new THREE.InstancedMesh(leafGeometry, bladeMaterial, 154);
-      // 154, not 108 (Paul 2026-11-18): the seven stems ask for 154 leaves (12 on each stem and 5 on each of its two branches), but only 108 instances were made, so the
-      // last two stems (the left side from the counter) stood bare and the canopy seemed to float off to the right. Same instanced mesh, still one draw call.
+      dressSoil(roots, .012, .143, 44, SOIL_Y, px, pz, g => part("loungeDetail", g),
+        [0xb29d83, 0x7c6651, 0x96836c, 0x65503f, 0xc7b79c]);
+      const leafGeometry = loungeBlade(.155, .038, 9, 7);
+      // Twelve leaves and two five-leaf sprays on every stem, all in one draw.
+      const leaves = new THREE.InstancedMesh(leafGeometry, bladeMaterial, roots.length * (12 + 2 * 5));
       leaves.name = "lounge-corner-plant-leaves"; leaves.castShadow = true; leaves.receiveShadow = true;
       const leafDummy = new THREE.Object3D();
       const stemRoots = [], branchJoins = [];
       let leafIndex = 0;
-      const addLeaf = (anchor, angle, upper, palette) => {
-        const length = upper ? 0.78 + rnd() * 0.27 : 0.99 + rnd() * 0.22;
-        const end = anchor.clone().add(new THREE.Vector3(Math.cos(angle) * 0.155 * length, upper ? 0.07 * length : -0.035 * length, Math.sin(angle) * 0.155 * length));
-        end.x = Math.min(X1 - .111, Math.max(2.51, end.x)); end.z = Math.max(2.28 + dz, Math.min(2.78 + dz, end.z));
-        const reach = end.sub(anchor), actualScale = Math.min(length, reach.length() / 0.155), direction = reach.normalize();
-        setBlade(leafDummy, anchor, direction, (rnd() - .5) * 1.35);
-        const widthScale = 0.74 + (leafIndex % 7) * 0.047;
-        leafDummy.scale.set(actualScale * widthScale, actualScale, actualScale); leafDummy.updateMatrix(); leaves.setMatrixAt(leafIndex, leafDummy.matrix);
-        leaves.setColorAt(leafIndex, new THREE.Color(palette[Math.floor(rnd() * palette.length)])); leafIndex++;
+      // Local tip offsets and heights in metres. Short shoots fill the lower tier.
+      const tips = [[.041, -.13, 1.14], [-.01, .207, 1.29], [-.111, -.025, 1.426],
+        [-.23, .11, .96], [-.20, -.205, 1.24], [-.066, -.345, 1.05], [.033, -.018, 1.32]];
+      const addLeaf = (anchor, angle, growth, fresh) => {
+        // Turn wall-facing leaves into the room rather than clipping their tips.
+        const direction = new THREE.Vector3(Math.cos(angle), -.38 + .98 * growth + .44 * (rnd() - .5), Math.sin(angle));
+        if (anchor.x > px && direction.x > 0) direction.x *= -.5;
+        if (anchor.z > pz + .18 && direction.z > 0) direction.z *= -.6;
+        setBlade(leafDummy, anchor, direction.normalize(), (rnd() - .5) * 1.19);
+        const size = (.83 + .38 * rnd()) * (fresh ? .72 : 1);
+        leafDummy.scale.set(size * (.79 + .27 * rnd()), size, size * (.72 + .45 * rnd()));
+        leafDummy.updateMatrix(); leaves.setMatrixAt(leafIndex, leafDummy.matrix);
+        const palette = fresh ? NEW : GREENS;
+        const tint = new THREE.Color(palette[Math.floor(rnd() * palette.length)]);
+        leaves.setColorAt(leafIndex++, tint.multiplyScalar(.89 + .38 * growth));
       };
       for (const [i, root] of roots.entries()) {
-        const angle = i * Math.PI * 2 / roots.length + .17, rootRadius = Math.hypot(root.x - px, root.z - pz);
-        const height = .98 + (i % 3) * .105;
-        const spread = 0.15 + (i % 2) * 0.045;
+        const [dx, dz, height] = tips[i], tip = new THREE.Vector3(px + dx, height, pz + dz);
         const mainCurve = new THREE.CatmullRomCurve3([root,
-          new THREE.Vector3(px + Math.cos(angle) * (rootRadius + 0.045), 0.69, pz + Math.sin(angle) * (rootRadius + 0.035)),
-          new THREE.Vector3(Math.min(3.065, px + Math.cos(angle) * (rootRadius + spread * 0.68)), height, Math.max(2.39 + dz, pz + Math.sin(angle) * (rootRadius + spread * 0.7))),
-          new THREE.Vector3(Math.min(3.06, px + Math.cos(angle) * (rootRadius + spread)), height + 0.15, Math.max(2.38 + dz, pz + Math.sin(angle) * (rootRadius + spread))) ]);
-        const mainRadius = 0.0065 - i * 0.00025, mainSamples = mainCurve.getSpacedPoints(240);
-        detail(new THREE.TubeGeometry(mainCurve, 16, mainRadius, 6, false), 0x735a3b);
-        // Short root collars emerge from below the soil surface and visibly meet each main stem.
-        detail(new THREE.CylinderGeometry(0.009, 0.012, 0.044, 8).translate(root.x, SOIL_Y - 0.006, root.z), 0x705439);
-        stemRoots.push({ depthMm: Math.round((SOIL_Y - root.y) * 1000), radiusMm: Math.round(rootRadius * 1000) });
+          root.clone().lerp(tip, .22).add(new THREE.Vector3(.026, 0, .025 * Math.sin(i))),
+          root.clone().lerp(tip, .68).add(new THREE.Vector3(-.031, .013, .058 * Math.cos(i))), tip]);
+        const mainRadius = .0085, mainSamples = mainCurve.getSpacedPoints(16);
+        const stem = new THREE.TubeGeometry(mainCurve, 16, mainRadius, 6, false);
+        const p = stem.attributes.position, point = new THREE.Vector3();
+        // Taper each ring about its actual centre, keeping a woody base.
+        for (let k = 0; k <= 16; k++) {
+          const centre = mainSamples[k];
+          for (let j = k * 7; j < k * 7 + 7; j++) {
+            point.fromBufferAttribute(p, j).lerp(centre, .69 * k / 16);
+            p.setXYZ(j, point.x, point.y, point.z);
+          }
+        }
+        stem.computeVertexNormals();
+        detail(stem, 0x765338);
+        detail(new THREE.CylinderGeometry(.009, .012, .044, 8).translate(root.x, SOIL_Y - .006, root.z), 0x705439);
+        stemRoots.push({ depthMm: Math.round((SOIL_Y - root.y) * 1000), radiusMm: Math.round(Math.hypot(root.x - px, root.z - pz) * 1000) });
+        const angle = Math.atan2(dz, dx);
         for (let k = 0; k < 12; k++) {
-          const t = .19 + k * .81 / 11, anchor = mainCurve.getPoint(t);
-          addLeaf(anchor, angle + (k % 2 ? 1 : -1) * (.47 + rnd() * .78), k >= 9, k >= 10 ? NEW : GREENS);
+          const t = k / 11;
+          addLeaf(mainCurve.getPointAt(.48 + .52 * t), angle + k * 2.4, t, k === 11);
         }
         for (let b = 0; b < 2; b++) {
-          const t = 0.47 + b * 0.25, attach = mainCurve.getPoint(t), branchAngle = angle + (b ? 0.76 : -0.76);
-          const tip = new THREE.Vector3(Math.min(3.06, attach.x + Math.cos(branchAngle) * (0.15 + 0.025 * b)), attach.y + 0.13 + b * 0.055,
-            Math.max(2.38 + dz, Math.min(2.72 + dz, attach.z + Math.sin(branchAngle) * 0.16)));
+          // Branch at a real tube ring so the joint and its radius agree.
+          const ring = b ? 11 : 7, attach = mainSamples[ring];
+          const branchAngle = angle + (b ? .91 : -.83);
+          const end = new THREE.Vector3(Math.min(px + .058, attach.x + Math.cos(branchAngle) * .18),
+            attach.y + .13 + b * .055, Math.min(pz + .256, attach.z + Math.sin(branchAngle) * .17));
           const branchCurve = new THREE.CatmullRomCurve3([attach,
-            attach.clone().lerp(tip, 0.52).add(new THREE.Vector3(0, 0.035, 0)), tip]);
-          detail(new THREE.TubeGeometry(branchCurve, 9, 0.0038, 5, false), 0x6b8a3c);
-          // Measured, not assumed: how far the branch start is from the nearest point on the main stem's centre line, and how deep it therefore sits inside the stem's wall.
-          const startGap = Math.min(...mainSamples.map((point) => point.distanceTo(branchCurve.getPoint(0))));
-          branchJoins.push({ distanceMm: Math.round(startGap * 1000), overlapMm: +((mainRadius - startGap) * 1000).toFixed(1) });
-          for (let k = 0; k < 5; k++) addLeaf(branchCurve.getPoint((k + 1) / 5), branchAngle + (k % 2 ? 0.66 : -0.66), k >= 3, k === 4 ? NEW : GREENS);
-          if (b === 1 && i % 2 === 0) rnd(); // the flat flowers were removed (Paul, 2026-11-16: the leaves alone read more 3D); one draw kept so the leaves below keep their places
+            attach.clone().lerp(end, .52).add(new THREE.Vector3(0, -.027, 0)), end]);
+          const branch = new THREE.TubeGeometry(branchCurve, 9, .0031, 5, false);
+          detail(branch, 0x777346);
+          const centre = new THREE.Vector3();
+          for (let j = 0; j < 5; j++) centre.add(point.fromBufferAttribute(branch.attributes.position, j));
+          const startGap = centre.multiplyScalar(.2).distanceTo(attach);
+          const radius = point.fromBufferAttribute(p, ring * 7).distanceTo(attach);
+          branchJoins.push({ distanceMm: Math.round(startGap * 1000), overlapMm: +((radius - startGap) * 1000).toFixed(1) });
+          for (let k = 0; k < 5; k++) addLeaf(branchCurve.getPointAt((k + 1) / 5),
+            branchAngle + (k % 2 ? .91 : -.91) * (1 - k / 5), k / 5, k === 4);
         }
       }
       leaves.computeBoundingBox(); leaves.computeBoundingSphere(); scene.add(leaves);
