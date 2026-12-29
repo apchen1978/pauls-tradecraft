@@ -1,3 +1,4 @@
+import { pendingCheck } from './own-checks.js?v=auto'
 import {traits,traitFields} from './own-traits.js?v=auto'
 import {units,measured} from './own-model.js?v=auto'
 
@@ -67,17 +68,17 @@ export function showEffects(dialog,d,r,t,usd) {
   for(const p of dialog.querySelectorAll('[data-feedback]'))p.textContent=''
   if(r.error){
     for(const [id,trait] of Object.entries(traits)){
-      if(r.error===id || Object.hasOwn(trait.fields,r.error))line(id,optionError(d,r.error,t))
+      if (!d.traits?.[id]) continue
+      const message = r.error === id || Object.hasOwn(trait.fields,r.error) ? optionError(d,r.error,t) + ' ' : ''
+      line(id, message + pendingCheck(id,d.standards,t))
     }
     return
   }
   const {extra:x,fees}=r
   const unit=t(...units[d.unit])
-  const messages=[]
   if(x.short!==undefined){
     const msg=x.short?t(`距起訂量差 ${format(x.short)} ${unit}，先談併單或小量加價。`,`Short by ${format(x.short)} (${unit}). Ask about pooling orders or a small-lot fee.`):t('已達起訂量。','Minimum order met.')
     line('print',msg)
-    if(x.short)messages.push(msg)
   }
   if(x.area!==undefined){
     const reserve=x.tied===undefined?'':t(`含預留 ${format(x.productionArea)} m²。`,`Including reserves: ${format(x.productionArea)} m². `)
@@ -92,12 +93,10 @@ export function showEffects(dialog,d,r,t,usd) {
     const msg=t(`含預留共需 ${format(x.parts)} 個零件，${x.missing?'還缺 '+format(x.missing)+' 個，請採購確認到料日。':'數量足夠。'}`,
       `${format(x.parts)} parts needed including reserves. ${x.missing?format(x.missing)+' short. Check the supply date.':'Enough on hand.'}`)
     line('parts',msg)
-    if(x.missing)messages.push(msg)
   }
   if(x.buffer!==undefined){
     const msg=x.buffer<0?t(`晚 ${-x.buffer} 天，先問能否提前出貨。`,`${-x.buffer} days late. Check earlier dispatch.`):t(`交期餘裕 ${x.buffer} 天。`,`${x.buffer} days to spare.`)
     line('event',msg)
-    if(x.buffer<0)messages.push(msg)
   }
   line('warranty',t('整批只計一次，請先釐清保固範圍。','Counted once per order. Agree warranty coverage.'))
   line('freight',t('只填賣方負擔的整批金額。','Include only the seller’s share for the whole order.'))
@@ -110,5 +109,4 @@ export function showEffects(dialog,d,r,t,usd) {
   if(x.twd!==undefined)lines.push([t('貢獻折合台幣','Contribution in TWD'),'NT$'+format(Math.round(r.now*x.twd)/100)])
   dialog.querySelector('#oq-breakdown').innerHTML=lines.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')
   dialog.querySelector('#oq-breakdown').hidden=!lines.length
-  return messages.join(' ')
 }

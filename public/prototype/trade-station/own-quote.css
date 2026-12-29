@@ -76,3 +76,34 @@
  #oq-options input{scroll-margin:60px 0}
 }
 #oq-judgment{display:flex;align-items:center;min-height:44px;color:#ffdda0;font-weight:620;margin-top:8px;border-top:1px solid #ffffff44;padding-top:7px}
+
+.oq-switch { flex-wrap: wrap; gap: 6px; }
+.oq-switch b { margin-right: auto; }
+#own-quote [data-q-find] { color: #154c43; border-color: transparent; padding-inline: 4px; text-decoration: underline; text-underline-offset: 4px; }
+#oq-checks, #oq-checks details { background: transparent; margin: 0; padding: 0; }
+#oq-checks .oq-detail p { margin-top: 0; }
+.oq-decision { color: #ffdf9f; font-size: 18px; font-weight: 700; }
+.oq-action { font-size: 15px; margin: 2px 0 6px; }
+.oq-help { color: #daf0e9; font-size: 13px; line-height: 1.5; margin: 6px 0; }
+#oq-checks summary { display: flex; align-items: center; gap: 9px; padding: 8px 0; min-height: 44px; cursor: pointer; border-top: 1px solid #ffffff38; list-style: none; font-size: 15px; line-height: 1.45; }
+#oq-checks summary::-webkit-details-marker { display: none; }
+#oq-checks summary::after { content: '+'; font-size: 18px; margin-left: auto; }
+#oq-checks details[open] > summary::after { content: '−'; }
+#oq-checks summary small { display: block; color: #d5e8e1; font-size: 13px; }
+.oq-state { flex: none; font-size: 13px; font-weight: 700; border-radius: 6px; padding: 3px 7px; color: #124236; background: #d8f1de; }
+[data-level="3"] .oq-state { color: #802e1b; background: #ffddcc; }
+:is([data-level="1"],[data-level="2"]) .oq-state { color: #644611; background: #ffe5aa; }
+.oq-detail { border-radius: 10px; background: #f7f6f0; padding: 12px 12px 0; color: var(--ink); font-size: 14px; margin-bottom: 9px; }
+.oq-detail form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; }
+.oq-detail p { margin-bottom: 8px; }
+.oq-detail label { min-width: 0; }
+.oq-detail [role=alert] { grid-column: 1/-1; color: #8c2713; }
+.oq-detail button[type=submit] { background: var(--forest); color: white; padding: 5px 11px; }
+.oq-detail [data-default] { background: transparent; border: 0; padding: 0; text-decoration: underline; }
+#oq-checks summary:focus-visible { outline: 2px solid #ffdf9f; }
+.oq-result:has(details[open]) { position: static; }
+@media(max-width: 740px) {
+  #own-quote .oq-switch button { padding: 5px 8px; font-size: 14px; }
+  .oq-switch { font-size: 15px; }
+  .oq-detail label { font-size: 13px; }
+}

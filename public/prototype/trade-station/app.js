@@ -1,3 +1,4 @@
+import { takeProduct } from '../trade-radar/product-link.js?v=auto'
 import {addExercise,rememberExercise} from './judgment/desk.js?v=auto'
 import { ownQuote } from './own-quote.js?v=auto'
 import {cycleProfile} from './cycle-profiles.js?v=auto'
@@ -14,6 +15,7 @@ import { samples, validLot, sendLot, rememberStation, takeReturn, costs as LINE 
 import { approved, setApproval, setExtraItems, caseItems, reconcile, STOPS, val, check, ranked, picked, blocking, route, money, breakEven, ceiling, days, compareRoutes, openItems, next, short, goodsPrice } from './case.js?v=auto'
 import { instruction, read, ask } from './run.js?v=2'
 
+const incomingProduct = takeProduct()
 const params=new URLSearchParams(location.search)
 let zh=(params.get('lang')||navigator.language).startsWith('zh')
 const t=(cn,en)=>zh?cn:en
@@ -534,3 +536,5 @@ await show(/^[a-z0-9-]{1,60}$/.test(want)?want:'jp-pet-bowl',null,true)
 if (fxEstimate) $('#review-host').scrollIntoView({ block: 'start' })
 else if (shown === SG.id && (relay || invalidOffer)) $('.sg-overview').scrollIntoView({block:'start'})
 else if (params.get('stop') === 'make' && stop === 'make') locate()
+
+if (incomingProduct) openQuote(zh, await incomingProduct)
