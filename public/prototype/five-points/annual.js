@@ -1,7 +1,8 @@
 import {parseNumber,causes,parties,audit,quarter} from './model.js?v=auto'
 import {labels,propose,patterns,routes,defaults} from './guide.js?v=auto'
 
-export function annualDesk({t, $, html, field, fmt, pct, cash, data, isOwn, basis}) {
+export function annualDesk({t, $, html, field, fmt, pct, cash, currency, data, isOwn, basis}) {
+const unit = () => currency()==='TWD'?t('新台幣','TWD'):t('美元','USD')
 const label = key => t(...labels[key])
 const options = (keys,active) => keys.map(k=>`<option value="${k}" ${active===k?'selected':''}>${label(k)}</option>`).join('')
 
@@ -23,20 +24,24 @@ function ledger(){
     ${own?`<div class="private-note"><img alt="" src="act-5-800.webp"><div><strong>${t("用自己的數字開一次檢討會","Run your own review")}</strong><p>${t("先填三個數字，再分配原因。只有你確認的做法會進入下一單清單。","Enter three figures and trace the causes. You choose the actions that go into the checklist.")}</p></div></div>`:`<div class="ledger-head"><div><p class="eyebrow">${t('獨立年度範例 · 可修改','Separate annual example · editable')}</p>
       <h2 tabindex="-1">${t('這一年的差額，怎麼拆？','Account for the annual gap')}</h2></div>
       <button class="swap" data-switch>${t('帶入我的數字','Use my figures')} ↗</button></div>`}
-    <p>${t('用同一筆全年營收，比較原估和實際的訂單貢獻率。每項費用只列一次。','Use the same annual sales for both contribution rates. Count each cost once.')}</p>
-    <div class="annual-inputs">${field('sales',t('全年營收（美元）','Annual sales (USD)'),d.sales)}
+    ${own?`<div class="pills" role="group" aria-label="${t('試算幣別','Review currency')}">
+      <button type="button" data-currency="USD" aria-pressed="${currency()==='USD'}">${t('美元','USD')}</button>
+      <button type="button" data-currency="TWD" aria-pressed="${currency()==='TWD'}">${t('新台幣','TWD')}</button>
+    </div><p class="note">${t('兩種幣別分開記錄，不自動換算。離開前請分別下載。','Each currency has its own figures. No conversion. Download each memo before leaving.')}</p>`:''}
+    <p>${t('以同一筆全年營收比較兩個貢獻率。若銷量或產品組合變了，請另外核對。','Compare both rates at the same annual sales. Check volume and product mix separately.')}</p>
+    <div class="annual-inputs">${field('sales',t(`全年營收（${unit()}）`,`Annual sales (${unit()})`),d.sales)}
       ${field('plan',t('原估貢獻率 %','Planned margin %'),d.plan)}
       ${field('actual',t('實際貢獻率 %','Actual margin %'),d.actual)}</div>
-    <details class="help"><summary>${t('怎麼算貢獻率？','How do I calculate the rate?')}</summary><p>${t('（營收 − 同口徑訂單成本）÷ 營收 × 100。例如營收 100、成本 80，貢獻率是 20%。請先核對折讓、運費和補助是否已列入。','(Sales − comparable order costs) ÷ sales × 100. Sales of 100 less costs of 80 give 20%. Check which credits, freight and support are already included.')}</p></details>
+    <details class="help"><summary>${t('怎麼算貢獻率？','How do I calculate the rate?')}</summary><p>${t('每賣 100 元，扣除隨訂單發生的成本後，還有 20 元可支付房租等固定支出，貢獻率就是 20%。原估與實際要扣同一類成本。','If 100 in sales leaves 20 after variable order costs, the contribution margin is 20%. That 20 still has to cover fixed costs such as rent. Use the same cost categories for plan and actual.')}</p></details>
     <div id="totals" role="status"></div>
     <div class="work"><section class="lines">
-      <h3>${t('錢花在哪裡？','Where did it go?')}</h3><p>${t('勾選所有適用項目，填整年金額（美元）。','Select all that apply. Enter annual amounts in USD.')}</p>
+      <h3>${t('哪些原因讓你少賺？','What caused the shortfall?')}</h3><p>${t(`可複選。只填比原估少留下的金額（${unit()}）。已收回的補償先扣掉，每筆只算一次。`,`Select all that apply. Enter only the shortfall against plan (${unit()}). Deduct recoveries received and count each amount once.`)}</p>
       ${causes.map(id=>{
         const on=Object.hasOwn(d.amounts,id)
         return `<div class="line"><label><input type="checkbox" data-reason="${id}" ${on?'checked':''}><span>${label(id)} <small data-share="${id}"></small></span></label>
-          <div ${on?'':'hidden'}>${field('amount-'+id,'',d.amounts[id]??'',`aria-label="${label(id)} USD"`)}</div></div>
-          ${id==='air'?`<div id="split" ${on?'':'hidden'}><b>${t('延誤原因各占多少美元？','How much delay cost belongs to each party?')}</b>
-            <small>${t('依時間紀錄拆分。查不到就留白，尚未代表同意賠付。','Use the timeline. Leave uncertain amounts blank. Allocation still needs agreement.')}</small>
+          <div ${on?'':'hidden'}>${field('amount-'+id,'',d.amounts[id]??'',`aria-label="${label(id)} ${currency()}"`)}</div></div>
+          ${id==='air'?`<div id="split" ${on?'':'hidden'}><b>${t(`這筆額外空運費怎麼分（${unit()}）？`,`Split the extra freight cost (${unit()})`)}</b>
+            <small>${t(`例如原估 2,000、實付 10,000，尚未收回補償，填 8,000。責任不明先留白，分攤不等於已收款。`,`Example: 2,000 planned, 10,000 paid, nothing recovered. Enter 8,000 above. Leave uncertain shares blank. A proposed split is not a payment.`)}</small>
             <div class="split-grid">${parties.map(k=>field('split-'+k,label(k),d.split[k]??'')).join('')}</div><p id="pending"></p></div>`:''}`
       }).join('')}
       <p class="note">${t('「還不確定」保留在未說明金額內。即使空運費已知，責任仍可能待查。','Uncertain amounts stay unexplained. Freight expense can be known while responsibility is unresolved.')}</p>
@@ -52,7 +57,7 @@ function ledger(){
 
 function message(r) {
   if (r.error==='input' && !data().sales && !data().plan && !data().actual)return t('先填全年營收、原估和實際貢獻率，這裡會算出全年差額。','Enter annual sales and both contribution rates to see the gap here.')
-  if (r.error==='input')return t('請輸入全年營收與兩個貢獻率。營收須大於零，最多十億美元，最多兩位小數。','Enter positive annual sales up to US$1 billion and both margins, with up to two decimal places.')
+  if (r.error==='input')return t(`請填兩個貢獻率與全年營收。營收須大於零，最多十億${unit()}，最多兩位小數。`,`Enter positive annual sales up to 1 billion ${unit()} and both margins, with up to two decimal places.`)
   if (r.error==='noGap')return t(`實際貢獻 ${cash(r.realized)}，已達原估或超出。先維持標準，下季再確認。`,`Actual contribution of ${cash(r.realized)} meets or beats plan. Keep the limits and review next quarter.`)
   if (r.error==='cause')return t(`請填「${label(r.id)}」的正數金額，或取消勾選。`,`Enter a positive amount for “${label(r.id)}” or clear the box.`)
   if (r.error==='split')return t('責任分攤請填非負金額或留白。','Enter nonnegative allocations or leave blank.')
@@ -202,11 +207,11 @@ function memoLines(){
  const d=data(),r=audit(d)
  if (r.error&&r.error!=='noGap')return []
  const lines=[isOwn()?t('自填年度資料','Your annual figures'):t('年度演練 · 合成資料','Annual exercise · sample figures'),
-   t('全年營收','Annual sales')+' '+cash(r.sales),
+   t('全年營收','Annual sales')+' ('+currency()+') '+cash(r.sales),
    t('貢獻率','Margin')+' '+pct(r.plan/100)+' → '+pct(r.actual/100),
    t('貢獻金額','Contribution')+' '+cash(r.expected)+' → '+cash(r.realized)]
  if(r.error)return [...lines,message(r)]
- lines.push(t('年度落差','Annual gap')+' '+cash(r.shortfall)+' · '+fmt(r.points/100)+t(' 個百分點',' percentage points')+(r.expected>0?' · '+t('金額減少 ','Amount down ')+pct(r.shortfall/r.expected*100):''),
+ lines.push(t('同一營收下的年度落差','Annual gap at the same sales')+' '+cash(r.shortfall)+' · '+fmt(r.points/100)+t(' 個百分點',' percentage points')+(r.expected>0?' · '+t('金額減少 ','Amount down ')+pct(r.shortfall/r.expected*100):''),
    t('已說明','Explained')+' '+cash(r.explained),t('未說明','Unexplained')+' '+cash(r.remaining))
  if(r.amounts.unknown)lines.push(pendingAmounts(r))
  for(const row of targets(r)){

@@ -22,6 +22,7 @@ export function wheelDiagram(t,open){
  <p>${t('結構示意圖（非特定型號實拍）。實際標籤及固定方式依型號而異。','Illustrative cutaway, not a photograph of a specific model. Label locations and fittings vary.')}</p></details>`
 }
 export function comparison(m,r,wholesale,t){
+ const units=m.allowance/m.unit
  const first=wholesale?t('整批申退扣款','Wholesale deductions'):t('零售價全扣','Retail deductions')
  const caption=m.cap
  ? t(`${first}是核實瑕疵上限的 ${(m.exposure/m.cap).toFixed(1)} 倍`,`${first} total ${(m.exposure/m.cap).toFixed(1)}× the verified cap`)
@@ -36,5 +37,6 @@ export function comparison(m,r,wholesale,t){
  <svg aria-hidden="true" viewBox="0 0 10000 14" preserveAspectRatio="none"><rect width="10000" height="14" fill="#e9ebe7"/><rect class="amount" width="${value/100}" height="14" fill="${color}"/></svg>
  <div class="calc"><span>${formula}</span><span>${t('佔發票','Invoice share')} ${(100*value/m.invoice).toFixed(1)}%</span></div></div>`).join('')}
  <div class="scale"><span>US$0</span><span>5,000</span><span>10,000</span></div>
+ <p class="allowance-units">${t(`按上幕每只 ${usd(m.unit)} 的報價，固定折讓 ${r.bps/100}% 等於 ${units} 只箱子的發票金額。總退貨 ${r.returns} 只，其中核實瑕疵 ${r.verified} 只。`,`At the previous quote of ${usd(m.unit)} per case, a ${r.bps/100}% allowance equals the invoice value of ${units} cases. Of ${r.returns} returns, ${r.verified} are verified defects.`)}</p>
  <p>${t('合成演練 · 固定刻度 · 折讓率待協商','Simulated case · Fixed scale. Allowance subject to negotiation. No approval implied.')}</p></section>`
 }

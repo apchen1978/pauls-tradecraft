@@ -1,4 +1,4 @@
-// All money is in USD cents. Example orders are independent of the annual totals.
+// Money uses hundredths of the selected currency. The story uses USD. Example orders are independent of the annual totals.
 export function parseNumber(raw, maximum = 1e9, minimum = 0) {
   const s = String(raw ?? '').trim()
   if (!/^-?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(s)) return null
