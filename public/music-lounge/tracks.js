@@ -1,3 +1,4 @@
+import { morningAvenue } from "./morning-light-on-the-avenue.js?v=auto";
 import { firstLamps } from "./first-lamps-of-dusk.js?v=auto";
 import { bayWindows } from "./windows-at-the-bay.js?v=auto";
 import { landing } from "./lights-at-the-landing.js?v=auto";
@@ -87,6 +88,12 @@ export const COPY = {
 };
 
 export const TRACKS = [
+  {
+    id: "morning-light-on-the-avenue", title: { zh: morningAvenue.title, en: morningAvenue.titleEn }, recording: morningAvenue.src,
+    engine: "recording", seconds: 152, rooms: ["Room 01", "Room 03"], home: "Room 01", cover: morningAvenue.cover,
+    mood: { zh: "晨光穿過樹梢，街道慢慢醒來，咖啡香和輕快的步伐一起展開。", en: "Morning light filters through the trees. The avenue wakes slowly, with coffee in the air and a gentle rhythm underfoot." },
+    made: { zh: "鋼琴先唱出清亮的主題，低音逐階下行，長笛接著回應。電鋼琴、吉他與細緻的節奏逐步加入，中段由大提琴接棒。高潮前樂器退開一瞬，再由小提琴與長笛帶著主題回到明亮的晨光裡。", en: "Piano introduces a sunlit theme over a gently descending bass line, with flute answering. Electric piano, guitar and a light groove join in before cello carries the middle section. A brief pause lets violin and flute lift the returning theme into the morning light." },
+  },
   {
     id: "first-lamps-of-dusk", title: { zh: firstLamps.title, en: firstLamps.titleEn }, recording: firstLamps.src,
     engine: "recording", seconds: 179, rooms: ["Room 01", "Room 02", "Room 03", "Room 04"], home: "Room 01", cover: firstLamps.cover,

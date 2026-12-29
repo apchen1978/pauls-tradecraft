@@ -12,6 +12,8 @@
 
 ## 新增畫作
 
+〈晨光大道〉為 2026-12-30 Paul 核准的 AG 原創音樂 V2 同名封面，由玉仔以 ImageGen 創作；原畫保留於 docs/gallery/sources/sleeve-morning-light-on-the-avenue.png（1254×1254），1000/800/480 WebP 由同幅原畫輸出。雙向連結 /gallery/?lang=zh#sleeve-morning-light-on-the-avenue 與 /music-lounge/?lang=zh#morning-light-on-the-avenue。
+
 〈渡口的燈〉收錄於 ROOMVERSE 後的「畫的聲音」，與 Music Lounge 同名曲目雙向連結。沿用 2026-12-26 核准的 1254 × 1254 封面原稿 `docs/gallery/sources/sleeve-lights-at-the-landing.png`，保留全幅。800px 圖沿用音樂廳同一份 WebP，大圖與 480px 縮圖由 PNG 分別輸出。深連結為 `/gallery/?lang=zh#sleeve-lights-at-the-landing`。
 
 〈黃昏的港口〉岸橋版的原稿為 `docs/gallery/sources/harbor-dusk-crane.png`，沿用舊作構圖，依 Paul 指示加入近景岸橋。畫廊、Room 01 使用全幅，Room 04 用手機圖取 4:3 局部。畫廊直達位置為 `/gallery/?lang=zh#harbor-dusk`。

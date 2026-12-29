@@ -3,7 +3,7 @@ import { CITY_PIECES } from "./city-pieces.js?v=citywalks8";
 // Provenance and source-art records belong in docs/gallery/; visitor copy stays here.
 export const COLLECTION = {
   zh: {
-    title: "人機協作畫廊", subtitle: "190 幅畫作，從港口的第一束光，到十九座城市的日常。",
+    title: "人機協作畫廊", subtitle: "191 幅畫作，從港口的第一束光，到十九座城市的日常。",
     skip: "跳至畫作", hint: "挑一幅，停下來看看。", home: "回到 Paul’s Tradecraft",
     pairTitle: "同一束晨光，兩種港口",
     pairNote: "帆船與貨櫃船，在想像中共享晨光。這是創作想像的對照，不是航運史考據。",
@@ -25,7 +25,7 @@ export const COLLECTION = {
     back: "回到 AI Lab", lounge: "去聽 Music Lounge", soundTitle: "畫的聲音", soundNote: "從清晨的列車，到夜裡的外灘。點開封面看大圖，或選一首歌來聽。", soundCta: "AI Music Lounge", lyricsTitle: "Lyrics Generator · 歌詞封面選集", lyricsNote: "歌詞創作工作室 3.0 的 13 幅新封面。另有 14 幅已在上面各區展出。", lyricsCta: "前往 Lyrics Generator 3.0 ↗", open: "放大欣賞：", close: "關閉大圖 ×", previous: "← 上一幅", next: "下一幅 →", made: "怎麼做出來的", viewInRoom: "到房間看這幅", zoomOpen: "放大", zoomOpenLabel: "放大檢視這幅畫", zoomIn: "放大", zoomOut: "縮小", zoomFit: "適合畫面", zoomClose: "關閉放大 ×", zoomHint: "雙擊畫面、拖曳或用兩指縮放，也可以用 ＋ ／ － 鍵。",
   },
   en: {
-    title: "The Human–AI Gallery", subtitle: "190 artworks, from first light at the harbour to everyday life in nineteen cities.",
+    title: "The Human–AI Gallery", subtitle: "191 artworks, from first light at the harbour to everyday life in nineteen cities.",
     skip: "Skip to the paintings", hint: "Choose a picture. Stay a while.", home: "Back to Paul’s Tradecraft",
     pairTitle: "One Morning Light, Two Harbours",
     pairNote: "Sailing ships and container ships share an imagined morning. A creative pairing, rather than a study of shipping history.",
@@ -670,6 +670,14 @@ export const PIECES = [
     alt: { zh: "石牆屋簷下的黃銅壁燈剛亮起暖光，照亮雨後蜿蜒的石板巷。遠處海港邊的屋窗一盞盞點亮，映著杏色與靛藍交界的暮色天空。", en: "A brass wall lantern glows beneath a stone eave along a rain-slicked cobblestone lane. Warm windows light up toward the distant harbour beneath a twilight sky of apricot and indigo." },
     caption: { zh: "石板路還濕著，巷口第一盞黃銅燈已經亮了。", en: "The stones are still wet from rain, and the first brass lantern has just come on." },
     made: { zh: "厚塗油畫筆觸把琥珀暖光揉進濕潤石板，讓冷藍暮色與窗燈在彎道深處相逢。", en: "Thick oil brushstrokes lay amber lamplight over wet cobbles where cool twilight meets the lit windows down the bend." },
+  },
+  {
+    id: "sleeve-morning-light-on-the-avenue", track: "morning-light-on-the-avenue", date: "2026-12-30", frame: "walnut-gold", width: 1000, height: 1000,
+    image: "assets/sleeve-morning-light-on-the-avenue.webp", imageSmall: "assets/sleeve-morning-light-on-the-avenue-mobile.webp", thumbnail: "assets/sleeve-morning-light-on-the-avenue-thumb.webp",
+    title: { zh: "晨光大道", en: "Morning Light on the Avenue" },
+    alt: { zh: "金色晨光透過林蔭大道的樹葉灑在石板路上，街角咖啡座的白瓷杯冒著熱氣。", en: "Golden morning light filters through trees onto a cobbled avenue; a white cup steams on a café table in the foreground." },
+    caption: { zh: "晨光落在石板路上，一杯咖啡，城市開始醒來。", en: "Morning light falls across the cobbles; a cup of coffee, and the city begins to wake." },
+    made: { zh: "以油畫筆觸表現樹影和暖光在石板街道的交錯，與鋼琴、長笛交接及柔亮曲式互相呼應。", en: "Painterly brushwork balances tree shade and warm sunlight against the avenue, echoing the instrumental dialogue and luminous arc of the music." },
   },
   {
     id: "lyrics-first-dream", date: "2026-12-22", frame: "ebony-brass", width: 1254, height: 1254,

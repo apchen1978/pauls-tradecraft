@@ -357,7 +357,8 @@ for (const width of [390, 1440]) {
               await page.evaluate(
                 () => window.__room03.nextRecordPiece()
               )
-            ).toBe(0);
+            ).toBe(13);
+            expect(await page.evaluate(() => window.__room03.nextRecordPiece())).toBe(0);
 
             await page.mouse.click(...p);
 
