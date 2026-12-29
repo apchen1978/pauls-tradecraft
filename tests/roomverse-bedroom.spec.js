@@ -312,10 +312,20 @@ for (const width of [390, 1440]) {
     await enter(page, { width });
     const file = width === 390 ? "room02-shelf-cat-mobile-v1.webp" : "room02-shelf-cat-v1.webp";
     await page.waitForFunction((name) => window.__bedroom.info().shelfPhoto === name, file);
-    for (const layout of ["airy", "library", "mixed"]) {
+    const layouts = {
+      airy: ["journals", "ceramic", "journals", "ceramic"],
+      library: ["full", "hardbacks", "full", "hardbacks"],
+      mixed: ["full", "hardbacks", "ceramic", "journals"],
+    };
+    for (const [layout, styles] of Object.entries(layouts)) {
       expect(await page.evaluate((key) => window.__bedroom.setChoice("shelf", key), layout)).toBe(true);
       const info = await page.evaluate(() => window.__bedroom.info());
       expect(info.shelfPhoto).toBe(file);
+      expect(info.shelfRows.map(row => row.style)).toEqual(styles);
+      for (const row of info.shelfRows) {
+        expect(row.depthMm).toBeGreaterThan(180);
+        expect(row.depthMm).toBeLessThan(284);
+      }
       expect(info.shelfClash).toEqual([]);
       expect(info.vertices).toBeLessThanOrEqual(CAPS.vertices);
     }
@@ -451,7 +461,7 @@ test("vinyl corner: console under the sill, records inside their cubbies, record
   expect(vinyl.min[1]).toBeGreaterThan(-.001); expect(vinyl.min[1]).toBeLessThan(.01); // legs on the floor
   expect(vinyl.max[1]).toBeLessThan(.9); // speakers stay under the 90 cm window sill
   expect(vinyl.min[2]).toBeGreaterThan(-2.501); // against the north wall, not through it
-  expect(vinyl.sleevesMinY).toBeGreaterThan(.144); // standing on the lower board (top face 14.5 cm) ...
+  expect(vinyl.sleevesMinY).toBeCloseTo(.145, 4); // standing on the lower board (top face 14.5 cm) ...
   expect(vinyl.sleevesMaxY).toBeLessThan(.476); // ... and under the top board (lower face 47.5 cm)
   expect(vinyl.recordY).toBeGreaterThan(.584); // the record lies on the platter, not inside it
   expect(vinyl.min[0]).toBeGreaterThan(work.desk.max[0]); // east of the desk
@@ -1353,6 +1363,8 @@ test("the vinyl corner keeps all 32 records in one draw call and its deck glows 
   const day = await page.evaluate(() => window.__bedroom.vinyl());
   expect(day.sleeves.total, "all four cubbies keep their records").toBe(32);
   expect(day.sleeves.meshes, "the 32 spines merge into one mesh").toBe(1);
+  expect(day.sleeves.feet).toHaveLength(32);
+  for (const bottom of day.sleeves.feet) expect(bottom).toBeCloseTo(.145, 4);
   expect(day.turntable.parts.length, "plinth, top plate, platter, record, tonearm, LED and its glow").toBe(7);
   expect(day.turntable.platterRadiusMm, "the aluminium platter is wider than the record, so its rim shows").toBeGreaterThan(day.turntable.recordRadiusMm);
   expect(day.turntable.recordRadiusMm).toBe(148);
