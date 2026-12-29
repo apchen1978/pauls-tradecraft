@@ -26,7 +26,7 @@ for (const lang of ["zh", "en"]) {
     }
     const film = page.locator("#roomFilm");
     const href = await film.getAttribute("href");
-    expect(href).toMatch(/^https:\/\/youtu\.be\//);
+    expect(href).toBe("https://youtu.be/mLVw8rXFeKE");
     await page.route(href, route => route.fulfill({ body: "video link reached" }));
     await film.click();
     await expect(page).toHaveURL(href);

@@ -4470,5 +4470,36 @@
         "quality": 89
       }
     ]
+  },
+  {
+    "id": "room01-taipei-blue-hour-20261229",
+    "source": "docs/gallery/sources/room01-taipei-blue-hour-20261229.jpg",
+    "sourceSha256": "e99e614435edbfa94d4ceac9fa6e6bcc09e2370f1e68d2211db829ef76e31d83",
+    "derivatives": [
+      {
+        "file": "room01-taipei-blue-hour-20261229.webp",
+        "width": 2560,
+        "height": 1440,
+        "bytes": 327692,
+        "sha256": "78eb365189b93462f6532634af7fd1ff0ff3ba2498a758b9a74817919ce8a4dc",
+        "quality": 90
+      },
+      {
+        "file": "room01-taipei-blue-hour-20261229-mobile.webp",
+        "width": 800,
+        "height": 450,
+        "bytes": 57544,
+        "sha256": "a6a90dbdac53d40e7cecf1a2e070dffb70faf3b95c61dd66a5028e1bad40943e",
+        "quality": 91
+      },
+      {
+        "file": "room01-taipei-blue-hour-20261229-thumb.webp",
+        "width": 480,
+        "height": 270,
+        "bytes": 22468,
+        "sha256": "08d3ddde9d69e41368f750129835922aa80908863f1a17737f66d2b83d70441a",
+        "quality": 89
+      }
+    ]
   }
 ]
