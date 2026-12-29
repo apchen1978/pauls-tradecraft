@@ -1041,9 +1041,9 @@ const dict = {
           title: "一個貨櫃出海前的 12 步",
           tag: "教學小課堂 · 雙語原型",
           spark: "一櫃貨要出海，工廠、貨代、海關、船公司在接力。你要在哪幾步做決定？",
-          note: "十二步流程、三截四關倒數，再加上負責人要問貨代的五個問題。",
+          note: "跟著貨櫃一次走一步，再填開船日，倒推貨最晚哪天要做好。",
           cta: "走一遍十二步",
-          boundary: "教學示意，不含具體天數與費用，一律以貨代或船公司通知為準。",
+          boundary: "教學示意，預填日期是示範，一律以貨代或船公司通知為準。",
           href: "/prototype/one-container-12-steps/",
         },
         {
@@ -2209,9 +2209,9 @@ const dict = {
           title: "12 Steps Before One Container Ships",
           tag: "Teaching sketch · bilingual prototype",
           spark: "One container, four parties passing the baton: factory, forwarder, customs, carrier. Which steps are yours to decide?",
-          note: "Twelve steps, a countdown of cut-offs and customs terms, and five questions to ask your forwarder.",
+          note: "Follow the container one step at a time, then enter a sailing date to see when your goods must be ready.",
           cta: "Walk the twelve steps",
-          boundary: "A teaching sketch with no specific days or charges; always go by your forwarder's or the carrier's notice.",
+          boundary: "A teaching sketch. The dates filled in are samples; always go by your forwarder's or the carrier's notice.",
           href: "/prototype/one-container-12-steps/",
         },
         {

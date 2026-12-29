@@ -35,31 +35,59 @@ test.afterAll(async () => {
   await new Promise((done) => server.close(done));
 });
 
-test("the 12 steps page has a journey rail that follows the reader, jumps on tap and speaks both languages", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+for (const [width, height, lang] of [[390, 844, "zh"], [320, 700, "en"], [1280, 900, "en"]]) {
+  test(`the container walks the twelve steps one at a time · ${width} ${lang}`, async ({ page }) => {
+    const errors = []; page.on("pageerror", (e) => errors.push(e.message));
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`${base}/prototype/one-container-12-steps/?lang=${lang}`);
+    for (let i = 1; i <= 12; i++) {
+      await expect(page.locator("#stepNo b")).toHaveText(lang === "zh" ? `第 ${i} / 12 步` : `Step ${i} of 12`);
+      await expect(page.locator(".step:visible")).toHaveCount(1);
+      await expect(page.locator(".step:visible .num")).toHaveText(String(i));
+      // The container stays inside the picture at every stop.
+      const [box, scene] = [await page.locator(".box").boundingBox(), await page.locator("#scene").boundingBox()];
+      expect(box.x).toBeGreaterThanOrEqual(scene.x - 1); expect(box.x + box.width).toBeLessThanOrEqual(scene.x + scene.width + 1);
+      expect(box.y).toBeGreaterThan(scene.y); expect(box.y + box.height).toBeLessThan(scene.y + scene.height);
+      if (i < 12) await page.locator('[data-step="1"]').click();
+    }
+    await expect(page.locator('#walkNav a[href="#plan"]')).toBeVisible();
+    await page.locator('[data-step="-1"]').click();
+    await expect(page.locator(".step:visible .num")).toHaveText("11");
+    await page.locator('[data-all="1"]').click();
+    await expect(page.locator(".step:visible")).toHaveCount(12);
+    await page.locator('[data-all="0"]').click();
+    await expect(page.locator(".step:visible .num")).toHaveText("11");
+    for (const b of await page.locator("main button:visible, main .jump a, #plan input").all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("the dates count back from the forwarder's notice, and a late factory loses the ship", async ({ page }) => {
   await page.goto(`${base}/prototype/one-container-12-steps/?lang=zh`);
-  const rail = page.locator("#rail");
-  await expect(rail).toHaveCount(1);
-  await expect(page.locator(".rail-dot")).toHaveCount(12);
-  await expect(page.locator(".rail-no")).toHaveText("第 1 / 12 步");
-
-  await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" });
-  await page.evaluate(() => document.querySelector('.step[data-i="5"]').scrollIntoView({ block: "start" }));
-  await expect(page.locator(".rail-no")).toHaveText("第 6 / 12 步");
-  await expect(page.locator(".rail-t")).toHaveText("重櫃進港");
-  await expect(page.locator('.rail-dot[data-i="5"]')).toHaveAttribute("aria-current", "step");
-  await expect(page.locator('.step[data-i="5"]')).toHaveClass(/\bon\b/);
-  expect(await rail.evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(0);
-
-  await page.locator('.rail-dot[data-i="2"]').click();
-  await expect(page.locator(".rail-no")).toHaveText("第 3 / 12 步");
-
+  await expect(page.locator("#plan em:not(.mine)[data-tag]")).toHaveCount(3);
+  await page.locator("#p-sail").fill("2030-06-20");
+  // Samples follow the sailing until they are typed over.
+  await expect(page.locator("#p-port")).toHaveValue("2030-06-17");
+  await page.locator("#p-port").fill("2030-06-18");
+  await page.locator("#p-sail").fill("2030-06-21");
+  await expect(page.locator("#p-port")).toHaveValue("2030-06-18");
+  await expect(page.locator('[data-tag="port"]')).toHaveText("你填的");
+  await expect(page.locator(".answer p")).toHaveText("貨最晚 6/14（五） 做好");
+  await page.locator("#late").fill("2");
+  await expect(page.locator("#lateOut")).toContainText("一天緩衝都不剩");
+  await page.locator("#late").fill("3");
+  await expect(page.locator("#lateOut")).toContainText("這班船趕不上了");
+  const [file] = await Promise.all([page.waitForEvent("download"), page.locator("[data-ics]").click()]);
+  expect(file.suggestedFilename()).toBe("container-dates.ics");
+  // Another language keeps the dates and the step.
+  await page.locator('[data-step="1"]').click();
   await page.locator('.lang button[data-lang="en"]').click();
-  await expect(page.locator(".rail-no")).toContainText("Step 3 of 12");
-  await expect(page.locator("#rail")).toHaveAttribute("aria-label", /Progress through the 12 steps/);
-
-  // after the last step the rail lets go of the screen, and nothing sticks out sideways
-  await page.evaluate(() => document.querySelector("#cutoffs").scrollIntoView());
-  await expect.poll(() => rail.evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThan(0);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  await expect(page.locator(".answer p")).toHaveText("Goods ready by Fri 14 Jun");
+  await expect(page.locator("#stepNo b")).toHaveText("Step 2 of 12");
+  expect(await page.locator("#plan").innerText()).not.toMatch(/[\u4e00-\u9fff]/);
+  await page.locator("#p-buffer").fill("");
+  await expect(page.locator("#planOut .alert")).toBeVisible();
+  await expect(page.locator(".answer")).toHaveCount(0);
 });
