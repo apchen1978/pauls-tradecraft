@@ -1,3 +1,4 @@
+import { weaveCushions } from "./cushion-cloth.js?v=auto";
 import { createTvShort } from "./tv-short.js?v=auto";
 import { sofaScarf, scarfBorder } from "./sofa-scarf.js?v=auto";
 import { weaveDusk } from "./hall-scarf.js?v=auto";
@@ -2301,68 +2302,6 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   prepare(sofaObj, () => fabricMat);
   // Scatter cushions: the AI model's two cushions are fused into its mesh and their edges melt into the seat and arm, so two
   // procedural ones (two sewn sheets with a welt, see the procedural-cloth-goods skill) sit on top and cover them. The AI mesh stays unchanged underneath.
-  // One atlas for the four covers. The broken border is woven into the rust
-  // cover, with a quieter pair of ticking stripes on the olive one.
-  const pillowCloth = canvasTex(512, 512, (ctx) => {
-    const band = (x, y, w, h, ink) => { ctx.fillStyle = ink; ctx.fillRect(x, y, w, h); };
-    const flax = "#ffebc4", gold = "#e6b675", bark = "#71382f";
-    // Keep the yarn deterministic and independent of the room's other seeded textures.
-    let thread = 13;
-    const sample = () => (thread = thread * 16807 % 2147483647) / 2147483647;
-    for (const [tile, colour] of ["#e9d9bd", "#87a4ae", "#92a475", "#dc7951"].entries()) {
-      ctx.save(); ctx.translate(tile % 2 * 256, Math.floor(tile / 2) * 256);
-      ctx.beginPath(); ctx.rect(0, 0, 256, 256); ctx.clip();
-      band(0, 0, 256, 256, colour);
-      // A low-contrast herringbone under the olive ticking.
-      if (tile === 2) {
-        ctx.lineWidth = 1.6; ctx.strokeStyle = "#f5edbf32";
-        ctx.beginPath();
-        for (let y = -10; y < 256; y += 4) {
-          ctx.moveTo(0, y);
-          for (let i = 1; i <= 16; i++) ctx.lineTo(i * 16, y + (i % 2) * 10);
-        }
-        ctx.stroke();
-        for (const x of [47, 209]) {
-          band(x - 14, 0, 28, 256, "#384e44");
-          band(x - 6, 0, 12, 256, flax);
-          for (const offset of [-11, 9]) band(x + offset, 0, 2, 256, gold);
-          for (let y = 0; y < 256; y += 10) {
-            band(x - 2, y, 4, 2, "#996937"); band(x - 1, y - 1, 2, 4, "#996937");
-          }
-        }
-      }
-      if (tile === 3) {
-        for (const y of [77, 176]) {
-          band(0, y - 5, 256, 13, bark); band(0, y, 256, 3, flax);
-          for (let x = 0; x < 256; x += 6) band(x, y < 128 ? y - 4 : y + 5, 3, 2, gold);
-        }
-        for (let x = 0; x <= 256; x += 64) {
-          for (let i = -15; i <= 15; i++) {
-            const span = (16 - Math.abs(i)) * 2;
-            band(x - span, 127 + i * 2, span * 2, 2, flax);
-            if (span > 6) band(x - span + 6, 127 + i * 2, 2 * span - 12, 2, bark);
-            if (span > 13) band(x - span + 13, 127 + i * 2, 2 * span - 26, 2, gold);
-            if (span > 21) band(x - span + 21, 127 + i * 2, 2 * span - 42, 2, "#385355");
-          }
-          for (const y of [97, 159]) {
-            band(x + 30, y - 6, 4, 12, flax); band(x + 26, y - 2, 12, 4, flax);
-            band(x + 30, y - 2, 4, 4, bark);
-          }
-        }
-      }
-      // Folded edge, inset running stitch and short, irregular slubs.
-      ctx.strokeStyle = "#4d2b1f99"; ctx.lineWidth = 3; ctx.strokeRect(6, 6, 244, 244);
-      ctx.strokeStyle = "#ffedc4bf"; ctx.lineWidth = 2; ctx.strokeRect(4, 4, 248, 248);
-      ctx.setLineDash([2, 2]); ctx.lineWidth = 1; ctx.strokeRect(11, 11, 234, 234);
-      for (let i = 0; i < 256; i += 2) {
-        band(0, i, 256, 1, "#43250c15"); band(i, 0, 1, 256, "#fff6dd10");
-      }
-      for (let i = 0; i < 1150; i++) {
-        band(sample() * 256, sample() * 256, 1 + sample() * 7, 1, i % 2 ? "#ffebcb32" : "#361c1329");
-      }
-      ctx.restore();
-    }
-  });
   const PILLOW_NX = 24, PILLOW_NZ = 22, PILLOW_ROW = PILLOW_NX + 1, PILLOW_HALF = PILLOW_ROW * (PILLOW_NZ + 1), PILLOW_SEAT_ROWS = 6;
   const pillowGeo = (w, h, d, tile) => {
     const nx = PILLOW_NX, nz = PILLOW_NZ, row = PILLOW_ROW, welt = .011, pos = [], col = [], idx = [], uv = [];
@@ -2415,7 +2354,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     g.setIndex(idx); g.computeVertexNormals();
     return g;
   };
-  const pillowMat = new THREE.MeshStandardMaterial({ map: pillowCloth, vertexColors: true, roughness: .95 });
+  const pillowMat = new THREE.MeshStandardMaterial({ ...weaveCushions(THREE), vertexColors: true, roughness: .95 });
   // A little grazing light on the spun yarn keeps the dark covers legible at night.
   pillowMat.onBeforeCompile = (sh) => {
     applySofaWeave(sh);
