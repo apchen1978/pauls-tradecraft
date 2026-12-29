@@ -1,3 +1,4 @@
+import { createStandards } from './own-standards.js?v=auto'
 import { showChecks, validPair, recommend, canReviewException } from './own-checks.js?v=auto'
 import { openProductPage } from '../trade-radar/product-link.js?v=auto'
 import {optionsPanel,showOptions,toggleOption,optionError,showEffects} from './own-options.js?v=auto'
@@ -11,6 +12,8 @@ export function ownQuote(dialog,openResearch) {
   let zh, example=true, draft, values
   const get = sel=>dialog.querySelector(sel)
   const t = (cn,en)=>zh?cn:en
+
+  const standards = createStandards(t, applyStandard)
 
   function draw(){
     const expanded=get('#oq-options')?.open
@@ -36,6 +39,9 @@ export function ownQuote(dialog,openResearch) {
           </div>
           <p class="oq-note">${t('售價與成本用同一單位。「找買家」只帶產品與市場。離開本頁即清除試算。','Use the same unit for price and cost. Find buyers carries only the product and market. Leaving clears the quote.')}</p>
           ${optionsPanel(t)}
+          <button type="button" data-show-standards aria-haspopup="dialog">
+            ${t('我的標準與結案回顧','My limits & order review')}<span aria-hidden="true">→</span>
+          </button>
         </div>
         <div class="oq-result" tabindex="-1">
           <div class="oq-offer" role="group" aria-label="${t('折扣試算','Discount comparison')}">
@@ -58,6 +64,7 @@ export function ownQuote(dialog,openResearch) {
       </div>
       <div class="oq-foot"><p>${t('示範試算，成效未驗證。未填的運費、關稅及資金成本未計入，報價須由負責人確認。','Illustrative estimate. Results unverified. Unlisted freight, duty and financing are excluded. Confirm terms before quoting.')}</p>
         <button type="button" data-q-research>${t('另開 AI 找買家與六站流程','Open AI buyer research & six stops')} ↗</button></div>`
+    standards.refreshCount()
     get('#oq-options').open=!!expanded
     showOptions(dialog,values,t,example && draft)
     for(const el of dialog.querySelectorAll('[data-q]')) {
@@ -191,6 +198,10 @@ export function ownQuote(dialog,openResearch) {
   dialog.onclick=e=>{
     const btn=e.target.closest('button')
     if(!btn)return
+    if (btn.hasAttribute('data-show-standards') || btn.dataset.saveForNext) {
+      standards.open(quote(values), values.standards ?? {}, btn.dataset.saveForNext)
+      return
+    }
     if (btn.hasAttribute('data-q-find')) return openProductPage('../trade-radar/find/', zh, values)
     if (btn.dataset.revoke) {
       delete values.exceptions[btn.dataset.revoke]

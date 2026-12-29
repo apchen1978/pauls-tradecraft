@@ -1,6 +1,6 @@
 import {caseEvidence} from './own-evidence.js?v=auto'
 // Suggested settings for this exercise. The owner can change them per quote.
-const rules = {
+export const rules = {
   colors: { title:['額外生產比例','Extra production'], goal:0, limit:10 },
   quality: { title:['尺寸偏差','Size deviation'], goal:1, limit:2, unit:'cm' },
   custom: { title:['剩餘零件占用','Unused parts'], goal:0, limit:300, unit:'USD', max:100000000 },
@@ -14,7 +14,7 @@ const rules = {
   margin: { title:['訂單貢獻率','Order contribution'], goal:18, limit:15, higher:true, max:100 }
 }
 
-function thresholdLabel(rule, {goal,limit}, t) {
+export function thresholdLabel(rule, {goal,limit}, t) {
   const boundary = rule.higher ? t('底線','Floor') : t('上限','Limit')
   const unit = rule.days ? t(' 天',' days') : rule.unit ? ' ' + rule.unit : '%'
   return `${t('目標','Target')} ${goal}${unit} · ${boundary} ${limit}${unit}`
@@ -160,7 +160,7 @@ export function showChecks(container, result, settings, t, exceptions = {}) {
     const rule = rules[id]
     const chosen = settings[id]
     const choice = chosen?.choice ?? 'suggested'
-    const state = {suggested:t('建議','Suggested'), adopted:t('已採用','Adopted'), changed:t('已修改','Custom')}[choice]
+    const state = {suggested:t('建議','Suggested'), adopted:t('已採用','Adopted'), changed:t('已修改','Custom'), saved:t('我的標準','My limits')}[choice]
     const unit = rule.days ? t('天','days') : rule.unit ?? '%'
     const boundary = rule.higher ? t('底線','Floor') : t('上限','Limit')
     const format = n => rule.unit === 'USD' ? 'US$'+number(n) : number(n) + (rule.unit ? ' '+unit : rule.days ? t(' 天', n === 1 ? ' day' : ' days') : '%')
@@ -187,7 +187,10 @@ export function showChecks(container, result, settings, t, exceptions = {}) {
           <button type="submit">${chosen ? t('更新門檻','Update limits') : t('採用門檻','Adopt limits')}</button>
           <span role="alert" hidden>${rule.higher ? t('目標須高於底線。','Target must exceed the floor.') : t('上限須高於目標。','Limit must exceed the target.')}</span>
         </form>
-        ${chosen ? `<button type="button" data-default="${id}">${t('撤回，回到建議值','Withdraw and preview defaults')}</button>` : ''}
+        ${chosen ? `<div class="oq-keep">
+          <button type="button" data-save-for-next="${id}">${t('留給下一單','For next order')}</button>
+          <button type="button" data-default="${id}">${t('本單撤回','Withdraw here')}</button>
+        </div>` : ''}
         ${exceptionPanel(row, result, chosen, exceptions[id], t)}
       </div>
     </details>`
