@@ -57,15 +57,35 @@ for (const lang of ["zh", "en"]) {
     });
   }
 
+  test(`home ${lang}: Well Said bookmark and reload stay on the homepage`, async ({ page }) => {
+    const url = `/?lang=${lang}#home-well-said`;
+    await page.goto(url);
+    const lesson = page.locator("#home-well-said .home-well-said-primary");
+    await expect(lesson).toBeInViewport();
+    await page.reload();
+    await expect(lesson).toBeInViewport();
+    await expect(page).toHaveURL(url);
+  });
+
   test(`home ${lang}: keyboard goes from the interactive case to each decision exactly once`, async ({ page }) => {
     await page.goto(`/?lang=${lang}#before-sailing`);
     for (const [view, selector, count] of [
-      ["home", "#business-stories a", 3],
+      ["home", "#business-stories a", 9],
       ["business", "#one-deal ol a", 4],
     ]) {
       if (view === "business") await page.goto(`/?lang=${lang}&view=business`);
       const links = page.locator(selector);
       await expect(links).toHaveCount(count);
+      if (view === "home") {
+        const destinations = await links.evaluateAll(nodes => nodes.map(node => node.getAttribute("href")));
+        expect(destinations.slice(1, 7)).toEqual([
+          `/prototype/trade-radar/?lang=${lang}&product=ae&sourcing=factory`,
+          "#home-well-said", `/?lang=${lang}&view=arts`,
+          "#multi-agent-run", "#four-decisions", "#before-sailing",
+        ]);
+        await expect(page.locator("#business-stories > section a")).toHaveCount(3);
+        expect(new Set(destinations).size).toBe(count);
+      }
       await links.first().focus();
       for (let i = 1; i < count; i++) {
         await page.keyboard.press("Tab");

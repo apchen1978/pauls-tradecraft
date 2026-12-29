@@ -2,7 +2,7 @@
 export const collections = [
   { id: "business", zh: ["商務工具", "比較買家、試算利潤，評估供應商。"], en: ["Business tools", "Compare buyers, estimate margins, and assess suppliers."] },
   { id: "lab", zh: ["AI Lab", "先判斷哪些資料能交給 AI，再試茶行客服。"], en: ["AI Lab", "Decide what AI can see, then try the tea shop assistant."] },
-  { id: "english", zh: ["Well Said", "買家要降價 10%，試著用英文回應。"], en: ["Well Said", "A buyer wants 10% off. Practice your reply."] },
+  { id: "english", zh: ["Well Said", "從點餐、問路到敘舊，和老朋友一起練生活英文。"], en: ["Well Said", "Practise everyday English, from ordering breakfast to catching up with a friend."] },
   { id: "arts", zh: ["AI 藝文特區", "工作之外，我也和 AI 一起創作音樂、短片與立體空間。"], en: ["AI Arts", "Beyond work, I create music, short films, and 3D spaces with AI."] },
   { id: "more", zh: ["更多作品", "體驗《還夠用幾天？》等日常工具，探索更多商務故事。"], en: ["More projects", "Try everyday tools like How many days are left? and explore more business stories."] },
 ];
@@ -25,7 +25,7 @@ export function pageForHash(hash) {
   if (/^#(animated-stories|ai-lab|ai-collaboration|human-ai-model|practical-|brand-spaces|mori-soft|feature-quiet|ag-example)/.test(hash)) return "lab";
   if (/^#(garage|mg-|gaming-world|everyday-workshop|workshop-|more-projects|more-featured)/.test(hash)) return "more";
   if (/^#well-said/.test(hash)) return "english";
-  if (/^#(top|main|selected-works|business-stories|trade-radar|multi-agent-run|before-sailing|four-decisions|sail-title|about|home-immersive-collection|explore-work|contact)/.test(hash)) return "home";
+  if (/^#(top|main|selected-works|business-stories|trade-radar|multi-agent-run|before-sailing|four-decisions|sail-title|about|home-well-said|home-immersive-collection|explore-work|contact)/.test(hash)) return "home";
   return "business";
 }
 

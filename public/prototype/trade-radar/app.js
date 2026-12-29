@@ -1520,6 +1520,10 @@ mobile.onchange=()=>{
   $('drawer').innerHTML=$('panel').innerHTML=''
   render()
 }
+const factoryEntry=params.get('sourcing')==='factory' && !diagnosticOpen &&
+  !['task','research','case','list','handoff','story','trial','guide'].some(k=>params.has(k))
+// The homepage offers a wallpaper example even if a visitor last researched something else.
+if(factoryEntry && params.get('product')==='ae')query=draft=preset(wall)
 if(params.get('product')==='jp'&&!params.has('task'))query=draft=preset(pet)
 // Seed only the matching desk, once. Later edits and resets belong to the workbench.
 if(params.get('product')==='de'&&!params.has('task')){
@@ -1564,6 +1568,14 @@ if (!document.querySelector('dialog[open]') && !['case','task','list','handoff']
 }
 if(params.get('research')==='director')$('director-open').click()
 if(params.get('research')==='demo'){openResearch({zh,product:'Wallpaper',country:'UAE'});$('rd-demo').click()}
+
+if(factoryEntry && !document.querySelector('dialog[open]') && !$('steps').hidden) {
+  $('tradeStudy')?.click()
+  document.querySelector('.study-sheet [data-factory]')?.click()
+  const here=new URL(location.href)
+  here.searchParams.delete('sourcing')
+  history.replaceState(null,'',here)
+}
 
 function updateResume(){const b=$('rd-resume');if(b)b.hidden=!recentCount()}
 window.addEventListener('radar-history',updateResume)

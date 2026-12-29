@@ -1,3 +1,4 @@
+import {factoryPane} from './factory.js?v=auto'
 // These are independent merchandising examples. No study input enters the buyer model.
 const widths = [53, 52.5, 68.6, 70, 106, 137]
 
@@ -235,6 +236,7 @@ function openStudy(id,zh){
         ${s.options.map(([title,choices,,format=String],i)=>`<fieldset><legend>${title}</legend><div>${choices.map((v,j)=>`<button type="button" data-option="${i}" data-choice="${j}" aria-pressed="${v===selected[i]}">${format(v)}</button>`).join('')}</div></fieldset>`).join('')}
         <div class="study-result" role="status" aria-atomic="true"></div>
         <div class="study-ask"><b>${t('Ask the buyer','下一句問買家')}</b><p>${s.ask}</p></div>
+        <button type="button" data-factory class="sf-go">${t('Find a factory for these specs','帶著這組規格找工廠')} →</button>
         <footer>${t('Demo only. Outcomes unverified. Your shortlist stays unchanged.','示範資料，成效未驗證。這裡的試算不改動買家排名。')}</footer>
       </div>
     </div>`
@@ -242,10 +244,27 @@ function openStudy(id,zh){
     const [headline,math,note,chart='']=s.result(selected)
     dialog.querySelector('.study-result').innerHTML=`<div><strong>${headline}</strong><span>${math}</span></div>${chart}<p>${note}</p>`
   }
+  const body=dialog.querySelector('.study-body')
+  const factory=document.createElement('div')
+  factory.className='sf-panel'
+  factory.hidden=true
+  dialog.append(factory)
+  const toggle=on=>{
+    body.hidden=on
+    factory.hidden=!on
+    if(on)factoryPane(factory,id,t,s,selected)
+    else factory.replaceChildren()
+    dialog.setAttribute('aria-labelledby',on?'sf-title':'study-title')
+    dialog.scrollTop=0
+    dialog.querySelector(on?'#sf-title':'[data-factory]').focus()
+  }
   dialog.onclick=e=>{
     const btn=e.target.closest('button')
     if(!btn)return
     if(btn.hasAttribute('data-dismiss'))return dialog.close()
+    if(btn.hasAttribute('data-factory'))return toggle(true)
+    if(btn.hasAttribute('data-back'))return toggle(false)
+    if(!btn.hasAttribute('data-option'))return
     const {option,choice}=btn.dataset
     selected[option]=s.options[option][1][choice]
     for(const b of btn.parentElement.children)b.setAttribute('aria-pressed',String(b===btn))

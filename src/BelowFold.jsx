@@ -6,6 +6,8 @@ import OrchestrationFeature from "./components/OrchestrationFeature.jsx";
 import TradeRadarFeature from "./components/TradeRadarFeature.jsx";
 import HomeDecisions from "./components/HomeDecisions.jsx";
 import HomeGarage, { HomePlayLine } from "./components/HomeGarage.jsx";
+import HomePaths from "./components/HomePaths.jsx";
+import "./HomePaths.css";
 import "./BelowFold.css";
 
 // Keep all featured links in the initial render. Load the rest immediately
@@ -24,6 +26,7 @@ export default function BelowFold({ onReady }) {
           <HomePlayLine />
           <div id="business-stories" className="scroll-mt-24">
             <TradeRadarFeature />
+            <HomePaths />
             <OrchestrationFeature />
             <BeforeSailingFeature />
           </div>

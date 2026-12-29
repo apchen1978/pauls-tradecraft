@@ -5,17 +5,17 @@ import { useLang } from "../i18n.jsx";
 // (apchen1978/well-said, codex/images/life-taipei.webp).
 const copy = {
   zh: {
-    eyebrow: "英文學習 · 生活與工作",
-    subtitle: "把英文說得自然、清楚、得體。",
-    intro: "練習城市生活會話與商務寫作。也能從 TradeRadar 帶一條準則上談判桌，按 Time Out 私下試算、換個說法，再回覆買家。",
+    eyebrow: "英文學習 · 給老朋友",
+    subtitle: "好久沒說英文，就從早餐店開始。",
+    intro: "點一杯咖啡、問一段路，跟著城市裡的小事練一句能用的英文。想試試商務對話時，也能帶著 TradeRadar 的準則去談判，按 Time Out 想想再開口。",
     learn: "開始英文學習",
     negotiate: "商務談判實戰室",
     imageAlt: "台北街邊早餐店，兩位女士在櫃檯交談，遠方是台北 101。",
   },
   en: {
-    eyebrow: "ENGLISH FOR LIFE & WORK",
-    subtitle: "Speak naturally, clearly and with the right tone.",
-    intro: "Practise everyday conversations and business writing. Bring a rule from TradeRadar into a five-round negotiation. Call Time Out to check the numbers and try a different reply in private.",
+    eyebrow: "EVERYDAY ENGLISH · FOR OLD FRIENDS",
+    subtitle: "A little rusty? Start over breakfast.",
+    intro: "Order a coffee or ask for directions. Try one phrase you can use today. For a business conversation, bring a rule from TradeRadar and use Time Out to pause before you reply.",
     learn: "Start learning English",
     negotiate: "Negotiation Studio",
     imageAlt: "Two women chat at a Taipei breakfast stall, with Taipei 101 in the distance.",
