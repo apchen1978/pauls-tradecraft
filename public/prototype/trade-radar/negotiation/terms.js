@@ -40,8 +40,10 @@ export function evaluate(id,m,v,t){
     }
     case 'de':{
       const before=[270,275,279][m], after=before*(100-v)/100
-      const difference=after-270
+      const requiredLength = 270
+      const difference = Number((after - requiredLength).toFixed(2))
       return {
+        requiredLength, deviationCm: difference,
         metric:cm(after),label:t('預估洗後長度','After washing'),
         delta:Math.abs(difference)<=2?t('估算落在公差內','Within tolerance on paper'):t('超出公差 ','Outside tolerance by ')+cm(Math.abs(difference)-2),
         math:before+' × '+(100-v)+'% = '+cm(after),
@@ -80,6 +82,7 @@ export function evaluate(id,m,v,t){
     case 'uk':{
       const umbrella=45+(m===0?7:0), bag=30+(m===2?7:0), finish=Math.max(umbrella,bag)+2
       return {
+        dispatchDays: v, bufferDays: v - finish,
         metric:days(finish),label:t('合包完成需時','Ready to ship in'),
         delta:(v<finish?t('晚 ','Late by '):t('餘裕 ','Buffer '))+days(Math.abs(v-finish)),
         math:'max('+umbrella+', '+bag+') + 2',

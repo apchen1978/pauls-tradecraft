@@ -1,5 +1,5 @@
 import { wheelCosts } from '../negotiation/terms.js?v=auto'
-import { isQuick, quickCheck, stockDefaults, cover, productPicker } from './product-checks.js?v=auto'
+import { isQuick, quickCheck, stockDefaults, usesFloor, cover, productPicker } from './product-checks.js?v=auto'
 // Module 4 + Cross-Industry Diagnostic UI Layer (P12-A / P12-B / P12-C)
 // Parameter-driven, bilingual (zh/en) TradeRadar Diagnostic Desk bound to decoupled engines,
 // versioned industry profiles (Hardware Tools · USA + Wallpaper & Building Materials · UAE),
@@ -2045,7 +2045,7 @@ export function createDiagnosticDesk(container, host) {
       e.preventDefault()
       const target = form.elements.target.valueAsNumber
       const limit = form.elements.limit.valueAsNumber
-      const invalid = product === 'sg' ? target <= limit : target >= limit
+      const invalid = usesFloor(product) ? target <= limit : target >= limit
       if (invalid) {
         form.querySelector('[role="alert"]').hidden = false
         form.elements.limit.focus()
