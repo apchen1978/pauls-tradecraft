@@ -97,7 +97,7 @@ jobs:
           mkdir -p dist/prototype/one-container-12-steps
           cp prototype/one-container-12-steps/index.html dist/prototype/one-container-12-steps/index.html
           mkdir -p dist/prototype/worth-reading
-          cp prototype/worth-reading/index.html dist/prototype/worth-reading/index.html
+          cp prototype/worth-reading/index.html prototype/worth-reading/app.js prototype/worth-reading/model.js prototype/worth-reading/style.css dist/prototype/worth-reading/
           mkdir -p dist/prototype/project-buyer
           cp prototype/project-buyer/index.html dist/prototype/project-buyer/index.html
           mkdir -p dist/prototype/trade-show-samples
