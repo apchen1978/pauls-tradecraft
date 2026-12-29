@@ -99,6 +99,12 @@ const scenes = [
   ["ws-manggis","吉隆坡","Kuala Lumpur",504,336,"給我留一瓣","Save Me a Piece","秋傑市場裡，紅毛丹堆得像座小山。嘉雯攤開手，掌心是剛剝開的山竹。","Rambutans rise in little hills at Chow Kit Market. In her palm, Jia Wen holds a freshly opened mangosteen.","manggis"],
   ["ws-alor","吉隆坡","Kuala Lumpur",504,336,"炭火與晚風","Embers on Jalan Alor","阿羅街上，攤主搖著扇子，沙嗲的煙飄過燈籠。雨後的路面映出一串暖紅。","A vendor fans the coals under rows of satay on Jalan Alor. Smoke curls past the lanterns, their red glow reflected on the wet street.","alor"],
   ["ws-klcc","吉隆坡","Kuala Lumpur",504,336,"把夜市的顏色帶進來","A Swatch of Last Night","旅館大廳裡，採購把手搭在藤椅的抱枕上。布樣裡那抹金色，像極了昨晚烤爐上方的燈。","In a hotel lobby, a buyer rests her hand on a cushion. The gold in the fabric swatch recalls the lamps above last night’s grill.","klcc"],
+  ["ws-san-telmo","布宜諾斯艾利斯","Buenos Aires",960,384,"雨後的聖特爾莫","San Telmo After the Rain","藍花楹下，古董攤正在收拾。街角咖啡館的燈亮了，石板路上還有一對舞伴。","Beneath the jacaranda, the antique sellers pack up. A couple still dances on the cobbles as the corner café lights up.","city-buenos-aires"],
+  ["ws-baires","布宜諾斯艾利斯","Buenos Aires",960,640,"那張沒有日期的照片","The Photograph Without a Date","台灣攝影師林凱遞來一張泛黃的相片。Mateo 放下咖啡，認出了樓上的窗。","Kai, a photographer from Taiwan, holds out a faded print. Mateo puts down his coffee and recognizes the upstairs window.","baires"],
+  ["ws-rosa-print","布宜諾斯艾利斯","Buenos Aires",600,400,"肩上的月亮","A Moon on Her Shoulder","只看得到背影。光越過咖啡館的遮雨棚，照亮舞衣上那彎小小的月亮。","The dancer has her back to us. A sliver of light catches the little crescent embroidered on her dress.","baires"],
+  ["ws-dorrego","布宜諾斯艾利斯","Buenos Aires",600,400,"多雷戈廣場的海報","The Poster in Plaza Dorrego","手風琴和舊唱片之間，一張海報留住了兩人的腳步。這一次，舞者的臉清清楚楚。","An old poster among the records and a bandoneon stops the two men in their tracks. This time they can see the dancer’s face.","dorrego"],
+  ["ws-milonga","布宜諾斯艾利斯","Buenos Aires",600,400,"相機先放一邊","Put the Camera Down","Lucía 向林凱伸出手。第一個舞步之前，他還有一點猶豫。","Lucía holds out her hand. For a beat, Kai hesitates at the edge of the dance floor.","milonga"],
+  ["ws-hemline","布宜諾斯艾利斯","Buenos Aires",600,400,"開演前的四十分鐘","Forty Minutes to Curtain","燈泡沿著鏡框一盞盞亮著。Mateo 低頭縫補酒紅色裙襬，另兩人等他抬頭。","Bulbs glow around the dressing room mirror. Mateo bends over a wine-red hem as the others wait for him to look up.","hemline"],
 ];
 
 export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titleEn, sceneZh, sceneEn, lesson]) => {
@@ -106,7 +112,7 @@ export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titl
   const image = base + ".webp";
   const study = id.startsWith("ws-room-");
   return {
-    id, city: {zh, en}, lesson, date: ["Rovaniemi", "Kuala Lumpur"].includes(en) ? "2026-12-30" : "2026-12-27", width, height,
+    id, city: {zh, en}, lesson, date: ["Rovaniemi", "Kuala Lumpur", "Buenos Aires"].includes(en) ? "2026-12-30" : "2026-12-27", width, height,
     frame: study ? "walnut-gold" : "pale-oak",
     image,
     imageSmall: width > 800 ? base + "-mobile.webp" : image,
