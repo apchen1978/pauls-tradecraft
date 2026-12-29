@@ -111,6 +111,12 @@ const scenes = [
   ["ws-azulejo","里斯本","Lisbon",600,400,"最後一隻燕子","The Last Swallow","Teresa 把彩磚舉到窗邊。玻璃外，一隻燕子正好朝另一頭飛去。","Teresa lifts a painted tile to the window. Beyond the glass, a swallow flies the other way.","azulejo"],
   ["ws-forno","里斯本","Lisbon",600,400,"六個一盒","Six to a Box","從打開的紙盒到烤爐，三個人算著明早能做幾爐，還要替街坊留下多少。","An open box sits between them as they count how many batches the oven can take and how many tarts to keep for the neighbours.","forno"],
   ["ws-padaria-dawn","里斯本","Lisbon",840,560,"藍門又開了","The Blue Doors Open Again","燈亮了，街坊在老餅店外排起隊。Teresa 坐在門邊，看著外孫女招呼第一批客人。","The neighbours line up as light spills into the lane. Teresa sits by the door, watching her granddaughter welcome the first customers.","city-lisbon"],
+  ["ws-golden-horn","伊斯坦堡","Istanbul",960,384,"金角灣的浪","Across the Golden Horn","白色渡輪在金角灣畫出一道弧線。海鷗貼著浪飛，加拉塔塔下的窗子開始亮了。","A white ferry draws an arc across the Golden Horn. Gulls skim the wake as windows light up below Galata Tower.","city-istanbul"],
+  ["ws-istanbul","伊斯坦堡","Istanbul",960,640,"渡輪上的第二杯茶","The Second Glass of Tea","若晴摘下耳機，問起靠窗的空位。Emir 看著她，又看了看手邊多出來的那杯茶。","Claire lowers her headphones to ask about the window seat. Emir glances from her to the spare glass of tea.","istanbul"],
+  ["ws-lokum","伊斯坦堡","Istanbul",600,400,"先嚐一塊","A Taste of Pistachio","香料市場裡，攤主把小碟子往前一送。若晴挑了一塊開心果軟糖，Emir 在身後等她點頭。","In the Spice Bazaar a vendor offers a glass dish. Claire tries a cube of pistachio Turkish delight while Emir waits for her verdict.","lokum"],
+  ["ws-mosaic","伊斯坦堡","Istanbul",600,400,"藍色的聲音","The Sound of Blue","Leyla 把碎玻璃一片片排好。若晴閉上眼，聽見了早上茶杯裡的那一聲。","Leyla arranges the pieces of glass. Claire closes her eyes and hears an echo of a spoon against a tea glass that morning.","mosaic"],
+  ["ws-lanterns","伊斯坦堡","Istanbul",600,400,"燈下的兩種藍","Two Shades of Blue","Emir 把兩片玻璃攤在掌心。旅館的燈一亮，白天幾乎分不出來的兩種藍拉開了距離。","Emir holds two pieces of glass in his palm. In the light of the hotel lobby, two blues that looked almost identical by day suddenly look different.","lanterns"],
+  ["ws-second-tea","伊斯坦堡","Istanbul",840,560,"這次，留給你","This Time, for You","夜航的甲板上，錄音機關了。桌邊還是兩杯熱茶，兩個人坐在長椅上看著對岸。","On the night ferry the recorder is off. Two glasses of tea sit on the table as Claire and Emir watch the far shore.","city-istanbul"],
 ];
 
 export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titleEn, sceneZh, sceneEn, lesson]) => {
@@ -118,7 +124,7 @@ export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titl
   const image = base + ".webp";
   const study = id.startsWith("ws-room-");
   return {
-    id, city: {zh, en}, lesson, date: ["Rovaniemi", "Kuala Lumpur", "Buenos Aires", "Lisbon"].includes(en) ? "2026-12-30" : "2026-12-27", width, height,
+    id, city: {zh, en}, lesson, date: ["Rovaniemi", "Kuala Lumpur", "Buenos Aires", "Lisbon", "Istanbul"].includes(en) ? "2026-12-30" : "2026-12-27", width, height,
     frame: study ? "walnut-gold" : "pale-oak",
     image,
     imageSmall: width > 800 ? base + "-mobile.webp" : image,
