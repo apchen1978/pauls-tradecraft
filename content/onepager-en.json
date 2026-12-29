@@ -6,7 +6,7 @@
   "kicker": "Paul Chen · International business × AI · Former International Sales & Marketing Director",
   "title": "Teach AI how you decide. Pass it on to your team.",
   "positioning": "Buyer verification · Market development · Payment risk",
-  "subtitle": "I built a team from scratch in mainland China and led sales and sales support across retail, wholesale and project sales. Today, AI handles repeat checks while people verify evidence, negotiate and approve samples.",
+  "subtitle": "I built and led a team in mainland China across retail, wholesale and project sales. AI gathers leads. Sales reps check sources. Managers approve samples and pricing.",
   "stats": [
     {
       "value": "15 yrs",
@@ -23,30 +23,30 @@
   ],
   "servicesTitle": "How I guide decisions",
   "services": [
-    "International sales judgment — Distinguish distributors and manufacturers from firms that can place an order before choosing whom to contact.",
-    "Tools for the sales team — Turn supply terms, six-stop order checks and regional hub rules into tools a team can reuse.",
-    "Human review of AI research — Require a source for each claim. Return weak claims for review and let a person approve the shortlist."
+    "International sales judgment — A retailer stocks a similar product. Who can approve a new supplier? Check before sending samples.",
+    "Tools for the sales team — A buyer wants 100 bowls in each of three colours. A minimum of 150 per colour means making 450. Two colours of 150 would fill the order exactly.",
+    "Human review of AI research — Reps verify AI sources. After each order, managers compare estimated and actual costs to decide what to check next time."
   ],
   "deliverablesTitle": "What the team can use",
   "deliverables": [
     {
       "title": "Buyer review sheet",
-      "body": "Record each firm’s role, sources and reasons for keeping or excluding it."
+      "body": "Show who buys, cite sources and list open questions. Explain why this buyer comes first."
     },
     {
-      "title": "Market brief",
-      "body": "Export a one-page executive brief and playbook rules, with priority channels, gaps and the next buyer question."
+      "title": "One-page executive brief",
+      "body": "Name the priority channel and the next question. Practise defending your price floor in Well Said."
     },
     {
       "title": "Payment comparison",
-      "body": "Compare collection dates and peak funding needs. Flag terms that require approval."
+      "body": "Compare peak cash needs for on-time and late payments. Flag terms that exceed available credit."
     }
   ],
   "leverageTitle": "What the first review caught",
-  "leverage": "Ten of the 12 rejected claims described a company as a distributor. None of the cited pages supported that description.",
+  "leverage": "Ten of the 12 rejected claims called a firm a distributor. None of the cited pages supported that description.",
   "worksTitle": "Three flagship projects",
   "worksHref": "https://paulstradecraft.com/?lang=en#selected-works",
-  "worksLead": "Open a project to inspect the evidence or try a decision.",
+  "worksLead": "Pick a case. What evidence would change your decision?",
   "reviewedWorkIds": [
     "architecture-decision",
     "trade-deal-desk",
@@ -69,9 +69,9 @@
     "supplier-scorecard"
   ],
   "works": [
-    "TradeRadar — Eight sample products, or switch to your own. Change a supply term to see buyer priorities shift, export a one-page brief and practise the reply in Well Said.",
-    "Multi-agent buyer research — Four AI assistants looked for industrial lighting buyers in the UAE. Reviewers rejected 12, 7 and 0 claims across three rounds. Eight firms passed the data checks. Only six had evidence of a buying role. No emails were sent.",
-    "Before Sailing — A sample order earns US$5,400 on paper yet falls US$7,200 short in cash before shipping. Negotiate terms, compare on-time vs late peak cash and check your credit limit."
+    "TradeRadar — Choose from eight examples or use your own product. Change a supply term to see buyers move up or down the list. Then test the order in TradeRadar Station.",
+    "Multi-agent buyer research — Four AI assistants researched UAE buyers of industrial lighting. Reviewers rejected 12, 7 and 0 claims over three rounds. Eight firms passed the data checks. Only six had evidence of a buying role. No emails were sent.",
+    "Before Sailing — A sample order shows a US$5,400 profit but leaves a US$7,200 cash gap at shipment. Change the payment terms. If the buyer pays late, when does the cash need peak? Can your credit line cover it?"
   ],
   "workLinks": [
     "https://paulstradecraft.com/prototype/trade-radar/?lang=en",
@@ -79,7 +79,7 @@
     "https://paulstradecraft.com/prototype/before-sailing/?lang=en"
   ],
   "processTitle": "Start with the first export order",
-  "process": "If you could follow up with just one buyer tomorrow, who would it be? Bring your product and supply terms, and we’ll look at the evidence together.",
+  "process": "Bring your product, order minimum and payment terms. We’ll pick a buyer and draft the first question.",
   "disclaimer": "Demos use sample data. Commercial outcomes are unverified.",
   "leadDemo": "Try TradeRadar",
   "leadHref": "https://paulstradecraft.com/prototype/trade-radar/?lang=en",
