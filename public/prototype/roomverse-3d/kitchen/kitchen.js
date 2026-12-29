@@ -768,7 +768,7 @@ function makeCellarDecor() {
 // see-through face-on and grows opaque toward the silhouette (Fresnel), thick parts (vertex colour darker than white: rim, base) are denser, and the
 // room reflection and highlights are ADDED on top instead of being faded by the alpha (premultiplied blend), so a thin glass wall still shows a
 // bright reflection. One material, no extra draw call; the same on a phone.
-function makeClearGlass(material, { crystal = 0, edge = 0.6, power = 2.4, thick = 0.5, tint = [0.78, 0.9, 0.88] } = {}) {
+function makeClearGlass(material, { crystal = 0, tabletop = false, edge = 0.6, power = 2.4, thick = 0.5, tint = [0.78, 0.9, 0.88] } = {}) {
   material.blending = THREE.CustomBlending;
   material.blendEquation = THREE.AddEquation;
   material.blendSrc = THREE.OneFactor;
@@ -793,7 +793,27 @@ function makeClearGlass(material, { crystal = 0, edge = 0.6, power = 2.4, thick 
   ].join("\n");
   material.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", code);
-    if (crystal) {
+    if (tabletop) {
+      // Premultiply in output space. Otherwise sRGB conversion lifts faint
+      // reflections into a milky veil, especially through paired inner walls.
+      shader.fragmentShader = shader.fragmentShader.replace("#include <colorspace_fragment>", `
+        #include <colorspace_fragment>
+        ${windowGlint}
+        // Use the existing room reflection plus a bright pane and its dark mullion.
+        // The rolled edges catch light, while the double walls stay see-through.
+        float edgeBand = smoothstep(0.18, 0.68, cgThick);
+        float frame = 1.0 - smoothstep(0.01, 0.055, abs(paneX + 0.135));
+        float grazing = cgFres * (0.35 + 0.65 * abs(pane.y));
+        float skylight = smoothstep(0.05, 0.85, pane.y);
+        float sunEdge = smoothstep(0.45, 0.98, abs(pane.x));
+        gl_FragColor.a = min(0.82, cgA * 0.34 + 0.28 * edgeBand + 0.22 * cgFres + 0.095 * frame);
+        gl_FragColor.rgb *= 0.13 + 0.31 * cgA;
+        gl_FragColor.rgb += vec3(0.86, 0.95, 1.0) * edgeBand * (0.105 * skylight + 0.10 * sunEdge);
+        gl_FragColor.rgb += vec3(0.033, 0.045, 0.049) * smoothstep(0.85, 0.99, inverseTransformDirection(normal, viewMatrix).y) * (1.0 - edgeBand);
+        gl_FragColor.rgb += vec3(0.73, 0.91, 0.93) * (0.33 * grazing + 0.11 * edgeBand);
+        gl_FragColor.rgb += vec3(0.95, 0.98, 1.0) * strip * ${f(crystal)};
+      `);
+    } else if (crystal) {
       // Premultiply in output space. Otherwise sRGB conversion lifts faint
       // reflections into a milky veil, especially through paired inner walls.
       shader.fragmentShader = shader.fragmentShader.replace("#include <colorspace_fragment>", `
@@ -810,8 +830,75 @@ function makeClearGlass(material, { crystal = 0, edge = 0.6, power = 2.4, thick 
       `);
     }
   };
-  material.customProgramCacheKey = () => "clear-glass-" + [edge, power, thick, crystal, ...tint].join("-");
+  material.customProgramCacheKey = () => "clear-glass-" + [edge, power, thick, crystal, tabletop, ...tint].join("-");
   return material;
+}
+
+// Copy only the already drawn backdrop of the water set. A transmission pass
+// would draw the whole kitchen a second time. The glass itself remains clear.
+function addWaterLens(mesh) {
+  const size = new THREE.Vector2(), origin = new THREE.Vector2(), center = new THREE.Vector3();
+  const backdrop = { value: null }, crop = { value: new THREE.Vector4() }, focal = { value: 0 };
+  const material = mesh.material, compile = material.onBeforeCompile;
+  mesh.geometry.computeBoundingBox();
+  mesh.onBeforeRender = (renderer, scene, camera) => {
+    focal.value = 0;
+    if (renderer.getRenderTarget()) return;
+    mesh.geometry.boundingBox.getCenter(center).applyMatrix4(mesh.matrixWorld).project(camera);
+    if (center.z < -1 || center.z > 1) return;
+    renderer.getDrawingBufferSize(size);
+    const w = Math.min(512, size.x), h = Math.min(384, size.y);
+    if (!w || !h) return;
+    if (backdrop.value?.image.width !== w || backdrop.value.image.height !== h) {
+      backdrop.value?.dispose();
+      backdrop.value = new THREE.FramebufferTexture(w, h);
+      backdrop.value.minFilter = backdrop.value.magFilter = THREE.LinearFilter;
+    }
+    origin.set(
+      THREE.MathUtils.clamp(Math.round((center.x + 1) * size.x / 2 - w / 2), 0, size.x - w),
+      THREE.MathUtils.clamp(Math.round((center.y + 1) * size.y / 2 - h / 2), 0, size.y - h),
+    );
+    renderer.copyFramebufferToTexture(origin, backdrop.value);
+    crop.value.set(origin.x, origin.y, w, h);
+    focal.value = size.y * camera.projectionMatrix.elements[5] / 2;
+  };
+  material.addEventListener("dispose", () => backdrop.value?.dispose());
+  material.onBeforeCompile = shader => {
+    compile(shader);
+    Object.assign(shader.uniforms, { waterBackdrop: backdrop, waterCrop: crop, waterFocal: focal });
+    shader.vertexShader = "varying vec2 waterProfile;\n" + shader.vertexShader.replace(
+      "#include <begin_vertex>", "#include <begin_vertex>\nwaterProfile = uv;");
+    shader.fragmentShader = `
+      uniform sampler2D waterBackdrop;
+      uniform vec4 waterCrop;
+      uniform float waterFocal;
+      varying vec2 waterProfile;
+    ` + shader.fragmentShader.replace("#include <fog_fragment>", `
+      if (waterFocal > 0.0) {
+        // Approximate a cylindrical lens in view space. Converge the wood grain
+        // horizontally through the belly and leave the flat water surface alone.
+        vec3 up = viewMatrix[1].xyz;
+        vec3 lateral = cross(up, normalize(vViewPosition));
+        lateral /= max(length(lateral), 0.001);
+        float side = dot(normal, lateral);
+        float radiusPx = waterProfile.x * waterFocal / max(vViewPosition.z, 0.01);
+        vec2 pixel = gl_FragCoord.xy - waterCrop.xy;
+        // Ease into the distortion below the floating citrus, so the slices
+        // do not get stretched sideways through the edge of the water.
+        float bend = smoothstep(0.007, 0.036, waterProfile.y);
+        vec2 samplePx = pixel - lateral.xy * side * radiusPx * (0.46 + 0.16 * side * side) * bend;
+        vec2 border = min(samplePx, waterCrop.zw - samplePx);
+        float weight = smoothstep(0.0, 6.0, min(border.x, border.y))
+                     * (1.0 - smoothstep(0.45, 0.88, abs(dot(normal, up))));
+        vec3 through = texture2D(waterBackdrop, samplePx / waterCrop.zw).rgb;
+        float coverage = weight * (1.0 - gl_FragColor.a);
+        gl_FragColor.rgb += through * vec3(0.95, 0.99, 1.0) * coverage;
+        gl_FragColor.a += coverage;
+      }
+      #include <fog_fragment>
+    `);
+  };
+  material.customProgramCacheKey = () => "room03-water-lens-v1";
 }
 
 function makeMaterials() {
@@ -872,7 +959,7 @@ function makeMaterials() {
     waterSetGlass: makeClearGlass(new THREE.MeshPhysicalMaterial({
       color: 0x203030, metalness: 0, roughness: 0.03, transparent: true, opacity: 0.16, depthWrite: false,
       side: THREE.DoubleSide, clearcoat: 1, clearcoatRoughness: 0.03, vertexColors: true,
-    }), { crystal: 0.17, edge: 0.51, power: 2.2, thick: 0.43 }),
+    }), { tabletop: true, crystal: 0.23, edge: 0.51, power: 2.2, thick: 0.43 }),
     waterLabel: std(0xffffff, 0.7, { map: mineralLabelTexture() }),
     opal: new THREE.MeshStandardMaterial({ color: COLORS.opal, roughness: 0.22, emissive: 0xffdfa4, emissiveIntensity: 0.24 }),
     porcelain: std(0xe1ddd2, 0.72), mugGlaze: std(0xb0533c, 0.30), mugCoffee: std(0x1b120c, 0.3), coffee: std(0x47372b, 0.78), coffeeBeanLight: std(0x805536, 0.8),
@@ -1288,7 +1375,20 @@ function buildKitchen(b, m) {
   addGeometryToBucket(b, "appliances", m.steel, new THREE.BoxGeometry(0.62, 0.0006, 0.0035), [0.82, hobTop + 0.0004, -1.775]); // the slider line
   for (let i = 0; i < 7; i++) addGeometryToBucket(b, "appliances", m.wokGlow, new THREE.BoxGeometry(0.0045, 0.0006, 0.012), [0.82 + (i - 3) * 0.1, hobTop + 0.0005, -1.755]);
   // A soft-edged stainless canopy and tapered chimney replace the dark square hood.
-  addBox(b, "hood", m.hoodSteel, [1.38, 0.15, 0.55], [0.82, 2.13, -2.01]);
+  const hoodX = 0.82, hoodY = 2.13, hoodZ = -2.01, hoodDepth = 0.55;
+  addBox(b, "hood", m.hoodSteel, [1.38, 0.15, hoodDepth], [hoodX, hoodY, hoodZ]);
+  // Recessed oak fascia on the steel apron. The backing, wood and turned controls
+  // share the existing appliance and cabinet batches, including their grain and finish.
+  const apronZ = hoodZ + hoodDepth / 2, oakFace = apronZ + 0.010;
+  addGeometryToBucket(b, "appliances", m.black, roundedBoxGeometry([1.315, 0.080, 0.003], 0.001), [hoodX, hoodY, apronZ + 0.001]);
+  addGeometryToBucket(b, "kitchen", m.oak, roundedBoxGeometry([1.31, 0.075, 0.009], 0.002), [hoodX, hoodY, oakFace - 0.0045]);
+  for (const dx of [-0.073, 0, 0.073]) {
+    const x = hoodX + dx;
+    addGeometryToBucket(b, "appliances", m.black, new THREE.CylinderGeometry(0.022, 0.022, 0.003, 24), [x, hoodY, oakFace + 0.001], [Math.PI / 2, 0, 0]);
+    const dial = turnedPart([[0, 0], [0.019, 0], [0.020, 0.001], [0.020, 0.007], [0.017, 0.009], [0, 0.009]], 24);
+    addGeometryToBucket(b, "kitchen", m.satinBrass, dial, [x, hoodY, oakFace + 0.002], [Math.PI / 2, 0, 0]);
+    addGeometryToBucket(b, "appliances", m.black, new THREE.BoxGeometry(0.002, 0.009, 0.001), [x, hoodY + 0.011, oakFace + 0.011]);
+  }
   const hoodShape = new THREE.Shape();
   hoodShape.moveTo(-0.66, -0.257);
   hoodShape.quadraticCurveTo(-0.68, -0.257, -0.66, -0.225);
@@ -7237,9 +7337,9 @@ function buildHouseholdProps(scene, m, onPropLoad) {
       list.push(geometry);
     };
     const lathe = (profile, segments = 28) => weldSmooth(new THREE.LatheGeometry(profile.map(([radius, y]) => new THREE.Vector2(radius, y)), segments));
-    const GLASS_WALL = 0xf3f8f7, GLASS_RIM = 0xa9c4bf, GLASS_FOOT = 0xaccac5;
-    const WATER_BODY = 0xc4e0e2;
-    // Smoked pitcher and warm opal tumblers share a clear lip and foot.
+    const GLASS_WALL = 0xf3f8f7, GLASS_RIM = 0x83a9a5, GLASS_FOOT = 0x9abdb8;
+    const WATER_BODY = 0xf4fbff;
+    // Annealed clear glass with a denser, blue-green rolled lip and foot.
     const colorGlassShell = (geometry, rimY, footY, wallHex) => {
       const pos = geometry.attributes.position;
       const colors = new Float32Array(pos.count * 3);
@@ -7259,19 +7359,24 @@ function buildHouseholdProps(scene, m, onPropLoad) {
     const run = (pts, n) => new THREE.SplineCurve(pts.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(n).map((q) => [q.x, q.y]);
     const PITCHER_OUTER_RUN = [[0.046, 0], [0.052, 0.006], [0.060, 0.020], [0.068, 0.070], [0.066, 0.115], [0.056, 0.160], [0.047, 0.190], [0.046, 0.204], [0.050, 0.214]];
     const PITCHER_INNER_RUN = [[0.0420, 0.214], [0.043, 0.190], [0.052, 0.160], [0.062, 0.115], [0.064, 0.070], [0.056, 0.022], [0.044, 0.011]];
-    const pitcherGlass = lathe([[0, 0], ...run(PITCHER_OUTER_RUN, 40), [0.0490, 0.219], [0.0435, 0.219], ...run(PITCHER_INNER_RUN, 36), [0, 0.011]], 44);
+    const pitcherSegments = 56, cupSegments = 48;
+    const pitcherGlass = lathe([
+      [0, 0.002], [0.036, 0.002], [0.041, 0.0004], [0.044, 0], ...run(PITCHER_OUTER_RUN, 40),
+      [0.050, 0.2165], [0.049, 0.2183], [0.047, PITCHER_H], [0.045, PITCHER_H],
+      [0.043, 0.218], [0.042, 0.216], ...run(PITCHER_INNER_RUN, 36), [0.039, 0.011], [0, 0.011],
+    ], pitcherSegments);
     {
       const pos = pitcherGlass.attributes.position;
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
         if (y < 0.207 || x >= 0 || Math.abs(z) > 0.034) continue;
-        const rise = (y - 0.207) / 0.012, across = 1 - (z / 0.034) ** 2;
+        const rise = THREE.MathUtils.smoothstep(y, 0.207, PITCHER_H), across = (1 - (z / 0.034) ** 2) ** 2;
         pos.setXYZ(i, x - 0.018 * rise * across, y + 0.005 * rise * across, z);
       }
       pos.needsUpdate = true;
       pitcherGlass.computeVertexNormals();
     }
-    bake(glassParts, colorGlassShell(pitcherGlass, 0.208, 0.012, 0xe3ecec), GLASS_WALL);
+    bake(glassParts, colorGlassShell(pitcherGlass, 0.2165, 0.006, GLASS_WALL), GLASS_WALL);
     // D-handle (2026-12-14: a slimmer 6.2 mm tube; each end is fused into the wall surface and capped with a flattened sphere, 2 mm deep, so nothing
     // pokes into the hollow): the attachment x comes from the pitcher's own outer profile, so the handle follows the belly.
     const PITCHER_OUTER = run(PITCHER_OUTER_RUN, 60), PITCHER_INNER = run(PITCHER_INNER_RUN, 60).reverse(); // dense, ascending in height
@@ -7281,7 +7386,7 @@ function buildHouseholdProps(scene, m, onPropLoad) {
     bake(glassParts, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
       handleStart, new THREE.Vector3(0.078, 0.195, 0), new THREE.Vector3(0.104, 0.152, 0),
       new THREE.Vector3(0.102, 0.108, 0), new THREE.Vector3(0.090, 0.082, 0), handleEnd,
-    ]), 40, HANDLE_TUBE, 10, false), GLASS_WALL);
+    ]), 44, HANDLE_TUBE, 16, false), GLASS_WALL);
     bake(glassParts, new THREE.SphereGeometry(HANDLE_TUBE, 10, 8).scale(0.3, 1, 1), GLASS_WALL, handleStart.toArray());
     bake(glassParts, new THREE.SphereGeometry(HANDLE_TUBE, 10, 8).scale(0.3, 1, 1), GLASS_WALL, handleEnd.toArray());
     // Water: a closed solid 0.9 mm inside the glass's inner wall (taken from the inner profile), filled to 76.7 %. The top is a real meniscus: the
@@ -7291,9 +7396,18 @@ function buildHouseholdProps(scene, m, onPropLoad) {
       const r = (y) => radiusAt(innerPts, y) - gap;
       const wall = ys.map((y) => [r(y), y]);
       const rTop = radiusAt(innerPts, fill + 0.0013) - 0.0002;
-      return lathe([[0, floorY], ...wall, [r(fill - 0.004), fill - 0.004], [rTop, fill + 0.0013], [rTop - 0.0016, fill + 0.0004], [rTop - 0.0045, fill], [0, fill]], segments);
+      // Support rings either side of the meniscus keep the reflections local to the water line.
+      const water = lathe([[0, floorY], [r(floorY) - 0.003, floorY], ...wall,
+        [r(fill - 0.004), fill - 0.004], [r(fill), fill], [rTop, fill + 0.0013],
+        [rTop - 0.0007, fill + 0.0011], [rTop - 0.0016, fill + 0.0004],
+        [rTop - 0.003, fill], [rTop - 0.005, fill], [0, fill]], segments);
+      // The welded surface has unused UVs. Store radius and depth below the waterline in metres
+      // before baking the individual vessels into one draw.
+      const { position, uv } = water.attributes;
+      for (let i = 0; i < position.count; i++) uv.setXY(i, Math.hypot(position.getX(i), position.getZ(i)), fill - position.getY(i));
+      return colorGlassShell(water, fill + 0.0003, -1, WATER_BODY);
     };
-    bake(waterParts, waterLathe(PITCHER_INNER, 0.0125, PITCHER_FILL, 44), WATER_BODY);
+    bake(waterParts, waterLathe(PITCHER_INNER, 0.0125, PITCHER_FILL, pitcherSegments), WATER_BODY);
     // Two Meyer-lemon slices floating just under the surface, tilted against each other; opaque so they do not wash out in the water.
     const lemonFlesh = (radius = 0.022) => {
       const flesh = new THREE.CylinderGeometry(radius, radius, 0.0038, 20);
@@ -7316,21 +7430,23 @@ function buildHouseholdProps(scene, m, onPropLoad) {
       flesh.dispose(); rind.dispose(); pith.dispose();
       return merged;
     };
-    const LEMON_SLICES = [[0.010, 0.160, 0.012, 0.22, 0.3], [-0.016, 0.164, -0.010, -0.30, 1.4]];
+    const LEMON_SLICES = [[0.021, 0.162, 0.014, 0.20, 0.3], [-0.021, 0.163, -0.014, -0.23, 1.4]];
     for (const [x, y, z, tilt, yaw] of LEMON_SLICES) bake(lemonParts, lemonFlesh(), 0xf3d35a, [x, y, z], [tilt, yaw, 0.12]);
     // Water tumblers (2026-12-14: 69 mm across the rim, 82 mm tall, straight taper, a 2.4 mm wall and a 9.5 mm heavy base, rolled rim): the old
     // profile had a 6-7 mm wall and a bulge under a narrower rim, which read as a thick plastic cup. Both filled about three-quarters, each with a meniscus.
     const TUMBLER_H = 0.082;
     const tumblerProfile = [
-      [0, 0], [0.0255, 0], [0.0278, 0.0015], [0.0285, 0.006], [0.0345, 0.0800], [0.0344, 0.0815], [0.0338, 0.0824], [0.0328, 0.0824], [0.0321, 0.0815],
-      [0.0320, 0.0800], [0.0265, 0.0125], [0.0250, 0.0100], [0, 0.0095],
+      [0, 0.0016], [0.020, 0.0016], [0.023, 0], [0.0255, 0], [0.027, 0.0006],
+      [0.0278, 0.0015], [0.0285, 0.006], [0.0289, 0.011], [0.0343, 0.077],
+      [0.0345, 0.0800], [0.0344, 0.0815], [0.0338, 0.082], [0.0328, 0.082], [0.0321, 0.0815],
+      [0.0320, 0.0800], [0.0318, 0.077], [0.0265, 0.0125], [0.0250, 0.0100], [0.022, 0.0095], [0, 0.0095],
     ];
     const TUMBLER_INNER = [[0.0250, 0.0100], [0.0265, 0.0125], [0.0320, 0.0800]];
     const TUMBLER_OUTER = [[0.0285, 0.006], [0.0345, 0.0800]];
     const TUMBLERS = [[-0.110, 0.080, 0.062], [-0.138, -0.048, 0.058]]; // 75.6 % and 70.7 %
     for (const [x, z, fill] of TUMBLERS) {
-      bake(glassParts, colorGlassShell(lathe(tumblerProfile, 36), 0.0795, 0.0095, 0xffeed5), GLASS_WALL, [x, 0, z]);
-      bake(waterParts, waterLathe(TUMBLER_INNER, 0.0102, fill, 36), WATER_BODY, [x, 0, z]);
+      bake(glassParts, colorGlassShell(lathe(tumblerProfile, cupSegments), 0.081, 0.006, GLASS_WALL), GLASS_WALL, [x, 0, z]);
+      bake(waterParts, waterLathe(TUMBLER_INNER, 0.0102, fill, cupSegments), WATER_BODY, [x, 0, z]);
     }
     const mergeFor = (list, label) => {
       const merged = mergeGeometries(list, false);
@@ -7341,7 +7457,7 @@ function buildHouseholdProps(scene, m, onPropLoad) {
     };
     const waterMaterial = makeClearGlass(new THREE.MeshPhysicalMaterial({
       color: 0x365a5e, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.16, depthWrite: false, vertexColors: true,
-    }), { crystal: 0.045, edge: 0.32, power: 1.8, thick: 0, tint: [0.4, 0.68, 0.7] });
+    }), { tabletop: true, crystal: 0.09, edge: 0.36, power: 1.8, thick: 0.36, tint: [0.4, 0.68, 0.7] });
     waterMaterial.name = "room03-water-set-water";
     const lemonMaterial = new THREE.MeshStandardMaterial({ map: makeCitrusSlice(), color: 0xffffff, roughness: 0.52, vertexColors: true });
     lemonMaterial.name = "room03-water-set-lemon";
@@ -7365,6 +7481,7 @@ function buildHouseholdProps(scene, m, onPropLoad) {
       mesh.renderOrder = order;
       mesh.castShadow = false;
       mesh.receiveShadow = false;
+      if (name === "water") addWaterLens(mesh);
       waterSet.add(mesh);
     }
     // Soft contact shadow so the set sits on the table: one plane, three blurred blobs, sized so the plane stays clear of the lemon bowl.
@@ -7372,15 +7489,18 @@ function buildHouseholdProps(scene, m, onPropLoad) {
       const W = 0.27, D = 0.23, ox = -0.052, oz = 0.016, px = 256;
       const canvas = document.createElement("canvas"); canvas.width = px; canvas.height = Math.round(px * D / W);
       const ctx = canvas.getContext("2d");
-      const blob = (x, z, radius, alpha) => {
+      // A clear vessel bears on a narrow heel. Keep the centre translucent and
+      // gather a crescent of window light just beyond the contact ring.
+      const heel = (x, z, radius) => {
         const cx = (x - ox + W / 2) / W * canvas.width, cy = (z - oz + D / 2) / D * canvas.height, r = radius / W * canvas.width;
-        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-        g.addColorStop(0, `rgba(38,26,14,${alpha})`); g.addColorStop(0.5, `rgba(38,26,14,${alpha * 0.5})`); g.addColorStop(1, "rgba(38,26,14,0)");
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 1.65);
+        for (const [at, alpha] of [[0, .06], [.48, .14], [.60, .52], [.68, .28], [1, 0]]) g.addColorStop(at, 'rgba(38,26,14,' + alpha + ')');
         ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.beginPath(); ctx.arc(cx + r * .18, cy, r, -.95, .95);
+        ctx.strokeStyle = "rgba(255,239,185,.42)"; ctx.lineWidth = r * .09; ctx.stroke();
       };
-      blob(0.010, -0.008, 0.078, 0.56);
-      blob(-0.110 + 0.008, 0.080 - 0.006, 0.042, 0.46);
-      blob(-0.138 + 0.008, -0.048 - 0.006, 0.042, 0.46);
+      heel(0, 0, 0.045);
+      for (const [x, z] of TUMBLERS) heel(x, z, 0.024);
       const shadowTexture = new THREE.CanvasTexture(canvas); shadowTexture.colorSpace = THREE.SRGBColorSpace;
       const shadow = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshBasicMaterial({ map: shadowTexture, transparent: true, depthWrite: false }));
       shadow.name = "prop-tabletop-water-set-contact-shadow";
@@ -7837,7 +7957,7 @@ function buildRedPot(scene, m) {
 
 // The dining pendant (Paul 2026-10-30, after a drama-set reference, drawn by Codex): three stacked translucent paper lenses, smallest on top, on a black
 // stem and canopy, an original piece rather than a copy. It replaces the opal globe. The paper material keeps the name "warm-opal-glass", so every mood's
-// globe glow still drives it. Two meshes: the paper tiers (one lathe each, merged) and the black hardware. The lowest tier hangs at y 1.80, above the 1.64 m eye.
+// globe glow still drives it. Two meshes: the paper tiers (one lathe each, merged) and the bound rims with their suspension hardware. The lowest tier hangs at y 1.80, above the 1.64 m eye.
 const PENDANT_TIERS = Object.freeze({ x: 0, z: 0.15, canopyY: 2.46, rimYs: [2.08, 1.97, 1.86], radii: [0.185, 0.23, 0.27], peak: 0.035, depth: 0.06 });
 function makeFibrePaperTexture(daylight = false, drum = false) {
   const canvas = document.createElement("canvas");
@@ -7898,12 +8018,14 @@ function buildPendant(scene, m) {
   group.name = "room03-pendant-tiered";
   group.userData.category = "lighting";
   group.position.set(x, 0, z);
+  // Keep more segments around the visible silhouette than along the shallow dish.
+  const sectors = 44, steps = 6;
   const lens = (R, rimY) => {
     // Underside dish from the centre out to the sharp rim, then the shallow dome back to the centre.
     const points = [];
-    for (let i = 0; i <= 9; i++) { const r = R * (i / 9); points.push(new THREE.Vector2(Math.max(r, 0.0001), rimY - depth * (1 - Math.pow(r / R, 1.8)))); }
-    for (let i = 1; i <= 9; i++) { const r = R * (1 - i / 9); points.push(new THREE.Vector2(Math.max(r, 0.0001), rimY + peak * (1 - Math.pow(r / R, 2)))); }
-    return new THREE.LatheGeometry(points, 28);
+    for (let i = 0; i <= steps; i++) { const r = R * (i / steps); points.push(new THREE.Vector2(Math.max(r, 0.0001), rimY - depth * (1 - Math.pow(r / R, 1.8)))); }
+    for (let i = 1; i <= steps; i++) { const r = R * (1 - i / steps); points.push(new THREE.Vector2(Math.max(r, 0.0001), rimY + peak * (1 - Math.pow(r / R, 2)))); }
+    return new THREE.LatheGeometry(points, sectors);
   };
   const paperGeometry = mergeGeometries(radii.map((R, i) => lens(R, rimYs[i])), false);
   const texture = makeFibrePaperTexture();
@@ -7913,18 +8035,34 @@ function buildPendant(scene, m) {
   paper.name = "pendant-paper-tiers"; paper.userData.category = "lighting"; paper.userData.furnitureAsset = "pendant";
   paper.castShadow = false; paper.receiveShadow = false;
   group.add(paper);
-  // Black hardware: canopy disc, the stem down to the top tier, and a small spacer between each pair of tiers.
+  // Bind the paper edge with a rounded reed. Turn the collars and spacers on
+  // the same axis as the drop rod, with a short overlap into both paper shells.
   const hardware = [];
-  const cylinder = (radius, height, y) => { const g = new THREE.CylinderGeometry(radius, radius, height, 12); g.translate(0, y, 0); hardware.push(g); };
-  cylinder(0.075, 0.022, canopyY);
+  const finish = (g, hex) => {
+    const color = new THREE.Color(hex), colors = new Float32Array(g.attributes.position.count * 3);
+    for (let i = 0; i < colors.length; i += 3) color.toArray(colors, i);
+    g.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    hardware.push(g);
+  };
+  const bronze = 0x443629, brass = 0xc3965c;
   const stemTop = canopyY - 0.011, stemBottom = rimYs[0] + peak;
-  cylinder(0.006, stemTop - stemBottom, (stemTop + stemBottom) / 2);
-  for (let i = 0; i < 2; i++) { const low = rimYs[i] - depth, high = rimYs[i + 1] + peak; cylinder(0.011, Math.max(0.012, low - high + 0.012), (low + high) / 2); }
-  const hardwareGeometry = mergeGeometries(hardware, false);
-  hardware.forEach((g) => g.dispose());
-  const black = new THREE.Mesh(hardwareGeometry, m.black);
-  black.name = "pendant-hardware"; black.userData.category = "lighting";
-  group.add(black);
+  finish(new THREE.CylinderGeometry(0.075, 0.075, 0.022, 32).translate(0, canopyY, 0), bronze);
+  finish(new THREE.CylinderGeometry(0.006, 0.006, stemTop - stemBottom, 12).translate(0, (stemTop + stemBottom) / 2, 0), bronze);
+  finish(turnedPart([[0, 0], [0.028, 0], [0.028, 0.004], [0.013, 0.013], [0.009, 0.034], [0, 0.034]], 24).translate(0, stemBottom - 0.002, 0), brass);
+  rimYs.forEach((y, i) => {
+    finish(new THREE.TorusGeometry(radii[i], 0.0035, 8, sectors).rotateX(Math.PI / 2).translate(0, y, 0), 0x99643a);
+    const bottom = y - depth;
+    if (i + 1 < rimYs.length) {
+      const top = rimYs[i + 1] + peak;
+      finish(new THREE.CylinderGeometry(0.016, 0.016, bottom - top + 0.004, 20).translate(0, (bottom + top) / 2, 0), brass);
+    }
+  });
+  finish(turnedPart([[0, -0.008], [0.012, -0.007], [0.024, -0.003], [0.024, 0.003], [0, 0.003]], 24)
+    .translate(0, rimYs.at(-1) - depth, 0), brass);
+  const fittings = new THREE.Mesh(mergeGeometries(hardware, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.23 }));
+  hardware.forEach(g => g.dispose());
+  fittings.name = "pendant-hardware"; fittings.userData.category = "lighting";
+  group.add(fittings);
   scene.add(group);
   const bulb = new THREE.PointLight(0xffd39a, 0, 7, 2); bulb.position.set(x, rimYs[1], z); bulb.name = "pendant-light-source"; bulb.castShadow = false; scene.add(bulb);
   return bulb;
@@ -9872,13 +10010,13 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
   //   4) Terracotta pot with trailing pothos vines softening the upper-left green cabinet ledge beside the cookbooks
   {
     const storyParts = [];
+    // All parts are indexed. Keep shared vertices and let mergeGeometries offset the indices.
     const addSP = (geo, hex) => {
-      const q = geo.index ? geo.toNonIndexed() : geo;
-      if (q.attributes.uv) q.deleteAttribute("uv");
-      const col = new THREE.Color(hex), n = q.attributes.position.count, arr = new Float32Array(n * 3);
-      for (let i = 0; i < n; i++) { arr[i * 3] = col.r; arr[i * 3 + 1] = col.g; arr[i * 3 + 2] = col.b; }
-      q.setAttribute("color", new THREE.BufferAttribute(arr, 3));
-      storyParts.push(q);
+      geo.deleteAttribute("uv");
+      const color = new THREE.Color(hex), colors = new Float32Array(geo.attributes.position.count * 3);
+      for (let i = 0; i < colors.length; i += 3) color.toArray(colors, i);
+      geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+      storyParts.push(geo);
     };
     const cy = 0.958; // measured green counter top Y
 
@@ -10654,7 +10792,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
       for (let i = 0; i < n; i++) { const shade = 0.88 + 0.12 * Math.sin(i * 2.1 + ci); cols[i * 3] = color.r * shade; cols[i * 3 + 1] = color.g * shade; cols[i * 3 + 2] = color.b * shade; }
       g.setAttribute("color", new THREE.BufferAttribute(cols, 3)); g.deleteAttribute("uv"); geos.push(g);
     }
-    const merged = mergeGeometries(geos.map((g) => g.toNonIndexed ? g.toNonIndexed() : g), false);
+    const merged = mergeGeometries(geos, false);
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     mat.name = "autumn-leaves"; const mesh = new THREE.Mesh(merged, mat); mesh.name = "prop-autumn-leaves"; mesh.visible = false; mesh.receiveShadow = true; mesh.castShadow = false;
     mesh.userData.category = "household-props"; mesh.userData.propKey = "autumn-leaves"; scene.add(mesh);
