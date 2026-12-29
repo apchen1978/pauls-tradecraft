@@ -1,3 +1,4 @@
+import {caseEvidence} from './own-evidence.js?v=auto'
 // Suggested settings for this exercise. The owner can change them per quote.
 const rules = {
   colors: { title:['額外生產比例','Extra production'], goal:0, limit:10 },
@@ -104,7 +105,49 @@ function advice(row, result, t) {
   }
 }
 
-export function showChecks(container, result, settings, t) {
+export function canReviewException(row, result) {
+  if (!row || row.severity !== 3) return false
+  const {extra} = result
+  switch (row.id) {
+    case 'quality': return !extra.quality.outside
+    case 'event': return extra.buffer >= 0
+    case 'parts': return extra.missing === 0
+    case 'print': return extra.short === 0
+    case 'margin': return result.now > 0
+    case 'fx': return extra.fxTest.contribution > 0
+    case 'batch':
+    case 'colors':
+    case 'custom':
+    case 'credit':
+    case 'warranty': return true
+    default: return false
+  }
+}
+
+function exceptionPanel(row, result, adopted, recorded, t) {
+  if (row.severity !== 3) return ''
+  if (!canReviewException(row,result)) {
+    return `<p class="oq-stop">${t('先補足條件再重算，這項不能直接放行。','Resolve this issue and recalculate before proceeding.')}</p>`
+  }
+  if (!adopted) return `<p class="oq-stop">${t('先選定門檻，再由負責人決定是否例外。','Choose the limits before reviewing an exception.')}</p>`
+  if (recorded) return `<div class="oq-review">
+    <b>${t('已記錄本次例外（演練）','Exception recorded for this estimate (demo)')}</b>
+    <p data-reason></p>
+    <button type="button" data-revoke="${row.id}">${t('撤銷例外','Revoke exception')}</button>
+  </div>`
+  return `<details class="oq-review">
+    <summary>${t('負責人例外核准（演練）','Owner exception (demo)')}</summary>
+    <form data-exception="${row.id}">
+      <label>${t('這次為什麼可以例外？','Why make an exception this time?')}
+        <input name="reason" type="text" required pattern=".*\\S.*" maxlength="160" autocomplete="off">
+      </label>
+      <p>${t('只適用這筆試算。改條件就要重審，正式報價另須簽核。','Only for this estimate. Changes require a fresh review. A formal quote still needs sign-off.')}</p>
+      <button type="submit">${t('確認本次例外','Confirm this exception')}</button>
+    </form>
+  </details>`
+}
+
+export function showChecks(container, result, settings, t, exceptions = {}) {
   const rows = recommend(result, settings)
   if (!rows.length) {
     container.replaceChildren()
@@ -115,6 +158,9 @@ export function showChecks(container, result, settings, t) {
   function item(row) {
     const {id, value, goal, limit, severity} = row
     const rule = rules[id]
+    const chosen = settings[id]
+    const choice = chosen?.choice ?? 'suggested'
+    const state = {suggested:t('建議','Suggested'), adopted:t('已採用','Adopted'), changed:t('已修改','Custom')}[choice]
     const unit = rule.days ? t('天','days') : rule.unit ?? '%'
     const boundary = rule.higher ? t('底線','Floor') : t('上限','Limit')
     const format = n => rule.unit === 'USD' ? 'US$'+number(n) : number(n) + (rule.unit ? ' '+unit : rule.days ? t(' 天', n === 1 ? ' day' : ' days') : '%')
@@ -128,35 +174,46 @@ export function showChecks(container, result, settings, t) {
     if (id === 'quality') actual += t(` · 買方 ±${result.extra.quality.tolerance} cm`, ` · Buyer ±${result.extra.quality.tolerance} cm`)
     const field = (name, label, n) => `<label>${label} (${unit})
       <input name="${name}" required type="number" inputmode="${rule.days ? 'numeric' : 'decimal'}" min="${rule.min ?? 0}" max="${rule.max ?? (rule.days ? 3650 : 10000)}" step="${rule.days ? 1 : 0.01}" value="${n}"></label>`
-    return `<details data-check="${id}" data-level="${severity}">
-      <summary><span class="oq-state">${labels[severity]}</span>
+    return `<details data-check="${id}" data-level="${severity}" data-choice="${choice}">
+      <summary><span class="oq-state">${exceptions[id] ? t('例外演練','Exception') : labels[severity]}</span>
         <span>${t(...rule.title)} <b>${actual}</b>
-          <small>${id === 'quality' ? t('內部 ','Internal ') : ''}${thresholdLabel(rule,row,t)}</small></span></summary>
+          <small>${state} · ${id === 'quality' ? t('內部 ','Internal ') : ''}${thresholdLabel(rule,row,t)}</small></span></summary>
       <div class="oq-detail">
-        ${row === rows[0] ? '' : `<p>${advice(row,result,t)}</p>`}
+        ${row === first ? '' : `<p>${advice(row,result,t)}</p>`}
+        ${caseEvidence(id,t)}
         <form data-standard="${id}">
           ${field('goal',t('目標','Target'),goal)}
           ${field('limit',boundary,limit)}
-          <button type="submit">${t('套用','Apply')}</button>
+          <button type="submit">${chosen ? t('更新','Update') : t('採用','Adopt')}</button>
           <span role="alert" hidden>${rule.higher ? t('目標須高於底線。','Target must exceed the floor.') : t('上限須高於目標。','Limit must exceed the target.')}</span>
         </form>
-        <button type="button" data-default="${id}">${t('還原建議','Reset suggestion')}</button>
+        ${chosen ? `<button type="button" data-default="${id}">${t('撤回，回到建議值','Withdraw and preview defaults')}</button>` : ''}
+        ${exceptionPanel(row, result, chosen, exceptions[id], t)}
       </div>
     </details>`
   }
-  const rest = rows.slice(3)
-  const hold = rows.filter(row => row.severity === 3).length
+  const holds = rows.filter(row => row.severity === 3)
+  const pending = holds.filter(row => !exceptions[row.id])
+  const recorded = holds.length - pending.length
+  const hold = pending.length
   const notes = []
+  if (recorded) notes.push(t(`已記錄 ${recorded} 項例外（演練），正式報價仍須簽核。`, `Demo exceptions: ${recorded}. Formal sign-off is still required.`))
   if (result.extra.quality?.outside) notes.push(t('買方公差超限，調整內部門檻仍須暫緩。','Outside buyer tolerance. Internal limits cannot release the hold.'))
   if (result.extra.area !== undefined) notes.push(t('尺寸另請買方簽認公差和量法。','Confirm tolerances and measurement with the buyer.'))
   if (result.extra.twd !== undefined && !result.extra.fxTest) notes.push(t('台幣金額為換算值，鎖價前另核對成本幣別。','TWD is a conversion. Check the cost currency before fixing a price.'))
   let status = t('報價前請負責人確認','Owner review before quoting')
   if (hold) status = t(`暫緩報價 · ${hold} 項待處理`, `Hold quote · ${hold} to resolve`)
-  else if (rows[0].severity === 2) status = t('先補成本，再送核准','Confirm costs before sign-off')
+  else if (rows.some(row => row.severity === 2)) status = t('先補成本，再送核准','Confirm costs before sign-off')
+  rows.sort((a,b) => Number(!!exceptions[a.id]) - Number(!!exceptions[b.id]))
+  const first = rows[0]
+  const rest = rows.slice(3)
   container.innerHTML = `<div class="oq-decision">${status}</div>
-    <p class="oq-action">${advice(rows[0],result,t)}</p>
-    <p class="oq-help">${t('點開調整示範門檻，例外須人工核准。','Open a check to edit sample limits. Exceptions need approval.')}</p>
+    <p class="oq-action">${advice(first,result,t)}</p>
+    <p class="oq-help">${t('點開看案例與反例。建議值先試算，例外須人工核准。','Open a check for a case and counterexample. Limits are suggestions. Exceptions need approval.')}</p>
     ${rows.slice(0,3).map(item).join('')}
     ${rest.length ? `<details class="oq-more"><summary>${t(`另有 ${rest.length} 項`,`${rest.length} more checks`)}</summary>${rest.map(item).join('')}</details>` : ''}
     ${notes.length ? `<p class="oq-help">${notes.join(' ')}</p>` : ''}`
+  for (const note of container.querySelectorAll('[data-reason]')) {
+    note.textContent = exceptions[note.closest('[data-check]').dataset.check]
+  }
 }

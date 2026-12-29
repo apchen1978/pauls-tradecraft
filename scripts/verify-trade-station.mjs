@@ -570,3 +570,37 @@ test('Only exposed unit costs move with USD/TWD, with financing recalculated on 
   assert.equal(quote({...d,stress:'',share:''}).extra.fxTest,undefined)
   assert.equal(quote({...d,traits:{freight:true}}).now,r.now)
 })
+
+import {canReviewException} from '../public/prototype/trade-station/own-checks.js'
+import {caseEvidence} from '../public/prototype/trade-station/own-evidence.js'
+
+test('Every suggested check refers to a bilingual public exercise and a counterexample', () => {
+  const keys=['event','parts','print','colors','quality','custom','fx','warranty','batch','credit','margin']
+  for (const lang of ['zh','en']) {
+    const t=(cn,en)=>lang==='zh'?cn:en
+    for(const key of keys) {
+      const evidence=caseEvidence(key,t)
+      assert.match(evidence,lang==='zh'?/為什麼看這項/:/Why it matters/)
+      assert.match(evidence,lang==='zh'?/換個條件/:/What if\?/)
+      assert.ok(evidence.includes('lang='+lang))
+      assert.ok(evidence.includes('rel="noopener noreferrer"'))
+      if(lang==='en')assert.doesNotMatch(evidence,/[\u3400-\u9fff]/)
+    }
+  }
+})
+
+test('Owner discretion cannot resolve missing supply, a missed deadline, buyer specifications or losses',()=>{
+  const d={...own,traits:{quality:true,parts:true,print:true,event:true,custom:true,fx:true},
+    nominal:'270',actual:'272.01',tolerance:'2',stock:'100',per:'1',minimum:'2500',setup:'0',
+    make:'30',transit:'10',limit:'39',partMin:'4000',partCost:'1',twd:'32',stress:'16',share:'100'}
+  const r=quote(d)
+  const rows=recommend(r,{quality:{goal:4,limit:5}})
+  for(const id of ['quality','print','parts','event','fx']){
+    const row=rows.find(x=>x.id===id)
+    assert.equal(row.severity,3,id)
+    assert.equal(canReviewException(row,r),false,id)
+  }
+  assert.equal(canReviewException(rows.find(x=>x.id==='custom'),r),true)
+  const loss=quote({...own,cost:'20'})
+  assert.equal(canReviewException(recommend(loss)[0],loss),false)
+})

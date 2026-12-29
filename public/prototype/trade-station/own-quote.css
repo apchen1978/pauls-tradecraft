@@ -111,3 +111,17 @@
 .oq-option .oq-mix { grid-column:1/-1; }
 .oq-option .oq-hint { margin:0 0 8px; color:#466059; }
 #own-quote .oq-choices button { white-space:normal; }
+
+.oq-evidence { padding-bottom: 3px; }
+.oq-evidence b { color: #795019; margin-right: 4px; }
+.oq-evidence a { display: flex; align-items: center; min-height: 44px; color: #155448; font-weight: 650; text-underline-offset: 3px; }
+.oq-evidence p:nth-child(2) { background: #e6eee7; border-left: 3px solid #638978; padding: 0 10px 9px; }
+.oq-detail [data-standard] { padding-bottom: 10px; }
+#oq-checks .oq-review, #oq-checks .oq-stop { border-top: 1px solid #d8d5c8; padding: 8px 0; color: #76411c; }
+#oq-checks .oq-review summary { padding: 0; }
+#oq-checks .oq-review summary:focus-visible { outline-color: var(--forest); }
+.oq-detail [data-exception] { display: block; }
+.oq-detail [data-exception] button { width: 100%; }
+.oq-review [data-reason] { white-space: pre-wrap; }
+.oq-detail [data-revoke] { color: #812d20; border-color: #c48975; }
+#oq-checks :is([data-choice="adopted"],[data-choice="changed"]) > summary small { color: #ffdf9f; }
