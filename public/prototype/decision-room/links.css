@@ -1,0 +1,5 @@
+.case-links{display:flex;align-items:center;justify-content:space-between;gap:2px 18px;flex-wrap:wrap;width:min(1200px,92%);margin:20px auto 0;padding:8px 0;border-top:1px solid #193d402e}
+.case-links a{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:650;color:#155448;text-decoration:underline;text-underline-offset:4px}
+.case-links a::after{content:"↗";padding-left:8px}
+.case-links a:focus-visible{outline:3px solid #98601e;outline-offset:3px}
+@media print{.case-links{display:none}}

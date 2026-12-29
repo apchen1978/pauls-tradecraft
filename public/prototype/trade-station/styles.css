@@ -64,3 +64,10 @@ dialog section,dialog details{margin-top:16px;padding:14px 16px;border-radius:12
 
 #app .review-note{background:#fff1d4;color:#703901;border-left:4px solid #d8ab5a;padding:10px 14px;border-radius:6px;font-size:14px}
 article h2:focus-visible{outline:2px solid var(--forest);outline-offset:3px}
+#annual-case{display:inline-flex;align-items:center;justify-content:center;font-size:15px;min-height:44px;padding:6px 13px;color:#154b41;background:#fff9ed;border:1px solid #bd9454;border-radius:9px;text-decoration:none;font-weight:650}
+#annual-case::after{content:"↗";margin-left:5px}
+#annual-case:hover,#annual-case:focus-visible{border-color:#154b41;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){
+  .cases #new,.cases #annual-case{flex:1 1 0;min-width:0;font-size:14px;padding:5px;text-align:center;line-height:1.25}
+}
+@media print{#annual-case{display:none}}

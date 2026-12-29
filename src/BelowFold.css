@@ -394,3 +394,25 @@
   .home-well-said-actions a { font-size: .82rem; }
   .home-well-said-image { height: auto; aspect-ratio: 16/9; object-fit: cover; }
 }
+/* The existing one-line slot above TradeRadar. */
+.home-play-link {
+  display:flex;align-items:center;gap:12px;min-height:44px;padding:5px 16px;
+  background:linear-gradient(100deg,#59432888,#342e2390 54%,#182939);
+  border:1px solid #d8b57b75;border-radius:9px;color:#ffdaa1;
+}
+.home-play-link strong {font-size:17px}
+.home-play-link span {color:#fff0d9;border-left:1px solid #f6ca8766;padding-left:12px;font-size:15px}
+.home-play-link svg:last-child {margin-left:auto;flex:none}
+.home-play-link:is(:hover,:focus-visible) {border-color:#f4c787;background-color:#473920}
+.home-play-link:focus-visible {outline:2px solid #ffdaa1;outline-offset:2px}
+@media(max-width:520px) {
+  .home-play-link {gap:8px;padding:4px 10px}
+  .home-play-link strong {font-size:15px}
+  .home-play-link span {font-size:14px;padding-left:8px}
+}
+@media(max-width:389px) {
+  .home-play-link svg:first-child {display:none}
+}
+@media(max-width:354px) {
+  .home-play-link span {display:none}
+}

@@ -1,3 +1,4 @@
+import {relatedCases} from '../decision-room/cases.js?v=auto'
 import {createJourney} from '../wallpaper-seven-days/journey.js?v=auto'
 import {acts,closing} from './story.js?v=auto'
 import {annualDesk} from './annual.js?v=auto'
@@ -222,6 +223,7 @@ function exportMemo(){
 }
 function show(){
   document.documentElement.lang=en?'en':'zh-Hant'
+  relatedCases('MG-01',t('zh','en'),!own && index===4 && answers[4].choice!==null)
   document.title=heading()+' · MG-01'
   $('#series').textContent=t('經營決策案例','Decision casebook')
   $('#lang').textContent=t('English','中文')

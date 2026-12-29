@@ -1,3 +1,4 @@
+import {relatedCases} from '../decision-room/cases.js?v=auto'
 import {basis} from '../wallpaper-seven-days/basis.js?v=auto'
 import {comparison,wheelDiagram} from './visuals.js?v=auto'
 import {sellerView,sellerNote} from '../wallpaper-seven-days/seller.js?v=auto'
@@ -55,6 +56,7 @@ function render(){
 
  const all=story(t,wholesale),m=model(a,wholesale),s=all[i]
  document.documentElement.lang=zh?'zh-Hant':'en'
+ relatedCases('LG-01',t('zh','en'),i===5)
  document.title=t('兩美元的輪子 · 美國登機箱','The two-dollar wheel · US carry-ons')
  $('lang').textContent=t('English','中文')
  $('series').textContent=t('LG-01　美國登機箱','LG-01　US CARRY-ONS')

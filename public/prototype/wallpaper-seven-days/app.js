@@ -1,3 +1,4 @@
+import {relatedCases} from '../decision-room/cases.js?v=auto'
 import {basis} from '../wallpaper-seven-days/basis.js?v=auto'
 import {sellerView,sellerNote} from './seller.js?v=auto'
 import {acts,facts as f,windows,fresh,revise,review,canEnter,annual} from './model.js?v=auto'
@@ -215,6 +216,7 @@ function brief(ai=false){
 
 function render(){
   document.documentElement.lang=zh?'zh-Hant':'en'
+  relatedCases('WP-01',t('zh','en'),index===end)
   document.title=story(t)[0].title+' · TradeRadar Station'
   $('#series').textContent=t('代理商決策實戰','DISTRIBUTOR CASEBOOK')
   $('#lang').textContent=t('English','中文')

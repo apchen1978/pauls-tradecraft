@@ -1,3 +1,4 @@
+import {relatedCases} from '../decision-room/cases.js?v=auto'
 import {acts,fresh,revise,canEnter,terms} from './model.js?v=auto'
 import {story} from './story.js?v=auto'
 import {quotes} from './quotes.js?v=auto'
@@ -128,6 +129,7 @@ function closing(){
 function draw(){
  const all=story(t)
  document.documentElement.lang=zh?'zh-Hant':'en'
+ relatedCases('TL-01',t('zh','en'),i===5)
  document.title=t('TL-01 · 五五分，分的是哪一筆？','TL-01 · Half of which duty?')
  $('#series').textContent=t('MIT 台灣手工具銷美','TAIWAN TOOLS · US RETAIL')
  $('#reset').textContent=t('重來','Restart')

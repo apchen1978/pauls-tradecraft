@@ -5,15 +5,15 @@ const plain = async (locator) => (await locator.innerText()).replaceAll("\u200b"
 
 for (const lang of ["zh", "en"]) {
   for (const [width, height] of [[390, 844], [360, 740], [320, 640], [1440, 900]]) {
-    test(`home ${lang} ${width}px: a 3-minute game is offered under the hero, three games sit after the business tools, and the first screen keeps the TradeRadar picture`, async ({ page }) => {
+    test(`home ${lang} ${width}px: the Decision Room opens under the hero, three games sit after the business tools, and the first screen keeps the TradeRadar picture`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto(`/?lang=${lang}`, { waitUntil: "networkidle" });
 
-      // under the hero, before the first work: one quiet line that opens the first game
+      // under the hero, before the first work: one link to the cases and quick games
       const play = page.locator("#home-play a");
       await expect(play).toHaveCount(1);
-      await expect(play).toHaveAttribute("href", `/prototype/four-decisions/?lang=${lang}`);
-      expect(await plain(play)).toBe(lang === "en" ? "Or play a 3-minute business call first" : "或先玩一個 3 分鐘的商業判斷");
+      await expect(play).toHaveAttribute("href", `/prototype/decision-room/?lang=${lang}`);
+      expect(await plain(play.locator("strong"))).toBe(lang === "en" ? "The Decision Room" : "商業判斷現場");
       expect(await play.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
       const hero = await page.locator("section#top").evaluate((el) => el.getBoundingClientRect().bottom + scrollY);
       const line = await play.evaluate((el) => el.getBoundingClientRect().top + scrollY);
