@@ -33,7 +33,7 @@ for (const [width, lang] of [[390, "zh"], [1440, "en"]]) {
       }
       if (number === "03") {
         await expect(page.locator("#room-film")).toBeVisible();
-        await expect(page.locator("#room-film")).toHaveAttribute("href", "https://youtu.be/-y2LkT6mdGY");
+        await expect(page.locator("#room-film")).toHaveAttribute("href", "https://youtu.be/6fDyvGcvYfc");
       }
       const study = page.locator("#study-link");
       if (number === "02") {
