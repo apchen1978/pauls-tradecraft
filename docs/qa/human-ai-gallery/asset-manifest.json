@@ -4629,5 +4629,103 @@
         "sha256": "073325a17ac3cc6834af291a24aedfa9d38a63366c5ed162e518ce84b843f383"
       }
     ]
+  },
+  {
+    "id": "ws-kl-towers",
+    "source": "well-said/codex/images/kl-towers.webp",
+    "sourceSha256": "8d7346bde5a97f9f31bdeb9a5bc4c6c948dc0e7294dd269a2147367f938c7629",
+    "derivatives": [
+      {
+        "file": "ws-kl-towers.webp",
+        "width": 960,
+        "height": 384,
+        "bytes": 113354,
+        "sha256": "8d7346bde5a97f9f31bdeb9a5bc4c6c948dc0e7294dd269a2147367f938c7629"
+      },
+      {
+        "file": "ws-kl-towers-mobile.webp",
+        "width": 800,
+        "height": 320,
+        "bytes": 85568,
+        "sha256": "73375bff93817c480ceacc6718a2a55f00441d3904d329688457ccee13748cef"
+      },
+      {
+        "file": "ws-kl-towers-thumb.webp",
+        "width": 480,
+        "height": 192,
+        "bytes": 35188,
+        "sha256": "1b6c98ac3d86a676dfc1189ef1cff42fbc587bdf644811de96ad068fdc0a3164"
+      }
+    ]
+  },
+  {
+    "id": "ws-kl",
+    "source": "well-said/codex/images/life-kl.webp",
+    "sourceSha256": "452aa3480e862b19961f36515cf96a2cc32f49d5b8cb33eaec0eaea66d9ffb5f",
+    "derivatives": [
+      {
+        "file": "ws-kl.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 110470,
+        "sha256": "452aa3480e862b19961f36515cf96a2cc32f49d5b8cb33eaec0eaea66d9ffb5f"
+      },
+      {
+        "file": "ws-kl-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 103992,
+        "sha256": "1a0ac6187f5f5720b4cee56281eed3746055443d51d4f3a339b4b58c74c0e2c0"
+      },
+      {
+        "file": "ws-kl-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 54036,
+        "sha256": "8d2785bc9c3e31dec244dd2b7fbff375bec923a5a90d5d7c1bf472a1c751dc4d"
+      }
+    ]
+  },
+  {
+    "id": "ws-manggis",
+    "source": "well-said/codex/images/city-manggis.webp",
+    "sourceSha256": "5724a0115eed724a8dcc19257866695be4863998291c1640d207971d666495fc",
+    "derivatives": [
+      {
+        "file": "ws-manggis.webp",
+        "width": 504,
+        "height": 336,
+        "bytes": 62774,
+        "sha256": "5724a0115eed724a8dcc19257866695be4863998291c1640d207971d666495fc"
+      }
+    ]
+  },
+  {
+    "id": "ws-alor",
+    "source": "well-said/codex/images/city-alor.webp",
+    "sourceSha256": "9917139b7fb323bf22741d40b8ca413de7b0de943394ac71bb59a594504e959b",
+    "derivatives": [
+      {
+        "file": "ws-alor.webp",
+        "width": 504,
+        "height": 336,
+        "bytes": 77742,
+        "sha256": "9917139b7fb323bf22741d40b8ca413de7b0de943394ac71bb59a594504e959b"
+      }
+    ]
+  },
+  {
+    "id": "ws-klcc",
+    "source": "well-said/codex/images/city-klcc.webp",
+    "sourceSha256": "08f753520b42663bc3535c2104ea98242552145e6c33537bef6f6123a81e510e",
+    "derivatives": [
+      {
+        "file": "ws-klcc.webp",
+        "width": 504,
+        "height": 336,
+        "bytes": 66648,
+        "sha256": "08f753520b42663bc3535c2104ea98242552145e6c33537bef6f6123a81e510e"
+      }
+    ]
   }
 ]
