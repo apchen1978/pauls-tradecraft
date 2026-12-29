@@ -53,8 +53,6 @@
     h2 { font-size: clamp(24px, 4.4vw, 32px); }
     h3 { font-size: 19px; }
     .lede { margin: 16px 0 0; max-width: 36em; font-size: 18px; }
-    .route-art { display: block; width: 100%; height: auto; aspect-ratio: 21 / 8; object-fit: cover; object-position: 50% 62%; margin: 22px 0 0; border-radius: 8px; }
-    @media (max-width: 560px) { .route-art { aspect-ratio: 4 / 2.6; object-position: 50% 68%; } }
     .caveat { margin: 14px 0 0; max-width: 40em; color: var(--muted); font-size: 14px; }
     .jump { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 0; padding: 0; list-style: none; }
     .jump a {
@@ -63,6 +61,7 @@
     }
     .jump a:hover { background: var(--pine); color: var(--paper); }
     section.block { margin-top: 56px; border-top: 1px solid var(--ink); padding-top: 26px; scroll-margin-top: 16px; }
+    #steps { margin-top: 30px !important; }
     .block-lede { margin: 10px 0 0; max-width: 40em; color: var(--muted); font-size: 16px; }
 
     .steps { display: grid; gap: 16px; margin: 26px 0 0; padding: 0; list-style: none; }
@@ -122,20 +121,6 @@
     .btn.ghost:hover { background: var(--soft); filter: none; }
     .boundary { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 
-    .step { scroll-margin-top: 96px; transition: border-color .3s, box-shadow .3s; }
-    .step.on { border-color: var(--brass); box-shadow: 0 0 0 2px rgba(138, 106, 43, .22); }
-    .rail { position: sticky; top: 0; z-index: 5; margin: 18px -16px 0; padding: 8px 16px 10px; background: rgba(246, 243, 237, .95); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
-    .rail-now { display: flex; align-items: baseline; gap: 10px; margin: 0; min-width: 0; }
-    .rail-no { flex: none; color: var(--brass); font-size: 13px; font-weight: 700; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
-    .rail-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; font-size: 15px; }
-    .rail-track { position: relative; display: flex; justify-content: space-between; align-items: flex-end; height: 36px; margin-top: 3px; }
-    .rail-line { position: absolute; left: 6px; right: 6px; bottom: 11px; height: 2px; background: var(--line); }
-    .rail-fill { position: absolute; left: 6px; bottom: 11px; height: 2px; width: 0; background: var(--pine); transition: width .7s cubic-bezier(.3, .7, .2, 1); }
-    .rail-box { position: absolute; top: 2px; left: 6px; width: 28px; height: 15px; margin-left: -14px; border-radius: 2px; background: repeating-linear-gradient(90deg, #9b7a35 0 3px, #8a6a2b 3px 5px); box-shadow: 0 1px 0 rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .25); transition: left .7s cubic-bezier(.3, .7, .2, 1); }
-    .rail-dot { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 24px; height: 36px; margin: 0 -6px; padding: 0; border: 0; background: none; cursor: pointer; }
-    .rail-dot span { display: block; width: 12px; height: 12px; margin-top: 14px; border-radius: 50%; border: 2px solid var(--pine); background: var(--paper); transition: background .3s, transform .3s; }
-    .rail-dot.past span { background: var(--pine); }
-    .rail-dot.now span { background: var(--brass); border-color: var(--brass); transform: scale(1.25); }
     @media (max-width: 720px) {
       .cols { grid-template-columns: 1fr; }
       .col { border-left: 0; border-top: 1px solid var(--line); padding: 12px 20px; }
@@ -158,6 +143,8 @@
   <script src="/seo-lang.js?v=1" defer></script>
   <link rel="stylesheet" href="/portfolio-return.css">
   <script defer src="/portfolio-return.js"></script>
+  <link rel="stylesheet" href="/prototype/one-container-12-steps/walk.css">
+  <script type="module" src="/prototype/one-container-12-steps/walk.js"></script>
 </head>
 <body>
   <main class="page">
@@ -172,15 +159,18 @@
     <span class="badge" id="badge"></span>
     <h1 id="title"></h1>
     <p class="lede" id="lede"></p>
-    <p class="caveat" id="caveat"></p>
-    <img class="route-art" src="/prototype/one-container-12-steps/route-800.webp" srcset="/prototype/one-container-12-steps/route-800.webp 800w, /prototype/one-container-12-steps/route.webp 1600w" sizes="(max-width: 800px) 100vw, 760px" alt="" width="1600" height="610" decoding="async">
     <ul class="jump" id="jump"></ul>
 
     <section class="block" id="steps" aria-labelledby="steps-h">
       <h2 id="steps-h"></h2>
       <p class="block-lede" id="steps-lede"></p>
+      <div id="walk"></div>
       <ol class="steps" id="steps-list"></ol>
+      <div class="walk-nav" id="walkNav"></div>
+      <p class="caveat" id="caveat"></p>
     </section>
+
+    <section class="block" id="plan" aria-label="Dates"></section>
 
     <section class="block" id="cutoffs" aria-labelledby="cut-h">
       <h2 id="cut-h"></h2>
@@ -210,9 +200,9 @@
         badge: "教學示意 · 一般流程，不是任何港口或船公司的規定",
         lede: "一櫃貨從工廠到買家手上，中間有十二件事要接力完成。每一步只問三件事：誰在做、你要準備或決定什麼、卡住會怎樣。",
         caveat: "這是海運出口的一般流程。順序與細節會依港口、船公司和貨物調整，兩岸做法與用語也可能不同；時間、費用與文件要求，一律以貨代或船公司通知為準。",
-        jump: [["#steps", "12 步流程"], ["#cutoffs", "三截四關倒數"], ["#asks", "問貨代的 5 個問題"]],
+        jump: [["#steps", "12 步流程"], ["#plan", "倒推截止日"], ["#cutoffs", "三截四關倒數"], ["#asks", "問貨代的 5 個問題"]],
         stepsH: "12 步，一步一步看",
-        stepsLede: "先看白話一句，再看三欄。名詞放在後面，遇到不懂的再回來查。",
+        stepsLede: "跟著這個貨櫃走，看哪一步輪到你。",
         who: "誰在做",
         prep: "你要準備或決定什麼",
         risk: "卡住會怎樣",
@@ -291,7 +281,8 @@
         home: "回到 Garage",
         play: "走一趟貿易街（互動版）",
         contact: "回到作品集",
-        boundary: "教學示意 · 不含具體天數、費用或比例，一律以貨代或船公司通知為準 · 兩岸用語只列有把握的差異 · 不儲存任何內容。"
+        boundary: "教學示意 · 不含具體天數、費用或比例，一律以貨代或船公司通知為準 · 兩岸用語只列有把握的差異 · 不儲存任何內容。",
+        boundaryHere: "教學示意 · 預填的日期和天數都是示範，不是行業規定，一律以貨代或船公司通知為準 · 兩岸用語只列有把握的差異 · 不儲存任何內容。"
       },
       en: {
         title: "12 Steps Before One Container Ships",
@@ -299,9 +290,9 @@
         badge: "Teaching sketch · a general flow, not any port's or carrier's rule",
         lede: "One container of goods goes from your factory to your buyer through twelve hand-offs. For each step, ask three things: who does it, what you prepare or decide, and what happens if it gets stuck.",
         caveat: "This is the general flow for sea export. The order and details change with the port, the carrier and the goods, and practice and wording can differ between the two sides of the Taiwan Strait. For times, charges and document requirements, always go by what your forwarder or the carrier tells you.",
-        jump: [["#steps", "The 12 steps"], ["#cutoffs", "Cut-offs and customs terms"], ["#asks", "5 questions for your forwarder"]],
+        jump: [["#steps", "The 12 steps"], ["#plan", "Count back your dates"], ["#cutoffs", "Cut-offs and customs terms"], ["#asks", "5 questions for your forwarder"]],
         stepsH: "12 steps, one at a time",
-        stepsLede: "Read the plain sentence first, then the three columns. The jargon sits at the bottom of each card; come back to it when you need it.",
+        stepsLede: "Follow the container and see which steps are yours.",
         who: "Who does it",
         prep: "What you prepare or decide",
         risk: "If it gets stuck",
@@ -380,7 +371,8 @@
         home: "Back to the Garage",
         play: "Walk Trade Street (interactive)",
         contact: "Back to the portfolio",
-        boundary: "Teaching sketch · no specific days, charges or percentages; always go by your forwarder's or the carrier's notice · cross-Strait wording is listed only where we are confident · nothing is stored."
+        boundary: "Teaching sketch · no specific days, charges or percentages; always go by your forwarder's or the carrier's notice · cross-Strait wording is listed only where we are confident · nothing is stored.",
+        boundaryHere: "Teaching sketch · the dates and days filled in at first are samples, not industry rules; always go by your forwarder's or the carrier's notice · cross-Strait wording is listed only where we are confident · nothing is stored."
       }
     };
 
@@ -444,58 +436,13 @@
       $("actions").innerHTML = '<a class="btn" href="/prototype/trade-street/?lang=' + lang + '">' + esc(c.play) + '</a>' +
         '<a class="btn ghost" href="/?lang=' + lang + '#garage">' + esc(c.home) + '</a>' +
         '<a class="btn ghost" href="/?lang=' + lang + '#selected-works">' + esc(c.contact) + "</a>";
-      $("boundary").textContent = c.boundary;
-      buildRail();
+      $("boundary").textContent = c.boundaryHere; // Trade Street shares c.boundary word for word
       document.querySelectorAll(".lang button").forEach(function (b) {
         b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
       });
-    }
-
-    // The journey rail: where this step sits among the twelve, and a small container that moves with the reader.
-    var railObs = null, railNow = 0;
-    function railLabel(i, n) { return lang === "en" ? "Step " + (i + 1) + " of " + n : "第 " + (i + 1) + " / " + n + " 步"; }
-    function setRail(i) {
-      var host = $("rail"), steps = COPY[lang].steps, n = steps.length;
-      if (!host) return;
-      railNow = i;
-      var pct = n > 1 ? i / (n - 1) : 0;
-      host.querySelector(".rail-no").textContent = railLabel(i, n);
-      host.querySelector(".rail-t").textContent = steps[i].t;
-      host.querySelector(".rail-box").style.left = "calc(6px + (100% - 12px) * " + pct + ")";
-      host.querySelector(".rail-fill").style.width = "calc((100% - 12px) * " + pct + ")";
-      host.querySelectorAll(".rail-dot").forEach(function (d, k) {
-        d.classList.toggle("past", k < i); d.classList.toggle("now", k === i);
-        if (k === i) d.setAttribute("aria-current", "step"); else d.removeAttribute("aria-current");
-      });
-      document.querySelectorAll(".step").forEach(function (s, k) { s.classList.toggle("on", k === i); });
-    }
-    function buildRail() {
-      var list = $("steps-list"), host = $("rail"), steps = COPY[lang].steps;
-      if (!host) {
-        host = document.createElement("div"); host.id = "rail"; host.className = "rail";
-        host.setAttribute("role", "group");
-        list.parentNode.insertBefore(host, list);
-        host.addEventListener("click", function (e) {
-          var d = e.target.closest(".rail-dot");
-          if (!d) return;
-          var s = document.querySelector('.step[data-i="' + d.getAttribute("data-i") + '"]');
-          if (s) s.scrollIntoView({ block: "start" });
-        });
-      }
-      host.setAttribute("aria-label", lang === "en" ? "Progress through the 12 steps" : "12 步的進度");
-      host.innerHTML = '<p class="rail-now"><span class="rail-no"></span><span class="rail-t"></span></p>' +
-        '<div class="rail-track"><span class="rail-line"></span><span class="rail-fill"></span><span class="rail-box" aria-hidden="true"></span>' +
-        steps.map(function (s, i) {
-          return '<button type="button" class="rail-dot" data-i="' + i + '" aria-label="' + esc((i + 1) + ". " + s.t) + '"><span></span></button>';
-        }).join("") + "</div>";
-      if (railObs) railObs.disconnect();
-      if ("IntersectionObserver" in window) {
-        railObs = new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) { if (e.isIntersecting) setRail(Number(e.target.getAttribute("data-i"))); });
-        }, { rootMargin: "-35% 0px -60% 0px" });
-        document.querySelectorAll(".step").forEach(function (s) { railObs.observe(s); });
-      }
-      setRail(Math.min(railNow, steps.length - 1));
+      // walk.js reads the steps from here and draws the walk and the dates.
+      window.containerSteps = { lang: lang, copy: c };
+      document.dispatchEvent(new Event("steps:render"));
     }
 
     document.querySelectorAll(".lang button").forEach(function (b) {
