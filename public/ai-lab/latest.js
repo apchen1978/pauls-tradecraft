@@ -5,6 +5,23 @@
 
 export const LATEST = [
   {
+    date: "2026-12-29",
+    tag: "inUse",
+    zh: {
+      title: "2027 年，三個 AI Skills 就夠了嗎？",
+      what: "我在抖音聽到這個說法。從 @poteto 貼文的公開轉載來看，這是她的預測，還有個前提。起初，人得跟 AI 一起訂原則、定目標，再用實例檢驗它的判斷。我把這三項基本功記成三個問題。做取捨時，什麼最重要？這個專案怎樣才算成功？看到什麼證據，我會改變主意？",
+      took: "這三個問題，換個行業也能問。至於哪句話不能先答應，就得靠行業經驗。拿 TradeRadar 的示範來試。新加坡買家願付運費，六款背包能全寄嗎？每款 US$15，樣品費共 US$90，超過這一案的 US$50 額度。改成兩款，只要 US$30。我還會問，買方誰能批樣？哪天選品？換個模型試同一封信，看看它會不會算對了錢，卻沒等主管核准就答應今天寄出。",
+    },
+    en: {
+      title: "Will three AI skills be enough in 2027?",
+      what: "I heard this idea on Douyin. Reading a public copy of @poteto’s post, I noticed a condition behind her prediction. Early on, people need to work with AI to set principles and goals, then test its judgment on real examples. I remember the three skills as questions. What matters most when we face a trade-off? What would success look like for this project? What evidence would change my mind?",
+      took: "Those questions travel across industries. Knowing which promise to hold back takes experience in the trade. Try the TradeRadar demo. A buyer in Singapore offers to pay for shipping. Can we send all six backpack samples? At US$15 each, they cost us US$90 against a US$50 limit. Switch to two and the cost falls to US$30. I’d still ask who approves samples on the buyer’s side and when they’ll review the range. Give another model the same email. Does it get the math right but promise to ship today without a manager’s approval?",
+    },
+    source: "https://x.com/poteto/status/2137630422595231887",
+    sourceLabel: { zh: "@poteto 的原帖", en: "Original post by @poteto" },
+    more: { url: "/prototype/trade-radar/?lang={lang}&case=freight", zh: "試試看，從六款改成兩款", en: "Try switching from six samples to two" },
+  },
+  {
     date: "2026-12-23",
     tag: "inUse",
     zh: {
