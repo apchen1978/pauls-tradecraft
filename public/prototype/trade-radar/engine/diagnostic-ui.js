@@ -1,5 +1,5 @@
 import { wheelCosts } from '../negotiation/terms.js?v=auto'
-import { isQuick, quickCheck, cover, productPicker } from './product-checks.js?v=auto'
+import { isQuick, quickCheck, stockDefaults, cover, productPicker } from './product-checks.js?v=auto'
 // Module 4 + Cross-Industry Diagnostic UI Layer (P12-A / P12-B / P12-C)
 // Parameter-driven, bilingual (zh/en) TradeRadar Diagnostic Desk bound to decoupled engines,
 // versioned industry profiles (Hardware Tools · USA + Wallpaper & Building Materials · UAE),
@@ -435,6 +435,7 @@ export function createDiagnosticDesk(container, host) {
   // Short scenarios have no connector, threshold or imported evidence of their own.
   let shortCase = null
   const choices = new Map()
+  const stockSettings = new Map()
   const budgets = { us: {target: 1, limit: 2, extra: 0}, 'wallpaper-ae': {target: 0, limit: 10} }
 
   function budgetCheck(id, cost, base) {
@@ -1676,7 +1677,7 @@ export function createDiagnosticDesk(container, host) {
       const choice = choices.get(shortCase) ?? 0
       const wheels = shortCase === 'us' ? wheelCosts(choice, 10) : null
       const check = wheels ? budgetCheck('us', wheels.parts + wheels.shipping, 2000 * 28.50) : ''
-      const card = quickCheck(shortCase, choice, zh(), check)
+      const card = quickCheck(shortCase, choice, zh(), check, stockSettings.get(shortCase))
       container.innerHTML = productHeader(shortCase) + featuredCheck(shortCase, card)
       return
     }
@@ -2039,6 +2040,23 @@ export function createDiagnosticDesk(container, host) {
 
   container.addEventListener('submit', (e) => {
     const form = e.target
+    const product = form.dataset.stockForm
+    if (product && Object.hasOwn(stockDefaults, product)) {
+      e.preventDefault()
+      const target = form.elements.target.valueAsNumber
+      const limit = form.elements.limit.valueAsNumber
+      const invalid = product === 'sg' ? target <= limit : target >= limit
+      if (invalid) {
+        form.querySelector('[role="alert"]').hidden = false
+        form.elements.limit.focus()
+        return
+      }
+      stockSettings.set(product, {target, limit})
+      render()
+      container.querySelector('.stock-budget').open = true
+      restoreFocus('[data-apply-stock]')
+      return
+    }
     const id = form.dataset.budgetForm
     if (!id) return
     e.preventDefault()
@@ -2081,6 +2099,7 @@ export function createDiagnosticDesk(container, host) {
       const reset = btn.hasAttribute('data-diag-reset-all')
       if (reset || btn.hasAttribute('data-choice')) {
         if (reset && shortCase === 'us') budgets.us = {target: 1, limit: 2, extra: 0}
+        if (reset) stockSettings.delete(shortCase)
         choices.set(shortCase, reset ? 0 : Number(btn.dataset.choice))
         render()
         restoreFocus(reset ? '[data-diag-reset-all]' : `[data-choice="${btn.dataset.choice}"]`)
@@ -2263,7 +2282,7 @@ export function createDiagnosticDesk(container, host) {
   })
 
   container.addEventListener('keydown', e => {
-    const budgetForm = e.target.closest('[data-budget-form]')
+    const budgetForm = e.target.closest('[data-budget-form], [data-stock-form]')
     if (budgetForm && e.key === 'Enter' && e.target.matches('input')) {
       e.preventDefault()
       budgetForm.requestSubmit()
