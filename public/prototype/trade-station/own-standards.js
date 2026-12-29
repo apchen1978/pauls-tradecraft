@@ -192,6 +192,7 @@ export function createStandards(t, applyStandard) {
       ${saved ? `<a id="os-next" href="?lang=${t('zh','en')}#my-product" target="_blank" rel="noopener noreferrer">${t('開下一筆訂單','New order')} ↗</a>` : ''}
       <details id="os-review">
         <summary>${t('結案回顧 · 看下一單怎麼調','Review a closed order')}</summary>
+        ${id==='margin'?`<a class="mg-case" href="../five-points/?lang=${t('zh','en')}" target="_blank" rel="noopener noreferrer">${t('先查原因 · 少賺的五個百分點','Trace the shortfall · Five percentage points')} ↗</a>`:''}
         <p>${t('填同一筆已結案訂單的兩個數字。預填值取自本單試算，可改。','Compare the estimate and outcome of one closed order. Edit the estimate if needed.')}</p>
         ${id === 'event' ? `<p>${t('提早 3 天填 3，晚 2 天填 -2。','Enter 3 for three days early, −2 for two days late.')}</p>` : ''}
         ${orders.length ? `<label>${t('新增或更正','Review type')}

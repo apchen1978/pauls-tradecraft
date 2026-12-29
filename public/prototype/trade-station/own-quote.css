@@ -219,3 +219,4 @@
   #own-quote .oq-family input { font-size:16px; }
   #own-quote [data-show-standards] { margin-top:6px; }
 }
+#os-review .mg-case { display:flex; align-items:center; min-height:44px; color:#155448; font-weight:650; margin-bottom:6px; }
