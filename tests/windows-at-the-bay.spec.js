@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 const id = "windows-at-the-bay";
-const source = "/music-lounge/" + id + ".m4a?v=c3a7ccdb81";
+const source = "/music-lounge/" + id + ".m4a?v=2a780e08df";
 const cover = "/gallery/assets/sleeve-" + id + ".webp";
 
 const titles = {
