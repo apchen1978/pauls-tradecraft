@@ -5,7 +5,7 @@ const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : 
 const copy = COLLECTION[lang];
 const pairKeys = { taipei: "tp", bay: "bay", shanghai: "sh" };
 const roomPair = piece => piece.id.startsWith("roomverse-") && pairKeys[piece.id.split("-")[1]];
-const roomCollectionIds = new Set(["room01-taipei-golden-hour-rain", "room01-taipei-window-101", "room02-la-coast-collection", "room01-corner-watercolour", "room02-city-new-york", "room02-city-san-francisco", "room02-city-brooklyn", "room03-bay-cable-car", "room03-ferry-building", "room03-marin-hills", "room01-amber-fig", "room02-blue-hour", "room03-lemons", "room04-rain-lane", "room01-alishan-forest-train", "room01-taipei-xiangshan", "room01-alishan-tea-mist", "room01-alishan-tea-garden", "room03-golden-gate-mist", "room04-shanghai-river-evening"]);
+const roomCollectionIds = new Set(["room01-taipei-blue-hour-20261229", "room01-taipei-golden-hour-rain", "room01-taipei-window-101", "room02-la-coast-collection", "room01-corner-watercolour", "room02-city-new-york", "room02-city-san-francisco", "room02-city-brooklyn", "room03-bay-cable-car", "room03-ferry-building", "room03-marin-hills", "room01-amber-fig", "room02-blue-hour", "room03-lemons", "room04-rain-lane", "room01-alishan-forest-train", "room01-taipei-xiangshan", "room01-alishan-tea-mist", "room01-alishan-tea-garden", "room03-golden-gate-mist", "room04-shanghai-river-evening"]);
 const $ = (id) => document.getElementById(id);
 document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
 document.title = `${copy.title} · Paul’s Tradecraft`;
@@ -405,7 +405,7 @@ function linkedPaintingIndex(slug) {
 }
 
 const roomFilms = {
-  "01": { url: "https://youtu.be/elU0OpM6eho", zh: "台北客廳 · 1 小時", en: "Taipei Living Room · 1 hour" },
+  "01": { url: "https://youtu.be/mLVw8rXFeKE", zh: "台北客廳 · 1 小時", en: "Taipei Living Room · 1 hour" },
   "02": { url: "https://youtu.be/7wYYni7NzOo", zh: "布魯克林雨夜 · 1 小時", en: "Brooklyn Rain & Vinyl Piano · 1 hour" },
   "03": { url: "https://youtu.be/-y2LkT6mdGY", zh: "灣區夜未眠 · 50 分鐘 · 25/5/20", en: "Bay Area Kitchen: A Quiet Night In · 50 min · 25/5/20" },
   "04": { url: "https://youtu.be/9Q8NnHqQ3Dg", zh: "上海慢板 · 1 小時", en: "Shanghai, Slowly · 1 hour" },

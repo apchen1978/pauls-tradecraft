@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-const ROOM_IDS = ["room01-alishan-forest-train", "room01-taipei-golden-hour-rain", "room01-taipei-window-101", "room02-la-coast-collection", "room01-corner-watercolour", "room02-city-new-york", "room02-city-san-francisco", "room02-city-brooklyn", "room03-bay-cable-car", "room03-ferry-building", "room03-marin-hills", "room01-amber-fig", "room02-blue-hour", "room03-lemons", "room04-rain-lane", "room01-taipei-xiangshan", "room04-shanghai-river-evening", "room03-golden-gate-mist", "room01-alishan-tea-mist", "room01-alishan-tea-garden"];
+const ROOM_IDS = ["room01-alishan-forest-train", "room01-taipei-blue-hour-20261229", "room01-taipei-golden-hour-rain", "room01-taipei-window-101", "room02-la-coast-collection", "room01-corner-watercolour", "room02-city-new-york", "room02-city-san-francisco", "room02-city-brooklyn", "room03-bay-cable-car", "room03-ferry-building", "room03-marin-hills", "room01-amber-fig", "room02-blue-hour", "room03-lemons", "room04-rain-lane", "room01-taipei-xiangshan", "room04-shanghai-river-evening", "room03-golden-gate-mist", "room01-alishan-tea-mist", "room01-alishan-tea-garden"];
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
@@ -24,9 +24,13 @@ for (const lang of ["zh", "en"]) {
       const label = lang === "zh" ? "到房間看這幅" : "See this painting in the room";
       const open = (id) => page.locator(`#room-collection [data-piece="${id}"] button, #harbours [data-piece="${id}"] button`).click();
       const roomLink = page.getByRole("link", { name: label });
+      await open("room01-taipei-blue-hour-20261229");
+      await loaded(page);
+      await expect(page.locator("#viewer-room-link")).toHaveAttribute("href", "https://youtu.be/mLVw8rXFeKE");
+      await page.keyboard.press("Escape");
       await open("room01-taipei-golden-hour-rain");
       await loaded(page);
-      await expect(page.locator("#viewer-room-link")).toHaveAttribute("href", "https://youtu.be/elU0OpM6eho");
+      await expect(page.locator("#viewer-room-link")).toHaveAttribute("href", "https://youtu.be/mLVw8rXFeKE");
       expect(await page.locator("#viewer-image").evaluate(img => img.naturalWidth / img.naturalHeight)).toBe(16 / 9);
       await page.keyboard.press("Escape");
       await open("room01-alishan-forest-train");
@@ -61,7 +65,7 @@ for (const lang of ["zh", "en"]) {
 
 test("collection: bilingual records, local images, provenance and required-field rejection", () => {
   expect(() => validatePieces(PIECES)).not.toThrow();
-  expect(PIECES).toHaveLength(178);
+  expect(PIECES).toHaveLength(179);
   expect(PIECES.some(piece => piece.id === "room04-shanghai-bund-dawn")).toBe(false);
   expect(PIECES.slice(6, 11).map((piece) => piece.id)).toEqual([
     "roomverse-room01-concept",
