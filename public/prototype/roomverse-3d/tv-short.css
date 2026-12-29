@@ -1,0 +1,14 @@
+  #tvShort:not([hidden]) { position: absolute; z-index: 6; left: 10px; bottom: 12px; display: flex; align-items: center; background: #192320eb; color: #fff9ea; border: 1px solid #ffe6b877; border-radius: 24px; }
+  #tvShort button, #tvShort a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: inherit; background: none; border: 0; border-radius: 22px; text-decoration: none; font: 600 13px/1.25 system-ui,sans-serif; white-space: nowrap; cursor: pointer; }
+  #tvShort button::before { content: "▶"; color: #efcc93; margin-right: 6px; font-size: 11px; }
+  #tvShort:not([data-phase="idle"]):not([data-phase="retry"]):not([data-phase="end"]) button::before { content: "■"; }
+  #tvShort[data-phase="end"] button::before { content: "×"; font-size: 18px; }
+  #tvShort .short-title { padding-left: 16px; font: 15px Georgia, serif; }
+  @media (max-width: 768px) { #tvShort .short-title { display: none; } }
+  #tvShort a { color: #efcc93; }
+  #tvShort :focus-visible { outline: 3px solid #ffe3a5; }
+  .room.is-immersive #tvShort:not([hidden]) { bottom: calc(118px + env(safe-area-inset-bottom)); left: calc(10px + env(safe-area-inset-left)); }
+  @media(max-width: 420px) { #tvShort button, #tvShort a { padding: 0 7px; font-size: 12px; } }
+  #tvShort [role="status"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 350px) { #tvShort:has(#tvShortLink2):not([hidden]) { bottom: 64px; } }
+  @media (max-height: 450px) { #tvShort .short-title { display: none; } }

@@ -1,3 +1,4 @@
+import { createTvShort } from "../tv-short.js?v=auto";
 import { bayWindows } from "/music-lounge/windows-at-the-bay.js?v=auto";
 import { landing } from "/music-lounge/lights-at-the-landing.js?v=auto";
 import { firstTrain } from "/music-lounge/first-train.js?v=auto";
@@ -669,7 +670,7 @@ function makeSteamTexture() {
   const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; return texture;
 }
 
-export async function start({ stage, onReady = () => {}, onMenuTap = () => {} }) {
+export async function start({ stage, onShortView = () => {}, onReady = () => {}, onMenuTap = () => {} }) {
   const scene = new THREE.Scene();
   const compact = window.innerWidth < 500;
   // Desktop stands at the door, facing the counter a little from the left. The phone stands at the left end and looks ALONG the counter,
@@ -7005,8 +7006,13 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     materials.sconceGlow.emissiveIntensity = Math.min(1.65, 1.5 * Math.max(live.pendant, live.lounge || 0));
     materials.pendantShade.emissiveIntensity = live.pendant; materials.lampGlow.emissiveIntensity = 0.1 + Math.min(live.pendant, 1.4) * 0.68; materials.floorShade.emissiveIntensity = .13 + Math.min(1.05, live.pendant * .82); materials.bamboo.emissiveIntensity = 0.1 + live.pendant * 0.9; pendantLight.intensity = live.pendant * 0.9; sconceLight.intensity = Math.max(Math.max(0, live.pendant - 0.22) * 0.72, live.lounge || 0); floorLampLight.intensity = Math.max(0, live.pendant - 0.22) * 1.75;
   }
+  const tvShort = createTvShort({
+    stage, city: "shanghai", screen: scene.getObjectByName("tv-screen"), bounce: tvLight.color, render,
+    faceTv: () => { onShortView(); setView("lounge", false, true); },
+  });
   function setMood(name) {
     const look = MOODS[name]; if (!look) return false;
+    tvShort.sync(name === "series");
     currentMood = name; posMood?.(name); robotFace.setMood(name); syncRecordRain(); tabletRig?.apply(name); phoneScreen?.apply(name); if (!rugChosen && RUG_BY_MOOD[name] && RUG_BY_MOOD[name] !== currentLook.rug) setLook("rug", RUG_BY_MOOD[name]);
     const targetSky = new THREE.Color(look.sky); scene.background = targetSky;
     applyStreet(name); if (name === "series") applyTvStill();
@@ -7311,8 +7317,9 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     }
     look.yaw = yaw; look.pitch = Math.min(0.6, Math.max(-0.6, look.pitch + dPitch)); applyLook();
   }
-  function setView(name, instant = false) {
-    const to = STATIONS[name]; if (!to) return false;
+  function setView(name, instant = false, cinema = false) {
+    if (!cinema) tvShort.stop();
+    const to = cinema ? station([.46, 1.46, .82], [X1, 1.5, .45], Math.max(33, 2 * Math.atan(.32 / camera.aspect) * 180 / Math.PI)) : STATIONS[name]; if (!to) return false;
     const run = ++viewRun, from = { position: look.position.clone(), yaw: look.yaw, pitch: look.pitch, fov: look.fov }; glideRun++;
     const turn = ((to.yaw - from.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; // the short way round
     viewName = name;
@@ -7383,7 +7390,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
 
   const instance = {
     firstLookReady: () => galleryRef.readyKey === currentLook.gallery && ["room04-floor-herringbone.webp", "room04-window-xintiandi-golden-v1.webp", "room04-street-corner-golden-v1.webp"].every((file) => loadedArt.has(file)),
-    camera, controls, render, resize, setMood,
+    camera, controls, render, resize, setMood, setShortLanguage: tvShort.setLang,
     moods: () => Object.keys(MOODS),
     benchmark: (frames = 120) => {
       const t0 = performance.now(), gl = renderer.getContext(), pixel = new Uint8Array(4);
@@ -7534,6 +7541,7 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
     },
     mood: () => currentMood,
     dispose() {
+      tvShort.dispose();
       document.removeEventListener("visibilitychange", syncRecordVisibility);
       roomSound.stop(); usingSynth = false; player.dispose();
       cancelAnimationFrame(moodTween); clearTimeout(companionHappyTimer); renderer.dispose();

@@ -429,7 +429,7 @@ robotBubble.addEventListener("pointerenter", () => clearTimeout(robotBubbleTimer
 robotBubble.addEventListener("focusin", () => clearTimeout(robotBubbleTimer));
 document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !travelDoor.element.open && !robotBubble.hidden) { clearTimeout(robotBubbleTimer); closeBubble(); } });
 
-import("./kitchen.js?v=auto").then(({ start }) => start({ stage: $("stage"), arrivalMood: mood, onReady: (instance) => {
+import("./kitchen.js?v=auto").then(({ start }) => start({ stage: $("stage"), arrivalMood: mood, onShortView: () => { centerMode = false; renderCopy(); }, onReady: (instance) => {
   room = instance;
   window.__room03 = instance;
   $("randomLook").disabled = false;

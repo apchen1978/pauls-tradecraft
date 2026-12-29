@@ -1,3 +1,4 @@
+import { createTvShort } from "../tv-short.js?v=auto";
 import { bayWindows } from "/music-lounge/windows-at-the-bay.js?v=auto";
 import { createFirstTrain, createRecording } from "/music-lounge/first-train.js?v=auto";
 import { createLightLeftOn } from "/music-lounge/a-light-left-on.js?v=auto";
@@ -317,7 +318,7 @@ function deskMouse() {
   return [mergeGeometries([shell, wheel], false), new THREE.MeshStandardMaterial({ map, roughness: .52 })];
 }
 
-export async function start({ stage, bubble = null, hitTarget = null, lang = "zh", copy = () => ({}), onTravelChoice = () => {}, onChoiceChange = () => {} }) {
+export async function start({ stage, bubble = null, hitTarget = null, lang = "zh", copy = () => ({}), onShortView = () => {}, onTravelChoice = () => {}, onChoiceChange = () => {} }) {
   const compact = matchMedia("(max-width: 768px), (max-width: 1024px) and (max-height: 500px)").matches;
   // Painted surfaces from Codex (floor, walls, rugs, oak, fabrics, window dressings, screen, bookshelf rows). Each material starts with a
   // code-drawn stand-in and swaps to the painting when it arrives, so a slow or failed download never leaves a blank room.
@@ -403,12 +404,17 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // Like Room 03's close-up corner: the first time a look frames something tappable, a one-line hint says where to tap (Paul 2026-11-11).
   const lookHinted = new Set();
   function hintForLook(name) { const key = name === "work" ? "hint-work" : name === "bed" ? "hint-bed" : null; if (!key || lookHinted.has(key)) return; lookHinted.add(key); setTimeout(() => { if (lookName === name) showPropStory(key); }, 1500); }
-  function lookTo(name) {
+  function lookTo(name, cinema = false) {
+    if (!cinema) tvShort.stop();
     const to = LOOKS[name]; if (!to) return Promise.resolve(false);
     hintForLook(name);
     lookName = name; glide++;
-    const abs = !Array.isArray(to);
-    const target = abs ? { yaw: to.yaw, pitch: to.pitch, zoom: to.zoom, pos: to.pos } : { yaw: look0.yaw + to[0], pitch: look0.pitch + to[1], zoom: to[2] ?? 1, pos: home };
+    const abs = cinema || !Array.isArray(to);
+    // A seat opposite the screen, clear of the coffee table and the controllers.
+    const target = cinema ? {
+      pos: new THREE.Vector3(.15, 1.14, .95), yaw: Math.PI / 2, pitch: -.19,
+      zoom: Math.min(2.1, camera.aspect * Math.tan(camera.fov * Math.PI / 360) * 2.7),
+    } : abs ? { yaw: to.yaw, pitch: to.pitch, zoom: to.zoom, pos: to.pos } : { yaw: look0.yaw + to[0], pitch: look0.pitch + to[1], zoom: to[2] ?? 1, pos: home };
     const showWardrobe = (v) => { const w = root.getObjectByName("wardrobe"); if (w) w.visible = v; }; // it stands beside the corner camera and on the arrival walk, so it only exists while you are in the middle
     const apply = (yaw, pitch, zoom, pos) => { look.yaw = yaw; look.pitch = pitch; setZoom(zoom); camera.position.copy(pos); applyLook(); render(); };
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { centred = abs; showWardrobe(abs); apply(target.yaw, target.pitch, target.zoom, target.pos); return Promise.resolve(true); } // hide the wardrobe BEFORE the one render: it stands beside the corner camera, and hiding it afterwards left it filling half of the TV-wall view at desktop width
@@ -3736,6 +3742,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const consoleLed = root.getObjectByName("game-console-light"), padLed = root.getObjectByName("game-pad-light"), dockLed = root.getObjectByName("game-pad-dock-light"), tvStandbyLed = root.getObjectByName("tv-standby-led");
   const applyTv = (moodName) => { // "auto": a film on the weekend and series moods, a game in the late-night game mood, off otherwise; the visitor can force it
     const mode = chosen.tv === "auto" ? (moodName === "weekend" || moodName === "series" ? "film" : moodName === "night" ? "play" : "off") : chosen.tv;
+    tvShort.stop();
+    tvShort.sync(mode === "film", lang);
     const on = mode !== "off", gaming = mode === "play" || mode === "game", glow = TV_GLOW[mode], k = MOODS[moodName]?.time === "night" ? 1 : .3; // a lit screen glows less in daylight
     tvFace.material.emissiveMap = on ? (mode === "game" ? tvTex.game : tvTexOf(mode)) : null; tvFace.material.emissiveIntensity = !on ? 0 : mode === "play" ? 1.05 : .9; tvFace.material.needsUpdate = true;
     for (const [m, level] of [[tvBias, glow?.bias], [tvSpill, glow?.spill]]) { m.visible = on; if (on) { m.material.color.set(glow.tint); m.material.opacity = level * k; } }
@@ -3968,6 +3976,10 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     if (mugSteam) mugSteam.rotation.y = Math.atan2(camera.position.x - mugSteam.position.x, camera.position.z - mugSteam.position.z);
     renderer.render(scene, camera); positionRobotBubble(); positionVinylRing();
   };
+  const tvShort = createTvShort({
+    stage, city: "brooklyn", screen: tvFace, bounce: tvBias.material.color, render,
+    faceTv: () => { onShortView(); lookTo("tv", true); },
+  });
   renderSoon = render;
   new ResizeObserver(() => { resize(); render(); }).observe(stage);
   resize(); render(); ready = true;
@@ -4173,7 +4185,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     vinylPoint() { scene.updateMatrixWorld(true); camera.updateMatrixWorld(); const r = el.getBoundingClientRect(), c = new THREE.Box3().setFromObject(root.getObjectByName("turntable-plinth") ?? root.getObjectByName("vinyl-corner")).getCenter(new THREE.Vector3()).project(camera); return { x: r.left + ((c.x + 1) / 2) * r.width, y: r.top + ((1 - c.y) / 2) * r.height, front: c.z < 1 }; }, // QA: the turntable on screen
     screenState() { return { choice: chosen.screen, level: +monitor.material.color.r.toFixed(2), image: monitor.material.map === cityScreen ? "city" : "other" }; }, // local QA only: the desk screen
     tvState() { // local QA only
-      const m = tvFace.material, on = !!m.emissiveMap;
+      const m = tvScreen, on = !!m.emissiveMap;
       return { mode: !on ? "off" : m.emissiveMap === tvTex.film ? "film" : m.emissiveMap === tvTex.play ? "play" : "game", reflection: !!m.map, glow: tvBias.visible && tvSpill.visible, glowOpacity: +tvBias.material.opacity.toFixed(2) };
     },
     bedSoft() { // local QA only
@@ -4442,6 +4454,6 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     choices: Object.fromEntries(Object.entries(CHOICES).map(([k, v]) => [k, Array.isArray(v) ? v : Object.keys(v)])),
     // average brightness of the rendered frame (0-255), so tests can prove no mood is blown out or crushed to black
     brightness() { render(); const gl = renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); let sum = 0, n = 0; for (let i = 0; i < px.length; i += 4 * 37) { sum += (px[i] + px[i + 1] + px[i + 2]) / 3; n++; } return sum / n; },
-    setLang(l) { lang = l; if (storyKey) storyCaption.textContent = PROP_STORIES[storyKey][l] || PROP_STORIES[storyKey].zh; renderer.domElement.setAttribute("aria-label", TEXT[l].canvas); if(hitTarget)hitTarget.setAttribute("aria-label",copy().robotLine||"Follow me, back to the living room."); },
+    setLang(l) { lang = l; tvShort.setLang(l); if (storyKey) storyCaption.textContent = PROP_STORIES[storyKey][l] || PROP_STORIES[storyKey].zh; renderer.domElement.setAttribute("aria-label", TEXT[l].canvas); if(hitTarget)hitTarget.setAttribute("aria-label",copy().robotLine||"Follow me, back to the living room."); },
   };
 }

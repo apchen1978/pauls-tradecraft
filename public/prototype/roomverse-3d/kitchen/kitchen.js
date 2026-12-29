@@ -1,3 +1,4 @@
+import { createTvShort } from "../tv-short.js?v=auto";
 import { bayWindows } from "/music-lounge/windows-at-the-bay.js?v=auto";
 import { landing } from "/music-lounge/lights-at-the-landing.js?v=auto";
 import { createFirstTrain, createRecording } from "/music-lounge/first-train.js?v=auto";
@@ -5224,7 +5225,7 @@ function buildRoom03MediaUnit(scene, materials, woodGeometries) {
   group.add(screenSlot);
   group.position.set(0, 0, 3.70);
   scene.add(group);
-  return { group, fairyLights, frame, console, screenSlot, screen, centerX, screenCenterY };
+  return { group, fairyLights, frame, console, screenSlot, screen, screenMaterial, centerX, screenCenterY };
 }
 
 function addRoom03Woodwork(scene, material, geometries) {
@@ -9364,7 +9365,7 @@ function buildRoom03EntryWallDetails(scene) {
   };
 }
 
-export async function start({ stage, arrivalMood = "daylight", onReady = () => {} }) {
+export async function start({ stage, arrivalMood = "daylight", onShortView = () => {}, onReady = () => {} }) {
   let disposed = false;
   const scene = new THREE.Scene();
   const skyMaterials = { golden: makeSkyTexture(false), night: makeSkyTexture(true), day: makeSkyTexture(false, true) };
@@ -9448,11 +9449,13 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
   const NOOK_VIEW = { target: [0.023, 1.34, 3.74], position: [0.315, 1.49, 1.224], azimuthHalfRange: 0.12, minDistance: 2.2, maxDistance: 2.9, halfHfovDeg: 41, minFov: 46, rotateSpeed: 0.4, zoomSpeed: 0.65 };
   const nookFov = (aspect) => Math.min(compactCameraActive ? PORTRAIT_CAMERA.fov : DESKTOP_CAMERA.fov, Math.max(NOOK_VIEW.minFov, 2 * Math.atan(Math.tan(NOOK_VIEW.halfHfovDeg * Math.PI / 360 * 2) / aspect) * 180 / Math.PI));
   let nookSaved = null;
+  let watchingFerry = false;
+  const filmFov = () => Math.max(28, 2 * Math.atan(.32 / camera.aspect) * 180 / Math.PI);
   let nookTween = null;
   const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   function nookPowerOn() {
     // The TV picture and the two downlights warm up over 380 ms, so walking in feels like switching the corner on rather than cutting to a lit set.
-    const screenMaterial = mediaUnit.screen.material;
+    const screenMaterial = mediaUnit.screenMaterial;
     const litColour = screenMaterial.color.clone();
     const haloMaterial = nookDecor.halo.material, haloOpacity = haloMaterial.opacity, lensIntensity = nookDecor.lensMaterial.emissiveIntensity;
     const start = performance.now();
@@ -9484,17 +9487,34 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
     };
     nookTween = requestAnimationFrame(step);
   }
-  function setNookView(on) {
-    if (on === Boolean(nookSaved)) return;
+  function setNookView(on, cinema = false) {
+    if (!cinema) tvShort.stop();
+    if (!cinema && !watchingFerry && on === Boolean(nookSaved)) return;
+    watchingFerry = cinema;
     if (on) {
       if (centerView) setCenterView(false);
       if (recordSaved) setRecordView(false);
-      nookSaved = { position: camera.position.clone(), target: controls.target.clone(), minAzimuth: controls.minAzimuthAngle, maxAzimuth: controls.maxAzimuthAngle, minDistance: controls.minDistance, maxDistance: controls.maxDistance, rotateSpeed: controls.rotateSpeed, zoomSpeed: controls.zoomSpeed };
+      nookSaved ??= { position: camera.position.clone(), target: controls.target.clone(), minAzimuth: controls.minAzimuthAngle, maxAzimuth: controls.maxAzimuthAngle, minDistance: controls.minDistance, maxDistance: controls.maxDistance, rotateSpeed: controls.rotateSpeed, zoomSpeed: controls.zoomSpeed };
       controls.minDistance = NOOK_VIEW.minDistance; controls.maxDistance = NOOK_VIEW.maxDistance;
       // Paul 2026-11-01: a slow, deliberate orbit feels like standing in the room; the room's default speed is for the big orbit.
       controls.rotateSpeed = NOOK_VIEW.rotateSpeed; controls.zoomSpeed = NOOK_VIEW.zoomSpeed;
       controls.minAzimuthAngle = Math.PI - NOOK_VIEW.azimuthHalfRange;
       controls.maxAzimuthAngle = -Math.PI + NOOK_VIEW.azimuthHalfRange;
+      if (cinema) {
+        const eye = new THREE.Vector3(.10, 1.39, 1.34);
+        const focus = new THREE.Vector3(NOOK_TV.x, NOOK_TV.y, 3.682);
+        // Look through the opening rather than across the edge of the partition.
+        const azimuth = Math.atan2(eye.x - focus.x, eye.z - focus.z);
+        controls.minAzimuthAngle = azimuth - NOOK_VIEW.azimuthHalfRange;
+        controls.maxAzimuthAngle = azimuth + NOOK_VIEW.azimuthHalfRange;
+        nookCaption.style.opacity = "0";
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          cancelAnimationFrame(nookTween); nookTween = null;
+          camera.position.copy(eye); controls.target.copy(focus);
+          camera.fov = filmFov(); camera.updateProjectionMatrix(); controls.update(); render();
+        } else tweenNook(camera.position, controls.target, camera.fov, eye, focus, filmFov());
+        return;
+      }
       tweenNook(
         camera.position, controls.target, camera.fov,
         new THREE.Vector3(...NOOK_VIEW.position), new THREE.Vector3(...NOOK_VIEW.target), nookFov(camera.aspect),
@@ -10168,6 +10188,10 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
   })();
   buildNookPrint(scene);
   const mediaUnit = buildRoom03MediaUnit(scene, materials, woodGeometries);
+  const tvShort = createTvShort({
+    stage, city: "bay", screen: mediaUnit.screen, render,
+    faceTv: () => { setNookView(true, true); onShortView(); },
+  });
   const mediaWoodwork = addRoom03Woodwork(scene, materials.oak, woodGeometries);
   const moodSlots = { screen: mediaUnit.screen, tabletopCenterpiece: scene.getObjectByName("mood-slot-tabletop-centerpiece"), tableware: null };
   let tablewareGroup = null, thanksgivingGroup = null, paperNapkinPack = null, roomDoor = null;
@@ -10971,6 +10995,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
   function setMood(name) {
     const look = MOOD_LOOK[name]; if (!look) return;
     currentMood = name;
+    tvShort.sync(name === "movie");
     bayNightDetails?.setDiningVisible(!look.tableware);
     bayNightDetails?.setMood(name);
     if (name === "thanksgiving") requestThanksgivingPictures();
@@ -11079,7 +11104,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
     if (tableShadeMaterial) tableShadeMaterial.emissiveIntensity = nookSaved ? 1.7 : look.tableLamp > 0 ? Math.min(2.2, 0.80 + 0.28 * look.tableLamp) : 0;
     if (floorHalo) { floorHalo.material.opacity = look.floorLamp > 0 ? Math.min(0.5, 0.15 * look.floorLamp) : 0; floorHalo.visible = look.floorLamp > 0; }
     if (tableHalo) { tableHalo.material.opacity = nookSaved ? .48 : look.tableLamp > 0 ? Math.min(0.5, 0.18 + 0.14 * look.tableLamp) : 0; tableHalo.visible = Boolean(nookSaved) || look.tableLamp > 0; }
-    const screenMaterial = mediaUnit.screen.material;
+    const screenMaterial = mediaUnit.screenMaterial;
     // Paul 2026-10-31: the "closer to the nook" view always shows a lit TV (the city-night picture) and the downlights, in every mood that has no picture of its own.
     const nookLit = Boolean(nookSaved) && !look.screenMap;
     const screenMap = look.screenMap || (nookLit ? "screen-movie-city-night-v1" : null);
@@ -11119,7 +11144,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
       }
     }
     camera.aspect = rect.width / rect.height;
-    camera.fov = centerView ? (compactCameraActive ? 84 : 86) : nookSaved ? nookFov(camera.aspect) : recordSaved ? recordFov(camera.aspect) : (compactCameraActive ? PORTRAIT_CAMERA.fov : DESKTOP_CAMERA.fov);
+    camera.fov = centerView ? (compactCameraActive ? 84 : 86) : watchingFerry ? filmFov() : nookSaved ? nookFov(camera.aspect) : recordSaved ? recordFov(camera.aspect) : (compactCameraActive ? PORTRAIT_CAMERA.fov : DESKTOP_CAMERA.fov);
     camera.updateProjectionMatrix();
     // P0b: the pendant shadow follows the same compact flag the camera uses, so a phone never pays for the point-light pass.
     pendantLight.castShadow = !compactCameraActive;
@@ -11848,7 +11873,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
         fallbackColor: "#d8cbb5",
       };
     };
-    const screenMaterial = mediaUnit.screen.material;
+    const screenMaterial = mediaUnit.screenMaterial;
     const screenBounds = boxFor(mediaUnit.screen.name);
     const consoleBounds = boxFor(mediaUnit.console.name);
     const redwoodBounds = boxFor(wallArt.assets.redwoodPath.group.name);
@@ -11995,7 +12020,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
       image: tileMap?.image ? [tileMap.image.naturalWidth || tileMap.image.width || 0, tileMap.image.naturalHeight || tileMap.image.height || 0] : [0, 0],
     };
     const footToBody = measureRoomFootToBody(scene, furniture.status.table, diningChairSeatGap(), loungeFit);
-    const screenMaterialNow = mediaUnit.screen.material;
+    const screenMaterialNow = mediaUnit.screenMaterial;
     const screenContent = {
       map: Boolean(screenMaterialNow.map),
       color: screenMaterialNow.color.getHex(),
@@ -12049,7 +12074,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
 
     pictureLightInfo: () => ({ emissive: pictureLightMaterial ? pictureLightMaterial.emissiveIntensity : null, floor: PICTURE_LIGHT_FLOOR, moodValue: MOOD_LOOK[currentMood]?.pictureLightEmissive ?? 0 }),
     centerViewInfo: () => centerView ? { station: [...CENTER_STATION], yaw: centerView.yaw, pitch: centerView.pitch } : null,
-    setLang: (value) => { nookLang = value === "en" ? "en" : "zh"; if (nookCaptionKey) nookCaption.textContent = nookCaptionText(nookCaptionKey); }, samplePixels, sampleNdc,
+    setLang: (value) => { tvShort.setLang(value); nookLang = value === "en" ? "en" : "zh"; if (nookCaptionKey) nookCaption.textContent = nookCaptionText(nookCaptionKey); }, samplePixels, sampleNdc,
     qaLook: (position, target, fov) => { camera.position.set(...position); controls.target.set(...target); if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); } controls.update(); render(); }, // QA only: put the camera anywhere (Room 01 has the same hook)
     setView: (azimuth = 0) => {
       const offset = camera.position.clone().sub(controls.target);
@@ -12060,6 +12085,7 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
     },
     dispose: () => {
       if (disposed) return;
+      tvShort.dispose();
       disposed = true;
       morningRun++;
       mugSteamRun++;

@@ -215,6 +215,7 @@ function renderCopy() {
   const copy = COPY[lang];
   $("viewScrollHint").textContent = lang === "en" ? "Swipe for more →" : "左滑看更多 →";
   document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
+  room?.setShortLanguage(lang);
   room?.refreshRecordMetadata();
   document.title = `${ROOM_TITLE} · ROOMVERSE 3D`;
   $("enter").textContent = copy.enter;
@@ -500,7 +501,7 @@ async function enterRoom() {
  performance.mark("room04-enter");
  try {
   const { start } = await import("./cafe.js?v=auto");
-  room = await start({ stage: $("stage"), onMenuTap: () => { room?.pokeRobot?.(); openBubble("menu", 7000); } });
+  room = await start({ stage: $("stage"), onShortView: () => { currentView = "lounge"; closeBubble(); renderCopy(); }, onMenuTap: () => { room?.pokeRobot?.(); openBubble("menu", 7000); } });
   for (const group of LOOK_KEYS) { const key = params.get(group); if (key) room.setLook(group, key, group === "rug"); }
   await waitForFirstLook(room);
   $("poster").hidden = true; $("poster").classList.remove("is-loading");
