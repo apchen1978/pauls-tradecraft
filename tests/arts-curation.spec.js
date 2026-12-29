@@ -1,5 +1,21 @@
 import { expect, test } from "@playwright/test";
 
+// The featured soundtrack and the art short must lead to the same replacement film.
+for (const lang of ["zh", "en"]) {
+  for (const width of [390, 1440]) {
+    test(`Violet Ferry replacement: featured Series Night ${lang} ${width}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/music-lounge/?lang=${lang}`);
+      const featured = page.locator("#featured-list #series-night");
+      await expect(featured.locator("h3")).toHaveText(lang === "zh" ? "追劇夜" : "Series Night");
+      await expect(featured.getByRole("link", { name: lang === "zh" ? "看影片 ↗" : "Watch film ↗" })).toHaveAttribute("href", "https://youtu.be/Yk5jtNnvSyg");
+      await expect(featured.locator(".play-button")).toBeVisible();
+      await expect(featured.getByRole("link", { name: lang === "zh" ? "進房間 ↗" : "Enter room ↗" })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    });
+  }
+}
+
 const roomLinks = ["/prototype/roomverse-3d/?", "/prototype/roomverse-3d/bedroom/?", "/prototype/roomverse-3d/kitchen/?", "/prototype/roomverse-3d/cafe/?"];
 for (const lang of ["zh", "en"]) {
   for (const width of [390, 1440]) {
@@ -22,7 +38,7 @@ for (const lang of ["zh", "en"]) {
       const film = page.locator("#showcase-short-film");
       await expect(film.locator("li")).toHaveCount(3);
       await expect(film.locator("#leave-the-light-on, #first-train-after-rain, #violet-ferry")).toHaveCount(3)
-      await expect(film.locator("#violet-ferry a")).toHaveAttribute("href", "https://youtu.be/y3vVFLNDr34");;
+      await expect(film.locator("#violet-ferry a")).toHaveAttribute("href", "https://youtu.be/Yk5jtNnvSyg");;
       await expect(film.locator("#after-the-last-train, #one-beat-behind")).toHaveCount(0);
       await expect(page.locator('a[href*="YOCgv1o3kgk"], a[href*="cCfVdo6T0ww"]')).toHaveCount(0);
       for (const id of ["immersive-teaser", "showcase-short-film", "showcase-gallery", "showcase-music"]) {
