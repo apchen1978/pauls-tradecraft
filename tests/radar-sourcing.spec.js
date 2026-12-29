@@ -15,6 +15,19 @@ test("A factory lead stays a lead. Reject unsafe sources, missing values and inv
   expect(rows.map(r=>r[0])).toEqual(["Sample mill","Other mill"])
 })
 
+test("The homepage mill example takes precedence without replacing the saved buyer search", async ({page})=>{
+  const url="/prototype/trade-radar/?lang=zh"
+  await page.goto(url)
+  await page.locator('#markets [data-market="7"]').click()
+  await expect(page.locator("#tradeStudy")).toHaveText("套筒配對")
+  await page.goto("/?lang=zh")
+  await page.locator(".reverse-entry").click()
+  await expect(page.locator("dialog[open] .sf-brief")).toHaveValue(/68\.6/)
+  await page.goto(url)
+  await expect(page.locator("#tradeStudy")).toHaveText("套筒配對")
+  await expect(page.locator("dialog[open]")).toHaveCount(0)
+})
+
 for (const [width, lang] of [[390,"zh"],[1440,"en"]]) {
   test("home to mill, change width and return to buyers "+lang+" "+width, async ({page}) => {
     const zh = lang==="zh"

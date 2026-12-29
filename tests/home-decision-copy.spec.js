@@ -57,6 +57,16 @@ for (const lang of ["zh", "en"]) {
     });
   }
 
+  test(`home ${lang}: Well Said bookmark and reload stay on the homepage`, async ({ page }) => {
+    const url = `/?lang=${lang}#home-well-said`;
+    await page.goto(url);
+    const lesson = page.locator("#home-well-said .home-well-said-primary");
+    await expect(lesson).toBeInViewport();
+    await page.reload();
+    await expect(lesson).toBeInViewport();
+    await expect(page).toHaveURL(url);
+  });
+
   test(`home ${lang}: keyboard goes from the interactive case to each decision exactly once`, async ({ page }) => {
     await page.goto(`/?lang=${lang}#before-sailing`);
     for (const [view, selector, count] of [

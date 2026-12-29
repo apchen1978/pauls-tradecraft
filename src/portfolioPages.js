@@ -25,7 +25,7 @@ export function pageForHash(hash) {
   if (/^#(animated-stories|ai-lab|ai-collaboration|human-ai-model|practical-|brand-spaces|mori-soft|feature-quiet|ag-example)/.test(hash)) return "lab";
   if (/^#(garage|mg-|gaming-world|everyday-workshop|workshop-|more-projects|more-featured)/.test(hash)) return "more";
   if (/^#well-said/.test(hash)) return "english";
-  if (/^#(top|main|selected-works|business-stories|trade-radar|multi-agent-run|before-sailing|four-decisions|sail-title|about|home-immersive-collection|explore-work|contact)/.test(hash)) return "home";
+  if (/^#(top|main|selected-works|business-stories|trade-radar|multi-agent-run|before-sailing|four-decisions|sail-title|about|home-well-said|home-immersive-collection|explore-work|contact)/.test(hash)) return "home";
   return "business";
 }
 
