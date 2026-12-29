@@ -26,19 +26,19 @@ test("the Room 04 ledger is internally consistent", () => {
 
 test("Room 04 mood buttons stay fully on the first screen at 1440×900 and on a 390-wide phone", async ({ page }) => {
   test.setTimeout(180000);
-  for (const width of [1440, 390]) {
-    await open(page, width);
+  for (const [width, lang] of [[1440, "zh"], [390, "zh"], [1440, "en"], [390, "en"]]) {
+    await open(page, width, lang);
     const layout = await page.evaluate(() => {
       const moods = document.querySelector("#moods")?.getBoundingClientRect();
       return {
-        fullyVisible: Boolean(moods && moods.top >= 0 && moods.bottom <= window.innerHeight - 1),
+        fullyVisible: Boolean(moods && moods.top >= 0 && moods.bottom + window.scrollY <= window.innerHeight - 1),
         overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
-        bottom: moods?.bottom ?? null,
+        bottom: moods ? moods.bottom + window.scrollY : null,
         vh: window.innerHeight,
       };
     });
-    expect(layout.fullyVisible, `${width}px: the mood bar should be on the first screen (bottom ${layout.bottom} / vh ${layout.vh})`).toBe(true);
-    expect(layout.overflowX, `${width}px: no horizontal page scroll`).toBe(false);
+    expect(layout.fullyVisible, `${lang} ${width}px: the mood bar should be on the first screen (bottom ${layout.bottom} / vh ${layout.vh})`).toBe(true);
+    expect(layout.overflowX, `${lang} ${width}px: no horizontal page scroll`).toBe(false);
   }
 });
 
