@@ -65,7 +65,9 @@ export default function HomeGarage() {
                 className="home-row group flex min-h-11 items-center justify-between gap-4 py-5 focus-visible:outline-2 focus-visible:outline-gold md:flex-col md:items-stretch md:gap-3"
               >
                 <img
-                  src={`/images/home-thumb-garage-${game.thumb}.webp`}
+                  src={`/images/home-thumb-garage-${game.thumb}.webp?v=6`}
+                  srcSet={`/images/home-thumb-garage-${game.thumb}.webp?v=6 384w, /images/home-thumb-garage-${game.thumb}-800.webp?v=6 800w`}
+                  sizes="(min-width: 1280px) 379px, (min-width: 768px) calc((100vw - 144px) / 3), 104px"
                   width="384"
                   height="256"
                   alt=""
