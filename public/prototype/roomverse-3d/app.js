@@ -1,3 +1,4 @@
+import { createTvShort } from "./tv-short.js?v=auto";
 import { bayWindows } from "/music-lounge/windows-at-the-bay.js?v=auto";
 import { landing } from "/music-lounge/lights-at-the-landing.js?v=auto";
 // ROOMVERSE 3D: the same soft-furnishing idea as ROOM MODE REMOTE, as a small 3D room you can turn.
@@ -721,18 +722,19 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   tvWallPiece(new THREE.BoxGeometry(TV.w + .01, .014, .012), tvStripMat, 0, TV.bottom - .012, FRONT - .282, "tv-screen-lower-light", false);
   tvWallPiece(new THREE.PlaneGeometry(TV.w + .36, .28), tvWashMat, 0, TV.bottom - .11, FRONT - .165, "tv-screen-wall-wash", false).rotation.y = Math.PI;
   // Grounded low cabinet with two quiet door faces and small brass pulls; no exposed wires.
-  tvWallPiece(new THREE.BoxGeometry(2.05, .5, .4), tvCabinetMat, 0, .34, FRONT - .32, "tv-console");
+  const consoleWidth = 2.05;
+  tvWallPiece(new THREE.BoxGeometry(consoleWidth, .5, .4), tvCabinetMat, 0, .34, FRONT - .32, "tv-console");
   tvWallPiece(new THREE.BoxGeometry(1.74, .075, .36), tvOakMat, 0, .04, FRONT - .32, "tv-console-plinth");
   for (const side of [-1, 1]) {
     tvWallPiece(new THREE.BoxGeometry(.94, .42, .025), tvDoorMat, side * .49, .35, FRONT - .527, "tv-console-door", false);
     tvWallPiece(new THREE.BoxGeometry(.09, .018, .018), tvTrimMat, side * .49, .36, FRONT - .546, "tv-console-pull", false);
   }
-  // A faceted bud vase and one book leave space for the reused laptop below.
+  // A faceted bud vase and one book leave the centre clear below the screen.
   tvWallPiece(new THREE.CylinderGeometry(.055, .105, .22, 7), tvTrimMat, -.74, .71, FRONT - .39, "tv-vase-body");
   tvWallPiece(new THREE.CylinderGeometry(.045, .055, .075, 7), tvTrimMat, -.74, .855, FRONT - .39, "tv-vase-neck");
   tvWallPiece(new THREE.BoxGeometry(.28, .035, .2), new THREE.MeshStandardMaterial({ color: "#d4c6b1", roughness: .92 }), .72, .62, FRONT - .39, "tv-book-one");
   // Concealed strip beneath the panel; emissive material only, so the room keeps its existing light count.
-  tvWallPiece(new THREE.BoxGeometry(2.4, .018, .018), tvStripMat, 0, .18, FRONT - .17, "tv-wall-lower-light", false);
+  tvWallPiece(new THREE.BoxGeometry(consoleWidth - .24, .018, .018), tvStripMat, 0, .18, FRONT - .085, "tv-wall-lower-light", false);
   let tvWallTexturesPromise = null;
   let tvWallTexturesLoaded = false;
   async function loadTvWallTextures() {
@@ -1811,7 +1813,13 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   const dustAmount = (sun) => Math.min(1, Math.max(0, (sun - 1.8) / 2)) * .9; // none in the dim moods, the most at golden hour (sun 4.8)
   // A beam of sunlight through the window (Paul, 2026-11-17: golden hour should look like the sun really comes in). Two crossed soft planes along the sun's direction, in the same rig as the dust motes
   // so the motes drift through it; one mesh, additive, painted with a soft gradient (bright at the window, fading across and along). It shows with the sun, like the motes.
-  const sunBeamMaterial = new THREE.MeshBasicMaterial({ map: canvasTex(64, 128, (ctx, w, h) => { const image = ctx.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const across = Math.max(0, 1 - Math.pow(Math.abs(x / (w - 1) * 2 - 1), 1.6)), along = Math.pow(1 - y / (h - 1), 1.15) * Math.min(1, y / 10), a = across * across * along; const o = (y * w + x) * 4; image.data[o] = 255; image.data[o + 1] = 214; image.data[o + 2] = 150; image.data[o + 3] = Math.round(255 * a); } ctx.putImageData(image, 0, 0); }), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  const sunBeamMaterial = new THREE.MeshBasicMaterial({ map: canvasTex(64, 128, (ctx, w, h) => { const image = ctx.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const across = Math.max(0, 1 - Math.pow(Math.abs(x / (w - 1) * 2 - 1), 1.6)), along = Math.pow(1 - y / (h - 1), 1.15) * Math.min(1, y / 10), a = across * across * along; const o = (y * w + x) * 4; image.data[o] = 255; image.data[o + 1] = 214; image.data[o + 2] = 150; image.data[o + 3] = Math.round(255 * a); } ctx.putImageData(image, 0, 0); }), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  // Screen blend: scatter into the remaining headroom instead of adding a
+  // second full dose of sunlight over the already lit sofa arm.
+  sunBeamMaterial.premultipliedAlpha = true;
+  sunBeamMaterial.blending = THREE.CustomBlending;
+  sunBeamMaterial.blendSrc = THREE.OneMinusDstColorFactor;
+  sunBeamMaterial.blendDst = THREE.OneFactor;
   sunBeamMaterial.map.wrapS = sunBeamMaterial.map.wrapT = THREE.ClampToEdgeWrapping;
   const sunBeam = (() => {
     const length = 3.0, lying = new THREE.PlaneGeometry(1.05, length).rotateX(-Math.PI / 2).translate(0, 0, length / 2), standing = new THREE.PlaneGeometry(1.4, length).rotateX(-Math.PI / 2).rotateZ(Math.PI / 2).translate(0, 0, length / 2);
@@ -1919,12 +1927,12 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   const downHaloMat = new THREE.PointsMaterial({ map: haloTex, size: .6, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(1.6, 1.6, 1.6), toneMapped: false });
   const downHalos = new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(DOWNLIGHTS.flatMap(([x, z]) => [x, H - .035, z]), 3)), downHaloMat);
   downHalos.frustumCulled = false; downHalos.raycast = () => {}; downHalos.visible = false; scene.add(downHalos);
-  // A folded bronze picture light. The opal lens sits behind the rising
+  // A folded bronze picture light. The continuous lens sits behind the rising
   // edge of the reflector, leaving an uninterrupted wash below both prints.
   const movingBoxHolder = {};
   const SCONCE = { x: -W / 2, y: 2.05, z: -1.4 };
   const sconceMat = new THREE.MeshStandardMaterial({
-    color: "#fff1d7", roughness: .42, emissive: "#ffd096", emissiveIntensity: .3,
+    color: "#f8e2c1", roughness: .36, emissive: "#ffca83", emissiveIntensity: .3,
   });
   const sconceGroup = new THREE.Group();
   sconceGroup.name = "wall-sconce";
@@ -1932,9 +1940,10 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   scene.add(sconceGroup);
   {
     const mount = new THREE.Mesh(mergeGeometries([
-      new THREE.CylinderGeometry(.043, .043, .016, 40).rotateZ(Math.PI / 2).scale(1, .48, 1).translate(.008, .002, .068),
-      new THREE.CylinderGeometry(.009, .009, .05, 20).rotateZ(Math.PI / 2).translate(.041, -.009, .068),
-    ]), new THREE.MeshStandardMaterial({ color: "#463832", roughness: .38, metalness: .53 }));
+      new THREE.CylinderGeometry(.058, .061, .016, 36).rotateZ(Math.PI / 2).scale(1, .62, 1.28).translate(.008, -.012, 0),
+      new THREE.CylinderGeometry(.013, .013, .063, 24).rotateZ(Math.PI / 2).translate(.046, -.008, 0),
+      new THREE.CylinderGeometry(.022, .019, .013, 24).rotateZ(Math.PI / 2).translate(.022, -.008, 0),
+    ]), new THREE.MeshStandardMaterial({ color: "#745235", roughness: .38, metalness: .43 }));
     mount.name = "wall-sconce-plate"; sconceGroup.add(mount);
 
     // Both rolled edges and the recessed diffuser follow the same camber.
@@ -1943,8 +1952,8 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
       const n = 48, count = profile.length;
       for (let i = 0; i <= n; i++) {
         const t = (2 * i / n - 1) * span;
-        const lift = .072 * t * t - .027 * t - .018;
-        const taper = 1 - .93 * t * t;
+        const lift = .032 * t * t;
+        const taper = 1 - .18 * t * t;
         profile.forEach(([x, y, tint], j) => {
           positions.push(.1 + x * taper, lift + y * taper, .302 * t);
           if (tint) colors.push(...new THREE.Color(tint).toArray());
@@ -1965,21 +1974,22 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
       return geo;
     };
     const fold = sweep([
-      [-.043,-.009,"#845538"], [.031,-.013,"#bb874e"], [.039,-.01,"#ffe2a0"],
-      [.041,-.006,"#b88248"], [.041,-.004,"#51382c"], [.04,.009,"#392f2a"],
-      [.038,.021,"#635042"], [.035,.023,"#d1a260"], [.029,.021,"#926c47"],
-      [-.043,.008,"#4d3a31"],
+      [-.043,-.016,"#684329"], [-.034,-.019,"#a57843"], [-.030,.006,"#f0ce8e"],
+      [.030,.006,"#e4b977"], [.035,-.011,"#a06d39"], [.041,-.009,"#f0c381"],
+      [.041,.014,"#60432f"], [.034,.022,"#edc183"], [-.035,.022,"#a57646"],
+      [-.043,.014,"#684329"],
     ], 1);
     const metal = new THREE.Mesh(fold, new THREE.MeshStandardMaterial({
       vertexColors: true, metalness: .4, roughness: .36,
     }));
     metal.name = "wall-sconce-brass"; sconceGroup.add(metal);
 
-    const strip = sweep([[-.03,-.012], [-.022,-.023], [.012,-.024], [.024,-.012], [.02,-.008], [-.03,-.008]], .91);
-    const opal = new THREE.SphereGeometry(1, 36, 22)
-      .scale(.04, .064, .081).translate(.087, .043, .103);
-    opal.deleteAttribute("uv");
-    const glass = new THREE.Mesh(mergeGeometries([strip, opal]), sconceMat);
+    // A continuous opal diffuser is seated inside both folded lips.
+    const strip = sweep([
+      [-.031,.008], [-.031,-.017], [-.026,-.026], [-.015,-.032],
+      [.015,-.032], [.026,-.026], [.031,-.017], [.031,.008],
+    ], .97);
+    const glass = new THREE.Mesh(strip, sconceMat);
     glass.name = "wall-sconce-shade"; sconceGroup.add(glass);
   }
 
@@ -2021,7 +2031,8 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     const pixels = ctx.createImageData(w, h);
     for (let y = 0; y < h; y++) {
       const dy = Math.abs((y + .5) / h - .5) * 2;
-      const falloff = Math.exp(-(((dy - .32) / .33) ** 2)) * (1 - THREE.MathUtils.smoothstep(dy, .72, 1));
+      const down = y < h / 2 ? .24 : 1;
+      const falloff = down * Math.exp(-(((dy - .32) / .33) ** 2)) * (1 - THREE.MathUtils.smoothstep(dy, .72, 1));
       for (let x = 0; x < w; x++) {
         const dx = Math.abs((x + .5) / w - .5) * 2;
         const a = falloff * Math.exp(-((dx / (.38 + .17 * dy)) ** 2)) * (1 - THREE.MathUtils.smoothstep(dx, .8, 1));
@@ -2032,7 +2043,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     ctx.putImageData(pixels, 0, 0);
   });
   const sconceCoreTex = canvasTex(128, 128, (ctx, w, h) => { const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,224,170,.9)"); g.addColorStop(.3, "rgba(255,206,140,.4)"); g.addColorStop(1, "rgba(255,190,120,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); });
-  const sconceHalo = sconceWallGlow(sconceFanTex, 1.28, 1.48, SCONCE.y), sconceHaloLow = sconceWallGlow(sconceCoreTex, .91, .34, SCONCE.y); sconceHalo.material.opacity = 0; sconceHaloLow.material.opacity = 0;
+  const sconceHalo = sconceWallGlow(sconceFanTex, 1.28, 1.48, SCONCE.y), sconceHaloLow = sconceWallGlow(sconceCoreTex, .91, .34, SCONCE.y - .055); sconceHalo.material.opacity = 0; sconceHaloLow.material.opacity = 0;
   const downTrim = add(mergeGeometries(DOWNLIGHTS.map(([x, z]) => new THREE.CylinderGeometry(.05, .05, .012, 24).translate(x, H - .006, z))), new THREE.MeshStandardMaterial({ color: "#f2efe8", roughness: .5 }), 0, 0, 0, false);
   downTrim.name = "ceiling-downlight-trims";
   const downLensMat = new THREE.MeshStandardMaterial({ color: "#fff6e6", emissive: "#ffe3bd", emissiveIntensity: 0 });
@@ -2087,9 +2098,13 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   // The two linen shades scatter light back onto the upholstery at night.
   // Interpolate a broad lobe per vertex, using the actual emitters, no extra shadow pass.
   const sofaBounce = { value: 0 };
+  const filmBounce = { value: new THREE.Color(0) };
+  const goldenWeave = { value: 0 };
   const applySofaWeave = (sh) => {
     sh.uniforms.weave = { value: weave };
     sh.uniforms.sofaBounce = sofaBounce;
+    sh.uniforms.filmBounce = filmBounce;
+    sh.uniforms.goldenWeave = goldenWeave;
     sh.uniforms.sofaFloorSource = { value: floorLight.position };
     sh.uniforms.sofaTableSource = { value: lampLight.position };
     const surface = "varying vec3 vWP; varying vec3 vWN; varying float vBounce;\n";
@@ -2105,13 +2120,18 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
       vWN = normalize(mat3(modelMatrix) * objectNormal);
       vBounce = sofaBounce * (.63 * lampWrap(sofaFloorSource - vWP, vWN)
                             + .42 * lampWrap(sofaTableSource - vWP, vWN));`);
-    sh.fragmentShader = "uniform sampler2D weave;\n" + surface + sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+    sh.fragmentShader = "uniform sampler2D weave; uniform vec3 filmBounce; uniform float goldenWeave;\n" + surface + sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
       vec3 bw = pow(abs(normalize(vWN)), vec3(4.)); bw /= bw.x + bw.y + bw.z;
       float s = 4.; // 25 cm tile, approximately 1 mm per texel
       float wv = texture2D(weave, vWP.zy * s).r * bw.x + texture2D(weave, vWP.xz * s).r * bw.y + texture2D(weave, vWP.xy * s).r * bw.z;
       diffuseColor.rgb *= .65 + .7 * wv;`)
       .replace("#include <opaque_fragment>", `
+        // Roll off only direct afternoon highlights, before ACES flattens the linen.
+        float bright = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b));
+        float sunlit = goldenWeave * smoothstep(.55, 1.25, bright);
+        outgoingLight *= mix(1.0, 0.76 + 0.45 * (wv - 0.5), sunlit);
         outgoingLight += diffuseColor.rgb * vec3(1., .61, .29) * vBounce;
+        outgoingLight += diffuseColor.rgb * filmBounce * (0.035 + 0.10 * max(0.0, vWN.z));
         #include <opaque_fragment>`);
   };
   fabricMat.onBeforeCompile = applySofaWeave;
@@ -2694,11 +2714,15 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   const coffeeWoodMat = new THREE.MeshStandardMaterial({ color: "#e3d0b9", vertexColors: true, roughness: .52 });
   coffeeWoodMat.onBeforeCompile = (sh) => {
     sh.uniforms.grain = { value: grain };
+    sh.uniforms.filmBounce = filmBounce;
     sh.vertexShader = "varying vec3 vCoffeeWP; varying vec3 vCoffeeWN;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvCoffeeWP = (modelMatrix * vec4(transformed, 1.)).xyz; vCoffeeWN = normalize(mat3(modelMatrix) * objectNormal);");
-    sh.fragmentShader = "uniform sampler2D grain; varying vec3 vCoffeeWP; varying vec3 vCoffeeWN;\n" + sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+    sh.fragmentShader = "uniform sampler2D grain; uniform vec3 filmBounce; varying vec3 vCoffeeWP; varying vec3 vCoffeeWN;\n" + sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
       vec3 bw = pow(abs(normalize(vCoffeeWN)), vec3(4.)); bw /= bw.x + bw.y + bw.z;
       float g = texture2D(grain, vCoffeeWP.zy * vec2(1.2, 6.)).r * bw.x + texture2D(grain, vCoffeeWP.xz * vec2(1.2, 6.)).r * bw.y + texture2D(grain, vCoffeeWP.yx * vec2(6., 1.2)).r * bw.z;
-      diffuseColor.rgb *= .86 + .28 * g;`);
+      diffuseColor.rgb *= .86 + .28 * g;`)
+      .replace("#include <opaque_fragment>", `
+        outgoingLight += diffuseColor.rgb * filmBounce * .14 * max(0.0, vCoffeeWN.y);
+        #include <opaque_fragment>`);
   };
   coffeeWoodMat.customProgramCacheKey = () => "room01-coffee-oak-grain-v1";
   prepare(coffeeObj, () => coffeeWoodMat);
@@ -2794,11 +2818,6 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     };
     update(7.3); coffeeMugSteam = { points, update };
   }
-  // Reuse the existing laptop model as the third quiet console prop, alongside the book and vase.
-  // No extra download, plant or light; the original coffee-table laptop stays in place.
-  const tvLaptopObj = laptopObj.clone(true); tvLaptopObj.rotation.y = Math.PI;
-  place({ scene: tvLaptopObj }, { width: .28, x: .02, z: FRONT - .34, baseY: .59 });
-  tvLaptopObj.name = "tv-laptop"; tvWall.add(tvLaptopObj);
   // A clothbound book: cream fore-edge, olive boards and quiet gilt tooling, batched as one mesh.
   const coffeeBook = (() => {
     const pieces = [];
@@ -3333,7 +3352,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     // ---- 4b. a coffee stool (Paul 2026-11-21): Room 04's Lounge pouf, a padded cylinder with eighteen soft pleats, in a dusty blush pink (a Taiwan-favoured Morandi tone), stands against the left wall between the sideboard and the yellow bag; a small
     // oak tray on it holds Room 02's graphite coffee canister (with its scoop) and a take-away cup. It is there in every mood. The pouf is the Lounge profile slimmed to a 17 cm radius and stretched to 42 cm.
     {
-      const CS = { x: -W / 2 + .2, z: .2 }, SR = .17 / .225, SY = .42 / .315, parts = [], fabric = new THREE.Color(0xd9b5ae), PLY = 72; // dusty blush, a Morandi 'mist pink' of the kind Taiwan's homes favour now
+      const CS = { x: -W / 2 + .34, z: .13 }, SR = .17 / .225, SY = .42 / .315, parts = [], fabric = new THREE.Color(0xd9b5ae), PLY = 72; // dusty blush, a Morandi 'mist pink' of the kind Taiwan's homes favour now
       const profile = [[0, .045, 0, .83], [.177, .045, 0, .82], [.210, .071, .001, .90], [.225, .123, .004, .95], [.224, .274, .004, 1], [.217, .303, .0015, .95], [.212, .309, 0, .68], [.218, .316, 0, .96], [.213, .336, 0, 1.03], [.187, .351, 0, 1.06], [.126, .357, 0, 1.04], [0, .360, 0, 1.02]];
       const lathe = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r * SR, (y - .045) * SY + .006)), PLY), lp = lathe.attributes.position, lc = new Float32Array(lp.count * 3);
       for (let slice = 0; slice <= PLY; slice++) { const angle = (slice % PLY) * Math.PI * 2 / PLY, fold = (1 - Math.cos(18 * angle)) * .5; for (const [row, [radius, , depth, shade]] of profile.entries()) { const i = slice * profile.length + row, r = (radius - depth * fold) * SR; lp.setX(i, r * Math.sin(angle)); lp.setZ(i, r * Math.cos(angle)); const tone = shade * (1 - depth * 18 * fold + Math.min(1, radius * 8) * .022 * Math.sin(angle * 7 + row * .5)); lc.set([fabric.r * tone, fabric.g * tone, fabric.b * tone], i * 3); } }
@@ -4368,7 +4387,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     const tvGlass = ({ rain: .2, family: .3, tech: .14, chic: .3, slow: .3, golden: .36, tv: .035 })[mood];
     return {
       tvGlass, hemi: m.hemi, win: m.win, lamp: m.lamp, fill: m.fill, floor: m.floor, exposure: m.exposure, sunY: m.sunY ?? 2.6, shadowRadius: m.shadowRadius ?? 8, led: m.led ? .5 : 0,
-      sofaBounce: mood === "tv" ? .72 : 0,
+      sofaBounce: mood === "tv" ? .72 : 0, goldenWeave: mood === "golden" ? 1 : 0,
       floorHalo: m.floor ? m.glow : 0, tableHalo: m.glow, lanternHalo: m.glow * .7 + .05, bulb: LANTERN_BULB[mood], down: DOWNLIGHT_LEVEL[mood] ?? 0,
       shade: m.floor ? (mood === "tv" ? .34 : .55) : 0, table: m.glow > .3 ? .45 : .18, // the AI shade is a solid shape: a soft glow keeps its form; dimmer in daylight
       winCol: new THREE.Color(m.winCol), out: new THREE.Color(m.out), hemiSky: new THREE.Color(tint.hemiSky), sideWall: new THREE.Color(tint.sideWall), entryWall: new THREE.Color(tint.entryWall), tvWall: TV_STRIP_GLOW[mood], wallWarmth: WALLS_WITHOUT_WARM_WASH.has(state.wall) ? 0 : TV_WALL_WASH[mood], screenReflection: mood === "tv" ? .17 : 0, screenLevel,
@@ -4380,6 +4399,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     if (state.floor === "oak") floorMat.roughness = ({ tv: .47, tech: .47, rain: .47, golden: .5 })[state.mood] ?? .55;
     else floorMat.roughness = FLOORS[state.floor].roughness;
     sofaBounce.value = v.sofaBounce;
+    goldenWeave.value = v.goldenWeave;
     hemi.intensity = v.hemi; windowLight.intensity = v.win; windowLight.color.copy(v.winCol); windowLight.position.y = v.sunY; windowLight.shadow.radius = v.shadowRadius;
     downSpot.intensity = v.down * DOWNLIGHT_CANDELA; downLensMat.emissiveIntensity = v.down * 1.6; lampLight.intensity = v.lamp; fill.intensity = v.fill; outMat.color.copy(v.out); hemi.color.copy(v.hemiSky); sideMat.color.copy(v.sideWall); entrySideMat.color.copy(v.entryWall);
     floorLight.intensity = v.floor; floorHalo.material.opacity = v.floorHalo; tableHalo.material.opacity = v.tableHalo; lanternHalo.material.opacity = Math.max(v.lanternHalo, .14 + v.bulb * .26); lanternBulb.value = v.bulb; lanternPoolMat.opacity = .3 + v.bulb * .6; sconceHalo.material.opacity = Math.min(.64, .075 + v.lanternHalo * .96); sconceHaloLow.material.opacity = Math.min(.46, .04 + v.lanternHalo * .68); sconceMat.emissiveIntensity = .34 + v.lanternHalo * 1.3; downHalos.visible = v.down > .02; downHaloMat.opacity = v.down * .85; floorPool.visible = v.floorHalo > .02; floorPool.material.opacity = v.floorHalo * .55;
@@ -4394,6 +4414,11 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     if (standContact) standContact.material.opacity = THREE.MathUtils.clamp(.22 - v.hemi * .05, .1, .22);
     if (standWall) standWall.material.opacity = THREE.MathUtils.clamp(.4 - v.hemi * .1, .16, .4);
   }
+  const tvShort = createTvShort({
+    screen: tvScreen, bounce: filmBounce.value, render,
+    faceTv: () => moveToView("tv"),
+    announce: message => { live.textContent = message; },
+  });
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let shown = null, shownMood = null, fade = 0;
   function easeLights() {
@@ -4452,6 +4477,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     startRobotTurn();
   }
   function moveToView(view) {
+    if (view !== "tv") tvShort.stop();
     if (view === "tv") { void loadTvWallTextures(); void loadDoorTexture(); void loadConsoleDecor(); void loadRightWallArt(); }
     if (view === "entry" || view === "door") PROPS.loadClogs?.();
     if (view === "record" || view === "door" || currentView === "record" || currentView === "door") { moveRecordView(view); return; }
@@ -4561,6 +4587,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     render();
   }
   function drawPanel() {
+    tvShort.sync(state.mood === "tv" && !director && !directorPreparing, state.lang);
     const t = TEXT[state.lang];
     // the panel is rebuilt on every choice; remember which button had focus so keyboard users stay where they were
     const had = document.activeElement;
@@ -5249,12 +5276,13 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     if (roomMusic.start(musicTrack, playOptions())) announceMusic(musicTrack);
   }
   // Series night and the TV wall can start music on a gesture. Respect a manual stop.
-  function autoMusic() {
+  function autoMusic(event) {
+    if (event.target.closest?.("#tvShort")) return; // Silent film controls never change the audio.
     if (musicAuto || musicStopped || roomMusic.state().playing || document.hidden || (state.mood !== "tv" && currentView !== "tv")) return;
     musicAuto = true; musicHinted = true; musicFromRecord = false; musicTrack = openingTrack();
     if (roomMusic.start(musicTrack, playOptions())) { announceMusic(musicTrack); } /* no time limit */
   }
-  window.addEventListener("pointerup", () => autoMusic(), { passive: true });
+  window.addEventListener("pointerup", autoMusic, { passive: true });
   // The record player turns while the music plays, whoever started it (the TV, the speakers, the DJ robot or the record player itself); a stopped room draws nothing extra.
   setInterval(() => { sideboard.recordPlayer.setPlaying(!!roomMusic.state().playing, render); }, 400);
   // The record player's glowing ring (Paul 2026-11-20, like Rooms 02 and 03): a soft pulsing ring over the turntable until the visitor taps it; the music then plays until they stop it. It shows only
@@ -5286,7 +5314,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     }
     roomMusic.setRain?.(!document.hidden && state.mood === "rain");
   };
-  window.addEventListener("click", () => autoMusic(), { passive: true }); // the view and mood buttons change the state in their own click handlers, which run before this one
+  window.addEventListener("click", autoMusic, { passive: true }); // the view and mood buttons change the state in their own click handlers, which run before this one
   document.addEventListener("visibilitychange", () => { if (document.hidden) { roomMusic.stop(); clearTimeout(musicTimer); } });
   window.addEventListener("pointerdown", () => { lastTouch = performance.now(); }, { passive: true });
   let dustLast = 0, ambientFrozen = false; // ambientFrozen is a QA switch: tests that compare two renders of one angle stop the drifting motes first
@@ -6625,7 +6653,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   let wallBackpack = null, wallBackpackError = null;
   loader.loadAsync(new URL("./bedroom/models/campus-backpack-v2.glb", import.meta.url).href).then((asset) => {
     const bag = asset.scene, S = 1.15, palette = { body: "#3d63b8", strap: "#ece4d2", zip: "#f2c14e", base: "#2b3f78" }; // Paul 2026-11-22: the room already has plenty of browns and tans, so this bag turns cobalt blue (a 2026 colour in Taiwan, East Asia and the US), cream straps, butter-yellow zips; it echoes the blue stripes of the rug
-    bag.scale.setScalar(S); bag.rotation.y = Math.PI / 2 - .12; bag.updateMatrixWorld(true);
+    bag.scale.setScalar(S); bag.rotation.y = Math.PI / 2 - .28; bag.updateMatrixWorld(true);
     const inverse = new THREE.Matrix4(), parts = [];
     bag.traverse((o) => { if (!o.isMesh) return; const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); geo.applyMatrix4(o.matrixWorld);
       const col = new THREE.Color(palette[o.material.name] || palette.body), n = geo.attributes.position.count, values = new Float32Array(n * 3);
@@ -6633,7 +6661,8 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
       for (let i = 0; i < n; i++) { const t = (geo.attributes.position.getY(i) - bb.min.y) / Math.max(.001, bb.max.y - bb.min.y), k = o.material.name === "body" ? .9 + .08 * t : .96; values[i * 3] = col.r * k; values[i * 3 + 1] = col.g * k; values[i * 3 + 2] = col.b * k; }
       geo.setAttribute("color", new THREE.BufferAttribute(values, 3)); for (const key of Object.keys(geo.attributes)) if (key !== "position" && key !== "normal" && key !== "color") geo.deleteAttribute(key); parts.push(geo); });
     const merged = mergeGeometries(parts, false); merged.computeBoundingBox();
-    const b = merged.boundingBox, cz = -.175; // Paul 2026-11-21: 3.5 cm from the coffee stool (it was at -.36), to leave room for the moving box under the paintings
+    // Group the blue bag with the stool and leave a break before the record cabinet.
+    const b = merged.boundingBox, cz = -.255;
     merged.translate(-W / 2 + .02 + .002 - b.min.x, -b.min.y - .0005, cz - (b.min.z + b.max.z) / 2);
     const mesh = new THREE.Mesh(merged, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }));
     mesh.name = "room01-wall-backpack"; mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh); wallBackpack = mesh;
@@ -6890,13 +6919,13 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     lockLed: () => { const m = roomDoor.getObjectByName("door-lock-led").material; return { emissive: m.emissive.getHexString(), intensity: m.emissiveIntensity }; },
     entryFit() { const bx = (o) => new THREE.Box3().setFromObject(o), mm = (v) => Math.round(v * 1000), mat = bx(PROPS.doormat), shoes = PROPS.shoes ? bx(PROPS.shoes) : null, rail = bx(scene.getObjectByName("entry-hook-rail")), stand = bx(umbrellaStand.children[0]), frameZ = doorZ + doorOuterWidth / 2, wall = W / 2; const ovXZ = (a, b) => a.min.x < b.max.x && a.max.x > b.min.x && a.min.z < b.max.z && a.max.z > b.min.z; return { matSeatMm: mm(mat.min.y), matThickMm: mm(mat.max.y - mat.min.y), shoesSeatMm: shoes ? mm(shoes.min.y) : null, shoesToStandMm: !shoes ? null : ovXZ(shoes, stand) ? -1 : mm(Math.max(stand.min.z - shoes.max.z, stand.min.x - shoes.max.x, shoes.min.x - stand.max.x)), shoesToFrameMm: shoes ? mm(shoes.min.z - frameZ) : null, shoesToWallMm: shoes ? mm(wall - shoes.max.x) : null, shoesToMatMm: !shoes ? null : ovXZ(shoes, mat) ? -1 : mm(shoes.min.z - mat.max.z), railToWallMm: mm(wall - rail.max.x), railBackMm: mm(rail.max.x - Math.min(rail.max.x, wall)), railToFrameMm: mm(rail.min.z - frameZ), railHeightM: +rail.min.y.toFixed(2) }; },
     doorProbe() { camera.updateMatrixWorld(); const fr = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const seen = {}; scene.traverse((o) => { if (o.isMesh && o.visible && /sofa|side-table|floor-lamp|coffee|window|lamp|console/i.test(o.name || "")) { const b = new THREE.Box3().setFromObject(o); (seen[o.name] = fr.intersectsBox(b)); } }); return { view: currentView, fov: camera.fov, eye: camera.position.toArray(), seen }; },
-    consoleProbe() { scene.updateMatrixWorld(true); const out = []; const add = (o, n) => { const q = new THREE.Box3().setFromObject(o, true); out.push({ n: n || o.name, min: q.min.toArray().map((v) => +v.toFixed(3)), max: q.max.toArray().map((v) => +v.toFixed(3)) }); }; consoleDecor.children.forEach((c) => add(c)); tvWall.traverse((o) => { if (o.name === "tv-console" || o.name === "tv-laptop") add(o); }); return out; },
+    consoleProbe() { scene.updateMatrixWorld(true); const out = []; const add = (o, n) => { const q = new THREE.Box3().setFromObject(o, true); out.push({ n: n || o.name, min: q.min.toArray().map((v) => +v.toFixed(3)), max: q.max.toArray().map((v) => +v.toFixed(3)) }); }; consoleDecor.children.forEach((c) => add(c)); tvWall.traverse((o) => { if (o.name === "tv-console") add(o); }); return out; },
     relocatedVitaminsFit() {
       scene.updateMatrixWorld(true);
       const v = relocatedVitamins, box = (o) => new THREE.Box3().setFromObject(o, true);
       const red = box(v.red), orange = box(v.orange).union(box(v.lid));
       const gap = (a, b) => Math.hypot(Math.max(0, a.min.x - b.max.x, b.min.x - a.max.x), Math.max(0, a.min.z - b.max.z, b.min.z - a.max.z));
-      const neighbours = [...consoleDecor.children, tvWall.getObjectByName("tv-laptop")].filter(Boolean).map((o) => ({ name: o.name, bounds: box(o) }));
+      const neighbours = consoleDecor.children.map((o) => ({ name: o.name, bounds: box(o) }));
       const fit = (name, at, bounds) => {
         const nearest = neighbours.map((o) => ({ name: o.name, gapMm: Math.round(gap(bounds, o.bounds) * 1000) })).sort((a, b) => a.gapMm - b.gapMm)[0] ?? null;
         return { name, position: [at.x, +(bounds.min.y).toFixed(4), at.z], seatMm: Math.round((bounds.min.y - v.consoleTopAt(at.x, at.z)) * 1000), dimensionsMm: bounds.getSize(new THREE.Vector3()).toArray().map((x) => Math.round(x * 1000)), nearest, gapMm: nearest?.gapMm ?? null };
@@ -7265,7 +7294,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     },
     consoleDetails() { // local QA only: measured tabletop contacts and inter-object clearance
       scene.updateMatrixWorld(true);
-      const old = ["tv-vase-body", "tv-vase-neck", "tv-book-one", "tv-laptop"].map((name) => {
+      const old = ["tv-vase-body", "tv-vase-neck", "tv-book-one"].map((name) => {
         const item = scene.getObjectByName(name);
         return item?.visible ? { name, box: new THREE.Box3().setFromObject(item) } : null;
       }).filter(Boolean);
