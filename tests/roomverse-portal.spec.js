@@ -19,11 +19,14 @@ async function chooseRoom(page, id, lang = "zh") {
 
 test("the door swings open clear of the furniture, the doorway lights up, and closing restores everything", async ({ page }) => {
   await enterRoom01(page);
+  await page.waitForFunction(() => window.__room.roomDoor().mat);
   const before = await page.evaluate(() => window.__room.roomDoor());
+  expect(before.leaf.min[1]).toBeCloseTo(before.sill.max[1], 5);
   expect(await page.evaluate(() => window.__room.openPortal({ go: false }))).toBe(true);
   const open = await page.evaluate(() => ({ portal: window.__room.portal(), swing: window.__room.doorSwingBounds() }));
   expect(Math.abs(open.portal.open)).toBeCloseTo(open.portal.openMax, 2);
   expect(open.portal.glow).toBe(true); // light from the other side shows in the doorway
+  expect(open.swing.swing.min[1] - before.mat.max[1]).toBeGreaterThan(.002); // seal retracts above the mat
   expect(open.swing.hits).toEqual([]); // the open leaf touches no sofa, table, lamp, plant, chair or robot
   await page.evaluate(() => window.__room.closePortal());
   const after = await page.evaluate(() => ({ door: window.__room.roomDoor(), portal: window.__room.portal() }));

@@ -335,155 +335,116 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   const doorSkirting = [[BACK, doorZ - doorOuterWidth / 2], [doorZ + doorOuterWidth / 2, FRONT]].map(([from, to]) =>
     add(new THREE.BoxGeometry(.02, .09, to - from), skirting, W / 2 - .01, .045, (from + to) / 2, false));
 
-  // A closed, non-interactive interior door. Keep the wall behind it to prevent light leaks.
-  // Local +z faces into the room; the 2 cm leaf sits just in front of the right wall.
+  // Entry viewed from the living room. Local +z points into the room, +x towards the lock.
   const roomDoor = new THREE.Group(); roomDoor.name = "room-door";
   roomDoor.position.set(W / 2, 0, doorZ); roomDoor.rotation.y = -Math.PI / 2; scene.add(roomDoor);
-  // Warm honey-oak finish matching Taipei Daan interior woodwork (banquette, TV console, wood flooring).
-  const DOOR_TONE = "#e2d1b8";
-  const doorEdgeMat = new THREE.MeshStandardMaterial({ color: "#4a433c", metalness: .32, roughness: .48 });
-  const doorFaceMat = new THREE.MeshStandardMaterial({ color: "#b6906a", roughness: .78 });
-  const doorPiece = (geo, mat, x, y, z, name) => {
-    const mesh = new THREE.Mesh(geo, mat); mesh.position.set(x, y, z); mesh.name = name;
-    mesh.castShadow = true; mesh.receiveShadow = true; roomDoor.add(mesh); return mesh;
+  const doorMetal = (color, roughness = .46, metalness = .38) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+  const steel = doorMetal("#77695a", .5, .26), gasket = doorMetal("#251f1b", .84, 0);
+  const brass = doorMetal("#dabe90", .33, .42), graphite = doorMetal("#56575a", .37, .25);
+  const glass = doorMetal("#243142", .21, .2);
+  const doorFaceMat = doorMetal("#ae805c", .67, 0);
+  const hingeX = -.451, hingeZ = .049, faceZ = .046, sealDrop = .014;
+  const doorSwing = new THREE.Group(); doorSwing.name = "door-swing"; doorSwing.position.set(hingeX, 0, hingeZ);
+  roomDoor.add(doorSwing);
+  const doorLeaf = new THREE.Group(); doorLeaf.name = "door-leaf"; doorLeaf.position.set(-hingeX, 0, -hingeZ);
+  doorSwing.add(doorLeaf);
+  const doorPart = (parent, name, material, ...parts) => {
+    const mesh = new THREE.Mesh(parts.length === 1 ? parts[0] : mergeGeometries(parts, false), material);
+    if (parts.length > 1) parts.forEach(g => g.dispose());
+    mesh.name = name; mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh);
+    return mesh;
   };
-  doorPiece(new THREE.PlaneGeometry(.9, 2.05), new THREE.MeshStandardMaterial({ color: "#594a36", roughness: 1 }), 0, 1.025, .003, "door-reveal");
-  const doorLeaf = doorPiece(new THREE.BoxGeometry(.886, 2.038, .02),
-    [doorEdgeMat, doorEdgeMat, doorEdgeMat, doorEdgeMat, doorFaceMat, doorEdgeMat], 0, 1.027, .01, "door-leaf");
-  // Contemporary Taipei Daan residential entrance: gallery-cream outer trim seamlessly continuing the #f3efe6 skirting,
-  // stepped into a slim matte bronze-steel inner security door stop (signature of Taiwan steel-wood doors), keeping exact 1.05 m x 2.10 m bounds.
-  const doorCasingMat = new THREE.MeshStandardMaterial({ color: "#ece5d7", roughness: .72, metalness: 0 });
-  const doorCasingStepMat = new THREE.MeshStandardMaterial({ color: "#d6cdbc", roughness: .78, metalness: 0 });
-  const doorSteelStopMat = new THREE.MeshStandardMaterial({ color: "#3d3833", roughness: .42, metalness: .34, emissive: "#151310", emissiveIntensity: .14 });
-  const doorBrass = new THREE.MeshStandardMaterial({ color: "#d0b174", metalness: .44, roughness: .26, emissive: "#322612", emissiveIntensity: .18 });
-  [-1, 1].forEach((s) => doorPiece(new THREE.BoxGeometry(.075, 2.1, .045), doorCasingMat, s * .4875, 1.05, .0225, "door-jamb"));
-  doorPiece(new THREE.BoxGeometry(.9, .05, .045), doorCasingMat, 0, 2.075, .0225, "door-lintel");
-  // Stepped inner plaster bead + crisp matte bronze-steel inner frame lining (strictly inside 1.05 m x 2.10 m).
-  [-1, 1].forEach((s) => {
-    doorPiece(new THREE.BoxGeometry(.014, 2.064, .014), doorCasingStepMat, s * .452, 1.032, .038, "door-jamb-step");
-    doorPiece(new THREE.BoxGeometry(.011, 2.044, .018), doorSteelStopMat, s * .442, 1.022, .024, "door-jamb-lining");
+  const block = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
+  const disc = (r, d, x, y, z) => new THREE.CylinderGeometry(r, r, d, 24).rotateX(Math.PI / 2).translate(x, y, z);
+  // Folded bronze casing with a recessed perimeter seal. The opening stays 900 x 2050 mm.
+  const surround = (x, top, width, depth, z) => [
+    ...[-1, 1].map(s => block(width, top, depth, s * (x + width / 2), top / 2, z)),
+    block(x * 2 + width * 2, width, depth, 0, top + width / 2, z),
+  ];
+  const doorReveal = doorPart(roomDoor, "door-reveal", doorMetal("#392e24", 1, 0),
+    new THREE.PlaneGeometry(.9, 2.05).translate(0, 1.025, .003));
+  doorPart(roomDoor, "door-jamb", steel, ...surround(.45, 2.05, .05, .044, .022),
+    ...[-1, 1].map(s => block(.025, 2.1, .028, s * .5125, 1.05, .014)));
+  doorPart(roomDoor, "door-stop", gasket, ...surround(.45, 2.05, .009, .004, .046));
+  const doorSill = doorPart(roomDoor, "door-threshold", steel, block(.9, .002, .052, 0, .007, .026));
+  const hingeHeights = [.28, 1.02, 1.76];
+  const pins = hingeHeights.map(y => {
+    const profile = [[0,-.052],[.006,-.052],[.007,-.05],[.007,-.014],[.006,-.013],[.007,-.012],
+      [.007,.012],[.006,.013],[.007,.014],[.007,.05],[.006,.052],[0,.052]];
+    return new THREE.LatheGeometry(profile.map(p => new THREE.Vector2(...p)), 12).translate(hingeX, y, hingeZ);
   });
-  doorPiece(new THREE.BoxGeometry(.918, .014, .014), doorCasingStepMat, 0, 2.054, .038, "door-lintel-step");
-  doorPiece(new THREE.BoxGeometry(.894, .011, .018), doorSteelStopMat, 0, 2.044, .024, "door-lintel-lining");
-  // Flush champagne-brass threshold inlay at floor line matching the genkan terrazzo strip.
-  doorPiece(new THREE.BoxGeometry(.886, .003, .026), doorBrass, 0, .0015, .021, "door-threshold-brass");
-  // Paul 2026-11-20: a smart lock like his own (satin graphite body, card reader, fingerprint pad, sculpted champagne-brass lever): tap a key card on the reader and it beeps, the light turns green and the door opens.
-  const lockBlack = new THREE.MeshStandardMaterial({ color: "#202329", roughness: .28, metalness: .38, emissive: "#101216", emissiveIntensity: .22 }), lockGlass = new THREE.MeshStandardMaterial({ color: "#0b0d12", roughness: .12, metalness: .30 }), doorAlu = new THREE.MeshStandardMaterial({ color: "#dccba8", metalness: .42, roughness: .24, emissive: "#282012", emissiveIntensity: .16 });
-  const lockLedMat = new THREE.MeshStandardMaterial({ color: "#222a35", emissive: "#3a6bff", emissiveIntensity: .35, roughness: .4 });
-  doorPiece(new THREE.BoxGeometry(.052, .34, .014), lockBlack, .34, .99, .027, "door-handle-plate");
-  doorPiece(new THREE.BoxGeometry(.034, .046, .004), lockGlass, .34, 1.1, .0355, "door-lock-reader");
-  doorPiece(new THREE.SphereGeometry(.0032, 12, 8), lockLedMat, .34, 1.075, .0375, "door-lock-led");
-  doorPiece(new THREE.BoxGeometry(.02, .028, .004), lockGlass, .34, .88, .0355, "door-lock-fingerprint");
-  doorPiece(new THREE.CylinderGeometry(.0042, .0042, .005, 12), doorAlu, .34, .84, .0345, "door-lock-keyhole").rotation.x = Math.PI / 2;
-  // Stepped turned collar stem + sculpted ergonomic champagne-brass lever.
-  const stemPts = [[0, 0], [.016, 0], [.016, .003], [.013, .0055], [.009, .007], [.0085, .028], [0, .028]].map(([r, y]) => new THREE.Vector2(r, y));
-  doorPiece(new THREE.LatheGeometry(stemPts, 16), doorAlu, .34, 1.0, .034, "door-handle-stem").rotation.x = Math.PI / 2;
-  {
-    const lCurve = new THREE.CatmullRomCurve3([[.004, 0, .026], [-.014, 0, .0285], [-.055, .001, .029], [-.095, 0, .028], [-.112, -.0015, .023], [-.118, -.002, .016]].map(([x, y, z]) => new THREE.Vector3(x, y, z)));
-    const lTube = new THREE.TubeGeometry(lCurve, 18, .0075, 10, false), lp = lTube.attributes.position;
-    for (let i = 0; i < lp.count; i++) lp.setY(i, lp.getY(i) * (1 + .32 * Math.sin(Math.PI * THREE.MathUtils.clamp(-lp.getX(i) / .115, 0, 1))));
-    const lCap = new THREE.SphereGeometry(.0075, 10, 8).translate(-.118, -.002, .016);
-    const lGeo = mergeGeometries([lTube.toNonIndexed(), lCap.toNonIndexed()], false);
-    lTube.dispose(); lCap.dispose(); lGeo.computeVertexNormals();
-    doorPiece(lGeo, doorAlu, .34, 1.0, .035, "door-handle");
-  }
-  // Authentic 2020s Taipei modern steel-wood front entrance door (現代簡約直紋木皮防盜門):
-  // - Clean flush oak woodgrain slab (no foreign corridor glass slot or raised boxy Shaker frames);
-  // - Architectural linear metal/shadow V-groove division + restrained vertical fluted oak feature band echoing the shoe cabinet;
-  // - Eye-level wide-angle brass peephole (貓眼), subtle bronze-steel bottom acoustic sweep, & sleek smart-lock/hinge hardware.
-  const doorCraftParts = [], doorBrassParts = [], doorBronzeParts = [];
-  const dPaint = (g, hex) => {
-    const n = g.attributes.position.count, a = new Float32Array(n * 3), c = new THREE.Color(hex);
-    for (let i = 0; i < n; i++) c.toArray(a, i * 3);
-    g.deleteAttribute("uv"); g.setAttribute("color", new THREE.BufferAttribute(a, 3));
+  doorPart(roomDoor, "door-hinge", steel, ...pins);
+  // The drop seal rests on the 8 mm sill and retracts before the leaf reaches the raised mat.
+  const doorSeal = doorPart(doorLeaf, "door-seal", gasket, block(.88, sealDrop, .012, 0, .008 + sealDrop / 2, .027));
+  doorPart(doorLeaf, "door-core", steel, block(.886, 2.024, .035, 0, 1.034, .0235),
+    ...hingeHeights.map(y => block(.01, .024, .008, -.445, y, .042)));
+  // Use only the uninterrupted veneer inside the old illustrated border. Two consecutive
+  // cuts keep the grain in register across a single recessed champagne-metal joint.
+  const veneer = (left, right) => {
+    const panel = block(right - left, 2.018, .005, (left + right) / 2, 1.034, faceZ - .0025);
+    const uv = panel.attributes.uv;
+    for (let i = 0; i < uv.count; i++) {
+      const u = (left + uv.getX(i) * (right - left)) / .88 + .5;
+      uv.setXY(i, .16 + .68 * u, .09 + .82 * uv.getY(i));
+    }
+    return panel;
+  };
+  doorPart(doorLeaf, "door-veneer", doorFaceMat, veneer(-.44, .177), veneer(.189, .44));
+  doorPart(doorLeaf, "door-inlay", brass, block(.012, 2.018, .004, .183, 1.034, .043),
+    disc(.014, .005, 0, 1.55, faceZ + .0025));
+  doorPart(doorLeaf, "door-viewer", glass, new THREE.SphereGeometry(.008, 16, 10).scale(1, 1, .45).translate(0, 1.55, faceZ + .005));
+
+  // Rounded lock housing. Three indexed rings give the perimeter a soft, light-catching bevel.
+  const lockX = .339;
+  function lockPlate(w, h, r, depth, y, z) {
+    const points = [], faces = [], bevel = Math.min(.0025, depth / 2, r / 2);
+    for (const [dz, inset] of [[0, 0], [depth - bevel, 0], [depth, bevel]]) {
+      const ring = roundedRectShape(w - 2 * inset, h - 2 * inset, r - inset).getPoints(4);
+      ring.pop(); // last point repeats the first
+      for (const p of ring) points.push(lockX + p.x, y + p.y, z + dz);
+    }
+    const segments = points.length / 9;
+    for (let i = 0; i < segments; i++) {
+      const j = (i + 1) % segments;
+      for (const k of [0, segments]) {
+        const a = k + i, b = k + j;
+        faces.push(a, b, a + segments, b, b + segments, a + segments);
+      }
+      faces.push(segments * 3, segments * 2 + i, segments * 2 + j);
+    }
+    points.push(lockX, y, z + depth);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(points, 3)); g.setIndex(faces); g.computeVertexNormals();
     return g;
-  };
-  const dBox = (list, sx, sy, sz, x, y, z, hex = null) => {
-    const g = new THREE.BoxGeometry(sx, sy, sz).translate(x, y, z);
-    list.push(hex === null ? g : dPaint(g, hex));
-  };
-  // Smooth flush wood bands along top/bottom seams (1 mm proud) masking the old 2D painted border while keeping real vertical oak woodgrain cleanly framed across the main slab.
-  dBox(doorCraftParts, .884, .135, .0014, 0, 1.978, .0207, 0x9b7650);
-  dBox(doorCraftParts, .884, .125, .0014, 0, .071, .0207, 0x98734d);
-  for (const sx of [-1, 1]) dBox(doorCraftParts, .082, 1.772, .0014, sx * .401, 1.024, .0207, 0x9b7650);
-  // Subtle slim vertical acoustic bronze-steel door sweep along the bottom of the leaf + crisp top shadow reveal.
-  dBox(doorBronzeParts, .886, .016, .022, 0, .016, .011);
-  // Subtle vertical fluted oak architectural feature strip on the hinge side (x: -0.328..-0.200, echoing the shoe cabinet flutes cleanly).
-  {
-    const fx0 = -.328, fx1 = -.200, fy0 = .134, fy1 = 1.912, fw = fx1 - fx0;
-    const ribs = 8, segs = ribs * 2, pos = [], idx = [];
-    for (let i = 0; i <= segs; i++) {
-      const t = i / segs, crest = (i % 2 === 1) ? 1 : 0;
-      for (const y of [fy0, fy1]) pos.push(fx0 + t * fw, y, .0205 + crest * .0026);
-      if (i < segs) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
-    }
-    const fluteG = new THREE.BufferGeometry();
-    fluteG.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    fluteG.setIndex(idx); fluteG.computeVertexNormals();
-    const fluteNonIdx = fluteG.toNonIndexed(); fluteG.dispose();
-    const fp = fluteNonIdx.attributes.position, fc = new Float32Array(fp.count * 3), fBase = new THREE.Color(0x9a744e);
-    for (let i = 0; i < fp.count; i++) {
-      const isPeak = fp.getZ(i) > .0218;
-      const k = isPeak ? 1.03 : .82;
-      fc[i * 3] = fBase.r * k; fc[i * 3 + 1] = fBase.g * k; fc[i * 3 + 2] = fBase.b * k;
-    }
-    fluteNonIdx.setAttribute("color", new THREE.Float32BufferAttribute(fc, 3));
-    doorCraftParts.push(fluteNonIdx);
-    // Razor-thin bronze shadow line bordering the left edge + champagne-brass inlay bordering the right edge of the fluted band.
-    dBox(doorBronzeParts, .003, fy1 - fy0, .0022, fx0 - .0015, (fy0 + fy1) / 2, .0212);
-    dBox(doorBrassParts, .0045, fy1 - fy0, .0024, fx1 + .0022, (fy0 + fy1) / 2, .0213);
   }
-  // Asymmetric architectural linear inlays on the lock side (x = +0.168 dark V-groove, x = +0.184 champagne-brass inlay hairline) + two quiet horizontal V-grooves on the broad wood zone.
-  dBox(doorBronzeParts, .004, 1.778, .0022, .168, 1.023, .0212);
-  dBox(doorBrassParts, .0055, 1.778, .0026, .184, 1.023, .0214);
-  for (const hy of [.860, 1.480]) {
-    dBox(doorBronzeParts, .362, .0032, .0018, -.016, hy, .0210);
+  const lockFace = faceZ + .022;
+  doorPart(doorLeaf, "door-handle-plate", graphite, lockPlate(.071, .354, .018, .022, 1, faceZ));
+  doorPart(doorLeaf, "door-lock-glass", glass, lockPlate(.061, .102, .014, .002, 1.119, lockFace),
+    lockPlate(.051, .041, .012, .002, .87, lockFace));
+  const lockLedMat = new THREE.MeshStandardMaterial({ color: "#222a35", emissive: "#3a6bff", emissiveIntensity: .35, roughness: .4 });
+  doorPart(doorLeaf, "door-lock-led", lockLedMat, lockPlate(.027, .0035, .0017, .001, 1.089, lockFace + .002));
+  // The room side has a manual thumbturn and a satin lever on a stepped spindle.
+  const spindle = [[0, 0],[.023, 0],[.023,.003],[.021,.005],[.014,.006],[.012,.01],[.012,.036],[0,.036]];
+  const stem = new THREE.LatheGeometry(spindle.map(p => new THREE.Vector2(...p)), 24)
+    .rotateX(Math.PI / 2).translate(lockX, 1, lockFace);
+  const grip = [[0,-.145],[.005,-.144],[.009,-.14],[.011,-.133],[.012,-.09],[.011,-.04],
+    [.013,-.011],[.013,0],[.011,.006],[.007,.01],[0,.012]];
+  const lever = new THREE.LatheGeometry(grip.map(p => new THREE.Vector2(...p)), 20).rotateZ(-Math.PI / 2).scale(1, .85, 1);
+  const positions = lever.attributes.position;
+  for (let i = 0; i < positions.count; i++) {
+    const curl = Math.max(0, (-positions.getX(i) - .105) / .04);
+    positions.setZ(i, positions.getZ(i) - .012 * curl * curl);
   }
-  // Classic Taipei entrance wide-angle brass peephole (貓眼) at eye height (y = 1.56, x = -0.015).
-  {
-    const py = 1.56, px = -.015;
-    doorBrassParts.push(new THREE.CylinderGeometry(.0115, .0125, .004, 16).rotateX(Math.PI / 2).translate(px, py, .0222));
-    doorBronzeParts.push(new THREE.SphereGeometry(.0062, 12, 8).scale(1, 1, .45).translate(px, py, .0236));
-  }
-  // Slim champagne-brass chamfer bezel framing the satin-graphite smart lock + keyhole ring & card-tap bar.
-  {
-    const lw = .052, lh = .34, lx = .34, ly = .99, bz = .027;
-    for (const s of [-1, 1]) {
-      dBox(doorBrassParts, .0038, lh + .0076, .0148, lx + s * (lw / 2 + .0019), ly, bz);
-      dBox(doorBrassParts, lw + .0076, .0038, .0148, lx, ly + s * (lh / 2 + .0019), bz);
-    }
-    doorBrassParts.push(new THREE.CylinderGeometry(.0065, .0065, .0045, 12).rotateX(Math.PI / 2).translate(.34, .84, .035));
-    dBox(doorBrassParts, .024, .0018, .0025, .34, 1.087, .038);
-  }
-  const doorLeafCraft = new THREE.Mesh(mergeGeometries(doorCraftParts.map((g) => g.index ? g.toNonIndexed() : g), false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .74, metalness: 0 }));
-  doorCraftParts.forEach((g) => g.dispose());
-  doorLeafCraft.name = "door-leaf-craft"; doorLeafCraft.castShadow = false; doorLeafCraft.receiveShadow = true; roomDoor.add(doorLeafCraft);
-  const doorBrassTrim = new THREE.Mesh(mergeGeometries(doorBrassParts.map((g) => g.index ? g.toNonIndexed() : g), false), doorBrass);
-  doorBrassParts.forEach((g) => g.dispose());
-  doorBrassTrim.name = "door-brass-trim"; doorBrassTrim.castShadow = false; doorBrassTrim.receiveShadow = true; roomDoor.add(doorBrassTrim);
-  const doorBronzeTrim = new THREE.Mesh(mergeGeometries(doorBronzeParts.map((g) => g.index ? g.toNonIndexed() : g), false), doorSteelStopMat);
-  doorBronzeParts.forEach((g) => g.dispose());
-  doorBronzeTrim.name = "door-bronze-trim"; doorBronzeTrim.castShadow = false; doorBronzeTrim.receiveShadow = true; roomDoor.add(doorBronzeTrim);
-  // Three turned ball-tipped satin champagne-brass security hinges on the jamb edge.
-  {
-    const hPts = [[0, -.054], [.0058, -.052], [.0072, -.047], [.0048, -.042], [.010, -.040], [.010, .040], [.0048, .042], [.0072, .047], [.0058, .052], [0, .054]].map(([r, y]) => new THREE.Vector2(r, y));
-    const hParts = [.28, 1.02, 1.76].map((y) => new THREE.LatheGeometry(hPts, 10).translate(-.446, y, .026));
-    const hMesh = new THREE.Mesh(mergeGeometries(hParts, false), doorBrass);
-    hParts.forEach((g) => g.dispose()); hMesh.name = "door-hinge"; hMesh.castShadow = true; hMesh.receiveShadow = true; roomDoor.add(hMesh);
-  }
-  // The portal to Room 02: the leaf and handle sit on a pivot at the hinge edge so the door can swing into the room.
-  // At rest the pivot is turned 0 and every world position is exactly what it was before.
-  const doorSwing = new THREE.Group(); doorSwing.name = "door-swing"; doorSwing.position.set(-.443, 0, 0); roomDoor.add(doorSwing);
-  roomDoor.updateMatrixWorld(true);
-  for (const m of [doorLeaf, doorLeafCraft, doorBrassTrim, doorBronzeTrim, ...["door-handle-plate", "door-handle-stem", "door-handle", "door-lock-reader", "door-lock-led", "door-lock-fingerprint", "door-lock-keyhole"].map((n) => roomDoor.getObjectByName(n))]) doorSwing.attach(m);
-  const doorReveal = roomDoor.getObjectByName("door-reveal");
+  lever.computeVertexNormals(); lever.translate(lockX, 1, lockFace + .038);
+  doorPart(doorLeaf, "door-handle", brass, stem, lever, disc(.016, .005, lockX, .87, lockFace + .0045));
+  doorPart(doorLeaf, "door-thumbturn", graphite, lockPlate(.026, .009, .004, .012, .87, lockFace + .007));
   const DOOR_OPEN = .95; // about 54 degrees: wide enough to see through, and clear of the sofa, side table and plant (a test measures it)
   let doorTexturePromise = null, doorTextureLoaded = false;
   function loadDoorTexture() {
     if (doorTexturePromise) return doorTexturePromise;
     doorTexturePromise = new Promise((resolve) => {
       image("door-oak-v1", false, (texture) => {
-        doorFaceMat.map = texture; doorFaceMat.color.set(DOOR_TONE); doorFaceMat.needsUpdate = true;
+        doorFaceMat.map = texture; doorFaceMat.color.set("#dfd2c5"); doorFaceMat.needsUpdate = true;
         doorTextureLoaded = true; resolve(true);
       }, () => { console.warn("ROOMVERSE door texture unavailable; using the plain wood door"); resolve(false); })();
     });
@@ -4919,6 +4880,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   let portal = null, portalFade = null;
   const setDoorOpen = (k) => { // k: 0 closed .. 1 open
     doorSwing.rotation.y = -DOOR_OPEN * k;
+    doorSeal.position.y = sealDrop * Math.min(1, k / .1);
     const lit = Math.min(1, k * 1.6);
     doorReveal.material.color.copy(revealBase.color).lerp(new THREE.Color("#000000"), lit);
     doorReveal.material.emissive.set("#ffffff"); doorReveal.material.emissiveMap = lit > 0 ? glowTex : null;
@@ -7349,6 +7311,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
       const box = new THREE.Box3().setFromObject(roomDoor);
       return {
         bounds: bounds(roomDoor), leaf: bounds(doorLeaf), textureLoaded: doorTextureLoaded,
+        sill: bounds(doorSill), mat: PROPS.doormat ? bounds(PROPS.doormat) : null,
         texture: doorFaceMat.map?.image?.src?.split("/").pop(),
         skirting: doorSkirting.map(bounds),
         collisions: Object.entries({ sofa: sofaObj, sideTable: tableObj, floorLamp: lampObj, coffeeTable: coffeeObj, plant: plantObj, robot: robotObj, chair: chairObj })
