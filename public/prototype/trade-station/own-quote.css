@@ -107,3 +107,7 @@
   .oq-switch { font-size: 15px; }
   .oq-detail label { font-size: 13px; }
 }
+
+.oq-option .oq-mix { grid-column:1/-1; }
+.oq-option .oq-hint { margin:0 0 8px; color:#466059; }
+#own-quote .oq-choices button { white-space:normal; }

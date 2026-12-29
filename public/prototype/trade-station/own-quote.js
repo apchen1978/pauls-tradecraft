@@ -79,7 +79,7 @@ export function ownQuote(dialog,openResearch) {
     get('#oq-title').textContent=+values.cut>0 && result.error!=='cut'
       ? t(`折 ${+values.cut}% 後，還剩多少？`,`What’s left after ${+values.cut}% off?`)
       : t('客戶要折 5%，還剩多少？','What’s left after a 5% discount?')
-    for(const el of dialog.querySelectorAll('[data-q]')) el.setAttribute('aria-invalid',String(result.error===el.dataset.q))
+    for(const el of dialog.querySelectorAll('[data-q]')) el.setAttribute('aria-invalid',String(result.error===el.dataset.q || (result.error==='partCostExceedsUnit' && el.dataset.q==='partCost')))
     for(const btn of dialog.querySelectorAll('[data-quote-cut]'))btn.setAttribute('aria-pressed',String(result.error!=='cut' && values.cut!=='' && +values.cut===+btn.dataset.quoteCut))
     const error = get('#oq-error')
     error.hidden=!result.error
@@ -143,7 +143,7 @@ export function ownQuote(dialog,openResearch) {
       values.fromSample=true
     }
     if(q==='unit' && e.target.value!==values.unit) {
-      for(const k of ['reserve','minimum','per','length','width'])delete values[k]
+      for(const k of ['reserve','minimum','per','length','width','mix','colorMin','customPer','partMin','partCost'])delete values[k]
     }
     values[q]=e.target.value
     if(q==='unit')showOptions(dialog,values,t,false)

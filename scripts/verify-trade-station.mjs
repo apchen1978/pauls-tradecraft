@@ -510,3 +510,63 @@ test('Quote limits respect physical minima, threshold direction and equality', (
   assert.equal(level('5','456.01','warranty'),3)
   assert.equal(level('5','228','warranty'),0)
 })
+
+test('Colour minima apply separately and feed assembly, material and spare-part quantities once', () => {
+  const order = {...own,unit:'piece',qty:'300',cost:'8',traits:{colors:true,custom:true},
+    mix:'100 100 100',colorMin:'150',customPer:'1',partCost:'0.80',partMin:'1000'}
+  const r = quote(order)
+  assert.deepEqual(r.extra.colors,{excess:150,held:120000})
+  assert.deepEqual(r.extra.custom,{needed:450,purchase:1000,unused:550,tied:44000})
+  assert.equal(r.listed,240000)
+  assert.equal(r.now,quote({...order,traits:{}}).now)
+  assert.equal(recommend(r).find(c=>c.id==='colors').value,50)
+  assert.equal(quote({...order,mix:'200 100'}).extra.colors.excess,50)
+  assert.equal(quote({...order,mix:'150 150'}).extra.colors.excess,0)
+  const d = {...order,traits:{...order.traits,batch:true,parts:true,size:true},reserve:'10',
+    per:'2',stock:'20',width:'100',length:'1',extra:'0'}
+  const combined = quote(d)
+  assert.equal(combined.extra.parts,920)
+  assert.equal(combined.extra.productionArea,460)
+  assert.equal(combined.extra.custom.needed,900)
+  assert.equal(combined.extra.custom.tied,8000)
+  assert.equal(quote({...d,stock:'920'}).extra.custom.purchase,0)
+  assert.equal(quote({...order,partCost:'8.01'}).error,'partCostExceedsUnit')
+  for(const mix of ['100 100','100 0 200','100 99.5 100.5','300','-1 301','100,200','']) {
+    assert.equal(quote({...order,mix}).error,'mix')
+  }
+  assert.equal(quote({...order,unit:'kg'}).error,'colors')
+  assert.equal(quote({...order,traits:{custom:true},unit:'metre'}).error,'custom')
+  assert.equal(quote({...order,traits:{custom:true}}).extra.custom.tied,56000)
+})
+
+test('A buyer tolerance is binding even if the company relaxes its limits',()=>{
+  const d={...own,traits:{quality:true},nominal:'270',actual:'270.63',tolerance:'0.63'}
+  const check = actual => recommend(quote({...d,actual}),{quality:{goal:5,limit:10}}).find(c=>c.id==='quality')
+  assert.equal(check('270.63').severity,0)
+  assert.equal(check('269.37').severity,0)
+  assert.equal(check('270.64').severity,3)
+  assert.equal(check('269.36').severity,3)
+  assert.equal(quote({...d,tolerance:''}).error,'tolerance')
+  assert.equal(quote({...d,actual:'100.004'}).error,'actual')
+  assert.equal(quote({...d,actual:'270',tolerance:'0'}).extra.quality.outside,false)
+})
+
+test('Only exposed unit costs move with USD/TWD, with financing recalculated on the revised costs',()=>{
+  const d={...own,qty:'100',cost:'8',price:'10',cut:'0',traits:{fx:true,freight:true},
+    duty:'10',shipping:'20',twd:'32',stress:'25.6',share:'50'}
+  const r=quote(d)
+  assert.equal(r.now,17000)
+  assert.equal(r.extra.fxTest.contribution,7000)
+  assert.equal(r.extra.fxTest.margin,7)
+  assert.equal(recommend(r).find(c=>c.id==='fx').severity,3)
+  assert.equal(quote({...d,stress:'40'}).extra.fxTest.contribution,25000)
+  assert.equal(quote({...d,share:'0'}).extra.fxTest.contribution,r.now)
+  assert.equal(quote({...d,stress:'32'}).extra.fxTest.contribution,r.now)
+  assert.equal(quote({...d,share:'100'}).extra.fxTest.contribution,-3000)
+  assert.equal(quote({...d,traits:{...d.traits,credit:true},days:'365',rate:'10'}).extra.fxTest.contribution,-2300)
+  assert.equal(quote({...d,stress:'0'}).error,'stress')
+  assert.equal(quote({...d,share:''}).error,'share')
+  assert.equal(quote({...d,share:'101'}).error,'share')
+  assert.equal(quote({...d,stress:'',share:''}).extra.fxTest,undefined)
+  assert.equal(quote({...d,traits:{freight:true}}).now,r.now)
+})

@@ -1,5 +1,9 @@
 // Suggested settings for this exercise. The owner can change them per quote.
 const rules = {
+  colors: { title:['額外生產比例','Extra production'], goal:0, limit:10 },
+  quality: { title:['尺寸偏差','Size deviation'], goal:1, limit:2, unit:'cm' },
+  custom: { title:['剩餘零件占用','Unused parts'], goal:0, limit:300, unit:'USD', max:100000000 },
+  fx: { title:['匯率試算貢獻率','Margin at test rate'], goal:18, limit:15, higher:true, max:100 },
   event: { title:['到貨緩衝','Delivery buffer'], goal:7, limit:0, higher:true, days:true },
   parts: { title:['零件備齊率','Parts coverage'], goal:105, limit:100, higher:true, min:100 },
   print: { title:['訂量占起訂量','Order vs minimum'], goal:120, limit:100, higher:true, min:100 },
@@ -11,13 +15,13 @@ const rules = {
 
 function thresholdLabel(rule, {goal,limit}, t) {
   const boundary = rule.higher ? t('底線','Floor') : t('上限','Limit')
-  const unit = rule.days ? t(' 天',' days') : '%'
+  const unit = rule.days ? t(' 天',' days') : rule.unit ? ' ' + rule.unit : '%'
   return `${t('目標','Target')} ${goal}${unit} · ${boundary} ${limit}${unit}`
 }
 
 export function pendingCheck(id, settings, t) {
   if (id === 'size') return t('先算用料，公差與量法請買方簽認。','Estimate materials and agree tolerances with the buyer.')
-  if (id === 'fx') return t('換算台幣前，先確認成本幣別。','Verify the cost currency before converting to TWD.')
+  if (id === 'fx' && !settings?.fx) return t('請填報價匯率。試算曝險時，請再填試算匯率與台幣成本占比。','Enter the quote rate. For exposure, also enter the test rate and TWD cost share.')
   const key = id === 'freight' ? 'margin' : id
   const rule = rules[key]
   return `${t(...rule.title)} · ${thresholdLabel(rule,settings?.[key] ?? rule,t)}`
@@ -39,17 +43,23 @@ export function recommend(result, settings = {}) {
   const rows = []
   function add(id, value) {
     const rule = rules[id]
-    const { goal, limit } = settings[id] ?? rule
+    const { goal, limit } = settings[id] ?? (id === 'fx' ? settings.margin : null) ?? rule
     let severity = 0
-    if (id === 'margin' && result.now <= 0) severity = 3
+    if (id === 'quality' && extra.quality.outside) severity = 3
+    else if (id === 'fx' && extra.fxTest.contribution <= 0) severity = 3
+    else if (id === 'margin' && result.now <= 0) severity = 3
     else if (value === null) severity = 2
     else if (rule.higher ? value < limit : value > limit) severity = 3
     else if (rule.higher ? value < goal : value > goal) severity = 1
     rows.push({id, value, goal, limit, severity})
   }
+  if (extra.quality) add('quality', Math.abs(extra.quality.deviation))
   if (extra.buffer !== undefined) add('event', extra.buffer)
   if (extra.parts !== undefined) add('parts', measures.available / extra.parts * 100)
   if (extra.short !== undefined) add('print', measures.ordered / measures.minimum * 100)
+  if (extra.colors) add('colors', extra.colors.excess * 100 / measures.ordered)
+  if (extra.custom) add('custom', extra.custom.tied / 100)
+  if (extra.fxTest) add('fx', extra.fxTest.margin)
   if (extra.tied !== undefined) add('batch', measures.goodsCost ? extra.tied / measures.goodsCost * 100 : null)
   if (measures.service !== undefined) add('warranty', measures.service / sales * 100)
   if (measures.days !== undefined) add('credit', measures.days)
@@ -61,6 +71,15 @@ function advice(row, result, t) {
   const {id, severity} = row
   const {extra} = result
   switch (id) {
+    case 'quality':
+      if (extra.quality.outside) return t('超出買方公差。先停下，核對量法並重新打樣。','Outside buyer tolerance. Hold the quote, check the method and resample.')
+      return severity ? t('請品管複測，核對內部目標與買方公差。','Ask QC to remeasure and check both limits.') : t('請買方書面簽認樣品，再送核准。','Get written sample acceptance before approval.')
+    case 'colors':
+      return extra.colors.excess ? t(`多做 ${extra.colors.excess} 件。先談減色或請買方承購餘量。`, `${extra.colors.excess} extra units. Reduce colours or agree who buys the surplus.`) : t('請買方簽認配色與各色數量。','Confirm colour quantities in writing.')
+    case 'custom':
+      return extra.custom.unused ? t(`多備 ${extra.custom.unused} 個零件。請買方確認承購期限與保管費。`, `${extra.custom.unused} spare parts. Agree a purchase deadline and storage costs.`) : t('請採購確認採購量和到料日。','Confirm quantity and arrival date with purchasing.')
+    case 'fx':
+      return t('請財務確認台幣成本占比與匯率，再決定鎖價期限。','Confirm TWD costs and the exchange rate with finance before fixing a price.')
     case 'event':
       return extra.buffer < 0
         ? t(`預計晚 ${-extra.buffer} 天。請工廠重排或向買方改約到貨日。`, `${-extra.buffer} days late. Reschedule production or agree a later delivery.`)
@@ -96,22 +115,23 @@ export function showChecks(container, result, settings, t) {
   function item(row) {
     const {id, value, goal, limit, severity} = row
     const rule = rules[id]
-    const unit = rule.days ? t('天','days') : '%'
+    const unit = rule.days ? t('天','days') : rule.unit ?? '%'
     const boundary = rule.higher ? t('底線','Floor') : t('上限','Limit')
-    const format = n => number(n) + (rule.days ? t(' 天', n === 1 ? ' day' : ' days') : '%')
+    const format = n => rule.unit === 'USD' ? 'US$'+number(n) : number(n) + (rule.unit ? ' '+unit : rule.days ? t(' 天', n === 1 ? ' day' : ' days') : '%')
     let actual = value === null ? '—' : format(value)
     if (value !== null && severity === 1 && Number(value.toFixed(2)) === goal) {
       actual = (rule.higher ? '&lt;' : '&gt;') + format(goal)
     }
-    if (value !== null && severity === 3 && value !== limit && Number(value.toFixed(2)) === limit) {
+    if (value !== null && severity === 3 && (rule.higher ? value < limit : value > limit) && Number(value.toFixed(2)) === limit) {
       actual = (rule.higher ? '&lt;' : '&gt;') + format(limit)
     }
+    if (id === 'quality') actual += t(` · 買方 ±${result.extra.quality.tolerance} cm`, ` · Buyer ±${result.extra.quality.tolerance} cm`)
     const field = (name, label, n) => `<label>${label} (${unit})
       <input name="${name}" required type="number" inputmode="${rule.days ? 'numeric' : 'decimal'}" min="${rule.min ?? 0}" max="${rule.max ?? (rule.days ? 3650 : 10000)}" step="${rule.days ? 1 : 0.01}" value="${n}"></label>`
     return `<details data-check="${id}" data-level="${severity}">
       <summary><span class="oq-state">${labels[severity]}</span>
         <span>${t(...rule.title)} <b>${actual}</b>
-          <small>${thresholdLabel(rule,row,t)}</small></span></summary>
+          <small>${id === 'quality' ? t('內部 ','Internal ') : ''}${thresholdLabel(rule,row,t)}</small></span></summary>
       <div class="oq-detail">
         ${row === rows[0] ? '' : `<p>${advice(row,result,t)}</p>`}
         <form data-standard="${id}">
@@ -127,8 +147,9 @@ export function showChecks(container, result, settings, t) {
   const rest = rows.slice(3)
   const hold = rows.filter(row => row.severity === 3).length
   const notes = []
+  if (result.extra.quality?.outside) notes.push(t('買方公差超限，調整內部門檻仍須暫緩。','Outside buyer tolerance. Internal limits cannot release the hold.'))
   if (result.extra.area !== undefined) notes.push(t('尺寸另請買方簽認公差和量法。','Confirm tolerances and measurement with the buyer.'))
-  if (result.extra.twd !== undefined) notes.push(t('台幣金額為換算值，鎖價前另核對成本幣別。','TWD is a conversion. Check the cost currency before fixing a price.'))
+  if (result.extra.twd !== undefined && !result.extra.fxTest) notes.push(t('台幣金額為換算值，鎖價前另核對成本幣別。','TWD is a conversion. Check the cost currency before fixing a price.'))
   let status = t('報價前請負責人確認','Owner review before quoting')
   if (hold) status = t(`暫緩報價 · ${hold} 項待處理`, `Hold quote · ${hold} to resolve`)
   else if (rows[0].severity === 2) status = t('先補成本，再送核准','Confirm costs before sign-off')
