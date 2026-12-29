@@ -657,6 +657,16 @@ test("TV corner: a rug in front of the TV, a game console resting inside the ope
   expect(c.min[1]).toBeGreaterThan(info.shelfTop - .002); // sits on the bay floor, not through it
   expect(c.max[1]).toBeLessThan(info.topUnderside); // fits under the cabinet top with the pad on it
   expect(c.min[2]).toBeGreaterThan(info.unit.min[2]); expect(c.max[2]).toBeLessThan(info.unit.max[2]); // inside the cabinet footprint
+  const hits3d = (a, b) => [0, 1, 2].every((k) => a.min[k] < b.max[k] && a.max[k] > b.min[k]);
+  for (const [name, box] of [["game-pad", info.pad], ["game-pad-dock", info.dock], ["tv-soundbar", info.soundbar]]) {
+    expect(hits3d(box, info.tvPanel), `${name} must never clip into tv-panel`).toBe(false);
+    expect(box.min[0], `${name} stays inside cabinet back`).toBeGreaterThan(info.cabinetTop.min[0]);
+    expect(box.max[0], `${name} stays inside cabinet front edge`).toBeLessThanOrEqual(info.cabinetTop.max[0]);
+    expect(box.min[2], `${name} stays inside cabinet left edge`).toBeGreaterThan(info.cabinetTop.min[2]);
+    expect(box.max[2], `${name} stays inside cabinet right edge`).toBeLessThan(info.cabinetTop.max[2]);
+  }
+  expect(hits3d(info.pad, info.dock), "hero pad and docked P2 pad do not intersect").toBe(false);
+  expect(hits3d(info.pad, info.cab), "hero pad clears the NYC taxi").toBe(false);
 });
 
 test("rugs: each lies on the floor inside the room, none overlap, the runner clears the bed and the bedside table", async ({ page }) => {

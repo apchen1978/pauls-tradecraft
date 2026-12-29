@@ -2618,8 +2618,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       return out;
     };
 
-    // 1) Foreground Chalk-White Hero Pad (`game-pad` kept as mesh name for tvCorner() QA check)
-    tv.add(padG); padG.position.set(.39, .45, .105); padG.rotation.y = .30;
+    // 1) Foreground Chalk-White Hero Pad (`game-pad` kept as mesh name for tvCorner() QA check; wholly in front of tv-panel and inside console bevel)
+    tv.add(padG); padG.position.set(.322, .45, .095); padG.rotation.y = .16;
     const heroParts = buildDualSenseParts("#f1ede3", "#1e2128", "#2d3038", "#505560");
     const heroMesh = new THREE.Mesh(mergeVertices(mergeGeometries(heroParts, false), 1e-5), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .06 }));
     heroMesh.name = "game-pad"; heroMesh.castShadow = heroMesh.receiveShadow = true; padG.add(heroMesh);
@@ -2644,7 +2644,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       dockParts.push(pg);
     }
     const dockMesh = new THREE.Mesh(mergeVertices(mergeGeometries(dockParts, false), 1e-5), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .44, metalness: .12 }));
-    dockMesh.name = "game-pad-dock"; dockMesh.position.set(.518, .45, .005); dockMesh.rotation.y = -.28;
+    dockMesh.name = "game-pad-dock"; dockMesh.position.set(.512, .45, .082); dockMesh.rotation.y = -.12;
     dockMesh.castShadow = dockMesh.receiveShadow = true; tv.add(dockMesh);
     dockParts.forEach((g) => g.dispose());
     const dockLedGeo = mergeGeometries([
@@ -2652,8 +2652,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       box(.048, .0025, .003).rotateX(.78).translate(0, .054, .022),
     ], false);
     const dockLed = new THREE.Mesh(dockLedGeo, padLightMat);
-    dockLed.name = "game-pad-dock-light"; dockLed.position.set(.518, .45, .005);
-    dockLed.rotation.y = -.28; tv.add(dockLed);
+    dockLed.name = "game-pad-dock-light"; dockLed.position.set(.512, .45, .082);
+    dockLed.rotation.y = -.12; tv.add(dockLed);
 
     // 3) Six Physical Console Game Disc Cases standing beside the PS4-style console inside the open lower-right bay
     const caseParts = [];
@@ -2746,9 +2746,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const low = hardback(.205, .145, .029, "#b1603d", "#6f3520", null).rotateY(.07).translate(bx, TOP, bz), up = hardback(.178, .126, .023, "#33475f", "#1b2738", "#b1603d").rotateY(Math.PI - .17).translate(bx + .004, TOP + .029, bz - .002);
     const bookMesh = new THREE.Mesh(mergeVertices(mergeGeometries([low, up], false), 1e-5), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78, side: THREE.DoubleSide }));
     bookMesh.name = "tv-unit-books"; bookMesh.castShadow = true; bookMesh.receiveShadow = true; tv.add(bookMesh);
-    // Mini NYC Yellow Cab collectible model on the TV console top (x = +0.21, z = +0.125, clear of TV foot, panel & game controller).
+    // Mini NYC Yellow Cab collectible model on the TV console top (x = +0.175, z = +0.125, clear of TV foot, soundbar & game controller).
     {
-      const cx = .21, cz = .125, cy = TOP, cyaw = -.22, cabParts = [];
+      const cx = .175, cz = .125, cy = TOP, cyaw = -.22, cabParts = [];
       const addCab = (g, hex) => cabParts.push(tone(g.rotateY(cyaw).translate(cx, cy, cz), C(hex)));
       addCab(softBox(.092, .018, .038, .004).translate(0, .016, 0), "#f2b71e"); // lower taxi body
       addCab(softBox(.048, .015, .034, .004).translate(-.004, .031, 0), "#f2b71e"); // cabin roof
@@ -4400,10 +4400,12 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       const bx = (n) => { const b = new THREE.Box3().setFromObject(root.getObjectByName(n)); return { min: b.min.toArray(), max: b.max.toArray() }; };
       return { sleep: bx("zone-sleep-rug"), lounge: bx("zone-lounge-rug"), tv: bx("zone-tv-rug"), bed: bx("bed-frame"), bedside: bx("bedside-top") };
     },
-    tvCorner() { // local QA only: rug, console and cabinet bounds
+    tvCorner() { // local QA only: rug, console, TV panel, and controller bounds
       const bx = (o) => { const b = new THREE.Box3().setFromObject(o); return { min: b.min.toArray(), max: b.max.toArray() }; };
       const get = (n) => root.getObjectByName(n);
       return { rug: bx(get("zone-tv-rug")), unit: bx(get("tv-unit")), console: bx((() => { const g = new THREE.Group(); return get("game-console"); })()), pad: bx(get("game-pad")),
+        dock: bx(get("game-pad-dock")), soundbar: bx(get("tv-soundbar")), cab: bx(get("tv-unit-nyc-cab")),
+        tvPanel: bx(get("tv-panel")), cabinetTop: bx(get("tv-console")),
         shelfTop: new THREE.Box3().setFromObject(get("tv-console-bottom")).max.y, topUnderside: new THREE.Box3().setFromObject(get("tv-console")).min.y };
     },
     robotState() { const rb = tapTargets.robot; if (!rb) return { loaded: false }; scene.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(rb), p = b.getCenter(new THREE.Vector3()).project(camera); return { loaded: true, hopping, pending: !!pendingRobot, y: rb.position.y, yaw: rb.rotation.y, position: b.getCenter(new THREE.Vector3()).toArray(), ndc: { x: p.x, y: p.y, z: p.z } }; }, // local QA only
