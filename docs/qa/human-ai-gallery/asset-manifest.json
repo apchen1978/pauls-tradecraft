@@ -4729,6 +4729,118 @@
     ]
   },
   {
+    "id": "ws-san-telmo",
+    "source": "well-said/codex/images/san-telmo.webp",
+    "sourceSha256": "406fbd9452e055b85155f4e8cb70778a7b340596297002d87aa6310e4aec9cbd",
+    "derivatives": [
+      {
+        "file": "ws-san-telmo.webp",
+        "width": 960,
+        "height": 384,
+        "bytes": 90084,
+        "sha256": "406fbd9452e055b85155f4e8cb70778a7b340596297002d87aa6310e4aec9cbd"
+      },
+      {
+        "file": "ws-san-telmo-mobile.webp",
+        "width": 800,
+        "height": 320,
+        "bytes": 72986,
+        "sha256": "4f12d9115b56ba7bade4fb3ee9bc9971ba9cac85e526d411e24d4f2a44615c35"
+      },
+      {
+        "file": "ws-san-telmo-thumb.webp",
+        "width": 480,
+        "height": 192,
+        "bytes": 32956,
+        "sha256": "4464b3ee846bac684db42ff1176d596eca828440eccbeb19cc802ab82bb852e2"
+      }
+    ]
+  },
+  {
+    "id": "ws-baires",
+    "source": "well-said/codex/images/life-baires.webp",
+    "sourceSha256": "0f3b4c9b433dbabac8dcf78bc43d24fc12d7e209dda11427d93fe10746a93349",
+    "derivatives": [
+      {
+        "file": "ws-baires.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 107486,
+        "sha256": "0f3b4c9b433dbabac8dcf78bc43d24fc12d7e209dda11427d93fe10746a93349"
+      },
+      {
+        "file": "ws-baires-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 92128,
+        "sha256": "a54486f4d98c65f135505788c2468101747feb15435c98770dd8024c0740e9c8"
+      },
+      {
+        "file": "ws-baires-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 51642,
+        "sha256": "2b83f79544c6bf57a61d3c0b84c72ae34379947e5b3bb54ad573fee10a8e6a96"
+      }
+    ]
+  },
+  {
+    "id": "ws-rosa-print",
+    "source": "well-said/codex/images/rosa-print.webp",
+    "sourceSha256": "2c4d94ce25524bab8ddb4b0ed78a4c1fab5a51ab83ab20923edc689436beba15",
+    "derivatives": [
+      {
+        "file": "ws-rosa-print.webp",
+        "width": 600,
+        "height": 400,
+        "bytes": 53236,
+        "sha256": "2c4d94ce25524bab8ddb4b0ed78a4c1fab5a51ab83ab20923edc689436beba15"
+      }
+    ]
+  },
+  {
+    "id": "ws-dorrego",
+    "source": "well-said/codex/images/city-dorrego.webp",
+    "sourceSha256": "da3de79a47074389b6ed324ea7d1578573d56e1c70377d6701862ff0db8626f6",
+    "derivatives": [
+      {
+        "file": "ws-dorrego.webp",
+        "width": 600,
+        "height": 400,
+        "bytes": 55748,
+        "sha256": "da3de79a47074389b6ed324ea7d1578573d56e1c70377d6701862ff0db8626f6"
+      }
+    ]
+  },
+  {
+    "id": "ws-milonga",
+    "source": "well-said/codex/images/city-milonga.webp",
+    "sourceSha256": "f08b03055e93aed05f5a6eeed72b4d7e8d795e0312a1a2866021f322bf4b1a18",
+    "derivatives": [
+      {
+        "file": "ws-milonga.webp",
+        "width": 600,
+        "height": 400,
+        "bytes": 56082,
+        "sha256": "f08b03055e93aed05f5a6eeed72b4d7e8d795e0312a1a2866021f322bf4b1a18"
+      }
+    ]
+  },
+  {
+    "id": "ws-hemline",
+    "source": "well-said/codex/images/city-hemline.webp",
+    "sourceSha256": "fa312a4a289e9ae9243e268d45784086df35b8d6e45d06ba99ea35d4ca2b7dc5",
+    "derivatives": [
+      {
+        "file": "ws-hemline.webp",
+        "width": 600,
+        "height": 400,
+        "bytes": 51740,
+        "sha256": "fa312a4a289e9ae9243e268d45784086df35b8d6e45d06ba99ea35d4ca2b7dc5"
+      }
+    ]
+  },
+  {
     "id": "sleeve-morning-light-on-the-avenue",
     "source": "docs/gallery/sources/sleeve-morning-light-on-the-avenue.png",
     "sourceSha256": "d066635a255d5377e1df6490650cfc4f8f82975b9e09bf2ca1900c4215dc6d63",
