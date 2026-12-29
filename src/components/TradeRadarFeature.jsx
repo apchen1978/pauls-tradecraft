@@ -43,14 +43,14 @@ export default function TradeRadarFeature() {
               {en ? "Where could your product sell next? Explore markets, then verify buyers." : "手上的產品，下一步賣往哪裡？先找方向，再查證買家。"}
             </p>
             <p className="text-pretty text-sm leading-relaxed text-ondark lg:text-base">
-              {en ? "From wallpaper and insulated bottles for Australia to Taiwan-made (MIT) hardware tools for the US, verify leads and export a one-page executive brief. In The Counteroffer, choose one of eight buyers, negotiate in Well Said and refine your rules in My Trade Playbook." : "從壁紙、澳洲白馬保溫瓶到台灣製造（Made in Taiwan，MIT）五金工具銷美，查證買家、匯出一頁主管簡報。在《談判的第二步》選一位買家，到 Well Said 用英文談五回合，再把修訂的準則收進 My Trade Playbook。"}
+              {en ? "Will six drops cover a 420 cm wall? Try 68.6 and 70 cm rolls. Explore spec checks for all eight products, including insulated bottles for Australia and Taiwan-made (MIT) hardware tools for the US. Verify leads, export a one-page executive brief and practise The Counteroffer in Well Said. Save your rules in My Trade Playbook." : "420 公分的牆，六幅貼得滿嗎？試試 68.6 和 70 公分卷寬。從澳洲白馬保溫瓶到台灣製造（Made in Taiwan，MIT）五金工具，八款都有規格實戰。查證買家、匯出一頁主管簡報，再從《談判的第二步》進入 Well Said 練習，把準則收進 My Trade Playbook。"}
             </p>
           </div>
           <ResultStrip
             items={
               en
-                ? [["Offer hotel width only", "4 → 3 buyers fit"], ["First buyer to contact", "Dealer → hotel supplier"]]
-                : [["壁紙只供飯店寬幅", "符合 4 → 3 家"], ["第一家要找誰", "經銷網 → 飯店專案"]]
+                ? [["Offer 106 cm rolls only", "4 → 3 buyers fit"], ["First buyer to contact", "Dealer → hotel supplier"]]
+                : [["壁紙只供 106 公分卷寬", "符合 4 → 3 家"], ["第一家要找誰", "經銷網 → 飯店專案"]]
             }
           />
           <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--home-action)] px-4 text-sm font-semibold text-[#0B101B] group-hover:bg-[#ffe0ac]">
