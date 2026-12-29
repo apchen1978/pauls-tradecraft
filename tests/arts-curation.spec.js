@@ -36,9 +36,10 @@ for (const lang of ["zh", "en"]) {
         await expect(link).toHaveAttribute("href", new RegExp(href.replace("?", "\\?") + ".*lang=" + lang));
       }
       const film = page.locator("#showcase-short-film");
-      await expect(film.locator("li")).toHaveCount(3);
-      await expect(film.locator("#leave-the-light-on, #first-train-after-rain, #violet-ferry")).toHaveCount(3)
-      await expect(film.locator("#violet-ferry a")).toHaveAttribute("href", "https://youtu.be/Yk5jtNnvSyg");;
+      await expect(film.locator("li")).toHaveCount(4);
+      await expect(film.locator("#leave-the-light-on, #first-train-after-rain, #violet-ferry, #before-city-wakes")).toHaveCount(4);
+      await expect(film.locator("#violet-ferry a")).toHaveAttribute("href", "https://youtu.be/Yk5jtNnvSyg");
+      await expect(film.locator("#before-city-wakes a")).toHaveAttribute("href", "https://youtu.be/zYa0VEBdSz0");
       await expect(film.locator("#after-the-last-train, #one-beat-behind")).toHaveCount(0);
       await expect(page.locator('a[href*="YOCgv1o3kgk"], a[href*="cCfVdo6T0ww"]')).toHaveCount(0);
       for (const id of ["immersive-teaser", "showcase-short-film", "showcase-gallery", "showcase-music"]) {

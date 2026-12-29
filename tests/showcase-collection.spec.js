@@ -52,6 +52,7 @@ for (const [width, height, lang] of [[390, 844, "zh"], [1440, 1000, "zh"], [390,
       ["leave-the-light-on", "《那盞燈還亮著》", "Leave the Light On", 82.5, "YAJyhePzBUk", null, "leave-the-light-on-directors-cut-v4.webp"],
       ["first-train-after-rain", "《雨霽首班車》", "First Train After Rain", 61, "4dkKkDzPqUQ", "BV18zUuz7Eb7", "first-train-after-rain-mobile.webp"],
       ["violet-ferry", "《紫光渡輪》", "Violet Ferry", 15, "Yk5jtNnvSyg", null, "/prototype/roomverse-3d/kitchen/art/violet-ferry-end-v1.webp"],
+      ["before-city-wakes", "《城市醒來之前》", "Before the City Wakes", 60, "zYa0VEBdSz0", null, "before-the-city-wakes-mobile.webp"],
     ];
     await expect(film.getByRole("listitem")).toHaveCount(entries.length);
     await expect(film.locator("#after-the-last-train, #one-beat-behind")).toHaveCount(0);
@@ -64,6 +65,21 @@ for (const [width, height, lang] of [[390, 844, "zh"], [1440, 1000, "zh"], [390,
       if (bilibili) await expect(card.getByRole("link", { name: lang === "zh" ? "在 B 站觀看" : "Watch on Bilibili" })).toHaveAttribute("href", `https://www.bilibili.com/video/${bilibili}/`);
       await expect(card.locator("img")).toHaveAttribute("src", image.startsWith("/") ? image : `/images/${image}`);
       await expect.poll(() => card.locator("img").evaluate((img, expectedWidth) => img.complete && img.naturalWidth === expectedWidth, id === "violet-ferry" ? 768 : 800)).toBe(true);
+    }
+    if (width === 1440) {
+      const rects = await film.getByRole("listitem").evaluateAll(items => items.map(item => {
+        const r = item.getBoundingClientRect(); return {x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width)};
+      }));
+      expect(rects[0].y).toBe(rects[1].y);
+      expect(rects[2].y).toBe(rects[3].y);
+      expect(rects[2].y).toBeGreaterThan(rects[0].y);
+      expect(rects[0].x).toBe(rects[2].x);
+      expect(rects[1].x).toBe(rects[3].x);
+      expect(rects[0].x).toBeLessThan(rects[1].x);
+    } else {
+      await film.locator("#before-city-wakes").scrollIntoViewIfNeeded();
+      await expect(film.locator("#before-city-wakes")).toBeInViewport();
+      await expect(film.locator("#before-city-wakes a")).toHaveAttribute("href", "https://youtu.be/zYa0VEBdSz0");
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
