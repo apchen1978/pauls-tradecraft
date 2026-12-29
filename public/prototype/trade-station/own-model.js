@@ -37,7 +37,11 @@ export function quote(d) {
   if (!sales) return {error:'price'}
   const adjusted=adjustments(d,q,cost,scaled,extend,fraction)
   if(adjusted.error)return adjusted
-  const {listed}=adjusted
+  const {listed,extra}=adjusted
+  if (extra.fxTest) {
+    extra.fxTest.contribution = sales - extra.fxTest.listed
+    extra.fxTest.margin = extra.fxTest.contribution * 100 / sales
+  }
   return {...adjusted,price,offer,baseSales,sales,base:baseSales-listed,now:sales-listed,
     gap:baseSales-sales,rate:(sales-listed)/sales*100}
 }

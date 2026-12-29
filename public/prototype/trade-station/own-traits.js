@@ -33,8 +33,24 @@ export const traits = {
     days:['墊款天數','Days financed',0,3650,true],
     rate:['年利率 %','Annual rate %',2,100,true]
   }},
-  fx: {title:['匯率換算','Exchange rate'], fields:{
-    twd:['1 美元換多少台幣','TWD per USD',4,1000]
+  colors: {title:['多色起訂量','Colour minimums'], fields:{
+    mix:['各色訂量（空格分開）','Units by colour (space-separated)',0,1000000],
+    colorMin:['每色最低訂量','Minimum per colour',0,1000000]
+  }},
+  quality: {title:['品質公差','Tolerance'], fields:{
+    nominal:['指定尺寸 · cm','Required size · cm',2,100000],
+    actual:['樣品實測 · cm','Sample size · cm',2,100000],
+    tolerance:['買方允收 ± cm','Buyer tolerance ± cm',2,100000,true]
+  }},
+  custom: {title:['客製零件','Custom parts'], fields:{
+    customPer:['每單位用幾個','Parts per unit',0,100000],
+    partMin:['每批最低採購量','Supplier minimum',0,1000000],
+    partCost:['每個零件 · USD','Cost per part · USD',2,1000000]
+  }},
+  fx: {title:['匯率曝險','FX exposure'], fields:{
+    twd:['報價匯率 · USD/TWD','Quote rate · USD/TWD',4,1000],
+    stress:['試算匯率 · USD/TWD','Test rate · USD/TWD',4,1000],
+    share:['單位成本中台幣占比 %','TWD share of unit cost %',2,100,true]
   }}
 }
 
@@ -47,20 +63,50 @@ export function traitFields(id,unit,fraction){
     }))
 }
 
+function financing(cash, values) {
+  return Number((BigInt(cash)*BigInt(values.rate)*BigInt(values.days)+1825000n)/3650000n)
+}
+
+// Reprice the TWD share of the goods line once, rounding the change to cents.
+function reprice(goodsCost, {twd, stress, share}) {
+  const numerator = BigInt(goodsCost) * (BigInt(10000 - share) * BigInt(stress) + BigInt(share) * BigInt(twd))
+  const denominator = 10000n * BigInt(stress)
+  return Number((numerator + denominator / 2n) / denominator)
+}
+
 export function adjustments(d,q,cost,scaled,extend,fraction){
   const active=d.traits||{}
   const values={}
+  const testFx = active.fx && [d.stress,d.share].some(value => String(value ?? '').trim())
   for(const id of Object.keys(traits)){
     if(!active[id])continue
     if(id==='size'&&!areaUnits.includes(d.unit))return {error:'size'}
-    if(id==='parts'&&fraction)return {error:'parts'}
+    if (fraction && ['parts','colors','custom'].includes(id)) return {error:id}
     for(const {key,precision,max,zero} of traitFields(id,d.unit,fraction)){
+      if (key === 'mix' || (key === 'customPer' && active.parts)) continue
+      if (!testFx && ['stress','share'].includes(key)) continue
       values[key]=scaled(d[key],precision,max,zero)
       if(values[key]===null)return {error:key}
     }
   }
   const extra={}
   const multiplier=fraction?1:1000
+  const ordered = q / 1000
+  const reserve = active.batch ? values.reserve * multiplier : 0
+  if (active.colors) {
+    const quantities = String(d.mix ?? '').trim().split(/\s+/).map(n => /^\d+$/.test(n) ? scaled(n,0,1000000) : null)
+    if (quantities.length < 2 || quantities.includes(null) || quantities.reduce((sum,n) => sum+n,0) !== ordered) {
+      return {error:'mix'}
+    }
+    const excess = quantities.reduce((sum,n) => sum + Math.max(0, values.colorMin - n),0)
+    extra.colors = {excess, held:extend(cost,excess*1000)}
+    if (!Number.isSafeInteger(extra.colors.held)) return {error:'colorMin'}
+  }
+  const production = (q + reserve) / 1000 + (extra.colors?.excess ?? 0)
+  if (active.quality) {
+    const deviation = values.actual - values.nominal
+    extra.quality = {deviation:deviation/100, tolerance:values.tolerance/100, outside:Math.abs(deviation) > values.tolerance}
+  }
   if(active.print) extra.short=Math.max(0,values.minimum*multiplier-q)/1000
   if(active.batch) extra.tied=extend(cost,values.reserve*multiplier)
   if(active.size){
@@ -68,13 +114,20 @@ export function adjustments(d,q,cost,scaled,extend,fraction){
     const metres=d.unit==='sqm'?q/1000/width:d.unit==='metre'?q/1000:q/1000*values.length/1000
     extra.metres=metres
     extra.area=metres*width
-    const reserve=active.batch ? values.reserve*multiplier : 0
-    extra.productionArea=extra.area*((q+reserve)/q)
+    extra.productionArea=extra.area * production / ordered
     extra.prepared=extra.productionArea*(1+values.extra/10000)
   }
   if(active.parts){
-    extra.parts=(q+(active.batch?values.reserve*1000:0))/1000*values.per
+    extra.parts=production*values.per
     extra.missing=Math.max(0,extra.parts-values.stock)
+  }
+  if (active.custom) {
+    const per = active.parts ? values.per : values.customPer
+    if (per * values.partCost > cost) return {error:'partCostExceedsUnit'}
+    const needed = active.parts ? extra.missing : production * per
+    const purchase = needed ? Math.max(needed, values.partMin) : 0
+    const unused = purchase - needed
+    extra.custom = {needed, purchase, unused, tied:unused * values.partCost}
   }
   if(active.event) extra.buffer=values.limit-values.make-values.transit
   const fees=(values.setup??0)+(values.service??0)+(values.shipping??0)+(values.duty??0)
@@ -82,9 +135,15 @@ export function adjustments(d,q,cost,scaled,extend,fraction){
   const cash=goodsCost+fees
   if(active.credit){
     // Simple interest on listed order costs. No financing charge on unsold reserve stock.
-    extra.interest=Number((BigInt(cash)*BigInt(values.rate)*BigInt(values.days)+1825000n)/3650000n)
+    extra.interest=financing(cash, values)
   }
   if(active.fx)extra.twd=values.twd/10000
+  if (testFx) {
+    const stressedCash = reprice(goodsCost, values) + fees
+    const stressedListed = stressedCash + (active.credit ? financing(stressedCash, values) : 0)
+    if (!Number.isSafeInteger(stressedListed)) return {error:'stress'}
+    extra.fxTest = {listed:stressedListed, rate:values.stress/10000, share:values.share/100}
+  }
   const measures = {
     goodsCost,
     ordered: q / 1000,
