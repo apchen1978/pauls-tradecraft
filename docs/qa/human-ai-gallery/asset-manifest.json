@@ -4839,5 +4839,34 @@
         "sha256": "fa312a4a289e9ae9243e268d45784086df35b8d6e45d06ba99ea35d4ca2b7dc5"
       }
     ]
+  },
+  {
+    "id": "sleeve-morning-light-on-the-avenue",
+    "source": "docs/gallery/sources/sleeve-morning-light-on-the-avenue.png",
+    "sourceSha256": "d066635a255d5377e1df6490650cfc4f8f82975b9e09bf2ca1900c4215dc6d63",
+    "derivatives": [
+      {
+        "file": "sleeve-morning-light-on-the-avenue.webp",
+        "width": 1000,
+        "height": 1000,
+        "bytes": 389498,
+        "sha256": "ccabc4a8b29f04f18b3821634a03faf66b08a8d90e7091dd186dfe0414e6ffe5"
+      },
+      {
+        "file": "sleeve-morning-light-on-the-avenue-mobile.webp",
+        "width": 800,
+        "height": 800,
+        "bytes": 233478,
+        "sha256": "6ed6486a3c0e7a3590594f0f69e7f1b64d49d7f24481400e7fec6cb24677ad63",
+        "quality": 86
+      },
+      {
+        "file": "sleeve-morning-light-on-the-avenue-thumb.webp",
+        "width": 480,
+        "height": 480,
+        "bytes": 96354,
+        "sha256": "36bab771b07e0b22f53c9f290d6d4c237f71a64d9dc7d4a97a7d39a45655068b"
+      }
+    ]
   }
 ]

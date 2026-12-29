@@ -65,7 +65,7 @@ for (const lang of ["zh", "en"]) {
 
 test("collection: bilingual records, local images, provenance and required-field rejection", () => {
   expect(() => validatePieces(PIECES)).not.toThrow();
-  expect(PIECES).toHaveLength(196);
+  expect(PIECES).toHaveLength(197);
   const walks = PIECES.filter(p => p.city);
   expect(walks).toHaveLength(104);
   expect(new Set(walks.map(p => p.city.en)).size).toBe(20);
@@ -486,7 +486,7 @@ test("every painting names one of the six drawn frames, and the page applies tha
 test("album sleeves and existing Shanghai art lead to their own silent tracks", async ({ page }) => {
   for (const lang of ["zh", "en"]) {
     await page.goto(url(lang) + "#record-sleeves");
-    await expect(page.locator('[aria-labelledby="roomverse-title"] + #record-sleeves #sleeves article')).toHaveCount(10);
+    await expect(page.locator('[aria-labelledby="roomverse-title"] + #record-sleeves #sleeves article')).toHaveCount(11);
     await expect(page.locator("#sleeves article").nth(2)).toHaveAttribute("data-piece", "sleeve-lights-at-the-landing");
     const artwork = page.locator('#sleeves [data-piece="sleeve-brooklyn-night-vinyl"]');
     await expect(artwork.locator(".sound-link")).toHaveCount(0);
