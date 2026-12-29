@@ -2579,17 +2579,110 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   tp(rb(.275, .053, .3), consoleBody, "game-console", .295, .17 + .0265, -.02);
   tp(rb(.265, .004, .29), consoleTop, "game-console-top", .295, .17 + .053 + .002, -.02);
   tp(box(.1, .003, .002), new THREE.MeshStandardMaterial({ color: "#4aa8ff", emissive: "#4aa8ff", emissiveIntensity: 1.4 }), "game-console-light", .295, .17 + .053 + .0045, .125);
-  // The pad is a real controller lying on the TV unit's top beside the TV (Paul: on the rug it looked like a ghost with a white wrapper, so it moves up
-  // where it is clear): a dark graphite body with two grips angled towards you, two sticks, a small touch bar, a d-pad, four coloured buttons and a blue light bar.
-  tv.add(padG); padG.position.set(.4, .45, .1); padG.rotation.y = .35; // the unit's top face is at 45 cm; beside the TV foot, in front of the panel
-  const padBody = new THREE.MeshStandardMaterial({ color: "#2e3036", roughness: .5 }), padDark = new THREE.MeshStandardMaterial({ color: "#15161a", roughness: .5 }), padGrey = new THREE.MeshStandardMaterial({ color: "#5a5f68", roughness: .55 });
-  const pad = cp(rb(.15, .026, .095), padBody, "game-pad", 0, .013, 0);
-  for (const sx of [-1, 1]) cp(rb(.04, .024, .075), padBody, "game-pad-grip", sx * .052, .012, .032).rotation.y = -sx * .22;
-  for (const sx of [-1, 1]) { cp(new THREE.CylinderGeometry(.014, .014, .006, 16), padGrey, "game-pad-stick-base", sx * .03, .029, .018); cp(new THREE.CylinderGeometry(.011, .011, .012, 16), padDark, "game-pad-stick", sx * .03, .037, .018); }
-  cp(box(.04, .003, .02), padGrey, "game-pad-touch", 0, .0275, -.022);
-  cp(box(.03, .005, .009), padGrey, "game-pad-dpad", -.045, .0285, -.014); cp(box(.009, .005, .03), padGrey, "game-pad-dpad", -.045, .0285, -.014);
-  for (const [dx, dz, col] of [[0, -.014, "#c4622d"], [.014, 0, "#6f8568"], [0, .014, "#8197ab"], [-.014, 0, "#ece6dc"]]) cp(new THREE.CylinderGeometry(.0075, .0075, .005, 14), new THREE.MeshStandardMaterial({ color: col, roughness: .5 }), "game-pad-button", .045 + dx, .0285, -.014 + dz);
-  cp(box(.05, .003, .004), new THREE.MeshStandardMaterial({ color: "#4aa8ff", emissive: "#4aa8ff", emissiveIntensity: 1.2 }), "game-pad-light", 0, .0265, -.047);
+  // Upgraded DualSense-inspired two-tone Hero Pad + 2nd Obsidian Pad on a slim charging dock, plus physical console game cases in the open bay and a compact soundbar below the bezel.
+  {
+    const tvC = (hex) => new THREE.Color(hex), tvParts = [];
+    const tvTone = (g, hex) => {
+      const q = g.index ? g.toNonIndexed() : g.clone(), P = q.attributes.position, a = new Float32Array(P.count * 3), c = tvC(hex);
+      if (q.attributes.uv) q.deleteAttribute("uv");
+      if (!q.attributes.normal) q.computeVertexNormals();
+      for (let i = 0; i < P.count; i++) c.toArray(a, i * 3);
+      q.setAttribute("color", new THREE.BufferAttribute(a, 3));
+      return q;
+    };
+    const buildDualSenseParts = (upperHex, lowerHex, stickHex, trimHex) => {
+      const out = [];
+      const addPart = (g, hex) => out.push(tvTone(g, hex));
+      // Lower graphite chassis + upper sculpted chalk/slate faceplate
+      addPart(rb(.144, .016, .086, .005).translate(0, .009, 0), lowerHex);
+      addPart(rb(.140, .010, .082, .004).translate(0, .0195, .001), upperHex);
+      // Angled ergonomic left/right grips (two-tone lower + upper contour)
+      for (const sx of [-1, 1]) {
+        addPart(rb(.038, .018, .072, .005).rotateY(-sx * .24).translate(sx * .053, .010, .030), lowerHex);
+        addPart(rb(.034, .009, .064, .004).rotateY(-sx * .24).translate(sx * .053, .018, .028), upperHex);
+        // Shoulder triggers L1/R1
+        addPart(rb(.032, .009, .012, .002).translate(sx * .045, .019, -.042), lowerHex);
+        // Analog sticks
+        addPart(new THREE.CylinderGeometry(.0135, .0145, .005, 16).translate(sx * .026, .0255, .018), trimHex);
+        addPart(new THREE.CylinderGeometry(.0105, .010, .010, 16).translate(sx * .026, .032, .018), stickHex);
+        addPart(new THREE.TorusGeometry(.009, .0018, 6, 16).rotateX(Math.PI / 2).translate(sx * .026, .037, .018), lowerHex);
+      }
+      // Touchpad slab in center top
+      addPart(rb(.048, .004, .028, .002).translate(0, .025, -.020), lowerHex);
+      // D-pad & 4 colour action buttons
+      addPart(box(.026, .0045, .0085).translate(-.046, .026, -.011), trimHex);
+      addPart(box(.0085, .0045, .026).translate(-.046, .026, -.011), trimHex);
+      for (const [dx, dz, col] of [[0, -.0125, "#d66842"], [.0125, 0, "#5eb48e"], [0, .0125, "#5c94d8"], [-.0125, 0, "#ebe4d6"]]) {
+        addPart(new THREE.CylinderGeometry(.0062, .0065, .0045, 14).translate(.046 + dx, .026, -.011 + dz), col);
+      }
+      return out;
+    };
+
+    // 1) Foreground Chalk-White Hero Pad (`game-pad` kept as mesh name for tvCorner() QA check)
+    tv.add(padG); padG.position.set(.39, .45, .105); padG.rotation.y = .30;
+    const heroParts = buildDualSenseParts("#f1ede3", "#1e2128", "#2d3038", "#505560");
+    const heroMesh = new THREE.Mesh(mergeVertices(mergeGeometries(heroParts, false), 1e-5), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .06 }));
+    heroMesh.name = "game-pad"; heroMesh.castShadow = heroMesh.receiveShadow = true; padG.add(heroMesh);
+    heroParts.forEach((g) => g.dispose());
+    // DualSense touchpad LED accent strips (kept as `"game-pad-light"` so applyTv boosts it)
+    const padLightMat = new THREE.MeshStandardMaterial({ color: "#52c4ff", emissive: "#52c4ff", emissiveIntensity: 1.4 });
+    const lightBars = mergeGeometries([
+      box(.0022, .0028, .026).translate(-.0255, .0258, -.020),
+      box(.0022, .0028, .026).translate(.0255, .0258, -.020),
+      box(.052, .0025, .0028).translate(0, .0252, -.045),
+    ], false);
+    const padLight = new THREE.Mesh(lightBars, padLightMat); padLight.name = "game-pad-light"; padG.add(padLight);
+
+    // 2) Second Player Slate-Mist & Obsidian Pad on Dual Charging Dock behind-right of hero pad (clear of TV panel x<=0.475 and cabinet edge x=0.58)
+    const dockParts = [];
+    const dockC = (g, hex) => dockParts.push(tvTone(g, hex));
+    dockC(rb(.094, .016, .064, .004).translate(0, .008, 0), "#191b20"); // charging cradle base
+    dockC(box(.078, .004, .042).translate(0, .017, -.004), "#2b2f38");
+    const pad2Raw = buildDualSenseParts("#a6b4c8", "#171a22", "#2c313c", "#4d5564");
+    for (const pg of pad2Raw) {
+      pg.rotateX(.78).translate(0, .046, .006);
+      dockParts.push(pg);
+    }
+    const dockMesh = new THREE.Mesh(mergeVertices(mergeGeometries(dockParts, false), 1e-5), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .44, metalness: .12 }));
+    dockMesh.name = "game-pad-dock"; dockMesh.position.set(.518, .45, .005); dockMesh.rotation.y = -.28;
+    dockMesh.castShadow = dockMesh.receiveShadow = true; tv.add(dockMesh);
+    dockParts.forEach((g) => g.dispose());
+    const dockLedGeo = mergeGeometries([
+      box(.066, .0025, .003).translate(0, .010, .030),
+      box(.048, .0025, .003).rotateX(.78).translate(0, .054, .022),
+    ], false);
+    const dockLed = new THREE.Mesh(dockLedGeo, padLightMat);
+    dockLed.name = "game-pad-dock-light"; dockLed.position.set(.518, .45, .005);
+    dockLed.rotation.y = -.28; tv.add(dockLed);
+
+    // 3) Six Physical Console Game Disc Cases standing beside the PS4-style console inside the open lower-right bay
+    const caseParts = [];
+    const spineCols = ["#c43e31", "#2c827d", "#d8922b", "#4e3c8a", "#327a57", "#3a4c64"];
+    for (let i = 0; i < 6; i++) {
+      const lean = i === 5 ? .15 : 0;
+      const cx = i === 5 ? .115 : .022 + i * .0158;
+      const caseAt = (g, hex) => caseParts.push(tvTone(g.rotateZ(lean).translate(cx, .17, .015), hex));
+      caseAt(box(.0135, .172, .134).translate(0, .086, 0), "#1b2230"); // dark outer shell
+      caseAt(box(.0142, .022, .135).translate(0, .161, 0), "#1862d8"); // iconic PS-blue upper header band
+      caseAt(box(.0140, .148, .003).translate(0, .075, .0665), spineCols[i]); // coloured game spine facing the room
+      caseAt(box(.008, .018, .0036).translate(0, .125, .0668), "#ebe6da"); // subtle spine graphic accent
+    }
+    const casesMesh = new THREE.Mesh(mergeVertices(mergeGeometries(caseParts, false), 1e-5), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .08 }));
+    casesMesh.name = "tv-bay-game-cases"; casesMesh.castShadow = casesMesh.receiveShadow = true; tv.add(casesMesh);
+    caseParts.forEach((g) => g.dispose());
+
+    // 4) Compact Matte-Charcoal Soundbar centred in front of the TV stand (clear below bezel bottom at 49 cm and 2.5 cm behind NYC cab)
+    const sbParts = [];
+    const sbC = (g, hex) => sbParts.push(tvTone(g, hex));
+    sbC(rb(.30, .024, .046, .004).translate(0, .012, 0), "#1d1f24");
+    sbC(box(.27, .017, .004).translate(0, .012, .022), "#111216"); // recessed micro acoustic grille face
+    for (const sx of [-1, 1]) sbC(box(.004, .020, .042).translate(sx * .149, .012, 0), "#6b7078"); // brushed end trims
+    const sbMesh = new THREE.Mesh(mergeVertices(mergeGeometries(sbParts, false), 1e-5), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45, metalness: .22 }));
+    sbMesh.name = "tv-soundbar"; sbMesh.position.set(0, .462, .056); sbMesh.castShadow = sbMesh.receiveShadow = true; tv.add(sbMesh);
+    sbParts.forEach((g) => g.dispose());
+    const sbLed = new THREE.Mesh(box(.014, .002, .002), new THREE.MeshStandardMaterial({ color: "#8bd0ff", emissive: "#8bd0ff", emissiveIntensity: 1.1 }));
+    sbLed.name = "tv-soundbar-led"; sbLed.position.set(0, .474, .0805); tv.add(sbLed);
+  }
   // Codex's painted top of the console (a thin diagonal seam and a blue edge line) and of the pad, laid as flat skins on the 3D shapes
   const skin = (w, d, y, x, z, rotZ, file, name, bodyToHide, parent = tv) => {
     const mat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .05, toneMapped: false });
@@ -3475,64 +3568,130 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     for (let i = 0; i < 1400; i++) { ctx.fillStyle = `rgba(255,255,255,${hz(i, 8) * .05})`; ctx.fillRect(hz(i, 9) * w, hz(i, 10) * h, 1.4, 1.4); }
     ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h * .13); ctx.fillRect(0, h * .87, w, h * .13); // a 2.4 : 1 frame inside the 16 : 9 panel
   };
-  const drawTvPlay = (ctx, w, h) => { // a two-player night adventure: a moon, floating islands with lanterns, two round heroes, glowing gems, a heads-up display of icons only
-    const sky = ctx.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, "#050d27"); sky.addColorStop(.45, "#12335f"); sky.addColorStop(.8, "#2f6b8e"); sky.addColorStop(1, "#4b8fa0");
+  const drawTvPlay = (ctx, w, h) => { // Next-gen cyberpunk night-skyline 2P co-op action frame matching the room's late-night game theme (no words, no logos)
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, "#05071b"); sky.addColorStop(.38, "#121a49"); sky.addColorStop(.72, "#243b74"); sky.addColorStop(1, "#0d1633");
     ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 110; i++) { ctx.fillStyle = `rgba(235,245,255,${.2 + hz(i, 3) * .55})`; const s = .8 + hz(i, 4) * 1.6; ctx.fillRect(hz(i, 1) * w, hz(i, 2) * h * .5, s, s); }
     const halo = (x, y, r, rgb, a) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); };
-    const mx = w * .78, my = h * .24, mr = h * .085; halo(mx, my, mr * 5, "190,225,255", .4);
-    ctx.fillStyle = "#f4f1da"; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "rgba(205,200,170,.45)"; for (const [dx, dy, r] of [[-.3, -.2, .22], [.25, .15, .17], [-.05, .35, .12]]) { ctx.beginPath(); ctx.arc(mx + dx * mr, my + dy * mr, r * mr, 0, Math.PI * 2); ctx.fill(); }
-    const ridge = (base, amp, seed, color) => {
-      ctx.beginPath(); ctx.moveTo(0, h);
-      for (let x = 0; x <= w + 14; x += 14) ctx.lineTo(x, base - amp * (Math.sin(x * .006 + seed) * .5 + Math.sin(x * .013 + seed * 2.1) * .3 + .6));
-      ctx.lineTo(w + 14, h); ctx.closePath(); ctx.fillStyle = color; ctx.fill(); ctx.save(); ctx.clip(); // the mist stays inside the ridge
-      const m = ctx.createLinearGradient(0, base - amp, 0, base + 24); m.addColorStop(0, "rgba(120,190,210,0)"); m.addColorStop(1, "rgba(120,190,210,.22)"); ctx.fillStyle = m; ctx.fillRect(0, base - amp, w, h); ctx.restore();
-    };
-    ridge(h * .72, h * .15, 1, "#1d4c72"); ridge(h * .8, h * .12, 4, "#12385a");
-    const island = (cx, cy, rw, rh, lantern) => { // a floating island: a rocky underside, a grassy top with a lit rim, one hanging lantern
-      const rock = ctx.createLinearGradient(0, cy, 0, cy + rh); rock.addColorStop(0, "#3b4a78"); rock.addColorStop(1, "#141b3a");
-      ctx.beginPath(); ctx.moveTo(cx - rw, cy); ctx.quadraticCurveTo(cx - rw * .55, cy + rh * .55, cx - rw * .12, cy + rh * .8); ctx.quadraticCurveTo(cx, cy + rh * 1.15, cx + rw * .14, cy + rh * .78); ctx.quadraticCurveTo(cx + rw * .6, cy + rh * .5, cx + rw, cy); ctx.closePath(); ctx.fillStyle = rock; ctx.fill();
-      ctx.fillStyle = "#43b595"; ctx.beginPath(); ctx.ellipse(cx, cy, rw, rw * .13, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#9af2cc"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, cy - 1, rw * .97, rw * .115, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
-      for (let i = 0; i < 7; i++) { const tx = cx + (hz(i, 11 + cx) - .5) * rw * 1.5; ctx.fillStyle = "#2c8f7a"; ctx.beginPath(); ctx.moveTo(tx - 3, cy); ctx.lineTo(tx, cy - 9 - hz(i, 12) * 8); ctx.lineTo(tx + 3, cy); ctx.fill(); }
-      if (lantern) { const lx = cx + rw * .45, ly = cy + rh * .72; ctx.strokeStyle = "rgba(255,220,150,.5)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(lx, cy + rh * .3); ctx.lineTo(lx, ly - 9); ctx.stroke(); halo(lx, ly, 46, "255,196,110", .55); ctx.fillStyle = "#ffd98a"; ctx.beginPath(); ctx.ellipse(lx, ly, 7, 9, 0, 0, Math.PI * 2); ctx.fill(); }
-    };
-    island(w * .12, h * .46, w * .09, h * .08, true); island(w * .56, h * .36, w * .06, h * .05, false); island(w * .72, h * .55, w * .11, h * .09, true);
-    const mainX = w * .36, mainY = h * .66; island(mainX, mainY, w * .25, h * .14, true);
-    const hero = (x, y, r, light, mid, dark, look) => { // a round hero: soft body, two eyes, two feet
-      ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.beginPath(); ctx.ellipse(x, y + r * .98, r * .8, r * .16, 0, 0, Math.PI * 2); ctx.fill();
-      const g = ctx.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r * 1.1); g.addColorStop(0, light); g.addColorStop(.6, mid); g.addColorStop(1, dark);
-      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, r, r * .94, 0, 0, Math.PI * 2); ctx.fill();
-      for (const sx of [-1, 1]) { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(x + sx * r * .36, y - r * .15, r * .26, r * .32, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#16203f"; ctx.beginPath(); ctx.arc(x + sx * r * .36 + look * r * .09, y - r * .12, r * .13, 0, Math.PI * 2); ctx.fill(); }
-      ctx.strokeStyle = "rgba(60,30,30,.55)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y + r * .22, r * .22, .15 * Math.PI, .85 * Math.PI); ctx.stroke();
-    };
-    hero(mainX - w * .05, mainY - h * .052, h * .052, "#ffd2a0", "#ff9a5a", "#c2582c", 1);
-    ctx.strokeStyle = "rgba(94,194,164,.35)"; ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(mainX + w * .03, mainY - h * .1); ctx.quadraticCurveTo(mainX + w * .05, mainY - h * .24, mainX + w * .085, mainY - h * .2); ctx.stroke(); // the second hero is mid-jump: a short trail behind it
-    hero(mainX + w * .095, mainY - h * .205, h * .046, "#b9f2de", "#5ec2a4", "#2a7566", 1);
-    for (let i = 0; i < 7; i++) { // a string of gems over the gap
-      const t = i / 6, gx = w * (.47 + t * .22), gy = h * (.45 - Math.sin(t * Math.PI) * .09), s = h * .022;
-      halo(gx, gy, 38, i % 2 ? "255,130,190" : "120,220,255", .45);
-      const gg = ctx.createLinearGradient(gx, gy - s, gx, gy + s); gg.addColorStop(0, "#ffffff"); gg.addColorStop(1, i % 2 ? "#ff7fbd" : "#58cdf2");
-      ctx.fillStyle = gg; ctx.beginPath(); ctx.moveTo(gx, gy - s * 1.2); ctx.lineTo(gx + s * .8, gy); ctx.lineTo(gx, gy + s * 1.2); ctx.lineTo(gx - s * .8, gy); ctx.closePath(); ctx.fill();
+    for (let i = 0; i < 90; i++) { ctx.fillStyle = `rgba(215,235,255,${.2 + hz(i, 3) * .6})`; const s = .8 + hz(i, 4) * 1.5; ctx.fillRect(hz(i, 1) * w, hz(i, 2) * h * .42, s, s); }
+    halo(w * .52, h * .48, w * .45, "85,175,255", .20);
+    halo(w * .24, h * .56, w * .28, "255,105,180", .16);
+    // Distant illuminated cyber-city skyline (echoing desk monitor night cityscape)
+    for (let i = 0; i < 22; i++) {
+      const bw = w * (.035 + hz(i, 11) * .045), bh = h * (.14 + hz(i, 12) * .32), bx = (i / 22) * w * 1.02 - w * .01, by = h * .66 - bh;
+      ctx.fillStyle = i % 3 ? "#0c122d" : "#141d42"; ctx.fillRect(bx, by, bw, bh + h * .1);
+      ctx.fillStyle = i % 2 ? "rgba(92,225,255,.55)" : "rgba(255,155,95,.5)";
+      for (let r = 0; r < 6; r++) for (let c = 0; c < 3; c++) if (hz(i * 19 + r, c + 2) > .45) ctx.fillRect(bx + 4 + c * (bw * .28), by + 8 + r * (bh * .13), bw * .16, 3);
+      if (hz(i, 14) > .55) { ctx.fillStyle = i % 2 ? "#42e8ff" : "#ff5fa8"; ctx.fillRect(bx + bw * .1, by, bw * .8, 2.5); }
     }
-    for (let i = 0; i < 26; i++) { const fx = hz(i, 20) * w, fy = h * (.25 + hz(i, 21) * .6); halo(fx, fy, 14 + hz(i, 22) * 10, "255,214,130", .5); ctx.fillStyle = "#fff3c4"; ctx.fillRect(fx - 1, fy - 1, 2.4, 2.4); }
-    ctx.fillStyle = "#08172b"; ctx.beginPath(); ctx.moveTo(0, h); for (let x = 0; x <= w + 18; x += 18) ctx.lineTo(x, h * .93 - Math.sin(x * .01) * h * .015 - hz(x, 30) * h * .01); ctx.lineTo(w + 18, h); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "#2f9c86"; ctx.lineWidth = 3; ctx.beginPath(); for (let x = 0; x <= w + 18; x += 18) { const y = h * .93 - Math.sin(x * .01) * h * .015 - hz(x, 30) * h * .01; if (x) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke();
-    const plate = (x, y, pw, ph) => { ctx.fillStyle = "rgba(5,10,30,.5)"; ctx.beginPath(); ctx.roundRect(x, y, pw, ph, ph * .3); ctx.fill(); };
-    const heart = (x, y, s, lit) => { ctx.fillStyle = lit ? "#ff6f9c" : "rgba(255,255,255,.18)"; ctx.beginPath(); ctx.moveTo(x, y + s * .35); ctx.bezierCurveTo(x - s * .9, y - s * .35, x - s * .3, y - s * .85, x, y - s * .3); ctx.bezierCurveTo(x + s * .3, y - s * .85, x + s * .9, y - s * .35, x, y + s * .35); ctx.fill(); };
-    plate(w * .025, h * .04, w * .17, h * .085); for (let i = 0; i < 4; i++) heart(w * .052 + i * w * .036, h * .088, h * .036, i < 3);
-    plate(w * .79, h * .04, w * .18, h * .085); for (let i = 0; i < 5; i++) { ctx.fillStyle = i < 3 ? "#7fe0ff" : "rgba(255,255,255,.18)"; ctx.beginPath(); ctx.moveTo(w * .82 + i * w * .028, h * .062); ctx.lineTo(w * .832 + i * w * .028, h * .083); ctx.lineTo(w * .82 + i * w * .028, h * .104); ctx.lineTo(w * .808 + i * w * .028, h * .083); ctx.closePath(); ctx.fill(); }
-    plate(w * .4, h * .04, w * .2, h * .06); ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(w * .42, h * .07); ctx.lineTo(w * .58, h * .07); ctx.stroke(); halo(w * .49, h * .07, 12, "255,154,90", .9); halo(w * .53, h * .07, 12, "94,194,164", .9);
-    const v = ctx.createRadialGradient(w / 2, h / 2, h * .35, w / 2, h / 2, h); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.42)"); ctx.fillStyle = v; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = "rgba(0,0,0,.05)"; for (let y = 0; y < h; y += 3) ctx.fillRect(0, y, w, 1);
+    // Perspective neon arena deck / bridge
+    const plat = ctx.createLinearGradient(0, h * .66, 0, h);
+    plat.addColorStop(0, "#182852"); plat.addColorStop(1, "#090f24");
+    ctx.fillStyle = plat; ctx.fillRect(0, h * .66, w, h * .34);
+    ctx.strokeStyle = "rgba(84,220,255,.28)"; ctx.lineWidth = 1.4;
+    for (let i = -8; i <= 8; i++) { ctx.beginPath(); ctx.moveTo(w * .5 + i * w * .04, h * .66); ctx.lineTo(w * .5 + i * w * .15, h); ctx.stroke(); }
+    for (const yFrac of [.69, .74, .81, .90]) { ctx.beginPath(); ctx.moveTo(0, h * yFrac); ctx.lineTo(w, h * yFrac); ctx.stroke(); }
+    ctx.strokeStyle = "#56e6ff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, h * .66); ctx.lineTo(w, h * .66); ctx.stroke();
+
+    // Floating holographic boss core in upper-right arena with glowing rings
+    const bx = w * .70, by = h * .40, br = h * .095;
+    halo(bx, by, br * 2.8, "255,95,175", .42);
+    halo(bx, by, br * 1.6, "110,230,255", .5);
+    ctx.strokeStyle = "rgba(255,115,190,.82)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(bx, by, br * 1.45, br * .45, -.28, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "rgba(95,235,255,.82)"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(bx, by, br * 1.25, br * .42, .45, 0, Math.PI * 2); ctx.stroke();
+    const core = ctx.createLinearGradient(bx, by - br, bx, by + br); core.addColorStop(0, "#ffffff"); core.addColorStop(.5, "#ff78be"); core.addColorStop(1, "#6b4cff");
+    ctx.fillStyle = core; ctx.beginPath(); ctx.moveTo(bx, by - br); ctx.lineTo(bx + br * .7, by); ctx.lineTo(bx, by + br); ctx.lineTo(bx - br * .7, by); ctx.closePath(); ctx.fill();
+
+    // Two sleek co-op action silhouettes (P1 amber-coral dash + P2 cyber-cyan energy slash)
+    const drawFighter = (fx, fy, sc, glowRgb, mainCol, capeDir) => {
+      halo(fx, fy, 48 * sc, glowRgb, .55);
+      ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.beginPath(); ctx.ellipse(fx, h * .76, 28 * sc, 6 * sc, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = mainCol;
+      ctx.beginPath(); ctx.moveTo(fx, fy - 24 * sc); ctx.lineTo(fx - 26 * sc * capeDir, fy + 16 * sc); ctx.lineTo(fx - 6 * sc * capeDir, fy + 20 * sc); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#161c36"; ctx.beginPath(); ctx.roundRect(fx - 11 * sc, fy - 20 * sc, 22 * sc, 36 * sc, 7 * sc); ctx.fill();
+      ctx.fillStyle = mainCol; ctx.beginPath(); ctx.arc(fx, fy - 28 * sc, 11 * sc, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(fx + 2 * sc, fy - 30 * sc, 8 * sc, 3.5 * sc);
+    };
+    drawFighter(w * .28, h * .68, 1.05, "255,148,88", "#ff9654", 1);
+    ctx.strokeStyle = "rgba(86,230,255,.78)"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(w * .45, h * .55, h * .14, -.9, 1.1); ctx.stroke();
+    drawFighter(w * .42, h * .58, .92, "86,230,255", "#56e6ff", 1);
+
+    // Console Action HUD (100% icon & bar only, zero words/logos)
+    const hudPlate = (x, y, pw, ph, r = 8) => { ctx.fillStyle = "rgba(6,10,26,.72)"; ctx.strokeStyle = "rgba(130,210,255,.28)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(x, y, pw, ph, r); ctx.fill(); ctx.stroke(); };
+    // Top-left P1 & P2 HP/Energy bars
+    hudPlate(w * .025, h * .038, w * .23, h * .105);
+    ctx.fillStyle = "#ff9654"; ctx.beginPath(); ctx.arc(w * .055, h * .073, h * .02, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.16)"; ctx.fillRect(w * .082, h * .061, w * .152, h * .017);
+    ctx.fillStyle = "#ff789f"; ctx.fillRect(w * .082, h * .061, w * .126, h * .017);
+    ctx.fillStyle = "#56e6ff"; ctx.beginPath(); ctx.arc(w * .055, h * .116, h * .017, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.16)"; ctx.fillRect(w * .082, h * .106, w * .152, h * .014);
+    ctx.fillStyle = "#56e6ff"; ctx.fillRect(w * .082, h * .106, w * .136, h * .014);
+    // Top-center Boss bar
+    hudPlate(w * .33, h * .038, w * .34, h * .048, 6);
+    ctx.fillStyle = "rgba(255,255,255,.15)"; ctx.fillRect(w * .35, h * .054, w * .30, h * .015);
+    const bossGrad = ctx.createLinearGradient(w * .35, 0, w * .60, 0); bossGrad.addColorStop(0, "#ff5ca8"); bossGrad.addColorStop(1, "#ff9f5a");
+    ctx.fillStyle = bossGrad; ctx.fillRect(w * .35, h * .054, w * .21, h * .015);
+    // Bottom-left circular radar minimap
+    const rx = w * .085, ry = h * .855, rr = h * .095;
+    ctx.fillStyle = "rgba(6,12,30,.76)"; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(86,230,255,.55)"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "rgba(86,230,255,.18)"; ctx.beginPath(); ctx.moveTo(rx, ry); ctx.arc(rx, ry, rr * .9, -1.2, -.4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#ff9654"; ctx.beginPath(); ctx.arc(rx - rr * .25, ry + rr * .15, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ff5ca8"; ctx.beginPath(); ctx.arc(rx + rr * .35, ry - rr * .3, 5, 0, Math.PI * 2); ctx.fill();
+    // Bottom-right 4 weapon/skill quick slots
+    for (let i = 0; i < 4; i++) {
+      const sx = w * (.72 + i * .064), sy = h * .84, sw = h * .085;
+      hudPlate(sx, sy, sw, sw, 8);
+      if (i === 1) { ctx.strokeStyle = "#56e6ff"; ctx.lineWidth = 2.5; ctx.strokeRect(sx + 2, sy + 2, sw - 4, sw - 4); }
+      ctx.fillStyle = ["#ff9654", "#56e6ff", "#ff6ea8", "#b394ff"][i];
+      ctx.beginPath(); ctx.arc(sx + sw / 2, sy + sw / 2, sw * .22, 0, Math.PI * 2); ctx.fill();
+    }
+    const v = ctx.createRadialGradient(w / 2, h / 2, h * .38, w / 2, h / 2, h); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.46)"); ctx.fillStyle = v; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(0,0,0,.06)"; for (let y = 0; y < h; y += 3) ctx.fillRect(0, y, w, 1);
   };
   const tvTex = {
-    game: canvasTex(256, 144, (ctx, w, h) => { // a console home screen made of coloured tiles only (no words, no logos)
-      const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#10173d"); g.addColorStop(1, "#2a1a52"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-      const rr = (x, y, ww, hh, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(x, y, ww, hh, 5); ctx.fill(); };
-      rr(14, 30, 78, 78, "#3f6cf0"); rr(98, 30, 44, 36, "#e0679a"); rr(98, 72, 44, 36, "#f2b36b"); rr(148, 30, 44, 36, "#5ec2a4"); rr(148, 72, 44, 36, "#8f7bff"); rr(198, 30, 44, 78, "#2f3a66");
-      ctx.fillStyle = "rgba(255,255,255,.7)"; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(16 + i * 12, 12, 3, 0, 7); ctx.fill(); }
+    game: canvasTex(512, 288, (ctx, w, h) => { // Sleek console home UI with mini painted cover cards & glowing active selection frame (no words, no logos)
+      const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#0b1130"); g.addColorStop(.55, "#191c48"); g.addColorStop(1, "#29184a"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      const cards = [
+        [28, 60, 148, 148, "#1b2f6e", "#56e6ff", "city", true],
+        [190, 60, 88, 70, "#9e3462", "#ffb482", "track", false],
+        [190, 138, 88, 70, "#b86b28", "#ffe396", "court", false],
+        [288, 60, 88, 70, "#216e66", "#8ef2d2", "ring", false],
+        [288, 138, 88, 70, "#473799", "#b9a6ff", "moon", false],
+        [386, 60, 96, 148, "#1d2a4a", "#6ec2ff", "cube", false],
+      ];
+      for (const [x, y, ww, hh, bg, acc, kind, active] of cards) {
+        const cg = ctx.createLinearGradient(x, y, x + ww, y + hh); cg.addColorStop(0, bg); cg.addColorStop(1, "#0e1328");
+        ctx.fillStyle = cg; ctx.beginPath(); ctx.roundRect(x, y, ww, hh, 10); ctx.fill();
+        ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, ww, hh, 10); ctx.clip();
+        ctx.fillStyle = acc; ctx.strokeStyle = acc; ctx.globalAlpha = .82;
+        if (kind === "city") {
+          for (let b = 0; b < 6; b++) { const bh = hh * (.28 + (b % 3) * .16); ctx.fillRect(x + 12 + b * 21, y + hh - bh - 16, 15, bh); }
+          ctx.fillStyle = "#ff6ea8"; ctx.beginPath(); ctx.arc(x + ww * .74, y + hh * .32, 16, 0, Math.PI * 2); ctx.fill();
+        } else if (kind === "track") {
+          ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + 8, y + hh); ctx.lineTo(x + ww * .45, y + hh * .44); ctx.lineTo(x + ww * .55, y + hh * .44); ctx.lineTo(x + ww - 8, y + hh); ctx.stroke();
+          ctx.beginPath(); ctx.arc(x + ww * .5, y + hh * .34, 11, 0, Math.PI * 2); ctx.fill();
+        } else if (kind === "court") {
+          ctx.beginPath(); ctx.arc(x + ww * .34, y + hh * .38, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.lineWidth = 3; ctx.strokeRect(x + ww * .56, y + hh * .30, 18, 14);
+        } else if (kind === "ring") {
+          ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x + ww * .5, y + hh * .5, 18, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(x + ww * .5, y + hh * .5, 7, 0, Math.PI * 2); ctx.fill();
+        } else if (kind === "moon") {
+          ctx.beginPath(); ctx.arc(x + ww * .66, y + hh * .36, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(x + 8, y + hh); ctx.lineTo(x + ww * .42, y + hh * .48); ctx.lineTo(x + ww * .85, y + hh); ctx.fill();
+        } else {
+          ctx.lineWidth = 3; ctx.strokeRect(x + ww * .28, y + hh * .34, ww * .44, ww * .44);
+          ctx.beginPath(); ctx.arc(x + ww * .5, y + hh * .56, 10, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+        if (active) { ctx.strokeStyle = "#70dfff"; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(x - 3, y - 3, ww + 6, hh + 6, 12); ctx.stroke(); }
+      }
+      ctx.fillStyle = "rgba(255,255,255,.78)"; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(36 + i * 24, 28, 6, 0, 7); ctx.fill(); }
+      ctx.fillStyle = "#56e6ff"; ctx.beginPath(); ctx.arc(w - 42, 28, 11, 0, 7); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.22)"; ctx.beginPath(); ctx.roundRect(28, 230, 148, 12, 6); ctx.fill();
     }),
     film: null, play: null,
   };
@@ -3545,15 +3704,16 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const tvGlowMat = () => new THREE.MeshBasicMaterial({ map: tvGlowMap, color: "#ffffff", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const tvBias = new THREE.Mesh(new THREE.PlaneGeometry(1.95, 1.2), tvGlowMat()); tvBias.name = "tv-bias-light"; tvBias.position.set(0, .76, -.185); tvBias.visible = false; tvBias.renderOrder = 2; tvLight.add(tvBias);
   const tvSpill = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.5).rotateX(-Math.PI / 2), tvGlowMat()); tvSpill.name = "tv-floor-spill"; tvSpill.position.set(0, .03, .85); tvSpill.visible = false; tvSpill.renderOrder = 2; tvLight.add(tvSpill);
-  const TV_GLOW = { film: { tint: "#ffa66a", bias: .7, spill: .3 }, play: { tint: "#7fd4ff", bias: .9, spill: .45 }, game: { tint: "#7f8fff", bias: .7, spill: .3 } };
-  const consoleLed = root.getObjectByName("game-console-light"), padLed = root.getObjectByName("game-pad-light");
+  const TV_GLOW = { film: { tint: "#ffa66a", bias: .7, spill: .3 }, play: { tint: "#6ec8ff", bias: 1.25, spill: .62 }, game: { tint: "#7d92ff", bias: .95, spill: .45 } };
+  const consoleLed = root.getObjectByName("game-console-light"), padLed = root.getObjectByName("game-pad-light"), dockLed = root.getObjectByName("game-pad-dock-light");
   const applyTv = (moodName) => { // "auto": a film on the weekend and series moods, a game in the late-night game mood, off otherwise; the visitor can force it
     const mode = chosen.tv === "auto" ? (moodName === "weekend" || moodName === "series" ? "film" : moodName === "night" ? "play" : "off") : chosen.tv;
     const on = mode !== "off", glow = TV_GLOW[mode], k = MOODS[moodName]?.time === "night" ? 1 : .3; // a lit screen glows less in daylight
     tvFace.material.emissiveMap = on ? (mode === "game" ? tvTex.game : tvTexOf(mode)) : null; tvFace.material.emissiveIntensity = !on ? 0 : mode === "play" ? 1.05 : .9; tvFace.material.needsUpdate = true;
     for (const [m, level] of [[tvBias, glow?.bias], [tvSpill, glow?.spill]]) { m.visible = on; if (on) { m.material.color.set(glow.tint); m.material.opacity = level * k; } }
-    if (consoleLed) consoleLed.material.emissiveIntensity = mode === "play" ? 3 : 1.4; // the console and the pad are in use when the game is on
-    if (padLed) padLed.material.emissiveIntensity = mode === "play" ? 2.6 : 1.2;
+    if (consoleLed) consoleLed.material.emissiveIntensity = mode === "play" ? 3 : 1.4; // the console and pads are in use when the game is on
+    if (padLed) padLed.material.emissiveIntensity = mode === "play" ? 3.2 : 1.4;
+    if (dockLed) dockLed.material.emissiveIntensity = mode === "play" ? 2.6 : 1.2;
   };
   const blindFabric = root.getObjectByName("blind-fabric"), blindBar = root.getObjectByName("blind-bar");
   const setBlind = (drop) => { blindFabric.scale.y = drop / .18; blindFabric.position.y = wTop - drop / 2; blindBar.position.y = wTop - drop; };
