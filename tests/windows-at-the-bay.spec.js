@@ -286,8 +286,9 @@ for (const width of [390, 1440]) {
 
             await shot(room);
 
-            // Wrap from the new recording back to Brooklyn.
+            // Wrap from the bay recording through the dusk recording back to Brooklyn.
 
+            await step(9);
             await step(0);
             await poll(media).toEqual([]);
 
@@ -366,6 +367,12 @@ for (const width of [390, 1440]) {
               await page.evaluate(
                 () => window.__room03.nextRecordPiece()
               )
+            ).toBe(12);
+
+            expect(
+              await page.evaluate(
+                () => window.__room03.nextRecordPiece()
+              )
             ).toBe(0);
 
             await page.mouse.click(...p);
@@ -408,6 +415,12 @@ for (const width of [390, 1440]) {
             ).toContainText(titles[lang]);
 
             await shot(room);
+
+            await page.evaluate(
+              () => window.__room04.recordNext()
+            );
+
+            await poll(track).toBe(11);
 
             await page.evaluate(
               () => window.__room04.recordNext()

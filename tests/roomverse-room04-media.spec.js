@@ -85,6 +85,8 @@ test("Room 04 native media survives a page hide and follows the media controls",
   await page.evaluate(() => window.mediaActions.previoustrack());
   await expect.poll(async () => ({ track: (await state()).track, playing: (await state()).playing }), { timeout: 15000 }).toEqual({ track: 0, playing: true });
   await page.evaluate(() => window.mediaActions.previoustrack());
+  await expect.poll(async () => ({ track: (await state()).track, playing: (await state()).playing }), { timeout: 15000 }).toEqual({ track: 11, playing: true });
+  await page.evaluate(() => window.mediaActions.previoustrack());
   await expect.poll(async () => ({ track: (await state()).track, playing: (await state()).playing }), { timeout: 15000 }).toEqual({ track: 10, playing: true });
   await page.evaluate(() => window.mediaActions.previoustrack());
   await expect.poll(async () => ({ track: (await state()).track, playing: (await state()).playing }), { timeout: 15000 }).toEqual({ track: 9, playing: true });
@@ -100,6 +102,9 @@ test("Room 04 native media survives a page hide and follows the media controls",
   await expect.poll(async () => (await state()).currentTime, { timeout: 15000 }).toBeGreaterThan(.15);
   await page.locator("audio").evaluate((audio) => { audio.currentTime = audio.duration - 0.15; });
   await expect.poll(async () => ({ track: (await state()).track, playing: (await state()).playing }), { timeout: 15000 }).toEqual({ track: 10, playing: true });
+  await expect.poll(async () => (await state()).currentTime, { timeout: 15000 }).toBeGreaterThan(.15);
+  await page.locator("audio").evaluate((audio) => { audio.currentTime = audio.duration - 0.15; });
+  await expect.poll(async () => ({ track: (await state()).track, playing: (await state()).playing }), { timeout: 15000 }).toEqual({ track: 11, playing: true });
   await expect.poll(async () => (await state()).currentTime, { timeout: 15000 }).toBeGreaterThan(.15);
   await page.locator("audio").evaluate((audio) => { audio.currentTime = audio.duration - 0.15; });
   await expect.poll(async () => ({ track: (await state()).track, playing: (await state()).playing }), { timeout: 45000 }).toEqual({ track: 0, playing: true });
@@ -198,11 +203,16 @@ test("Room 04 plays the sides in the written order and goes round again", async 
   const title = () => page.evaluate(() => window.__room04.soundState().title);
   await expect.poll(title, { timeout: 15000 }).toBe("慢板");
   const seen = ["慢板"];
-  for (let step = 0; step < 7; step++) {
+  for (let step = 0; step < 8; step++) {
     const before = seen[seen.length - 1];
     await page.evaluate(() => window.__room04.recordNext());
     await expect.poll(title, { timeout: 15000 }).not.toBe(before);
     seen.push(await title());
+    if (step === 6) {
+      await expect(page.locator("audio")).toHaveAttribute("src", /first-lamps-of-dusk\.m4a\?v=/);
+      await expect(page.locator("#bubble [data-cover]")).toHaveAttribute("src", /sleeve-first-lamps-of-dusk\.webp/);
+      await expect(page.locator("#bubble [data-line]")).toContainText("初燈時分");
+    }
     if (step === 5) {
       await expect(page.locator("audio")).toHaveAttribute("src", /windows-at-the-bay\.m4a\?v=/);
       await expect(page.locator("#bubble [data-cover]")).toHaveAttribute("src", /sleeve-windows-at-the-bay\.webp/);
@@ -220,14 +230,14 @@ test("Room 04 plays the sides in the written order and goes round again", async 
     }
     if (step === 2) await expect(page.locator("audio")).toHaveAttribute("src", /room04-track-2-v6\.(m4a|ogg)$/);
   }
-  expect(seen).toEqual(["慢板", "十里洋場", "午後弄堂", "夜色外灘", "雨霽首班車", "渡口的燈", "海灣傍晚的窗", "慢板"]);
+  expect(seen).toEqual(["慢板", "十里洋場", "午後弄堂", "夜色外灘", "雨霽首班車", "渡口的燈", "海灣傍晚的窗", "初燈時分", "慢板"]);
 });
 
 test("Room 04 the record round continues with Morning Pour, Sunday Waltz, and ends with Golden Tide, with its own line and cover", async ({ page }) => {
   test.setTimeout(150000);
   await openRecord(page);
   const seen = [];
-  for (let i = 0; i < 11; i++) {
+  for (let i = 0; i < 12; i++) {
     const side = await page.evaluate(async () => {
       window.__room04.stopRecordPlayback();
       await new Promise((resolve) => setTimeout(resolve, 300));
