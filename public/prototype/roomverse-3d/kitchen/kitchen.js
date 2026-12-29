@@ -3199,8 +3199,15 @@ function buildRoom03NookDecor(scene) {
     [0.175, 0.02, 0.125, 0xa77b55, -0.83, 0.295, -0.045],
     [0.16, 0.02, 0.115, 0x788064, -0.83, 0.315, 0.035],
   ]) {
-    add(new THREE.BoxGeometry(w, h, d), cover, [x, y + h / 2, 3.52], [0, yaw, 0]);
-    add(new THREE.BoxGeometry(w - 0.006, h - 0.008, d + 0.002), CREAM, [x, y + h / 2, 3.52], [0, yaw, 0]);
+    const board = .0024, rise = .005;
+    const put = (g, colour) => add(g, colour, [x, y + h / 2, 3.52], [0, yaw, 0]);
+    for (const side of [-1, 1]) put(new THREE.BoxGeometry(w, board, d - rise)
+      .translate(0, side * (h - board) / 2, rise / 2), cover);
+    put(new THREE.BoxGeometry(w - .006, h - board * 2, d - rise - .003).translate(0, 0, .001), CREAM);
+    const spine = (length, r) => new THREE.CylinderGeometry(h / 2, h / 2, length, 10, 1, length < w, Math.PI / 2, Math.PI)
+      .scale(1, 1, r * 2 / h).rotateZ(-Math.PI / 2).translate(0, 0, -d / 2 + rise);
+    put(spine(w, rise), cover);
+    for (const side of [-1, 1]) put(spine(.003, rise + .0006).translate(side * w * .36, 0, 0), 0xd5af71);
   }
   // Shoe tray under the totes (x 0.54 to 0.92, z 3.29 to 3.63): charcoal rubber, low rim, two pairs of house slippers (Paul 2026-10-31: sneakers did not
   // read as real). Left pair: Taiwanese flip-flops (夾腳拖), sage rubber with a Y strap. Right pair: Bay Area shearling-lined suede slippers.
@@ -4405,7 +4412,7 @@ const CABINET_CASES = [
   { x: .922, z: -.012, w: .258, d: .327, h: .207, paper: "#ad7447", lid: "#d4a36a" },
 ];
 
-function addCabinetCases(shape) {
+function addCabinetCases(shape, brass) {
   // One atlas for all four wrapped boards. Each row holds a front, side and lid swatch.
   const canvas = document.createElement("canvas");
   canvas.width = 768; canvas.height = 512;
@@ -4463,6 +4470,18 @@ function addCabinetCases(shape) {
     };
     panel([w - .009, h - lip, d - .009], (h - lip) / 2, false);
     panel([w, lip, d], h - lip / 2, true);
+    // The stamped brass lip follows the same atlas coordinates as the paper.
+    const face = z + (d - .009) / 2, center = base + (h - lip) / 2;
+    if (i === 1 || i === 3) {
+      shape(new THREE.TorusGeometry(18 * (w - .009) / (256 * .96), .0018, 6, 24),
+        brass, [x, center, face + .001]);
+    } else {
+      const halfW = 50 * (w - .009) / (256 * .96), halfH = 26.5 * (h - lip) / (128 * .96);
+      for (const sign of [-1, 1]) {
+        shape(new THREE.BoxGeometry(.003, 2 * halfH, .002), brass, [x + sign * halfW, center, face + .001]);
+        shape(new THREE.BoxGeometry(2 * halfW - .003, .003, .002), brass, [x, center + sign * (halfH - .0015), face + .001]);
+      }
+    }
   }
 }
 
@@ -7569,33 +7588,62 @@ function buildHouseholdProps(scene, m, onPropLoad) {
 
   // Two upright cookbooks and one flat volume on the existing cabinet top.
   const cookbooks = buildPropGroup(scene, "cookbooks", [-1.52, 2.11, -2.16], ({ shape }) => {
-    const addBookPart = (material, size, center, pivotX, tilt) => {
-      const geometry = new THREE.BoxGeometry(...size);
-      geometry.translate(...center);
-      geometry.translate(-pivotX, 0, 0);
-      geometry.rotateZ(tilt);
-      geometry.translate(pivotX, 0, 0);
-      shape(geometry, material);
+    // Bound cloth editions, with the original cabinet cases acting as bookends.
+    // One swatch per spine. The hinge and boards use the narrow unprinted edge.
+    const map = makeTexture((ctx) => {
+      for (const [i, cloth, ink] of [[0, "#c8ac79", "#753a28"], [1, "#213642", "#e9b66c"], [2, "#303a35", "#ece0b0"]]) {
+        ctx.save(); ctx.translate(128 * i, 0);
+        ctx.fillStyle = cloth; ctx.fillRect(0, 0, 128, 512);
+        ctx.fillStyle = ink;
+        for (const y of [42, 51, 456, 465]) ctx.fillRect(8, y, 112, 3);
+        // Citrus, a low sun and the arches of the coast road. No lettering.
+        ctx.beginPath(); ctx.arc(64, 163, 32, 0, 2 * Math.PI); ctx.fill();
+        ctx.fillStyle = cloth;
+        if (i === 0) {
+          for (let n = 0; n < 8; n++) {
+            ctx.beginPath(); ctx.moveTo(64, 163);
+            ctx.lineTo(64 + 31 * Math.sin(n * Math.PI / 4), 163 + 31 * Math.cos(n * Math.PI / 4));
+            ctx.strokeStyle = cloth; ctx.lineWidth = 3; ctx.stroke();
+          }
+        } else {
+          for (let n = 0; n < 4; n++) ctx.fillRect(24, 166 + n * 8, 80, 3 + n);
+        }
+        ctx.fillStyle = ink;
+        for (const [w,y] of [[74,247],[55,260],[12,405]]) ctx.fillRect(64 - w / 2, y, w, 4);
+        for (let n = 0; n < 128; n += 3) {
+          ctx.fillStyle = "#ffefcf12"; ctx.fillRect(n, 0, 1, 512);
+          ctx.fillStyle = "#25190e14"; ctx.fillRect(0, n * 4, 128, 1);
+        }
+        ctx.restore();
+      }
+    }, 384, 512);
+    const cloth = new THREE.MeshStandardMaterial({ map, roughness: .84 });
+    const bind = (i, x, thickness, length, depth, flat = false) => {
+      const r = thickness / 2, spine = depth / 2 - .007, board = .003;
+      const place = (g, material, print = false) => {
+        if (material === cloth) {
+          const { uv, normal } = g.attributes;
+          for (let j = 0; j < uv.count; j++) {
+            const face = print && Math.abs(normal.getY(j)) < .5;
+            const u = face ? .012 + .976 * uv.getX(j) : .012 + .031 * uv.getX(j);
+            uv.setXY(j, (i + u) / 3, .006 + .988 * uv.getY(j));
+          }
+        }
+        if (flat) g.rotateZ(-Math.PI / 2);
+        shape(g, material, [x, (flat ? thickness : length) / 2, 0]);
+      };
+      for (const side of [-1, 1]) place(new THREE.BoxGeometry(board, length, depth - .007)
+        .translate(side * (r - board / 2), 0, -.0035), cloth);
+      place(new THREE.BoxGeometry(thickness - 2 * board, length - .008, depth - .011).translate(0, 0, -.0015), m.porcelain);
+      const round = (h, rise, open) => new THREE.CylinderGeometry(r, r, h, 16, 1, open, -Math.PI / 2, Math.PI)
+        .scale(1, 1, rise / r).translate(0, 0, spine);
+      place(round(length, .007, false), cloth, true);
+      for (const end of [-1, 1]) place(round(.002, .0077, true).translate(0, end * length * .347, 0), m.satinBrass);
     };
-    // Paul 2026-11-04: the upright books stood free with nothing holding them. Now the two upright books are packed tight against the
-    // orange shoebox, which acts as the bookend, and the third book lies flat on its cover beside them.
-    const books = [
-      { x: 0.019, width: 0.088, height: 0.285, depth: 0.16, cover: m.beam, tilt: 0 },
-      { x: 0.1025, width: 0.079, height: 0.325, depth: 0.15, cover: m.black, tilt: 0 },
-    ];
-    for (const book of books) {
-      const { x, width, height, depth, cover, tilt } = book;
-      addBookPart(cover, [width, height, depth], [x, height / 2, 0], x, tilt);
-      addBookPart(m.porcelain, [width - 0.012, height - 0.02, depth - 0.022], [x, height / 2, 0.004], x, tilt);
-      addBookPart(m.porcelain, [width * 0.67, height - 0.012, 0.006], [x + width * 0.165, height / 2, depth / 2 + 0.004], x, tilt);
-      addBookPart(cover, [width * 0.32, height, 0.008], [x - width * 0.34, height / 2, depth / 2 + 0.006], x, tilt);
-    }
-    // Lying charcoal-cloth book (240 x 150 x 60 mm), spine to the room, its left edge 4 mm clear of the upright row.
-    const flatX = 0.019 - 0.044 - 0.004 - 0.12;
-    addBookPart(m.black, [0.24, 0.06, 0.15], [flatX, 0.03, 0], flatX, 0);
-    addBookPart(m.porcelain, [0.228, 0.046, 0.146], [flatX + 0.004, 0.03, -0.006], flatX, 0);
-    addBookPart(m.black, [0.24, 0.06 * 0.32, 0.008], [flatX, 0.03, 0.079], flatX, 0);
-    addCabinetCases(shape);
+    bind(0, .019, .088, .285, .16);
+    bind(1, .1025, .079, .325, .15);
+    bind(2, -.149, .060, .240, .15, true);
+    addCabinetCases(shape, m.satinBrass);
   });
   cookbooks.userData.bookCount = 3; // two upright against the shoebox bookend, one lying flat
   cookbooks.userData.storageBoxCount = CABINET_CASES.length;

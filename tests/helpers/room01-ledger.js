@@ -11,13 +11,13 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 300114, meshes: 419 }),
+  scene: Object.freeze({ vertices: 307836, meshes: 420 }),
   // Draw calls of the last rendered frame after settling: desktop 1440 px and phone 390 px, default (arrival) mood.
-  openingDrawCalls: Object.freeze({ desktop: 144, phone: 112 }),
+  openingDrawCalls: Object.freeze({ desktop: 145, phone: 113 }),
   // Draw calls after switching to each mood (1.2 s later). The "tech" mood lights one more thing than the others; the sunny moods (family, chic, slow, golden) draw the dust motes and the sunbeam (two more calls: the beam is double-sided, so it is drawn in two passes).
   moodDrawCalls: Object.freeze({
-    desktop: Object.freeze({ rain: 141, family: 141, tech: 142, chic: 141, slow: 146, golden: 144, tv: 147 }),
-    phone: Object.freeze({ rain: 109, family: 109, tech: 110, chic: 109, slow: 114, golden: 112, tv: 115 }),
+    desktop: Object.freeze({ rain: 142, family: 142, tech: 143, chic: 142, slow: 147, golden: 145, tv: 148 }),
+    phone: Object.freeze({ rain: 110, family: 110, tech: 111, chic: 110, slow: 115, golden: 113, tv: 116 }),
   }),
     // Polish comes first (Paul, 2026-11-06): the caps are only a "still runs smoothly" guard, about 15% above what is measured, so adding detail
   // does not turn tests red. Going past a cap means: measure FPS and memory first, then raise the numbers here with a history line. Never trim a visual to fit.
@@ -84,6 +84,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-29", change: "catch-up: measured on main 38d1d6e8, after the red suitcase and TV-wall shelf book changes (#2149, #2151, #2152) that were not recorded here", vertices: 295651, meshes: 417, desktopCalls: 142, phoneCalls: 111 },
     { date: "2026-12-29", change: "the ceiling pendant is a light itself (Paul): a bulb glows inside the silk (a few shader lines, no new mesh or light) and throws a soft pool on the ceiling (one additive disc: +1 mesh, +42 vertices, +1 draw call)", vertices: 295693, meshes: 418, desktopCalls: 143, phoneCalls: 112 },
     { date: "2026-12-29", change: "Recount after the tea service, TV console laptop removal and bronze picture light. The short reuses the screen. No new lights or draw calls for playback.", vertices: 300114, meshes: 419, desktopCalls: 144, phoneCalls: 112 },
+  { date: "2026-12-29", change: "Recount with the hall scarf. A bound cane basket, folded wool and hollow paper rolls replace the former single basket mesh.", vertices: 307836, meshes: 420, desktopCalls: 145, phoneCalls: 113 },
 ]),
 });
 

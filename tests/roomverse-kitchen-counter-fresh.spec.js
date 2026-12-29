@@ -44,6 +44,10 @@ test("a sourdough board and a bowl of fruit stand on the kitchen counter, inside
       expect(bottle.max[2]).toBeLessThanOrEqual(0.2);
     }
     expect(info.cookbookCount).toBe(3);
+    const books = info.propBounds.cookbooks;
+    expect(books.min[1]).toBeCloseTo(2.11, 4);
+    expect(books.max[1]).toBeCloseTo(2.435, 4);
+    expect(info.propGeometry.cookbooks.meshes).toBe(4);
     expect(info.storageBoxCount, "three cases on the cabinet and one on the cream lid").toBe(4);
     expect(info.counterMugCount, "one glazed mug, not two").toBe(1);
     const mugs = info.propBounds["counter-mugs"];

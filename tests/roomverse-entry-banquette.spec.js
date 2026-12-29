@@ -25,6 +25,11 @@ for (const width of [1440, 390]) {
       expect(p.resting, "distributed contact across the two sewn faces").toBeGreaterThanOrEqual(13);
       expect(p.spanMm, "no balancing on just one corner").toBeGreaterThanOrEqual(150);
     }
+    const basket = await page.evaluate(() => window.__room.entryBasketFit());
+    expect(Math.abs(basket.footMm)).toBeLessThan(.1);
+    expect(basket.tileClearanceMm).toBeGreaterThan(10);
+    expect(basket.rollGapsMm).toHaveLength(2);
+    for (const gap of basket.rollGapsMm) expect(Math.abs(gap)).toBeLessThan(.1);
     const geometry = await page.evaluate(() => window.__room.geometryMetrics());
     expect(geometry.vertices).toBeLessThanOrEqual(CAPS.vertices);
     expect(geometry.meshes).toBeLessThanOrEqual(CAPS.meshes);

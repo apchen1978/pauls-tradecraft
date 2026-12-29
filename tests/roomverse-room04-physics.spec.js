@@ -68,6 +68,9 @@ test("Room 04 audits registered support, joints, container walls and barriers", 
     expect(gap, seat.name).toBeLessThanOrEqual(0);
     expect(gap, seat.name).toBeGreaterThanOrEqual(-1);
   }
+  const books = result.checks.filter(({ name }) => name.startsWith("reading-") || name === "window-sill-books");
+  expect(books).toHaveLength(5);
+  for (const book of books) expect(book.ok, book.name).toBe(true);
   expect(result.checks.length).toBeGreaterThan(100);
   expect(new Set(result.checks.map(({ name }) => name)).size).toBe(result.checks.length);
   for (const prefix of ["window-chair", "bar-stool-arc", "bar-stool-bentwood", "bar-stool-leather", "bar-stool-metal", "lounge-",
