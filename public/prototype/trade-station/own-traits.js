@@ -78,11 +78,20 @@ export function adjustments(d,q,cost,scaled,extend,fraction){
   }
   if(active.event) extra.buffer=values.limit-values.make-values.transit
   const fees=(values.setup??0)+(values.service??0)+(values.shipping??0)+(values.duty??0)
-  const cash=extend(cost,q)+fees
+  const goodsCost = extend(cost,q)
+  const cash=goodsCost+fees
   if(active.credit){
     // Simple interest on listed order costs. No financing charge on unsold reserve stock.
     extra.interest=Number((BigInt(cash)*BigInt(values.rate)*BigInt(values.days)+1825000n)/3650000n)
   }
   if(active.fx)extra.twd=values.twd/10000
-  return {extra,fees,listed:cash+(extra.interest??0)}
+  const measures = {
+    goodsCost,
+    ordered: q / 1000,
+    minimum: active.print ? values.minimum * multiplier / 1000 : undefined,
+    available: values.stock,
+    service: values.service,
+    days: values.days
+  }
+  return {extra,fees,listed:cash+(extra.interest??0),measures}
 }

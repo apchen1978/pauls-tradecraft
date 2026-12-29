@@ -468,3 +468,45 @@ test('Dimensions use the selected unit without equating rolls, length, area or w
   assert.equal(quote({...d,length:''}).error,'length')
   assert.equal(quote({...d,extra:'101'}).error,'extra')
 })
+
+import {recommend, validPair} from '../public/prototype/trade-station/own-checks.js'
+
+test('An attractive quote cannot offset late delivery, missing parts or short orders', () => {
+  const d = {...own, traits:{print:true, parts:true, event:true, warranty:true, credit:true, batch:true, fx:true, freight:true},
+    minimum:'2500', setup:'200', per:'2', stock:'3800', reserve:'100', make:'28', transit:'12',
+    limit:'35', service:'120', days:'60', rate:'8', shipping:'300', duty:'0', twd:'32'}
+  const result = quote(d)
+  const rows = recommend(result)
+  assert.deepEqual(rows.slice(0,3).map(row => [row.id, row.severity]), [['event',3],['parts',3],['print',3]])
+  const byId = Object.fromEntries(rows.map(row => [row.id, row]))
+  assert.equal(byId.margin.severity,0)
+  assert.equal(byId.event.value,-5)
+  assert.equal(byId.parts.value,3800/4200*100)
+  assert.equal(byId.print.value,80)
+  assert.equal(byId.credit.severity,1)
+  assert.equal(byId.batch.value,5)
+  assert.equal(byId.warranty.value,120/22800*100)
+  assert.equal(rows.length,7)
+  assert.deepEqual(recommend(quote({...d,rate:''})),[])
+  assert.equal(recommend(quote({...d,cost:'0'})).find(r=>r.id==='batch').value,null)
+  assert.equal(recommend(result,{margin:{goal:40,limit:35}}).filter(r=>r.severity===3).length,4)
+})
+
+test('Quote limits respect physical minima, threshold direction and equality', () => {
+  const flat = quote({...own, price:'8.50', cut:'0'})
+  assert.equal(recommend(flat,{margin:{goal:1,limit:0}})[0].severity,3)
+  assert.equal(validPair('parts',105,99),false)
+  assert.equal(validPair('print',100,90),false)
+  assert.equal(validPair('margin',15,15),false)
+  assert.equal(validPair('credit',61,60),false)
+  assert.equal(validPair('event',7.5,0),false)
+  assert.equal(validPair('event',7,0),true)
+  assert.equal(validPair('warranty',0.5,2),true)
+  const d={...own,traits:{event:true, warranty:true},make:'2',transit:'3',limit:'5',service:'456'}
+  const level=(limit,service,id)=>recommend(quote({...d,limit,service})).find(r=>r.id===id).severity
+  assert.equal(level('5','456','event'),1)
+  assert.equal(level('12','456','event'),0)
+  assert.equal(level('5','456','warranty'),1)
+  assert.equal(level('5','456.01','warranty'),3)
+  assert.equal(level('5','228','warranty'),0)
+})

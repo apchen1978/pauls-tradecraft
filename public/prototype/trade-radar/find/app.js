@@ -1,4 +1,5 @@
-import { FOLLOW, instruction } from './prompt.js?v=2'
+import { openProductPage, takeProduct } from '../product-link.js?v=auto'
+import { FOLLOW, instruction } from './prompt.js?v=auto'
 import { $, esc, lessonDesk } from '../lesson/desk.js?v=1'
 import { RUN, TALLY } from './tea-run.js?v=auto'
 import { load, save, isCurrent, changesDeal, replaceDeal } from '../lesson/deal.js?v=1'
@@ -14,7 +15,8 @@ const SHOW={
   first:l=>['../../trade-show-samples/?lang='+l,['手上三張名片，先聯絡誰','Three business cards. Who comes first?'],['展後送樣決策','The Sample Decision']],
   reply:l=>['../../the-unanswered-email/?lang='+l,['客戶問了一句，沒人回，後來怎麼了','A client asked, nobody answered. What happened next?'],['那封沒有回的信','The Email Nobody Answered']],
   profit:l=>['../../after-rate-decision/?lang='+l,['成本、匯率、關稅變了，利潤還剩多少','Costs, exchange rates and tariffs move. What profit is left?'],['一碼之後','After the Rate Decision']]}
-const deal=load(),form={product:deal.product||PRODUCTS[0][zh?0:1],market:deal.market||MARKETS[0][zh?0:1],special:deal.special}
+const incoming = await takeProduct()
+const deal=load(),form=incoming ? {...incoming, special:''} : {product:deal.product||PRODUCTS[0][zh?0:1],market:deal.market||MARKETS[0][zh?0:1],special:deal.special}
 const going=()=>`${form.product.trim()||'…'} → ${form.market.trim()||'…'}`
 const SIFT=[
   [1,['官網對得上，先問它。','The website matches. Ask first.'],['','']],
@@ -34,9 +36,11 @@ const desk=lessonDesk({zh:()=>zh,prompt:()=>instruction(form,zh),title:()=>form.
 function draw(){
   document.documentElement.lang=zh?'zh-Hant':'en';document.title=t('換一個詞，就能找你的客戶','Change one word, find your buyers')+' | Paul’s Tradecraft'
   $('#app').innerHTML=`<nav class="top"><a href="../?lang=${zh?'zh':'en'}">← ${t('海外商機雷達','TradeRadar')}</a><span>${t('示範 · 成效未驗證','Demo · Results not proven')}</span><button type="button" id="lang">${t('English','中文')}</button></nav>
-  <header><h1>${t('換一個詞，<br>就能找你的客戶','Change one word,<br>find your buyers')}</h1><p>${t('用你平常的 AI 就可以。不用金鑰，不用裝軟體。','Use the AI you already have. No key, nothing to install.')}</p></header>
+  <header><div class="product-path"><span>${t('找買家','Find buyers')}</span>
+    <button type="button" id="to-quote">${t('試算訂單','Check an order')} ↗</button>
+    <small>${t('另開分頁，只帶產品和市場。','Opens a tab with just the product and market.')}</small></div><h1>${t('換一個詞，<br>就能找你的客戶','Change one word,<br>find your buyers')}</h1><p>${t('用你平常的 AI 就可以。不用金鑰，不用裝軟體。','Use the AI you already have. No key, nothing to install.')}</p></header>
   <section class="work"><form autocomplete="off">
-      <label><b>1</b><span>${t('你賣什麼？','What do you sell?')}</span><input id="product" maxlength="60" value="${esc(form.product)}"></label>${chips('product',PRODUCTS)}
+      <label><b>1</b><span>${t('你賣什麼？','What do you sell?')}</span><input id="product" maxlength="80" value="${esc(form.product)}"></label>${chips('product',PRODUCTS)}
       <label><span>${t('想賣去哪裡？','Where to?')}</span><input id="market" maxlength="40" value="${esc(form.market)}"></label>${chips('market',MARKETS)}
       <label><span>${t('你的產品有什麼特別？（可以不填）','What is special about it? (optional)')}</span><input id="special" maxlength="120" value="${esc(form.special)}" placeholder="${t('例如：台灣高山烏龍，自有茶園','Such as: high-mountain oolong from our own farm in Taiwan')}"></label>
       <div class="go"><b>2</b><button type="button" id="copy">${t('複製這段話','Copy this')}</button></div>
@@ -72,7 +76,13 @@ document.addEventListener('submit',e=>e.preventDefault())
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||desk.click(b)) return
   for(const k of ['product','market']) if(b.dataset[k]!==undefined){form[k]=b.dataset[k];$('#'+k).value=form[k];return fresh()}
+  if (b.id === 'to-quote') return openProductPage('../../trade-station/', zh, form)
   if(b.id==='carry'){
+    if (form.product.trim().length > 60) {
+      alert(t('小卡的產品名最多 60 字，請先縮短名稱。','Shorten the product name to 60 characters to use the card.'))
+      $('#product').focus()
+      return
+    }
     const part={product:form.product,market:form.market,special:form.special,client:$('#company')?.value.trim()||''}
     if(!isCurrent(deal)) return alert(t('小卡已變更，請重新載入再操作。','The card changed. Reload before continuing.'))
     const current=load()
@@ -82,7 +92,7 @@ document.addEventListener('click',e=>{
     location.href=`../deal/?lang=${zh?'zh':'en'}`;return
   }
   if(b.id==='copy'){copied=true;return desk.copy(b,instruction(form,zh),'#text')}
-  if(b.id==='lang') desk.switching(()=>{const swap=(l,v)=>{const x=l.find(y=>y.includes(v));return x?x[zh?1:0]:v};if(form.product!==deal.product) form.product=swap(PRODUCTS,form.product);if(form.market!==deal.market) form.market=swap(MARKETS,form.market);zh=!zh;copied=false;const u=new URL(location);u.searchParams.set('lang',zh?'zh':'en');history.replaceState(null,'',u);draw()})
+  if(b.id==='lang') desk.switching(()=>{const swap=(l,v)=>{const x=l.find(y=>y.includes(v));return x?x[zh?1:0]:v};if(!incoming && form.product!==deal.product) form.product=swap(PRODUCTS,form.product);if(!incoming && form.market!==deal.market) form.market=swap(MARKETS,form.market);zh=!zh;copied=false;const u=new URL(location);u.searchParams.set('lang',zh?'zh':'en');history.replaceState(null,'',u);draw()})
 })
 draw()
 if(params.get('ask')) $('#follow')?.scrollIntoView({block:'center'})

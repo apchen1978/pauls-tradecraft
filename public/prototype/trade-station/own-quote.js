@@ -1,3 +1,5 @@
+import { showChecks, validPair } from './own-checks.js?v=auto'
+import { openProductPage } from '../trade-radar/product-link.js?v=auto'
 import {optionsPanel,showOptions,toggleOption,optionError,showEffects} from './own-options.js?v=auto'
 import {quote, units, measured} from './own-model.js?v=auto'
 
@@ -20,7 +22,10 @@ export function ownQuote(dialog,openResearch) {
       <button type="button" data-q-close aria-label="${t('關閉','Close')}">×</button></div></div>
       <div class="oq-main">
         <div class="oq-form">
-          <div class="oq-switch"><b id="oq-mode"></b><button type="button" data-q-switch></button></div>
+          <div class="oq-switch"><b id="oq-mode"></b>
+            <button type="button" data-q-find>${t('找買家','Find buyers')} ↗</button>
+            <button type="button" data-q-switch></button>
+          </div>
           <div class="oq-fields">
             ${input('product',t('產品','Product'),80,'text')}
             ${input('market',t('目標市場','Market'),40,'text')}
@@ -29,7 +34,7 @@ export function ownQuote(dialog,openResearch) {
             ${input('price',t('每單位售價 · USD','Unit price · USD'))}
             ${input('cost',t('每單位成本 · USD','Unit cost · USD'))}
           </div>
-          <p class="oq-note">${t('售價和成本請用同一單位。關閉視窗後仍可續填，離開本頁即清除。','Use the same unit for both prices. Entries stay on this page until you leave or reload.')}</p>
+          <p class="oq-note">${t('售價與成本用同一單位。「找買家」只帶產品與市場。離開本頁即清除試算。','Use the same unit for price and cost. Find buyers carries only the product and market. Leaving clears the quote.')}</p>
           ${optionsPanel(t)}
         </div>
         <div class="oq-result" tabindex="-1">
@@ -45,7 +50,7 @@ export function ownQuote(dialog,openResearch) {
               <strong id="quote-now"></strong><p id="oq-change"></p>
               <dl>${[['offer',t('試算單價','Quoted unit price')],['sales',t('訂單金額','Order value')],['listed',t('已列成本','Listed costs')],['rate',t('貢獻率','Contribution margin')]].map(([k,label])=>`<div><dt>${label}</dt><dd id="oq-${k}"></dd></div>`).join('')}</dl>
               <dl id="oq-breakdown" hidden></dl>
-              <p id="oq-next"></p>
+              <section id="oq-checks"></section>
               <a id="oq-judgment" href="judgment/?lang=${zh?'zh':'en'}" target="_blank" rel="noopener noreferrer">${t('獨立案例 · 便宜 30 美分，值得換廠嗎？','Separate case · Switch for 30¢ less?')} ↗</a>
             </div>
           </div>
@@ -68,7 +73,8 @@ export function ownQuote(dialog,openResearch) {
     get('[data-q-switch]').textContent=example?(draft?t('回我的試算','Resume my quote'):t('換我的產品','Use my product')):t('看範例','View example')
     get('#oq-judgment').hidden=!example
     const result=quote(values)
-    const warning=showEffects(dialog,values,result,t,usd)
+    showEffects(dialog,values,result,t,usd)
+    showChecks(get('#oq-checks'),result,values.standards ?? {},t)
     get('[data-q-jump]').textContent=(result.error?t('檢查輸入','Check inputs'):t('預估貢獻 ','Contribution ')+usd(result.now))+' ↓'
     get('#oq-title').textContent=+values.cut>0 && result.error!=='cut'
       ? t(`折 ${+values.cut}% 後，還剩多少？`,`What’s left after ${+values.cut}% off?`)
@@ -99,9 +105,32 @@ export function ownQuote(dialog,openResearch) {
     get('#oq-sales').textContent=usd(sales)
     get('#oq-listed').textContent=usd(listed)
     get('#oq-rate').textContent=rate.toFixed(2)+'%'
-    get('#oq-next').textContent=now<=0?t('已無餘額。先重談單價或降低成本。','No cushion left. Revisit price or cost before quoting.'):
-      warning || (values.traits?.freight?t('請負責人確認費用與交期後再報價。','Confirm costs and delivery with the decision-maker before quoting.'):
-        t('下一步，先確認運費和關稅由誰負擔。','Next, confirm who covers freight and duty.'))
+  }
+
+  function applyStandard(id, pair) {
+    values.standards ??= {}
+    if (pair) values.standards[id] = pair
+    else delete values.standards[id]
+    update()
+    const row = get(`[data-check="${id}"]`)
+    const more = row.closest('.oq-more')
+    if (more) more.open = true
+    row.open = true
+    row.querySelector('summary').focus()
+  }
+
+  dialog.onsubmit = event => {
+    event.preventDefault()
+    const form = event.target
+    const id = form.dataset.standard
+    const goal = form.elements.goal.valueAsNumber
+    const limit = form.elements.limit.valueAsNumber
+    if (!validPair(id, goal, limit)) {
+      form.querySelector('[role=alert]').hidden = false
+      form.elements.limit.focus()
+      return
+    }
+    applyStandard(id, {goal, limit})
   }
 
   dialog.oninput=e=>{
@@ -124,10 +153,12 @@ export function ownQuote(dialog,openResearch) {
   dialog.onclick=e=>{
     const btn=e.target.closest('button')
     if(!btn)return
+    if (btn.hasAttribute('data-q-find')) return openProductPage('../trade-radar/find/', zh, values)
+    if (btn.dataset.default) return applyStandard(btn.dataset.default, null)
     if(btn.hasAttribute('data-q-jump')){
       const target=get('.oq-result')
       target.focus({preventScroll:true})
-      target.scrollIntoView({block:'center'})
+      target.scrollIntoView({block:'start'})
       return
     }
     if(btn.dataset.trait || btn.hasAttribute('data-q-clear')){
@@ -160,13 +191,16 @@ export function ownQuote(dialog,openResearch) {
       update()
     }
   }
-  return language=>{
+  return (language, incoming)=>{
+    if (incoming && !draft) draft = {...incoming,unit:'piece',qty:'',price:'',cost:'',cut:'0'}
+
     zh=language
     dialog.lang=zh?'zh-Hant':'en'
     example=!draft
     values=draft??sample(zh)
     draw()
     dialog.showModal()
+    if (incoming) get('[data-q=' + (!values.product ? 'product' : !values.market ? 'market' : 'qty') + ']').focus()
     dialog.scrollTop=0
   }
 }
