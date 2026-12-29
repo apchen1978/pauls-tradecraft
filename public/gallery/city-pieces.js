@@ -94,6 +94,11 @@ const scenes = [
   ["ws-arcticpost","羅瓦涅米","Rovaniemi",504,336,"落印之前","Before the Stamp Falls","櫃檯上，木柄印章懸在明信片上方。還差一枚北極圈郵戳，就能寄回台灣。","A postal clerk holds a wooden stamp just above the card. One Arctic Circle postmark and it’s on its way to Taiwan.","arcticpost"],
   ["ws-aurora","羅瓦涅米","Rovaniemi",504,336,"雪落無聲","The Sound of Snow","兩人坐在木屋外等雲散。雪落得這麼安靜，嘉雯卻想起檳城老家屋頂上的雨聲。","Two friends wait for the clouds to part. In the hush of falling snow, Jia Wen remembers rain on her mother’s roof in Penang.","aurora"],
   ["ws-cabin","羅瓦涅米","Rovaniemi",504,336,"為星空留一扇窗","A Window for the Stars","嘉雯望著窗邊，旅宿經理的筆停在圖上。桌上的布樣展開了，窗簾拉開時能留下多少天空？","Jia Wen looks up as the lodge manager studies the sketch. With the fabric swatches spread out, they consider how much sky the open curtains will reveal.","cabin"],
+  ["ws-kl-towers","吉隆坡","Kuala Lumpur",960,384,"雙塔點燈時","When the Towers Light Up","雙子星塔在暮色裡亮起來。噴泉落回湖面，兩道銀色倒影散成一片金光。","At dusk the Petronas Twin Towers light up. As the fountains fall back into the lake, two silver reflections scatter into gold.","city-kuala-lumpur"],
+  ["ws-kl","吉隆坡","Kuala Lumpur",960,640,"那一匙參巴醬","One Spoonful of Sambal","甘榜峇魯的早餐桌上，嘉雯還沒說完那句「先試一點」，朋友已經端起了冰茶。","Over breakfast in Kampung Baru, Jia Wen is still saying “just a taste” as her friend reaches for the iced tea.","kl"],
+  ["ws-manggis","吉隆坡","Kuala Lumpur",504,336,"給我留一瓣","Save Me a Piece","秋傑市場裡，紅毛丹堆得像座小山。嘉雯攤開手，掌心是剛剝開的山竹。","Rambutans rise in little hills at Chow Kit Market. In her palm, Jia Wen holds a freshly opened mangosteen.","manggis"],
+  ["ws-alor","吉隆坡","Kuala Lumpur",504,336,"炭火與晚風","Embers on Jalan Alor","阿羅街上，攤主搖著扇子，沙嗲的煙飄過燈籠。雨後的路面映出一串暖紅。","A vendor fans the coals under rows of satay on Jalan Alor. Smoke curls past the lanterns, their red glow reflected on the wet street.","alor"],
+  ["ws-klcc","吉隆坡","Kuala Lumpur",504,336,"把夜市的顏色帶進來","A Swatch of Last Night","旅館大廳裡，採購把手搭在藤椅的抱枕上。布樣裡那抹金色，像極了昨晚烤爐上方的燈。","In a hotel lobby, a buyer rests her hand on a cushion. The gold in the fabric swatch recalls the lamps above last night’s grill.","klcc"],
 ];
 
 export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titleEn, sceneZh, sceneEn, lesson]) => {
@@ -101,7 +106,7 @@ export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titl
   const image = base + ".webp";
   const study = id.startsWith("ws-room-");
   return {
-    id, city: {zh, en}, lesson, date: en === "Rovaniemi" ? "2026-12-30" : "2026-12-27", width, height,
+    id, city: {zh, en}, lesson, date: ["Rovaniemi", "Kuala Lumpur"].includes(en) ? "2026-12-30" : "2026-12-27", width, height,
     frame: study ? "walnut-gold" : "pale-oak",
     image,
     imageSmall: width > 800 ? base + "-mobile.webp" : image,

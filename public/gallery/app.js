@@ -1,4 +1,4 @@
-import { COLLECTION, LYRICS_COVERS, PIECES, validatePieces } from "./pieces.js?v=citywalks7";
+import { COLLECTION, LYRICS_COVERS, PIECES, validatePieces } from "./pieces.js?v=citywalks8";
 
 validatePieces(PIECES);
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
@@ -276,10 +276,10 @@ function makePainting(piece, index) {
 // Group by city, keeping one catalogue index and the existing lightbox order.
 const cityGroups = new Map();
 const cityWorks = PIECES.filter(p => p.city);
-$("city-title").textContent = english ? "Eighteen cities in watercolor" : "十八城，水彩漫步";
+$("city-title").textContent = english ? "Nineteen cities in watercolor" : "十九城，水彩漫步";
 $("city-note").textContent = english
-  ? "From a London café to the snow-covered banks of the Kemijoki in Rovaniemi. Choose a city to see its Well Said scenes."
-  : "從倫敦的咖啡館到羅瓦涅米的雪岸。選一座城，看看 Well Said 會話裡的風景。";
+  ? "From a London café to the satay grills of Kuala Lumpur. Choose a city to see its Well Said scenes."
+  : "從倫敦的咖啡館到吉隆坡阿羅街的沙嗲攤。選一座城，看看 Well Said 會話裡的風景。";
 function selectCity(name) {
   for (const [city, {wall, button}] of cityGroups) {
     wall.hidden = city !== name;
@@ -324,7 +324,7 @@ PIECES.forEach((piece, index) => {
   const slot = piece.id.startsWith("sleeve-") ? "sleeves" : ["harbor-dusk", "starry-departure"].includes(piece.id) ? "solo" : ["ai-lab-digital-room", "ai-lab-open-horizon"].includes(piece.id) ? "doors" : roomCollectionIds.has(piece.id) ? "room-collection" : piece.id.startsWith("room02-sports-") ? "move" : piece.id.startsWith("room04-shanghai-") ? "shanghai" : piece.id.startsWith("roomtv-") ? "tv" : roomPair(piece) ? roomPair(piece) + "-pair" : piece.id.startsWith("roomverse-") ? "roomverse" : piece.id.startsWith("bayarea-") ? "bayarea" : ["imagined-harbor", "modern-harbor"].includes(piece.id) ? "harbours" : "collection";
   $(slot).append(makePainting(piece, index));
 });
-selectCity("Rovaniemi");
+selectCity("Kuala Lumpur");
 
 // Curated 27-cover Lyrics Generator 3.0 wall (reuses 14 existing PIECES without duplicating asset files).
 // Only the 13 new covers show here; the other 14 already hang in the sections above (Paul 2026-12-25 review).
