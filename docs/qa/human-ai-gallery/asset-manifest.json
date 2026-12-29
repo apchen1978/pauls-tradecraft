@@ -4994,5 +4994,131 @@
         "sha256": "89d9cfaa3ed6f3311e11ad4d47ec7aad130852896ea0b3d63739b5f478688e57"
       }
     ]
+  },
+  {
+    "id": "ws-golden-horn",
+    "source": "well-said/codex/images/golden-horn.webp",
+    "sourceSha256": "474362843d59e46894303ece186a12a1b6363dcdf5412c67fcc877d40d0128da",
+    "derivatives": [
+      {
+        "file": "ws-golden-horn.webp",
+        "width": 960,
+        "height": 384,
+        "bytes": 68860,
+        "sha256": "474362843d59e46894303ece186a12a1b6363dcdf5412c67fcc877d40d0128da"
+      },
+      {
+        "file": "ws-golden-horn-mobile.webp",
+        "width": 800,
+        "height": 320,
+        "bytes": 51428,
+        "sha256": "d1a0eedccb758ad2fdebaf7348e5d3e666b720b1d2539112d9bc7625eb2b9676"
+      },
+      {
+        "file": "ws-golden-horn-thumb.webp",
+        "width": 480,
+        "height": 192,
+        "bytes": 23410,
+        "sha256": "c5a0bea0f5d3cd7b6fd4e5a1271e2051d233ebc7c2d547c0b4aec00ec3ad8b0f"
+      }
+    ]
+  },
+  {
+    "id": "ws-istanbul",
+    "source": "well-said/codex/images/life-istanbul.webp",
+    "sourceSha256": "d0fd457353c94f3dcf2564592da69a8fab08a9efa9011c23306336abe70a4400",
+    "derivatives": [
+      {
+        "file": "ws-istanbul.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 80624,
+        "sha256": "d0fd457353c94f3dcf2564592da69a8fab08a9efa9011c23306336abe70a4400"
+      },
+      {
+        "file": "ws-istanbul-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 69356,
+        "sha256": "57a79d05731ab94c80327bda22a3660056307e403453e74a3b8cb577a6eb8ba8"
+      },
+      {
+        "file": "ws-istanbul-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 41258,
+        "sha256": "9a91b6f54fa165e613a6b4b4a6373b21ee25456cf15498efb8facdfbcafd9e45"
+      }
+    ]
+  },
+  {
+    "id": "ws-lokum",
+    "source": "well-said/codex/images/city-lokum.webp",
+    "sourceSha256": "d334bc43ad9a3fc4edf98338cdaf715be4d7f7c55865d945299922bbd8be8733",
+    "derivatives": [
+      {
+        "file": "ws-lokum.webp",
+        "width": 600,
+        "height": 400,
+        "bytes": 59586,
+        "sha256": "d334bc43ad9a3fc4edf98338cdaf715be4d7f7c55865d945299922bbd8be8733"
+      }
+    ]
+  },
+  {
+    "id": "ws-mosaic",
+    "source": "well-said/codex/images/city-mosaic.webp",
+    "sourceSha256": "88d5d4c7fcb916476b147cbc0db40b79222796c82b78b84c5df86b7504230e8f",
+    "derivatives": [
+      {
+        "file": "ws-mosaic.webp",
+        "width": 600,
+        "height": 400,
+        "bytes": 61546,
+        "sha256": "88d5d4c7fcb916476b147cbc0db40b79222796c82b78b84c5df86b7504230e8f"
+      }
+    ]
+  },
+  {
+    "id": "ws-lanterns",
+    "source": "well-said/codex/images/city-lanterns.webp",
+    "sourceSha256": "43252e329161c14663f2c65859949ebdf694071848621c166456d077b0b76121",
+    "derivatives": [
+      {
+        "file": "ws-lanterns.webp",
+        "width": 600,
+        "height": 400,
+        "bytes": 56938,
+        "sha256": "43252e329161c14663f2c65859949ebdf694071848621c166456d077b0b76121"
+      }
+    ]
+  },
+  {
+    "id": "ws-second-tea",
+    "source": "well-said/codex/images/second-tea.webp",
+    "sourceSha256": "379535b0e83106e54cc4461f7d9ff135ef65ab4143c12b9ae1157e956f3f7b03",
+    "derivatives": [
+      {
+        "file": "ws-second-tea.webp",
+        "width": 840,
+        "height": 560,
+        "bytes": 73544,
+        "sha256": "379535b0e83106e54cc4461f7d9ff135ef65ab4143c12b9ae1157e956f3f7b03"
+      },
+      {
+        "file": "ws-second-tea-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 70524,
+        "sha256": "a42cd7799b28726dafad2cca7b07488f984c501dafed52d86345e5ba68c34798"
+      },
+      {
+        "file": "ws-second-tea-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 36906,
+        "sha256": "c6db69c11843e7170ae71d381f0664df15d1b7a752eec8f99cd4c89e46cd0b07"
+      }
+    ]
   }
 ]
