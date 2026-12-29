@@ -2,6 +2,7 @@ import { weaveCushions } from "./cushion-cloth.js?v=auto";
 import { createTvShort } from "./tv-short.js?v=auto";
 import { sofaScarf, scarfBorder } from "./sofa-scarf.js?v=auto";
 import { weaveDusk } from "./hall-scarf.js?v=auto";
+import { entryWeave } from "./entry-weave.js?v=auto";
 import { firstLamps } from "/music-lounge/first-lamps-of-dusk.js?v=auto";
 import { bayWindows } from "/music-lounge/windows-at-the-bay.js?v=auto";
 import { landing } from "/music-lounge/lights-at-the-landing.js?v=auto";
@@ -6246,67 +6247,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     });
     fabricTex.repeat.set(3, 3);
     const seatMat = new THREE.MeshPhysicalMaterial({ color: 0xd7c9b7, vertexColors: true, roughness: 0.94, map: fabricTex, bumpMap: fabricTex, bumpScale: 0.055, sheen: 0.28, sheenRoughness: 0.68, sheenColor: new THREE.Color(0xfaf3e8) });
-    // The three cushions share one cloth draw. A two-panel atlas leaves the side cushions plain
-    // and gives only the little ochre lumbar a woven, concentric lozenge with border stitches.
-    const pillowAtlas = canvasTex(512, 256, (ctx) => {
-      ctx.fillStyle = "#f0e9df"; ctx.fillRect(0, 0, 512, 256);
-      ctx.fillStyle = "#c69a50"; ctx.fillRect(256, 0, 256, 256);
-      const diamond = (x, y, rx, ry, stroke, width) => {
-        ctx.strokeStyle = stroke; ctx.lineWidth = width;
-        ctx.beginPath(); ctx.moveTo(x-rx, y); ctx.lineTo(x, y-ry);
-        ctx.lineTo(x+rx, y); ctx.lineTo(x, y+ry); ctx.closePath(); ctx.stroke();
-      };
-      diamond(384, 128, 94, 94, "#8b623b", 6);
-      diamond(384, 128, 76, 76, "#e8d2a4", 10);
-      diamond(384, 128, 50, 50, "#966640", 5);
-      diamond(384, 128, 29, 29, "#e4c891", 9);
-      diamond(384, 128, 12, 13, "#8b623b", 4);
-      for (const y of [20, 236]) {
-        ctx.fillStyle = "#a27642"; ctx.fillRect(274, y-5, 220, 10);
-        ctx.fillStyle = "#e8d2a4";
-        for (let x=279; x<491; x+=12) ctx.fillRect(x, y-2, 6, 4);
-      }
-      // The stitch line and shallow gathers turn with the cut cloth.
-      for (const x of [0, 256]) {
-        ctx.save();
-        ctx.translate(x + 128, 128);
-        ctx.strokeStyle = "rgba(76,54,36,.29)";
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([3, 2]);
-        ctx.strokeRect(-119, -120, 238, 240);
-        for (let side = 0; side < 4; side++) {
-          ctx.rotate(Math.PI / 2);
-          for (const [offset, length, turn] of [[-98, 42, .48], [-77, 24, .21], [57, 19, -.18], [94, 36, -.38]]) {
-            ctx.save();
-            ctx.translate(offset, -122);
-            ctx.rotate(-turn);
-            for (let i = 0; i < length; i++) {
-              const t = i / length, x0 = Math.sin(t * 4 + side) * 1.5;
-              const shade = ctx.createLinearGradient(x0 - 5, 0, x0 + 5, 0);
-              shade.addColorStop(0, "transparent");
-              shade.addColorStop(.42, "rgba(78,49,33,.30)");
-              shade.addColorStop(.71, "rgba(255,249,225,.26)");
-              shade.addColorStop(1, "transparent");
-              ctx.fillStyle = shade;
-              ctx.globalAlpha = (1 - t) ** 1.4;
-              ctx.fillRect(x0 - 5, i, 10, 1);
-            }
-            ctx.restore();
-          }
-        }
-        ctx.restore();
-      }
-      // Fine warp and weft over both panels, so the motif follows the sewn surface rather than
-      // reading as an applied sticker. Thick lines remain legible at normal camera distance.
-      for (let y=0; y<256; y+=2) {
-        ctx.fillStyle = y%4===0 ? "rgba(93,75,58,0.07)" : "rgba(255,255,255,0.06)";
-        ctx.fillRect(0, y, 512, 1);
-      }
-      for (let x=0; x<512; x+=4) {
-        ctx.fillStyle = "rgba(94,78,61,0.055)"; ctx.fillRect(x, 0, 1, 256);
-      }
-    });
-    const pillowMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.92, map: pillowAtlas, bumpMap: fabricTex, bumpScale: 0.048, sheen: 0.31, sheenRoughness: 0.66, sheenColor: new THREE.Color(0xeee8d9) });
+    const pillowMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.92, ...entryWeave(THREE, canvasTex), sheen: 0.31, sheenRoughness: 0.66, sheenColor: new THREE.Color(0xeee8d9) });
     const detailMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 });
 
     const colorGeo = (geo, hex) => {
@@ -6463,10 +6404,10 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
       }
       return gap;
     };
-    const makePillow = (w, d, h, tint, z, tilt, seed) => {
+    const makePillow = (w, d, h, z, tilt, seed) => {
       const cols = 12, rows = 9, stride = cols + 1, n = stride * (rows + 1);
       const pos = [], back = [], uv = [], idx = [], color = [];
-      const dye = new THREE.Color(tint);
+      const panel = seed - 1;
       const cos = Math.cos(tilt), sin = Math.sin(tilt);
       const point = (px, pz, thickness, v) => [
         -thickness - v * .026, -pz * cos - px * sin, -pz * sin + px * cos,
@@ -6476,10 +6417,11 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
         const q = pillowPoint(u, v, w, h, d, seed);
         pos.push(...point(q.px, q.pz, q.upper + .0016, v));
         back.push(...point(q.px, q.pz, q.lower - .0016, v));
-        uv.push((seed === 3 ? .508 : .008) + i / cols * .484, .012 + j / rows * .976); color.push(dye.r * q.shade, dye.g * q.shade, dye.b * q.shade);
+        uv.push((panel + .016 + i / cols * .968) / 3, .012 + j / rows * .976);
+        color.push(q.shade, q.shade, q.shade);
       }
       pos.push(...back); uv.push(...uv);
-      for (let i = 0; i < n; i++) color.push(dye.r * .86, dye.g * .86, dye.b * .86);
+      for (let i = 0; i < n; i++) color.push(.86, .86, .86);
       for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
         const a = j * stride + i, b = a + 1, c = a + stride, d = c + 1;
         idx.push(a, c, b, b, c, d, n + a, n + b, n + c, n + b, n + d, n + c);
@@ -6537,10 +6479,10 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
         }
       }
     };
-    makePillow(.37, .35, .128, 0xb95d50, bz - .55, .10, 1);
+    makePillow(.37, .35, .128, bz - .55, .10, 1);
     // The smaller ochre lumbar borrows Room 02's mustard accent, not its bed-sized proportions.
-    makePillow(.30, .235, .098, 0xffffff, bz + .045, .055, 3);
-    makePillow(.36, .34, .124, 0x60878d, bz + .54, -.12, 2);
+    makePillow(.30, .235, .098, bz + .045, .055, 3);
+    makePillow(.36, .34, .124, bz + .54, -.12, 2);
 
     // Only after the individual pieces have been fitted: combine compatible indexed meshes by their
     // existing materials. All parts stay at their original positions; material/normal/UV/colour attributes
