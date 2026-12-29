@@ -310,12 +310,12 @@ for (const width of [390, 1440]) {
   });
 }
 
-test("Room 01 the TV is a 75 inch one, hung clear of the speakers and inside the panel and the console", async ({ page }) => {
+test("Room 01 the TV is an 80 inch one, hung clear of the speakers and inside the panel and the console", async ({ page }) => {
   await page.goto(`${PAGE}?lang=zh&mood=golden&view=tv`);
   await page.locator("#enter").click();
   await page.waitForFunction(() => window.__room?.consoleDetails().ready, null, { timeout: 60000 });
   const { tv, speakers } = await page.evaluate(() => ({ tv: window.__room.tvScreen(), speakers: window.__room.consoleDetails().speakers }));
-  expect(Math.hypot(tv.w, tv.h) / .0254).toBeCloseTo(75, 1);
+  expect(Math.hypot(tv.w, tv.h) / .0254).toBeCloseTo(80, 1);
   expect(tv.w / tv.h).toBeCloseTo(16 / 9, 3);
   const width = tv.w + tv.border * 2, bottom = tv.y - tv.h / 2 - tv.border, top = tv.y + tv.h / 2 + tv.border;
   expect(width, "narrower than the console").toBeLessThan(2.05);
