@@ -1115,3 +1115,17 @@ body.diag-active #diagnosticEngine:not([hidden]) {
 .product-budget [data-budget-status] { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; margin: 5px 0; }
 .product-budget .floor-edit input { max-width: 100%; }
 .product-budget > small { flex-basis: 100%; }
+
+.stock-budget .stock-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 4px 0;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.stock-budget summary small { font-weight: 500; }
+.stock-budget .floor-edit input { min-height: 44px; }
+.stock-budget summary:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }

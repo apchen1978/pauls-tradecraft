@@ -60,6 +60,7 @@ export function evaluate(id,m,v,t){
     case 'sg':{
       const minimum=m===0?50:500
       return {
+        confirmedQty: v, minimumQty: minimum,
         metric:String(Math.max(0,minimum-v)),label:t('距數量門檻還差','Units short'),
         delta:[t('僅適用本地現貨','Local stock only'),t('進口人待查','Importer unknown'),t('假設可直接採購','Direct sourcing assumed')][m],
         math:v+' / '+minimum+t(' 件',' units'),
@@ -69,6 +70,7 @@ export function evaluate(id,m,v,t){
     case 'jp':{
       const mix=colours[m],need=mix.map(n=>Math.max(0,v-n)),extra=need.reduce((a,b)=>a+b,0)
       return {
+        orderedQty: 300, extraQty: extra,
         metric:String(300+extra),label:t('保留配色至少需生產','Minimum to keep this mix'),
         delta:extra?t('多做 ','Extra stock ')+extra+t(' 件',' units'):t('各色均達標','All colours meet minimum'),
         math:mix.map(n=>Math.max(v,n)).join(' + ')+' = '+(300+extra),
