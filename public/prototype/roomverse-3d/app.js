@@ -2824,10 +2824,11 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     for (const z of [-.061, .061]) piece(new THREE.BoxGeometry(.2083, .0008, .0017).translate(0, .0495, z), 0xb29b64);
     for (const x of [-.105, .105]) piece(new THREE.BoxGeometry(.0017, .0008, .1237).translate(x, .0495, 0), 0xb29b64);
     piece(new THREE.BoxGeometry(.019, .0008, .019).rotateY(Math.PI / 4).translate(0, .0495, 0), 0xb29b64);
-    return add(mergeGeometries(pieces), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .89 }), SX - .12, coffeeTop, SZ + 1.02);
+    return add(mergeGeometries(pieces), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .89 }), SX - .12, coffeeTop, SZ + .91);
   })();
   coffeeBook.name = "coffee-table-book";
   // Paul 2026-12-27: Taiwanese afternoon tea plate (celadon dish with gold rim, two golden pineapple cakes & tiny matching teacup) echoing the Alishan tea painting.
+  // Paul 2026-12-29: Refined Alishan Zhuni gongfu teapot on a walnut & celadon-inlay mini tea boat seated behind the teacup, keeping all moods clear of the popcorn bowl.
   {
     const teaParts = [];
     const addT = (g, hex) => {
@@ -2852,10 +2853,95 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     const cupPts = [[0, 0], [.018, 0], [.024, .008], [.028, .036], [.026, .042], [.023, .042], [.021, .008], [0, .008]].map(([r, y]) => new THREE.Vector2(r, y));
     addT(new THREE.LatheGeometry(cupPts, 12).translate(tx, coffeeTop, tz), 0xcfdcd0);
     addT(new THREE.CylinderGeometry(.023, .022, .002, 10).translate(tx, coffeeTop + .034, tz), 0xc47b2c); // golden Oolong tea
+    // Mini tea boat (dark walnut tray with celadon well & fine gold rim) shared on the glazed dishware batch
+    const potX = tx, potZ = tz - .13, potYaw = -.35;
+    const boatPts = [[0, 0], [.050, 0], [.054, .0024], [.054, .0076], [.0505, .0084], [.0465, .0054], [0, .0054]].map(([r, y]) => new THREE.Vector2(r, y));
+    addT(new THREE.LatheGeometry(boatPts, 28).translate(potX, coffeeTop, potZ), 0x3b2a1f);
+    addT(new THREE.CylinderGeometry(.0462, .0462, .0012, 24).translate(potX, coffeeTop + .0050, potZ), 0xc3d1c4);
+    addT(new THREE.TorusGeometry(.0472, .0007, 6, 28).rotateX(Math.PI / 2).translate(potX, coffeeTop + .0060, potZ), 0xd8b46e);
     const teaMesh = add(mergeGeometries(teaParts, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42 }), 0, 0, 0);
     teaMesh.name = "coffee-table-tea-plate";
     teaMesh.castShadow = true; teaMesh.receiveShadow = true;
     teaParts.forEach((g) => g.dispose());
+
+    // Alishan Zhuni gongfu teapot (burnished terracotta clay with satin seasoned patina, S-spout & ergonomic ear handle)
+    const potParts = [];
+    const pushPot = (geo, colorFn) => {
+      const q = geo.index ? geo.toNonIndexed() : geo;
+      if (q.attributes.uv) q.deleteAttribute("uv");
+      if (!q.attributes.normal) q.computeVertexNormals();
+      const pos = q.attributes.position, col = new Float32Array(pos.count * 3), c = new THREE.Color();
+      for (let i = 0; i < pos.count; i++) {
+        colorFn(pos.getX(i), pos.getY(i), pos.getZ(i), c);
+        c.toArray(col, i * 3);
+      }
+      q.setAttribute("color", new THREE.BufferAttribute(col, 3));
+      potParts.push(q);
+    };
+    const potShade = (x, y, _z, c) => {
+      const t = THREE.MathUtils.clamp((y - .002) / .082, 0, 1);
+      const seam = 1 - THREE.MathUtils.smoothstep(Math.abs(y - .0602), .0005, .0028);
+      c.setHex(0x8c3a28).lerp(new THREE.Color(0xb15139), Math.pow(t, .65)).multiplyScalar(1 - .22 * seam);
+    };
+    const bodyPts = [
+      [0, .0015], [.021, .0015], [.0248, 0], [.0262, .0035], [.033, .009],
+      [.0405, .019], [.0428, .030], [.0412, .041], [.0345, .050], [.0265, .0565],
+      [.0242, .0585], [.0255, .0604], [.0238, .0610], [.0224, .0580],
+    ].map(([r, y]) => new THREE.Vector2(r, y));
+    pushPot(new THREE.LatheGeometry(bodyPts, 32), potShade);
+    const lidPts = [
+      [.0230, .0595], [.0244, .0612], [.0234, .0635], [.0185, .0684],
+      [.0102, .0715], [.0050, .0726], [.0038, .0736], [.0070, .0774],
+      [.0074, .0802], [.0052, .0826], [.0018, .0837], [0, .0840],
+    ].map(([r, y]) => new THREE.Vector2(r, y));
+    pushPot(new THREE.LatheGeometry(lidPts, 28), potShade);
+    // Tiny air-vent pinhole beside finial knob on the domed lid
+    pushPot(new THREE.CylinderGeometry(.0009, .0009, .0012, 8).translate(.0105, .0714, .003), (_x, _y, _z, c) => c.setHex(0x28130e));
+
+    // Tapered planar tube builder for S-spout and elliptical ear handle (guaranteed twist-free)
+    const sweptPlanarTube = (pts, radii, steps, radialSegs, squashZ = 1) => {
+      const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
+      const pos = [], idx = [], zAxis = new THREE.Vector3(0, 0, 1);
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps, center = curve.getPoint(u), tan = curve.getTangent(u).normalize();
+        const norm = new THREE.Vector3().crossVectors(zAxis, tan).normalize();
+        const r = radii(u);
+        for (let j = 0; j <= radialSegs; j++) {
+          const a = (j / radialSegs) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+          pos.push(center.x + norm.x * r * ca, center.y + norm.y * r * ca, center.z + r * squashZ * sa);
+        }
+      }
+      const stride = radialSegs + 1;
+      for (let i = 0; i < steps; i++) for (let j = 0; j < radialSegs; j++) {
+        const a = i * stride + j, b = a + stride;
+        idx.push(a, a + 1, b, a + 1, b + 1, b);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      g.setIndex(idx);
+      g.computeVertexNormals();
+      return g;
+    };
+    const spoutPts = [[.030, .022, 0], [.048, .029, 0], [.059, .045, 0], [.067, .0605, 0]];
+    pushPot(sweptPlanarTube(spoutPts, (u) => .0102 * (1 - u) + .0045 * u - .0014 * Math.sin(Math.PI * u), 14, 14, 1), potShade);
+    // Dark recessed spout bore so the pour lip looks hollow from the tea-drinker angle
+    const spoutCurve = new THREE.CatmullRomCurve3(spoutPts.map((p) => new THREE.Vector3(...p)));
+    const tipTan = spoutCurve.getTangent(1).normalize();
+    const bore = new THREE.CylinderGeometry(.0030, .0024, .0025, 10);
+    bore.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), tipTan));
+    bore.translate(.067 - tipTan.x * .001, .0605 - tipTan.y * .001, 0);
+    pushPot(bore, (_x, _y, _z, c) => c.setHex(0x28130e));
+
+    const handlePts = [[-.026, .0515, 0], [-.048, .057, 0], [-.0615, .043, 0], [-.0555, .0235, 0], [-.035, .016, 0]];
+    pushPot(sweptPlanarTube(handlePts, (u) => .0048 + .0013 * Math.sin(Math.PI * u), 18, 12, .72), potShade);
+
+    const potGeo = mergeGeometries(potParts, false);
+    potGeo.rotateY(potYaw).translate(potX, coffeeTop + .0054, potZ);
+    const potMat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .42, clearcoat: .22, clearcoatRoughness: .44 });
+    const teapotMesh = add(potGeo, potMat, 0, 0, 0);
+    teapotMesh.name = "coffee-table-alishan-teapot";
+    teapotMesh.castShadow = true; teapotMesh.receiveShadow = true;
+    potParts.forEach((g) => g.dispose());
   }
   const sideTop = new THREE.Box3().setFromObject(tableObj).max.y;
   const tableLampObj = place(tableLamp, { height: .45, x: TX, z: TZ, baseY: sideTop });
