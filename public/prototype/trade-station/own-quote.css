@@ -150,7 +150,6 @@
 .os-heading h2 { font:700 26px Georgia,"Songti TC",serif; margin:4px 0 0; }
 #os-close { min-width:44px; font-size:20px; padding:4px; background:#ffffffaa; }
 .os-content { padding:16px 22px; }
-#os-rule { display:block; width:100%; font:inherit; font-size:16px; background:white; color:var(--ink); padding:7px; border:1px solid #b7cbc2; border-radius:9px; min-height:44px; margin-top:6px; }
 .os-status:not(:empty) { margin-top:12px; font-weight:700; color:#145343; }
 .os-snapshot { background:linear-gradient(125deg,#0e3933,#1b534b); color:#fff; border-radius:12px; padding:14px 16px; margin:12px 0; }
 .os-snapshot small { display:block; color:#dcf0e8; font-size:14px; }
@@ -186,4 +185,37 @@
   .os-content { padding:12px 14px; }
   .os-snapshot { padding:10px 12px; }
   .os-pair { gap:8px; }
+}
+
+#own-quote .oq-family { display:flex; align-items:center; gap:12px; margin-top:10px; font-size:14px; }
+#own-quote .oq-family input { margin:0; flex:1; height:44px; }
+.oq-amount { display:flex; align-items:baseline; flex-wrap:wrap; gap:0 12px; }
+#oq-percent { color:#ffdf9f; font-size:18px; }
+#oq-verdict { margin:6px 0; }
+#oq-reminder { background:#fff2d4; color:#153f37; border-radius:10px; padding:10px 12px; font-size:14px; margin:5px 0 8px; }
+#oq-reminder p { margin:2px 0 7px; }
+#oq-reminder [data-apply-match] { background:#155448; color:white; border:0; padding:6px 10px; }
+#oq-reminder [data-skip-match] { background:transparent; border:0; text-decoration:underline; padding:6px 9px; color:#38564a; }
+#oq-reminder[data-level="3"] p { color:#8b3321; font-weight:700; }
+#owner-standards select { display:block; width:100%; font:inherit; font-size:16px; background:white; color:var(--ink); padding:7px; border:1px solid #b7cbc2; border-radius:9px; min-height:44px; margin-top:6px; }
+#owner-standards .os-scope { margin-top:8px; }
+#os-review label { margin-bottom:4px; }
+#os-history { padding:0 12px; margin:8px 0; }
+#os-history ol { padding:0; list-style:none; display:block; }
+#os-history li { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:8px 0; border-top:1px solid #d6e0da; }
+#os-history b { display:block; }
+#os-history button { flex:none; }
+#os-duplicate { background:#ffebc6; padding:12px; border-radius:8px; margin-bottom:8px; color:#763517; }
+#os-duplicate button { padding:5px 9px; margin:2px; }
+@media(max-width:740px) {
+  #own-quote .oq-family { margin-top:7px; font-size:13px; gap:8px; }
+  #own-quote .oq-note { line-height:1.35; margin:6px 0; }
+  #own-quote .oq-result { padding-block:10px; }
+  #own-quote .oq-offer { margin-bottom:5px; }
+  #own-quote .oq-amount #quote-now { font-size:29px; }
+  #own-quote .oq-amount #oq-percent { font-size:17px; }
+  #own-quote #oq-reminder { margin-top:2px; padding:7px 10px; font-size:13px; }
+  #own-quote #oq-reminder button { font-size:14px; }
+  #own-quote .oq-family input { font-size:16px; }
+  #own-quote [data-show-standards] { margin-top:6px; }
 }
