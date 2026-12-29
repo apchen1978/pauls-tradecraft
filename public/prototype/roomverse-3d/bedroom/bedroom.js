@@ -328,7 +328,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // Phone-size copies (Paul 2026-11-17: the first seconds on a phone matter): on a phone-sized window the big pictures load a smaller copy of themselves
   // (about 70 percent of the width, same picture), named like the project's other phone files: "-mobile-v1.webp" in place of "-v1.webp". The sizes
   // came from a Chrome canvas resize at quality 0.82. Only pictures that really got smaller have one; the rest load as before.
-  const MOBILE_ART = new Set(["bedroom-poster-A1-v2.webp", "bedroom-poster-A2-v1.webp", "bedroom-poster-A3-v1.webp", "bedroom-poster-C3-v1.webp", "room02-a6-game-screen-v1.webp",
+  const MOBILE_ART = new Set(["room02-shelf-cat-v1.webp", "bedroom-poster-A1-v2.webp", "bedroom-poster-A2-v1.webp", "bedroom-poster-A3-v1.webp", "bedroom-poster-C3-v1.webp", "room02-a6-game-screen-v1.webp",
     "room02-brooklyn-oak-floor-v1.webp", "room02-c1-full-bookshelf-v1.webp", "room02-c2-seven-tenths-bookshelf-v1.webp", "room02-c3-hardback-bookshelf-v1.webp",
     "room02-c4-sparse-bookshelf-v1.webp", "room02-rug-modern-v1.webp", "room02-rug-oat-v1.webp", "room02-rug-runner-v1.webp", "room02-window-foreground-day-v1.webp",
     "room02-window-foreground-night-v1.webp", "room02-window-frame-v1.webp", "studio-window-day-v1.webp", "studio-window-night-v1.webp"]);
@@ -2818,28 +2818,87 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   for (const sx of [-1, 1]) bp(rb(.02, 1.8, .3), oak, "shelf-side", sx * .365, .9, 0);
   const levels = [.02, .4, .78, 1.16, 1.54, 1.79];
   for (const y of levels) bp(rb(.75, .02, .3), oak, "shelf-board", 0, y, 0);
-  // Books: each compartment shows a painted row of real-looking books (Codex), standing on its board. The code-drawn spines this replaces
-  // never looked like books. The paintings include their own cast shadows; the scene lights still dim them with the mood.
-  const bookRows = [["room02-c1-full-bookshelf-v1.webp", .36], ["room02-c3-hardback-bookshelf-v1.webp", .36], ["room02-c2-seven-tenths-bookshelf-v1.webp", .36], ["room02-c4-sparse-bookshelf-v1.webp", .36], ["room02-c5-top-shelf-v1.webp", .22]];
+  // The lower four shelves keep their swappable painted rows.
   const bookTex = {}, rowMats = [];
   const SHELF_SETS = { mixed: ["room02-c1-full-bookshelf-v1.webp", "room02-c3-hardback-bookshelf-v1.webp", "room02-c2-seven-tenths-bookshelf-v1.webp", "room02-c4-sparse-bookshelf-v1.webp"], airy: ["room02-c4-sparse-bookshelf-v1.webp", "room02-c2-seven-tenths-bookshelf-v1.webp", "room02-c4-sparse-bookshelf-v1.webp", "room02-c2-seven-tenths-bookshelf-v1.webp"], library: ["room02-c1-full-bookshelf-v1.webp", "room02-c3-hardback-bookshelf-v1.webp", "room02-c1-full-bookshelf-v1.webp", "room02-c3-hardback-bookshelf-v1.webp"] };
-  const applyShelf = () => rowMats.forEach((mat, i) => { const t = bookTex[i === 4 ? bookRows[4][0] : SHELF_SETS[chosen.shelf][i]]; if (t) { mat.map = t; mat.color.set("#ffffff"); mat.needsUpdate = true; } });
-  bookRows.forEach(([file, h], i) => {
+  const applyShelf = () => rowMats.forEach((mat, i) => { const t = bookTex[SHELF_SETS[chosen.shelf][i]]; if (t) { mat.map = t; mat.color.set("#ffffff"); mat.needsUpdate = true; } });
+  SHELF_SETS.mixed.forEach((_, i) => {
+    const h = levels[i + 1] - levels[i] - .02;
     const mat = new THREE.MeshStandardMaterial({ color: "#cfc4b0", roughness: .9 }); rowMats[i] = mat;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(.71, h), mat); m.name = "shelf-books-" + i;
     m.position.set(0, levels[i] + .01 + h / 2, -.133); m.receiveShadow = true; shelf.add(m);
   });
-  for (const file of new Set([...Object.values(SHELF_SETS).flat(), bookRows[4][0]])) art(file, { apply: (t) => { bookTex[file] = t; applyShelf(); } });
-  // Every shelf item must fit its compartment (23 cm clear under the top board). Taller things go on top of the shelf, the way
-  // people store what has no other place: a lidded fabric box and a small plant. info().shelfClash proves nothing passes through a board.
+  for (const file of new Set(Object.values(SHELF_SETS).flat())) art(file, { apply: (t) => { bookTex[file] = t; applyShelf(); } });
+  // Reuse the top row's 1420 x 440 artwork as a texture atlas. Each volume
+  // stands on the board, with its original cloth spine facing into the room.
+  const bookParts = [], ledge = levels[4] + .01;
+  const oakPatch = [456, 62, 856, 244], paperPatch = [1020, 160, 1150, 320];
+  function shelfBlock(x, bottom, front, w, h, depth, patch, tint = 0xffffff, stack = false) {
+    const book = patch !== oakPatch && patch !== paperPatch;
+    const g = new THREE.BoxGeometry(w, h, depth, book && !stack ? 6 : 1, book && stack ? 6 : 1);
+    const { position, uv, normal } = g.attributes;
+    const colors = [], color = new THREE.Color(tint);
+    for (let i = 0; i < uv.count; i++) {
+      const face = normal.getZ(i) > .5;
+      const pages = book && (stack ? normal.getX(i) : normal.getY(i)) !== 0;
+      const [left, top, right, base] = pages ? paperPatch : patch;
+      const u = book && !stack && !face && !pages ? .04 + .18 * uv.getX(i) : uv.getX(i);
+      const v = !face && stack && !pages ? .05 + .19 * uv.getY(i) : uv.getY(i);
+      uv.setXY(i, (left + u * (right - left)) / 1420, 1 - (base + v * (top - base)) / 440);
+      // Round the cloth across the spine, keeping the cover and page edges joined.
+      const across = stack ? position.getY(i) / h : position.getX(i) / w;
+      if (book && position.getZ(i) > 0) position.setZ(i, depth / 2 + .0025 * (1 - 4 * across * across));
+      const shade = face ? (book ? 1 - 1.45 * across * across : 1) : pages ? .83 : .72;
+      colors.push(color.r * shade, color.g * shade, color.b * shade);
+    }
+    g.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+    if (book) g.computeVertexNormals();
+    bookParts.push(g.translate(x, bottom + h / 2, front - depth / 2));
+  }
+  // Recessed oak liner sits against the cabinet back, clear of the shelf above.
+  shelfBlock(0, 0, -.132, .709, .229, .002, oakPatch, 0xc8ad91);
+  let bookX = -.337;
+  for (const [left, right, top, depth] of [[63, 114, 111, .156], [124, 171, 123, .142],
+    [180, 227, 129, .149], [237, 278, 132, .151], [288, 328, 144, .14], [338, 373, 147, .146]]) {
+    const w = (right - left + 5) / 1800;
+    shelfBlock(bookX + w / 2, 0, depth - .096, w, (390 - top) / 1620, depth, [left, top, right, 387]);
+    bookX += w + .0015;
+  }
+  shelfBlock(-.032, 0, .055, .196, .028, .141, [462, 347, 818, 387], 0xffffff, true);
+  shelfBlock(-.039, .028, .048, .179, .027, .133, [480, 296, 802, 339], 0xffffff, true);
+
+  // Walnut block frame with a recessed paper mount and a brass inner lip.
+  const frameX = .194, frameFront = .073, frameHeight = .194, frameWidth = .164;
+  shelfBlock(frameX, 0, frameFront - .008, frameWidth, frameHeight, .041, oakPatch, 0xb09079);
+  shelfBlock(frameX, .009, frameFront - .005, .146, .176, .003, paperPatch);
+  for (const sign of [-1, 1]) {
+    shelfBlock(frameX + sign * .0775, 0, frameFront, .009, frameHeight, .008, oakPatch);
+    shelfBlock(frameX, sign < 0 ? 0 : .185, frameFront, .146, .009, .008, oakPatch);
+    shelfBlock(frameX + sign * .072, .009, frameFront - .003, .002, .176, .002, paperPatch, 0xc49a59);
+    shelfBlock(frameX, sign < 0 ? .009 : .183, frameFront - .003, .142, .002, .002, paperPatch, 0xc49a59);
+  }
+  const boundBooks = bp(mergeGeometries(bookParts, false), new THREE.MeshStandardMaterial({ roughness: .77, vertexColors: true }), "shelf-books-4", 0, ledge, 0);
+  art("room02-c5-top-shelf-v1.webp", { apply: (t) => {
+    boundBooks.material.map = t; boundBooks.material.needsUpdate = true;
+  } });
+  const portrait = bp(new THREE.PlaneGeometry(.124, .155), new THREE.MeshStandardMaterial({ roughness: .57 }),
+    "shelf-frame-photo", frameX, ledge + frameHeight / 2, frameFront - .0045);
+  portrait.castShadow = false;
+  art("room02-shelf-cat-v1.webp", { apply: (t) => {
+    portrait.material.map = t; portrait.material.needsUpdate = true;
+  } });
+
   const TOP = levels[levels.length - 1] + .01; // upper face of the top board
   bp(box(.36, .2, .26), new THREE.MeshStandardMaterial({ map: weaveTexture("#d9cfbd", "#a99a7f"), roughness: 1 }), "shelf-top-box", -.15, TOP + .1, 0);
   bp(box(.37, .02, .27), new THREE.MeshStandardMaterial({ color: "#cfc4b0", roughness: 1 }), "shelf-top-box-lid", -.15, TOP + .21, 0);
-  // three sneaker boxes stacked beside it (Paul: the plant on top looked like a cartoon): 33 x 12 x 20 cm, a lid line, a white side label; no logos
+  // Three sneaker boxes stacked beside it (Paul: the plant on top looked like a cartoon): 33 x 12 x 20 cm, a lid line, a white side label; no logos
   for (const [y, col, ry] of [[.06, "#c4622d", .06], [.18, "#23252a", -.05], [.3, "#e9e4da", .1]]) {
     const bx = bp(box(.33, .12, .2), new THREE.MeshStandardMaterial({ color: col, roughness: .75 }), "shelf-top-shoebox", .22, TOP + y, 0); bx.rotation.y = ry;
     const lid = bp(box(.335, .034, .205), new THREE.MeshStandardMaterial({ color: col, roughness: .7 }), "shelf-top-shoebox-lid", .22, TOP + y + .043, 0); lid.rotation.y = ry;
-    const label = bp(box(.07, .045, .002), new THREE.MeshStandardMaterial({ color: col === "#e9e4da" ? "#2a2b2f" : "#f1eee7", roughness: .6 }), "shelf-top-shoebox-label", .22 + .08 * Math.cos(ry), TOP + y - .005, .101 + .08 * Math.sin(ry)); label.rotation.y = ry;
+    // Keep the paper flush with the box front even when the box is turned.
+    const label = bp(box(.07, .045, .002), new THREE.MeshStandardMaterial({ color: col === "#e9e4da" ? "#2a2b2f" : "#f1eee7", roughness: .6 }), "shelf-top-shoebox-label", .08, -.005, .101);
+    label.position.applyQuaternion(bx.quaternion).add(bx.position);
+    label.quaternion.copy(bx.quaternion);
   }
 
   // ---------- vinyl corner under the window: record console, turntable, two small speakers ----------
@@ -3301,7 +3360,11 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       const x = (i - 1) * (PW + GAP + .03), fr = new THREE.Mesh(new THREE.BoxGeometry(PW + .03, PH + .03, .03), frameOak); fr.position.set(x, 0, 0); fr.castShadow = true; fr.receiveShadow = true; g.add(fr);
       const tex = texLoader.load(new URL(`../art/room02-city-${city}${compact ? "-mobile" : ""}-v1.webp`, import.meta.url).href, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; render(); });
       const pic = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshStandardMaterial({ map: tex, roughness: .85 })); pic.position.set(x, 0, .0155); pic.receiveShadow = true; g.add(pic);
-      if (city === "brooklyn") { brooklynPrint = pic.material; daytimeBrooklyn = tex; }
+      if (city === "brooklyn") {
+        brooklynPrint = pic.material; daytimeBrooklyn = tex;
+        // Keep the neighbourhood print in the mount if the small portrait is unavailable.
+        if (!portrait.material.map) { portrait.material.map = tex; portrait.material.needsUpdate = true; }
+      }
     }); }
   // (2) Room 01's glass planning board, on the west wall beside the desk, between the desk and the plant (its own words: a work list, the red line is
   // the one that matters). A glass slab on four brass stand-offs, a small oak ledge with two black markers and a red one.
@@ -4037,6 +4100,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
         takeawayCoffee: (() => { const group = root.getObjectByName("takeaway-coffee"), cup = new THREE.Box3().setFromObject(group), keyboard = new THREE.Box3().setFromObject(root.getObjectByName("keyboard")), mouse = new THREE.Box3().setFromObject(root.getObjectByName("mouse")); const separated = (a, b) => a.max.x <= b.min.x || b.max.x <= a.min.x || a.max.z <= b.min.z || b.max.z <= a.min.z; return { visible: group.visible, meshes: group.children.filter((o) => o.isMesh).length, min: cup.min.toArray(), max: cup.max.toArray(), baseY: cup.min.y, height: cup.max.y - cup.min.y, clearsKeyboard: separated(cup, keyboard), clearsMouse: separated(cup, mouse) }; })(),
         monitor: (() => { const b = new THREE.Box3().setFromObject(root.getObjectByName("monitor-panel")); return { min: b.min.toArray(), max: b.max.toArray() }; })() },
       lounge: Object.fromEntries(["sofa", "tv-unit", "bookshelf"].map((n) => { const b = new THREE.Box3().setFromObject(root.getObjectByName(n)); return [n, { min: b.min.toArray(), max: b.max.toArray() }]; })),
+      shelfPhoto: portrait.material.map?.image?.src?.split("/").pop() ?? null,
       shelfClash: (() => {
         const sh = root.getObjectByName("bookshelf"), boards = [], items = [];
         sh.traverse((o) => { if (!o.isMesh) return; const b = new THREE.Box3().setFromObject(o); if (o.name === "shelf-board") boards.push(b); else if (/^shelf-(book|frame|top)/.test(o.name)) items.push([o.name, b]); });

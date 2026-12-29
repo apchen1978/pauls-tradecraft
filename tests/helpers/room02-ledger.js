@@ -11,10 +11,10 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled (everything loaded), desktop 1440 px; the phone shares the same geometry.
-  scene: Object.freeze({ vertices: 114241, meshes: 355 }),
+  scene: Object.freeze({ vertices: 119045, meshes: 349 }),
   // The bedside pocket set (glasses case, cable, charge puck) is checked on its own in the bedroom spec; the rest of the room is the difference.
   pocket: Object.freeze({ vertices: 653, meshes: 2 }),
-  sceneWithoutPocket: Object.freeze({ vertices: 113588, meshes: 353 }),
+  sceneWithoutPocket: Object.freeze({ vertices: 118392, meshes: 347 }),
   // Draw calls of the last rendered frame after settling, default (focus) mood: desktop 1440 px and phone 390 px.
   openingDrawCalls: Object.freeze({ desktop: 184, phone: 178 }),
   // Draw calls after switching to each mood.
@@ -56,6 +56,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-27", change: "Olive TradeRadar commuter with a folded 160 mm bowl and brass clip. One mesh plus a footprint in the existing batch.", vertices: 114193, meshes: 353, desktopCalls: 177, phoneCalls: 171 },
     { date: "2026-12-28", change: "Room 02 listening-corner & header polish: align header painting/film links on one row, nudge desk chair closer to desk so the turntable reads unobstructed, and add a mini NOW PLAYING (Brooklyn Blue Hour) vinyl sleeve stand atop the right speaker (+48 vertices, +2 meshes, +7 draw calls).", vertices: 114241, meshes: 355, desktopCalls: 184, phoneCalls: 178 },
     { date: "2026-12-29", change: "Room 02 TV corner (Paul): the TV plays a two-player night adventure in the late-night game mood and a letterboxed dusk film on the weekend and series moods (both drawn on first use, 1024 x 576); a wall halo and a floor pool of screen light, two additive planes hidden while the TV is off; the TV look leans in (zoom 1.6). The measured numbers did not change: the default view does not frame the TV and the planes are hidden in the focus mood.", vertices: 114241, meshes: 355, desktopCalls: 184, phoneCalls: 178 },
+    { date: "2026-12-29", change: "Re-measured main at 118269 vertices / 348 meshes. Eight bound volumes and the inset cat portrait add 776 vertices and one mesh, with no extra opening calls.", vertices: 119045, meshes: 349, desktopCalls: 184, phoneCalls: 178 },
   ]),
 });
 
