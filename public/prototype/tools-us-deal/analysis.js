@@ -54,11 +54,13 @@ export function decision(i,a,t){
 
 export function dutyChart(a,t){
  const names=t(['全部各半','只分加徵','無回補'],['All duty split','Extra duty split','No refund'])
+ const quotes=Object.fromEntries(acts[0].choices.map(key=>[key,quote(key)]))
+ const difference=usd(quotes.all.contribution-quotes.extra.contribution)
  const x=floor/20*100
  return `<div class="plot"><b>${t('同一句五五分，能守住底線嗎？','Which split clears the floor?')}</b>
  <p>${t('虛線為示範底線','Dashed line · illustrative floor')} ${floor}%</p>
  ${acts[0].choices.map((k,n)=>{
- const rate=quote(k).rate
+ const rate=quotes[k].rate
  return `<div class="barrow" data-active="${a[0].choice===k}">
  <span>${names[n]}</span>
  <svg viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true">
@@ -66,6 +68,7 @@ export function dutyChart(a,t){
  <line x1="${x}" x2="${x}" y1="0" y2="18" vector-effect="non-scaling-stroke" stroke="#152d3f" stroke-width="1.8" stroke-dasharray="3 2"/></svg>
  <strong>${rate.toFixed(2)}%</strong></div>`
  }).join('')}
+ <p class="split-impact">${t(`同一批貨，B 比 A 少留 ${difference}。本例由賣方先付進口稅，再向買方收回約定金額。`,`B leaves ${difference} less than A on this order. The seller pays import duty first, then collects the agreed amount from the buyer.`)}</p>
  <p>${t('示範稅基 US$13,250，基本稅 9% 加徵 15%。不是報關稅率。','Assumed base US$13,250. 9% plus 15% for illustration only.')}</p></div>`
 }
 export function timeline(x,t){

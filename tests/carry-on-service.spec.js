@@ -124,6 +124,8 @@ for(const lang of ['zh','en']) for(const width of [390,1440]){
         }
         if(i===4){
           const chart=at('.remedies')
+          await expect(at('.allowance-units')).toContainText(zh?'等於 20 只':'value of 20 cases')
+          await expect(at('.allowance-units')).toContainText('US$28.50')
           await expect(chart).toContainText(wholesale?'6.0':'21.1')
           await expect(chart.locator('.scale')).toContainText('10,000')
           if(process.env.LG_SHOTS)await chart.screenshot({path:process.env.LG_SHOTS+'/'+lang+width+'-'+channel+'-chart.png'})
@@ -146,6 +148,7 @@ for(const lang of ['zh','en']) for(const width of [390,1440]){
           },wholesale)
           expect(combinations).toBe(27)
           const set=(key,v)=>p.click(`[data-key="${key}"][data-v="${v}"]`)
+          await expect(at('.allowance-units')).toContainText(zh?'等於 40 只':'value of 40 cases')
           await set('verified',0)
           await expect(chart.locator('h2')).toContainText(zh?'不比較倍數':'No multiple')
           if(!wholesale)await expect(chart).toContainText('US$9,999')

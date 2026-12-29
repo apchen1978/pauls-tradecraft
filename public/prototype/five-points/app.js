@@ -13,13 +13,17 @@ let index = 0
 const t = (zh,english) => en ? english : zh
 const html = v => String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const fmt = n => n.toLocaleString('en-US',{maximumFractionDigits:2})
-const cash = n => (n<0?'−':'')+'US$'+fmt(Math.abs(n)/100)
+let selectedCurrency = 'USD'
+const currency = () => own ? selectedCurrency : 'USD'
+const cash = n => (n<0?'−':'')+(currency()==='TWD'?'NT$':'US$')+fmt(Math.abs(n)/100)
 const pct = n => fmt(n)+'%'
 const no = n => String(n+1).padStart(2,'0')
 const journey = createJourney(acts.map(()=>({choices:[0,1,2]})))
 let answers = journey.fresh()
-let demo = book(true), personal = book()
-const data = () => own ? personal : demo
+let demo = book(true)
+// Keep separate drafts. Switching currency never converts or relabels a figure.
+const personal = {USD:book(),TWD:book()}
+const data = () => own ? personal[selectedCurrency] : demo
 const settings = () => ({paid:'0',cotton:true,energy:true,qty:20000,basis:'po',offset:'wait'})
 let what = settings()
 const heading = () => t('少賺的五個百分點，究竟去了哪裡？','Where Did the Five Percentage Points Go?')
@@ -185,7 +189,7 @@ function closingPanel(){
   <blockquote>${t(...closing)}</blockquote></section>`
 }
 
-const annual=annualDesk({t,$,html,field,fmt,pct,cash,data,isOwn:()=>own,basis})
+const annual=annualDesk({t,$,html,field,fmt,pct,cash,currency,data,isOwn:()=>own,basis})
 function exportMemo(){
  const lines=[(own?t('自填年度檢討','Your annual review'):heading())+' · MG-01',t('本機決策備忘 · 演練，正式交易須人工核准','Local decision memo · Exercise only. Formal approval required.'),'']
  if(!own){
@@ -217,7 +221,9 @@ function exportMemo(){
  const link=document.createElement('a')
  const url=URL.createObjectURL(new Blob(['\uFEFF',lines.join('\n')],{type:'text/plain;charset=utf-8'}))
  link.href=url
- link.download='MG-01-'+(own?'review':'story')+'-'+(en?'en':'zh')+'.txt'
+ const kind=own?'review':'story'
+ const currencyTag=currency()==='TWD'?'-TWD':''
+ link.download=`MG-01-${kind}${currencyTag}-${en?'en':'zh'}.txt`
  link.click()
  setTimeout(()=>URL.revokeObjectURL(url),3000)
 }
@@ -261,14 +267,14 @@ function updateTest(){
 }
 function resetDialog(){
  $('#resetPrompt').textContent=t('重新開始？','Start over?')
- $('#resetInfo').textContent=own?t('清除自填年度資料與決定，故事保留。','Clear your annual figures and decisions. Story progress stays.'):t('清除五幕選擇與範例檢討，自填資料保留。','Clear story choices and sample decisions. Your own figures stay.')
+ $('#resetInfo').textContent=own?t(`只清除 ${currency()} 的年度資料與決定。其他幣別和故事保留。`,`Clear only your ${currency()} figures and decisions. Other entries and story progress stay.`):t('清除五幕選擇與範例檢討，自填資料保留。','Clear story choices and sample decisions. Your own figures stay.')
  $('#cancel').textContent=t('取消','Cancel')
  $('#clear').textContent=t('確認清除','Clear')
  $('#resetDialog').showModal()
 }
 $('#cancel').onclick=()=>$('#resetDialog').close()
 $('#clear').onclick=()=>{
- if(own)personal=book()
+ if(own)personal[selectedCurrency]=book()
  else{demo=book(true);answers=journey.fresh();index=0;what=settings()}
  annual.clear()
  $('#resetDialog').close()
@@ -285,6 +291,14 @@ $('#lang').onclick=()=>{
 $('#main').addEventListener('click',e=>{
  const btn=e.target.closest('button')
  if(!btn)return
+ if(own && Object.hasOwn(personal,btn.dataset.currency)){
+   if(selectedCurrency===btn.dataset.currency)return
+   selectedCurrency=btn.dataset.currency
+   annual.clear()
+   show()
+   $('[data-currency="'+selectedCurrency+'"]').focus({preventScroll:true})
+   return
+ }
  if(btn.hasAttribute('data-switch')){
    own=!own;annual.clear();show();window.scrollTo(0,0);$('h1').focus({preventScroll:true});return
  }

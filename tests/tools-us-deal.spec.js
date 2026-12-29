@@ -96,6 +96,7 @@ for(const width of [390,1440])for(const lang of ['zh','en']){
       await choose(k)
       await expect(at('blockquote')).toHaveText(quotes[i][zh?0:1])
       if(i===0){
+        await expect(at('.split-impact')).toContainText(zh?'B 比 A 少留 US$596.25':'B leaves US$596.25 less than A')
         await expect(at('.barrow strong')).toHaveText(['17.21%','12.96%','5.86%'])
         await choose('extra');await expect(at('#metric')).toHaveText('12.96%')
         await choose('included');await expect(at('#metric')).toHaveText('5.86%')
