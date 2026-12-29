@@ -1730,7 +1730,7 @@ test("Room 01 the music follows the mood, the little robot hints at the record p
   expect(errors).toEqual([]);
 });
 
-test("Room 01 the window-side robot is the DJ: a tap starts the music with a cover, each next tap changes the piece (twelve pieces)", async ({ page }) => {
+test("Room 01 the window-side robot is the DJ: a tap starts the music with a cover, each next tap changes the piece (thirteen pieces)", async ({ page }) => {
   test.setTimeout(120000);
   const errors = []; page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(`${PAGE}?lang=zh&mood=slow&hint=0`);

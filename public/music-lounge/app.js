@@ -84,6 +84,12 @@ const VERSIONS = {
   "sunday-waltz": ["sunday-waltz-extended"],
   "bund-swing": ["bund-swing-no-trumpet"],
 };
+// Derive the displayed release count so new recordings cannot leave stale copy.
+const alternateCount = Object.values(VERSIONS).flat().length;
+const releaseCount = TRACKS.length - alternateCount;
+$("subtitle").textContent = lang === "en"
+  ? "From morning to night: " + releaseCount + " tracks plus " + alternateCount + " alternate versions."
+  : "從晨曦到夜晚，" + releaseCount + " 首曲子，另有 " + alternateCount + " 個版本。";
 
 // Brooklyn Windowsill lets the visitor pick the melody voice on its card (Paul 2026-11-27); ?lead= in the address still works.
 const musicTake = new URLSearchParams(location.search).get("take");
