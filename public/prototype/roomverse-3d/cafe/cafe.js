@@ -3001,21 +3001,33 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     }
   }
 
-  // Paul 2026-11-22: the small things the other rooms share also belong here, recoloured to Room 04's palette. A closed
-  // two-book stack sits on the window sill (where a café leaves its magazines, and the sill stays clear of the table's
-  // still life), and a small milk jug stands beside the cup. Both ride in buckets the room already batches (terracotta,
-  // cover, paper, ceramic), so no draw call and no mesh is added.
+  // Five cloth bindings share the shelf batch. The curved back faces the room
+  // and the cut paper stops inside both boards, including on the window sill.
+  const shelfBook = (x, y, z, yaw, w, h, d, cover) => {
+    const put = (g, hex) => part("loungeDetail", colorize(place(g, x, z, yaw, y), hex));
+    const board = .0022, rise = .004, fold = d / 2 - rise;
+    const lowerBoard = put(new THREE.BoxGeometry(w, board, d - rise).translate(0, board / 2, -rise / 2), cover);
+    const upperBoard = put(new THREE.BoxGeometry(w, board, d - rise).translate(0, h - board / 2, -rise / 2), cover);
+    lowerBoard.computeBoundingBox(); upperBoard.computeBoundingBox();
+    put(new THREE.BoxGeometry(w - .006, h - 2 * board, d - rise - .003).translate(0, h / 2, -.0005), 0xefe0bc);
+    const spine = (length, radius, open) => new THREE.CylinderGeometry(h / 2, h / 2, length, open ? 6 : 8, 1, open, -Math.PI / 2, Math.PI)
+      .scale(1, 1, 2 * radius / h).rotateZ(-Math.PI / 2).translate(0, h / 2, fold);
+    const back = colorize(weldSmooth(spine(w, rise, false)), cover);
+    const { color, position } = back.attributes;
+    for (let i = 0; i < position.count; i++) {
+      const t = position.getY(i) / h, v = .48 + .76 * t + .23 * Math.sin(t * Math.PI);
+      color.setXYZ(i, v * color.getX(i), v * color.getY(i), v * color.getZ(i));
+    }
+    part("loungeDetail", place(back, x, z, yaw, y));
+    for (const sign of [-1, 1]) put(spine(.003, rise + .0008, true).translate(sign * w * .35, 0, 0), 0xddbb76);
+    return { bottom: lowerBoard.boundingBox.min.y, top: upperBoard.boundingBox.max.y };
+  };
   {
-    const sillX = X0 - 0.02, sillZ = -0.18, sillTop = WINDOW.y0 + 0.005, sillYaw = Math.PI / 2 + 0.06;
-    const closedBook = (key, w, h, d, y, turn) => {
-      const at = (geometry, k) => part(k, place(geometry, sillX, sillZ, sillYaw + turn, y));
-      at(new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0), key);
-      // the page block stands 1 mm proud of the cover at the fore edge, so a closed book still reads as paper
-      at(new THREE.BoxGeometry(w - 0.007, h - 0.004, d + 0.002).translate(0, h / 2 - 0.0005, 0.001), "paper");
-    };
-    closedBook("terracotta", 0.19, 0.026, 0.13, sillTop, 0);
-    closedBook("cover", 0.17, 0.021, 0.12, sillTop + 0.026, 0.16);
-    registerSupport("window-sill-books", "rest", { base: { x: sillX, y: sillTop, z: sillZ, radius: 0.07 }, surface: { shape: "rect", x0: X0 - 0.11, x1: X0 + 0.07, z0: WINDOW.z0 - 0.06, z1: WINDOW.z1 + 0.06, y: sillTop } });
+    const sillX = X0 - .02, sillZ = -.18, sillTop = WINDOW.y0 + .005, sillYaw = Math.PI / 2 + .06;
+    const first = shelfBook(sillX, sillTop, sillZ, sillYaw, .19, .026, .13, COLORS.terracotta);
+    const second = shelfBook(sillX, sillTop + .026, sillZ, sillYaw + .16, .17, .021, .12, 0x5c4630);
+    registerSupport("reading-sill-top", "rest", { base: { x: sillX, y: second.bottom, z: sillZ }, surface: { shape: "rect", x0: sillX - .06, x1: sillX + .06, z0: sillZ - .09, z1: sillZ + .09, y: first.top } });
+    registerSupport("window-sill-books", "rest", { base: { x: sillX, y: first.bottom, z: sillZ, radius: 0.07 }, surface: { shape: "rect", x0: X0 - 0.11, x1: X0 + 0.07, z0: WINDOW.z0 - 0.06, z1: WINDOW.z1 + 0.06, y: sillTop } });
     // A 55 mm milk jug beside the cup: a turned ceramic body with a small loop handle.
     const jx = tx(0.24), jz = tz(-0.12);
     const jugProfile = [[0, 0.001], [0.020, 0], [0.023, 0.005], [0.019, 0.013], [0.016, 0.060], [0.021, 0.068], [0.018, 0.073], [0.014, 0.070], [0.013, 0.062], [0.0145, 0.015], [0.018, 0.007], [0, 0.004]];
@@ -3070,11 +3082,29 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     const lathe = (profile, segs = 22) => weldSmooth(new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r, h)), segs));
     const turn = (g, x, z, yaw) => (yaw ? g.translate(-x, 0, -z).rotateY(yaw).translate(x, 0, z) : g);
     // Hollow one-way mug: outer wall up, rounded lip, inner wall down, interior floor above y = 0. Handle ends bury 3.5 mm and are capped.
+    // On the back wall most of the front of each pot is in shade. Let the
+    // curved glaze pick up the street window on the left. No extra lights.
+    const glaze = (g, hex, tones) => {
+      const body = colorize(g, hex);
+      const { position, normal, color } = body.attributes;
+      const pigment = new THREE.Color(hex);
+      for (let i = 0; i < position.count; i++) {
+        const nx = normal.getX(i), nz = normal.getZ(i);
+        const open = nx * position.getX(i) + nz * position.getZ(i) >= 0;
+        const light = open ? Math.max(0, nz * .78 - nx * .62) : 0;
+        const shade = tones(position.getY(i), open) * (.71 + .43 * light);
+        const glint = .096 * light ** 32;
+        color.setXYZ(i, pigment.r * shade + glint, pigment.g * shade + glint * .84, pigment.b * shade + glint * .63);
+      }
+      return body;
+    };
     const mug = (x, y, color, { souvenir = false, handle = 1, yaw = 0, dz = 0, kind = "standard", foot = 0, band = 0 } = {}) => {
       const z = zS + dz, put = (g, hex) => tint(turn(g, x, z, yaw), hex);
       const R = kind === "latte" ? 0.040 : kind === "espresso" ? 0.0355 : 0.041, H = kind === "latte" ? 0.105 : kind === "espresso" ? 0.071 : 0.094;
       const profile = [[0, 0], [R * 0.70, 0], [R * 0.90, 0.0024], [R, 0.007], [R * 1.01, H * 0.82], [R * 1.03, H * 0.93], [R * 0.99, H], [R * 0.90, H * 0.975], [R * 0.86, H * 0.90], [R * 0.84, 0.009], [R * 0.72, 0.0062], [0, 0.0062]];
-      put(lathe(profile, 22).translate(x, y, z), color);
+      const body = glaze(lathe(profile, 22), color, (py, outer) =>
+        py > H * .985 ? 1.55 : outer ? .65 + .48 * py / H : .32 + .45 * py / H);
+      part("loungeDetail", body.translate(x, y, z));
       const outer = R * 1.02, loop = outer - 0.0035, tube = kind === "espresso" ? 0.0032 : 0.0038, hy = H * 0.52, hr = H * 0.22;
       const wallAt = (yy) => {
         const knots = [[0.007, R], [H * 0.82, R * 1.01], [H * 0.93, R * 1.03], [H, R * 0.99]];
@@ -3105,18 +3135,37 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
       rest(x, y, rTop + 0.003, dz);
     };
     const canister = (x, y, totalH, R, color, lidColor, dz = 0, knob = 0xc4a46a) => {
-      const z = zS + dz, h = totalH - 0.042;
-      tint(lathe([[0, 0], [R * 0.86, 0], [R, 0.006], [R * 1.02, 0.016], [R * 1.01, h * 0.70], [R * 0.90, h * 0.86], [R * 0.76, h - 0.004], [R * 0.72, h + 0.004], [R * 0.72, h + 0.010], [0, h + 0.010]], 22).translate(x, y, z), color);
-      const bandH = Math.min(0.028, h * 0.28), y0 = h * 0.42 - bandH / 2, y1 = h * 0.42 + bandH / 2;
-      const rAt = (yy) => { const t = Math.min(1, Math.max(0, (yy - 0.016) / Math.max(1e-6, h * 0.70 - 0.016))); return R * 1.02 + (R * 1.01 - R * 1.02) * t; };
-      tint(new THREE.CylinderGeometry(rAt(y1) + 0.0012, rAt(y0) + 0.0012, bandH, 22, 1, true).translate(x, y + h * 0.42, z), 0xf2eadc);
-      tint(lathe([[0, 0], [R * 0.86, 0], [R * 1.04, 0.003], [R * 1.06, 0.008], [R * 1.02, 0.014], [R * 0.36, 0.017], [0, 0.017]], 20).translate(x, y + h + 0.008, z), lidColor);
-      tint(lathe([[0, 0], [0.006, 0], [0.0072, 0.004], [0.005, 0.010], [0.008, 0.014], [0.007, 0.018], [0, 0.018]], 12).translate(x, y + h + 0.024, z), knob);
+      const z = zS + dz, h = totalH - .042;
+      // A darker foot and a bright shoulder keep the glaze legible from below.
+      // The neck stops at the underside of the lid. No hidden inner tiers.
+      const turned = (profile, segments, base, hex, tones) => {
+        const g = glaze(lathe(profile, segments), hex, py =>
+          tones[profile.findIndex(([, height]) => Math.abs(py - height) < .00001)] ?? 1);
+        part("loungeDetail", g.translate(x, y + base, z));
+      };
+      turned([[0,0],[R*.86,0],[R,.006],[R*1.02,.016],[R*1.01,h*.70],[R*.90,h*.86],
+        [R*.76,h-.004],[R*.72,h+.008],[0,h+.008]], 20, 0, color, [.49,.49,.71,.88,1.14,1.32,.84,.54,.54]);
+      const bandH = Math.min(.028, h * .28);
+      const rAt = yy => R * (1.02 - .01 * (yy - .016) / (h * .70 - .016));
+      const middle = h * .42;
+      const band = new THREE.CylinderGeometry(rAt(middle + bandH / 2) + .0008, rAt(middle - bandH / 2) + .0008, bandH, 20, 1, true);
+      part("loungeDetail", glaze(band, 0xede0bf, () => 1).translate(x, y + middle, z));
+      // Inlaid lozenge on the cream slip band, flush at the centre.
+      for (const [size, depth, pigment] of [[.44, .001, color], [.24, .0013, knob]]) {
+        tint(new THREE.PlaneGeometry(size * bandH, size * bandH).rotateZ(Math.PI / 4)
+          .translate(x, y + middle, z + rAt(middle) + depth), pigment);
+      }
+      turned([[0,0],[R*.86,0],[R*1.04,.003],[R*1.06,.008],[R*1.02,.014],[R*.36,.017],[0,.017]],
+        20, h + .008, lidColor, [.38,.38,.66,1.08,1.52,1,1]);
+      turned([[0,0],[.006,0],[.0072,.004],[.005,.010],[.008,.014],[.007,.018],[0,.018]],
+        10, h + .024, knob, [.45,.45,1.25,.65,1.45,.93,.93]);
       rest(x, y, R * 1.06, dz);
     };
-    const plate = (x, y, z, hex) => tint(lathe([[0, 0.0016], [0.056, 0.0016], [0.076, 0.0026], [0.088, 0.0056], [0.095, 0.0100], [0.093, 0.0120], [0.084, 0.0080], [0.054, 0.0050], [0, 0.0050]], 20).translate(x, y, z), hex);
+    // Five plates nest on the flat well of the one below. The bottom foot is flush.
+    const plate = (x, y, z, hex) => tint(lathe([[0,0],[.048,0],[.052,.003],[.077,.008],[.095,.018],
+      [.093,.021],[.084,.018],[.056,.010],[0,.010]], 20).translate(x, y, z), hex);
     // lower shelf clusters: plates, mug pair, staggered tumblers, mug pair, canister and cat
-    [[0xf2eadc, 0, 0], [0x8aa084, 0.003, -0.002], [0xb86646, -0.002, 0.003], [0xe6d3b0, 0.004, -0.001], [0xf2eadc, -0.003, 0.002]].forEach(([c, dx, dz], i) => plate(-2.35 + dx, lower + i * 0.0136, zS - 0.004 + dz, c));
+    [[0xf2eadc, 0, 0], [0x8aa084, 0.003, -0.002], [0xb86646, -0.002, 0.003], [0xe6d3b0, 0.004, -0.001], [0xf2eadc, -0.003, 0.002]].forEach(([c, dx, dz], i) => plate(-2.35 + dx, lower + i * .010, zS - 0.004 + dz, c));
     rest(-2.35, lower, 0.099, -0.004);
     mug(-2.155, lower, 0xf2eadc, { souvenir: true, yaw: 0.3, dz: 0.018, kind: "standard", foot: 0xd8c4a4 });
     mug(-2.015, lower, 0xb86646, { handle: -1, yaw: -0.45, dz: -0.014, kind: "latte", band: 0xc4a46a });
@@ -3141,11 +3190,13 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     canister(-2.400, upper, 0.210, 0.0575, 0x6f8569, 0x5c3e28, -0.018);
     canister(-2.270, upper, 0.150, 0.0495, 0xb86646, 0x5c3e28, 0.026);
     canister(-2.155, upper, 0.105, 0.0415, 0x3e5263, 0xa67c52, -0.014, 0xa67c52);
+    let bookSeat = upper;
     [[0x2d4154, 0.22, 0.16, 0.030], [0x9e5339, 0.20, 0.15, 0.026], [0xc69b4e, 0.18, 0.14, 0.022]].forEach(([c, w, d, h], i) => {
-      const yaw = 0.04 - i * 0.03, yb = upper + [0.015, 0.043, 0.067][i], put = (g, hex) => tint(g.rotateY(yaw).translate(-1.990, yb, BACK + 0.118), hex);
-      put(new THREE.BoxGeometry(w, h, d), c); // cloth cover; the +Z face is the hardcover spine
-      put(new THREE.BoxGeometry(w - 0.006, h - 0.006, d - 0.006).translate(0.003, 0, -0.001), 0xf0e8d6); // pages recessed, peeking on the right fore-edge
-      put(new THREE.BoxGeometry(w * 0.72, 0.0032, 0.0014).translate(0, h * 0.22, d / 2 + 0.0005), c === 0x2d4154 ? 0xc4a46a : 0x3a2a22);
+      const book = shelfBook(-1.99, upper + [0, .030, .056][i], BACK + .118, .04 - i * .03, w, h, d, c);
+      registerSupport("reading-bar-" + i, "rest", {
+        base: { x: -1.99, y: book.bottom, z: BACK + .118 }, surface: shelfSupport(bookSeat),
+      });
+      bookSeat = book.top;
     });
     registerSupport("shelf-cup-or-canister--1.99-2.185", "rest", { base: { x: -1.990, y: upper, z: BACK + 0.118, radius: 0.112 }, surface: shelfSupport(upper) });
     mug(-1.808, upper, 0x6f8569, { yaw: -0.2, dz: 0.020, kind: "latte", foot: 0xd8c4a4, handle: 1 });

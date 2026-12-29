@@ -10,7 +10,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 241812, meshes: 198 }),
+  scene: Object.freeze({ vertices: 243338, meshes: 198 }),
   // Allow 255k for the base room and retain the 54k allowance for the dinner and holiday tables.
   baseVertexLimit: 255000,
   // Draw calls in the first frame (desktop 1440 px, phone 390 px), golden/daylight opening view.
@@ -131,6 +131,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-27", change: "Transplanted the autumn pot from Room 01 with one instanced leaf mesh and one stoneware and stem mesh. Refined companion.", vertices: 227489, meshes: 190, desktopCalls: 115, phoneCalls: 114 },
     { date: "2026-12-27", change: "Room 03 Bay Area Kitchen story props & plaque spacing pass (Paul, keeping the intentional floor reading water bottle untouched): one merged vertex-colour mesh (room03-story-props) adds a butter-cream retro 2-slot toaster with popped golden toast slices & pear ceramic salt/pepper shakers beside the coffee maker, a shallow terracotta citrus bowl with California Meyer lemons & sweet oranges left of the ketchup bottle, a cork coaster with iced amber tea glass (lemon wheel & straw) and brass-footed amber votive candle on the window-side lounge table, and a terracotta pot with trailing pothos vines draping softly down the upper-left green cabinet ledge; plus nudged The Lord is my Shepherd plaque slightly forward clear of the credenza bottles (+16,986 vertices, +1 mesh, +1 draw call across moods; headroom unchanged).", vertices: 244475, meshes: 191, desktopCalls: 116, phoneCalls: 115 },
     { date: "2026-12-29", change: "Recount on main: 246,619. Keep story props and leaves indexed (-11,711); refine water set, paper pendant and hood (+6,904). Separate the 255k base limit from measurements. Mesh and draw-call caps unchanged.", vertices: 241812, meshes: 198, desktopCalls: 119, phoneCalls: 118 },
+  { date: "2026-12-29", change: "Cabinet cookbooks, file hardware and the four paperbacks on the entry console (+1526 vertices, same material batches).", vertices: 243338, meshes: 198, desktopCalls: 119, phoneCalls: 118 },
 ]),
 });
 

@@ -1,3 +1,4 @@
+import { entryBasket } from "./entry-basket.js?v=auto";
 import { weaveCushions } from "./cushion-cloth.js?v=auto";
 import { createTvShort } from "./tv-short.js?v=auto";
 import { sofaScarf, scarfBorder } from "./sofa-scarf.js?v=auto";
@@ -6574,35 +6575,8 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   }
 
   const entryBanquette = buildEntryBanquette();
-  // Paul 2026-12-27: Woven rattan magazine basket with two rolled magazines and a folded plaid throw beside the entry banquette.
-  {
-    const bParts = [];
-    const addB = (g, hex) => {
-      const q = g.index ? g.toNonIndexed() : g;
-      if (q.attributes.uv) q.deleteAttribute("uv");
-      const col = new THREE.Color(hex), n = q.attributes.position.count, arr = new Float32Array(n * 3);
-      for (let i = 0; i < n; i++) { arr[i * 3] = col.r; arr[i * 3 + 1] = col.g; arr[i * 3 + 2] = col.b; }
-      q.setAttribute("color", new THREE.BufferAttribute(arr, 3));
-      bParts.push(q);
-    };
-    const bx = 2.18, bz = 0.68; // tucked cleanly beside the door end of the 2-seater banquette
-    const basketPts = [[0, 0], [.13, 0], [.155, .14], [.170, .24], [.176, .252], [.162, .255], [.152, .240], [.128, .020], [0, .016]].map(([r, y]) => new THREE.Vector2(r, y));
-    addB(new THREE.LatheGeometry(basketPts, 14).translate(bx, 0, bz), 0xb88b5a);
-    addB(new THREE.TorusGeometry(.169, .009, 5, 16).rotateX(Math.PI / 2).translate(bx, .252, bz), 0x9c7244); // braided rim
-    // Two rolled magazines leaning out of the basket
-    for (const [dx, dz, rx, rz, hex] of [[-.055, -.025, .18, .22, 0xe8dfd0], [-.022, .042, -.16, .18, 0x567378]]) {
-      addB(new THREE.CylinderGeometry(.028, .028, .28, 10).rotateX(rx).rotateZ(rz).translate(bx + dx, .20, bz + dz), hex);
-      addB(new THREE.CylinderGeometry(.016, .016, .282, 8).rotateX(rx).rotateZ(rz).translate(bx + dx, .20, bz + dz), 0x6f5a45);
-    }
-    // Folded warm terracotta-and-oat throw draped over one side of the basket rim
-    addB(new THREE.BoxGeometry(.16, .10, .09).rotateY(.35).rotateZ(-.18).translate(bx + .065, .245, bz - .015), 0xc56b48);
-    addB(new THREE.BoxGeometry(.164, .016, .094).rotateY(.35).rotateZ(-.18).translate(bx + .065, .265, bz - .015), 0xeadfce);
-    const basketMesh = new THREE.Mesh(mergeGeometries(bParts, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .88 }));
-    basketMesh.name = "entry-magazine-basket";
-    basketMesh.castShadow = true; basketMesh.receiveShadow = true;
-    scene.add(basketMesh);
-    bParts.forEach((g) => g.dispose());
-  }
+  const readingBasket = entryBasket(canvasTex);
+  scene.add(readingBasket);
   const autumnPlant = buildFlowerVase();
   // Keep the TradeRadar bag optional and in view beside the red suitcase.
   let casualBackpack = null, casualBackpackError = null;
@@ -6904,6 +6878,16 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     },
     propVerts: () => Object.fromEntries(Object.entries(PROPS).filter(([, o]) => o && o.geometry).map(([k, o]) => [k, o.geometry.attributes.position.count])),
     propFit: () => PROPS.fit(),
+    entryBasketFit() {
+      const b = new THREE.Box3().setFromObject(readingBasket, true);
+      const tile = new THREE.Box3().setFromObject(PROPS.genkan, true);
+      const pos = readingBasket.geometry.attributes.position;
+      let edge = -Infinity;
+      for (let i = 0; i < pos.count; i++) {
+        if (pos.getY(i) <= tile.max.y + .001) edge = Math.max(edge, readingBasket.position.z + pos.getZ(i));
+      }
+      return { footMm: b.min.y * 1000, tileClearanceMm: (tile.min.z - edge) * 1000, rollGapsMm: readingBasket.userData.rollGapsMm };
+    },
     entryBanquetteFit() { return entryBanquette.userData.pillowFit || []; },
     qaLook(p, t, fov) { intro = false; controls.enabled = false; camera.position.set(...p); controls.target.set(...t); camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(...t); render(); },
     frameProbe() { // local QA only (2026-11-20): the living-room surfaces the small props stand on
