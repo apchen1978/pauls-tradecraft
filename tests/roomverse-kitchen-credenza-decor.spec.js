@@ -19,6 +19,31 @@ test("the credenza top carries two takeaway cups, and the small Bay Area keepsak
   expect(decor.bounds.min[0]).toBeGreaterThanOrEqual(2.48);
   expect(decor.bounds.min[2], "clear of the door leaf end (z -0.80)").toBeGreaterThanOrEqual(-0.79);
   expect(decor.bounds.max[2], "short of the wok counter (z 1.023)").toBeLessThanOrEqual(1.0);
+  // Measure the four separate footprints in the merged batch, in world coordinates.
+  const bottles = await page.evaluate(() => {
+    const mesh = window.__room03.plaqueMesh.parent.getObjectByName("room03-pantry-bottles");
+    mesh.updateWorldMatrix(true, false);
+    const positions = mesh.geometry.attributes.position;
+    const boxes = Array.from({ length: 4 }, () => ({ min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] }));
+    const v = mesh.position.clone();
+    for (let i = 0; i < positions.count; i++) {
+      v.fromBufferAttribute(positions, i).applyMatrix4(mesh.matrixWorld);
+      const box = boxes[Math.floor((v.z + 0.415) / 0.09)];
+      v.toArray().forEach((n, axis) => {
+        box.min[axis] = Math.min(box.min[axis], n);
+        box.max[axis] = Math.max(box.max[axis], n);
+      });
+    }
+    return boxes;
+  });
+  for (const [i, { min, max }] of bottles.entries()) {
+    expect(min[1], "bottle rests on the 12 mm tray").toBeCloseTo(top + 0.012, 4);
+    expect(max[1] - min[1]).toBeCloseTo([0.251, 0.244, 0.188, 0.300][i], 3);
+    expect(min[0]).toBeGreaterThan(2.8025);
+    expect(max[0]).toBeLessThan(2.9075);
+    expect(min[2]).toBeGreaterThan(i ? bottles[i - 1].max[2] : -0.407);
+    expect(max[2]).toBeLessThan(-0.063);
+  }
   expect(decor.cups, "only the Shanghai Slowly cup stays (Paul 2026-11-21)").toHaveLength(1);
   for (const cup of decor.cups) {
     expect(cup.bounds.min[1] - top, `${cup.name} base embeds no more than 2 mm into the oak top`).toBeGreaterThanOrEqual(-0.002);

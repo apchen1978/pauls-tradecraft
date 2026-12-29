@@ -5707,6 +5707,133 @@ function buildRightWallCredenza(scene, m) {
   };
 }
 
+// Two small, unbranded paper wraps. The upper print is a hillside at dusk, the lower one an olive twig.
+function makePantryLabels() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024; canvas.height = 512;
+  const c = canvas.getContext("2d");
+  c.fillStyle = "#f3e5c9"; c.fillRect(0, 0, 1024, 340);
+  c.fillStyle = "#e4cf98"; c.fillRect(0, 340, 1024, 172);
+  for (const y of [21, 29, 311, 319, 354, 360, 491, 497]) {
+    c.fillStyle = "#9c743e"; c.fillRect(0, y, 1024, 3);
+  }
+  c.save(); c.translate(512, 167);
+  c.beginPath(); c.arc(0, 0, 90, 0, Math.PI * 2); c.strokeStyle = "#ad8547"; c.lineWidth = 4; c.stroke(); c.clip();
+  c.fillStyle = "#c28242"; c.beginPath(); c.arc(28, -36, 27, 0, Math.PI * 2); c.fill();
+  for (const [i, ink] of ["#c9a374", "#947052", "#78423a", "#374638"].entries()) {
+    c.fillStyle = ink; c.beginPath(); c.moveTo(-90, 90);
+    for (let x = -90; x <= 90; x++) c.lineTo(x, i * 22 - 22 + 18 * Math.sin(x / 45 + i * 2));
+    c.lineTo(90, 90); c.fill();
+  }
+  c.restore();
+  c.translate(512, 425); c.rotate(-0.44);
+  c.fillStyle = "#545634"; c.fillRect(-78, -2, 156, 4);
+  for (let i = -2; i <= 2; i++) {
+    const side = i % 2 ? 1 : -1;
+    c.beginPath(); c.ellipse(i * 27, side * 17, 24, 8, side * 0.78, 0, Math.PI * 2); c.fill();
+  }
+  const labels = new THREE.CanvasTexture(canvas);
+  labels.colorSpace = THREE.SRGBColorSpace;
+  labels.anisotropy = 4;
+  return labels;
+}
+
+// One opaque batch, no transmission pass. Local profiles are in mm, measured up from the tray.
+function buildPantryBottles(scene, x, y, z) {
+  const parts = [];
+  const brass = 0xd7aa63, ink = 0x36352f;
+  function turn(offset, profile, color, finish, level) {
+    const g = new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r / 1000, h / 1000)), 40);
+    const { position, uv } = g.attributes;
+    const rgb = new THREE.Color(color), colors = new THREE.BufferAttribute(new Float32Array(position.count * 3), 3);
+    for (let i = 0; i < position.count; i++) {
+      const h = position.getY(i);
+      colors.setXYZ(i, rgb.r, rgb.g, rgb.b);
+      // Keep the paper seam at the back. Negative V identifies glass, V > 1 the closures.
+      // Both labels use four texels per mm, inset from the atlas edges to prevent bleed.
+      if (finish === "paper") uv.setY(i, (h * 4000 + (offset > 0 ? -60 : -333)) / 512);
+      else if (finish === "glass") uv.setXY(i, level / 1000, -1 - h);
+      else uv.setY(i, 2 + h);
+    }
+    g.setAttribute("color", colors);
+    g.rotateY(Math.PI / 2 + (offset > 0 ? 0.11 : 0.27));
+    g.translate(0, 0, offset / 1000);
+    parts.push(g);
+  }
+  function bottle(offset, radius, glass, level, shoulder, cap, capColor, label) {
+    const r = radius;
+    turn(offset, [[0, 10], [r * 0.56, 5], [r - 6, 0], [r - 3, 0], [r - 1, 2], [r, 6], [r, 12],
+      ...shoulder], glass, "glass", level);
+    const [neck, h] = shoulder.at(-1);
+    const lip = neck + 3;
+    turn(offset, [[neck, h], [lip - 1, h], [lip, h + 1], [lip, h + 4], [lip - 1, h + 5],
+      [lip, h + 6], [lip, cap - 4], [lip + 0.5, cap - 3], [lip, cap - 1], [lip - 1, cap],
+      [lip - 3, cap], [lip - 4, cap - 0.6], [0, cap - 0.6]], capColor, "cap");
+    turn(offset, [[lip, h + 6], [lip + 0.2, h + 6.3], [lip + 0.2, h + 7.6], [lip, h + 8]], brass, "cap");
+    if (label) {
+      const [a, b] = label;
+      turn(offset, [[r, a], [r + 0.45, a], [r + 0.45, b], [r, b]], 0xffffff, "paper");
+    }
+  }
+  // The end bottles clear the raised stops. Leave the vinegar and soy glass bare.
+  bottle(-129, 40, 0x723112, 152, [[40, 125], [39.5, 141], [37, 155], [32, 167], [23, 181], [16, 190],
+    [13, 196], [12.5, 201], [12.5, 218], [14, 220], [14, 224]], 251, brass);
+  bottle(-44, 34, 0x69752a, 137, [[34, 133], [33.5, 142], [31, 150], [25, 160], [17, 169], [14, 175],
+    [13, 181], [13, 206], [14, 208], [14, 211]], 244, ink, [85, 125]);
+  bottle(44, 42, 0x4b2015, 96, [[42, 90], [41, 102], [37, 112], [29, 122], [23, 131], [21, 140],
+    [21, 153], [22, 155], [22, 158]], 188, ink);
+  bottle(131, 38, 0x204837, 192, [[38, 151], [37.5, 166], [35, 180], [30, 194], [22, 209], [17, 221],
+    [15, 231], [14, 241], [14, 253]], 300, 0x862538, [60, 140]);
+
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, map: makePantryLabels(), roughness: 0.75 });
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace("#include <map_fragment>", `
+      bool glass = vMapUv.y < 0.0;
+      bool foil = vMapUv.y > 1.0;
+      if (!glass && !foil) {
+        #include <map_fragment>
+      }
+    `).replace("#include <roughnessmap_fragment>", `
+      #include <roughnessmap_fragment>
+      if (glass) roughnessFactor = 0.265;
+      if (foil) roughnessFactor = 0.37;
+    `).replace("#include <opaque_fragment>", `
+      if (glass || foil) {
+        vec3 eye = normalize(vViewPosition);
+        vec3 ray = inverseTransformDirection(reflect(-eye, normal), viewMatrix);
+        float rim = pow(1.0 - clamp(dot(normal, eye), 0.0, 1.0), 3.0);
+        // A divided window in the direction of the slider. Light follows the room exposure.
+        float pane = abs(dot(ray.xz, vec2(0.78, 0.626)));
+        float sky = smoothstep(-0.56, -0.12, ray.y) * (1.0 - smoothstep(0.68, 0.88, ray.y));
+        float strip = (1.0 - smoothstep(0.045, 0.153, pane)) + 0.5 * (1.0 - smoothstep(0.0, 0.06, abs(pane - 0.31)));
+        vec3 light = reflectedLight.indirectDiffuse / max(diffuseColor.rgb, vec3(0.005));
+        if (glass) {
+          float height = -vMapUv.y - 1.0;
+          float fill = height - vMapUv.x;
+          outgoingLight *= (0.48 + 0.52 * smoothstep(0.0, 0.019, height)) *
+            (0.52 + 0.45 * smoothstep(-0.001, 0.002, fill) - 0.16 * (1.0 - smoothstep(0.0, 0.002, abs(fill))));
+          light = vec3(dot(light, vec3(0.33))) * 1.6;
+          outgoingLight += light * (vec3(0.26, 0.30, 0.35) * strip * sky + 0.18 * rim +
+            diffuseColor.rgb * (1.0 - smoothstep(0.0, 0.003, abs(height - 0.009))));
+        } else {
+          float angle = vMapUv.x * (64.0 * 6.2831853);
+          outgoingLight *= 1.0 + 0.12 * cos(angle) * (1.0 - smoothstep(1.0, 3.14, fwidth(angle)));
+          outgoingLight += light * (0.06 * strip + 0.07 * rim);
+        }
+      }
+      #include <opaque_fragment>
+    `);
+  };
+  const bottles = new THREE.Mesh(mergeGeometries(parts, false), material);
+  parts.forEach(part => part.dispose());
+  bottles.name = "room03-pantry-bottles";
+  bottles.userData.category = "household-props";
+  bottles.position.set(x, y, z);
+  bottles.castShadow = bottles.receiveShadow = true;
+  scene.add(bottles);
+}
+
+
 // Things on top of the clay-red credenza (Paul 2026-10-30: the top was empty). Styled like the shelves of Room 01: a low stack of books, a row of upright
 // books with a small wooden sculpture, a faceted ceramic vessel with dried stems, a potted plant and a shallow dish with three stones. One merged
 // vertex-colour mesh. Every piece stands on the oak top (y 0.815, measured); nothing is higher than the painting's bottom edge.
@@ -5767,38 +5894,7 @@ function buildRoom03CredenzaDecor(scene) {
     { const tx2 = 2.855, tz2 = -0.235; // the tray of good bottles: 4 bottles, each 7 to 8 cm across, plain labels (no brands)
       add(new THREE.BoxGeometry(0.105, 0.012, 0.36), 0xb88b5b, [tx2, TOP_Y + 0.006, tz2]);
       for (const sz of [-1, 1]) add(new THREE.BoxGeometry(0.105, 0.018, 0.008), 0xa27a4c, [tx2, TOP_Y + 0.015, tz2 + sz * 0.176]);
-      const y0 = TOP_Y + 0.012;
-      // Muted cellar palette. Bake the window-side glints into the existing decor batch.
-      const brass = 0xc29c63, parchment = 0xeadabd, ink = 0x36372f;
-      const tintedBottle = (geometry, hex, position) => {
-        add(geometry, hex, position);
-        const { color, normal } = geometry.attributes;
-        const tint = new THREE.Color(), base = new THREE.Color(hex), light = new THREE.Color(0xfff1c9);
-        for (let i = 0; i < color.count; i++) {
-          const x = normal.getX(i), z = normal.getZ(i);
-          const glint = Math.pow(Math.max(0, -0.885 * x + 0.465 * z), 96);
-          tint.copy(base).multiplyScalar(0.63 + 0.42 * Math.abs(x)).lerp(light, glint * 0.19);
-          color.setXYZ(i, tint.r, tint.g, tint.b);
-        }
-      };
-      const bottle = (z, r, h, body, cap, neck) => { // a broad-shouldered bottle with a screw cap (Paul 2026-11-22: no paper label on these two; the olive oil and the wine below are the kitchen's own bottles, copied)
-        tintedBottle(lathe([[0, 0], [r * 0.92, 0], [r, 0.008], [r, h * 0.58], [r * 0.9, h * 0.7], [r * 0.62, h * 0.8], [r * neck, h * 0.88], [r * neck, h * 0.97], [0, h * 0.97]], 26), body, [tx2, y0, z]);
-        add(new THREE.CylinderGeometry(r * neck + 0.004, r * neck + 0.006, 0.026, 16), cap, [tx2, y0 + h * 0.97 + 0.01, z]);
-      };
-      bottle(tz2 - 0.135, 0.040, 0.235, 0x783e24, brass, 0.3);   // balsamic vinegar
-      { const oz = tz2 - 0.045; // the olive oil copied from the oven-side counter: dark green glass, a blank olive-gold paper band, a narrow gold neck ring and a dark screw cap
-        tintedBottle(lathe([[0, 0], [0.026, 0], [0.032, 0.004], [0.034, 0.012], [0.034, 0.085]], 24), 0x69733c, [tx2, y0, oz]);
-        add(lathe([[0, 0.085], [0.034, 0.085], [0.034, 0.125], [0, 0.125]], 24), parchment, [tx2, y0, oz]);
-        tintedBottle(lathe([[0, 0.125], [0.034, 0.125], [0.031, 0.15], [0.018, 0.174], [0.013, 0.18], [0.013, 0.198], [0, 0.198]], 24), 0x69733c, [tx2, y0, oz]);
-        add(lathe([[0, 0.198], [0.013, 0.198], [0.013, 0.205], [0.014, 0.209], [0.014, 0.215], [0, 0.215]], 24), brass, [tx2, y0, oz]);
-        add(new THREE.CylinderGeometry(0.015, 0.015, 0.029, 16), ink, [tx2, y0 + 0.2295, oz]);
-        add(new THREE.TorusGeometry(0.0145, 0.0015, 4, 16).rotateX(Math.PI / 2), brass, [tx2, y0 + 0.218, oz]); }
-      bottle(tz2 + 0.045, 0.042, 0.17, 0x532f27, ink, 0.5);    // soy sauce
-      { const wz = tz2 + 0.135; // the burgundy wine bottle copied from the Thanksgiving table: dark green glass, a cream label band, a burgundy foil capsule
-        tintedBottle(lathe([[0, 0], [0.034, 0], [0.038, 0.006], [0.038, 0.06], [0, 0.06]], 20), 0x234d41, [tx2, y0, wz]);
-        add(lathe([[0, 0.06], [0.038, 0.06], [0.038, 0.14], [0, 0.14]], 20), parchment, [tx2, y0, wz]);
-        tintedBottle(lathe([[0, 0.14], [0.038, 0.14], [0.038, 0.17], [0.034, 0.19], [0.022, 0.215], [0.0155, 0.235], [0.015, 0.255], [0, 0.255]], 20), 0x234d41, [tx2, y0, wz]);
-        add(lathe([[0, 0.255], [0.015, 0.255], [0.015, 0.285], [0.0165, 0.292], [0.0165, 0.30], [0, 0.30]], 20), 0x762639, [tx2, y0, wz]); }
+      buildPantryBottles(scene, tx2, TOP_Y + 0.012, tz2);
     }
     { const plateStack = (px2, pz2, withMug) => { // a stack of four dinner plates, 16 cm across
         for (let i = 0; i < 4; i++) add(lathe([[0, 0], [0.05, 0], [0.076, 0.009], [0.08, 0.013], [0.074, 0.013], [0.048, 0.004], [0, 0.003]], 28), i % 2 ? 0xf1ece0 : 0xe9e3d4, [px2, TOP_Y + i * 0.0125, pz2]);
