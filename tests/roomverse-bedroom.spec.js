@@ -307,6 +307,21 @@ test("the lounge: real sofa and table heights, 33 cm gap, TV on a low console, s
   expect(vertices).toBeLessThanOrEqual(CAPS.vertices);
 });
 
+for (const width of [390, 1440]) {
+  test(`Room 02 bookshelf keeps its portrait and clearance in all three layouts at ${width}px`, async ({ page }) => {
+    await enter(page, { width });
+    const file = width === 390 ? "room02-shelf-cat-mobile-v1.webp" : "room02-shelf-cat-v1.webp";
+    await page.waitForFunction((name) => window.__bedroom.info().shelfPhoto === name, file);
+    for (const layout of ["airy", "library", "mixed"]) {
+      expect(await page.evaluate((key) => window.__bedroom.setChoice("shelf", key), layout)).toBe(true);
+      const info = await page.evaluate(() => window.__bedroom.info());
+      expect(info.shelfPhoto).toBe(file);
+      expect(info.shelfClash).toEqual([]);
+      expect(info.vertices).toBeLessThanOrEqual(CAPS.vertices);
+    }
+  });
+}
+
 test("Room 02 sofa is procedural, keeps the five covers and pillow anchors, and does not request either unverified sofa GLB", async ({ page }) => {
   const sofaRequests = [];
   page.on("request", (request) => { if (/sofa-(?:hunyuan|japandi)-v1\.glb/.test(request.url())) sofaRequests.push(request.url()); });
