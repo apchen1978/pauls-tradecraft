@@ -1,4 +1,5 @@
 import { createTvShort } from "../tv-short.js?v=auto";
+import { firstLamps } from "/music-lounge/first-lamps-of-dusk.js?v=auto";
 import { bayWindows } from "/music-lounge/windows-at-the-bay.js?v=auto";
 import { landing } from "/music-lounge/lights-at-the-landing.js?v=auto";
 import { firstTrain } from "/music-lounge/first-train.js?v=auto";
@@ -2575,7 +2576,8 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
   const trainSide = titles.length + 4;
   const landingSide = trainSide + 1;
   const baySide = landingSide + 1;
-  const extras = new Map([[trainSide, firstTrain], [landingSide, landing], [baySide, bayWindows]]);
+  const duskSide = baySide + 1;
+  const extras = new Map([[trainSide, firstTrain], [landingSide, landing], [baySide, bayWindows], [duskSide, firstLamps]]);
   const mediaOrder = [...ROOM04_ORDER, ...extras.keys()];
   const ROOM04_TRACK_VERSIONS = [["v5", "v4"], ["v3"], ["v6", "v5"], ["v4", "v3"]]; // Current recording first, then the previous release.
   const player = createTrackPlayer({
@@ -2697,7 +2699,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     if (usingSynth) return { ...roomSound.state(), backend: "synth" };
     const { index, playing, pending, currentTime } = player.state();
     const track = Math.max(0, index >= 0 ? mediaOrder[index] : recordTrack);
-    return { playing, pending, currentTime, track, train: track === trainSide, landing: track === landingSide, bayWindows: track === baySide, title: extras.get(track)?.title ?? titles[track], playlist: index >= 0,
+    return { playing, pending, currentTime, track, train: track === trainSide, landing: track === landingSide, bayWindows: track === baySide, firstLamps: track === duskSide, title: extras.get(track)?.title ?? titles[track], playlist: index >= 0,
       context: "none", bars: 0, notes: Math.floor(currentTime * 100), rain: rainBed.state().rain, backend: "media" };
   }
 

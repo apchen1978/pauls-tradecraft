@@ -1,7 +1,9 @@
 import { entryBasket } from "./entry-basket.js?v=auto";
+import { weaveCushions } from "./cushion-cloth.js?v=auto";
 import { createTvShort } from "./tv-short.js?v=auto";
 import { sofaScarf, scarfBorder } from "./sofa-scarf.js?v=auto";
 import { weaveDusk } from "./hall-scarf.js?v=auto";
+import { firstLamps } from "/music-lounge/first-lamps-of-dusk.js?v=auto";
 import { bayWindows } from "/music-lounge/windows-at-the-bay.js?v=auto";
 import { landing } from "/music-lounge/lights-at-the-landing.js?v=auto";
 // ROOMVERSE 3D: the same soft-furnishing idea as ROOM MODE REMOTE, as a small 3D room you can turn.
@@ -2302,68 +2304,6 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   prepare(sofaObj, () => fabricMat);
   // Scatter cushions: the AI model's two cushions are fused into its mesh and their edges melt into the seat and arm, so two
   // procedural ones (two sewn sheets with a welt, see the procedural-cloth-goods skill) sit on top and cover them. The AI mesh stays unchanged underneath.
-  // One atlas for the four covers. The broken border is woven into the rust
-  // cover, with a quieter pair of ticking stripes on the olive one.
-  const pillowCloth = canvasTex(512, 512, (ctx) => {
-    const band = (x, y, w, h, ink) => { ctx.fillStyle = ink; ctx.fillRect(x, y, w, h); };
-    const flax = "#ffebc4", gold = "#e6b675", bark = "#71382f";
-    // Keep the yarn deterministic and independent of the room's other seeded textures.
-    let thread = 13;
-    const sample = () => (thread = thread * 16807 % 2147483647) / 2147483647;
-    for (const [tile, colour] of ["#e9d9bd", "#87a4ae", "#92a475", "#dc7951"].entries()) {
-      ctx.save(); ctx.translate(tile % 2 * 256, Math.floor(tile / 2) * 256);
-      ctx.beginPath(); ctx.rect(0, 0, 256, 256); ctx.clip();
-      band(0, 0, 256, 256, colour);
-      // A low-contrast herringbone under the olive ticking.
-      if (tile === 2) {
-        ctx.lineWidth = 1.6; ctx.strokeStyle = "#f5edbf32";
-        ctx.beginPath();
-        for (let y = -10; y < 256; y += 4) {
-          ctx.moveTo(0, y);
-          for (let i = 1; i <= 16; i++) ctx.lineTo(i * 16, y + (i % 2) * 10);
-        }
-        ctx.stroke();
-        for (const x of [47, 209]) {
-          band(x - 14, 0, 28, 256, "#384e44");
-          band(x - 6, 0, 12, 256, flax);
-          for (const offset of [-11, 9]) band(x + offset, 0, 2, 256, gold);
-          for (let y = 0; y < 256; y += 10) {
-            band(x - 2, y, 4, 2, "#996937"); band(x - 1, y - 1, 2, 4, "#996937");
-          }
-        }
-      }
-      if (tile === 3) {
-        for (const y of [77, 176]) {
-          band(0, y - 5, 256, 13, bark); band(0, y, 256, 3, flax);
-          for (let x = 0; x < 256; x += 6) band(x, y < 128 ? y - 4 : y + 5, 3, 2, gold);
-        }
-        for (let x = 0; x <= 256; x += 64) {
-          for (let i = -15; i <= 15; i++) {
-            const span = (16 - Math.abs(i)) * 2;
-            band(x - span, 127 + i * 2, span * 2, 2, flax);
-            if (span > 6) band(x - span + 6, 127 + i * 2, 2 * span - 12, 2, bark);
-            if (span > 13) band(x - span + 13, 127 + i * 2, 2 * span - 26, 2, gold);
-            if (span > 21) band(x - span + 21, 127 + i * 2, 2 * span - 42, 2, "#385355");
-          }
-          for (const y of [97, 159]) {
-            band(x + 30, y - 6, 4, 12, flax); band(x + 26, y - 2, 12, 4, flax);
-            band(x + 30, y - 2, 4, 4, bark);
-          }
-        }
-      }
-      // Folded edge, inset running stitch and short, irregular slubs.
-      ctx.strokeStyle = "#4d2b1f99"; ctx.lineWidth = 3; ctx.strokeRect(6, 6, 244, 244);
-      ctx.strokeStyle = "#ffedc4bf"; ctx.lineWidth = 2; ctx.strokeRect(4, 4, 248, 248);
-      ctx.setLineDash([2, 2]); ctx.lineWidth = 1; ctx.strokeRect(11, 11, 234, 234);
-      for (let i = 0; i < 256; i += 2) {
-        band(0, i, 256, 1, "#43250c15"); band(i, 0, 1, 256, "#fff6dd10");
-      }
-      for (let i = 0; i < 1150; i++) {
-        band(sample() * 256, sample() * 256, 1 + sample() * 7, 1, i % 2 ? "#ffebcb32" : "#361c1329");
-      }
-      ctx.restore();
-    }
-  });
   const PILLOW_NX = 24, PILLOW_NZ = 22, PILLOW_ROW = PILLOW_NX + 1, PILLOW_HALF = PILLOW_ROW * (PILLOW_NZ + 1), PILLOW_SEAT_ROWS = 6;
   const pillowGeo = (w, h, d, tile) => {
     const nx = PILLOW_NX, nz = PILLOW_NZ, row = PILLOW_ROW, welt = .011, pos = [], col = [], idx = [], uv = [];
@@ -2416,7 +2356,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     g.setIndex(idx); g.computeVertexNormals();
     return g;
   };
-  const pillowMat = new THREE.MeshStandardMaterial({ map: pillowCloth, vertexColors: true, roughness: .95 });
+  const pillowMat = new THREE.MeshStandardMaterial({ ...weaveCushions(THREE), vertexColors: true, roughness: .95 });
   // A little grazing light on the spun yarn keeps the dark covers legible at night.
   pillowMat.onBeforeCompile = (sh) => {
     applySofaWeave(sh);
@@ -5254,15 +5194,15 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   const musicOptions = { playlist: true, fade: 0.5, onTrack: (index) => { musicTrack = index; if (roomMusic.state().playing) announceMusic(index); } };
   const playOptions = () => ({ ...musicOptions, rain: !document.hidden && state.mood === "rain" });
   const MUSIC_LINES = {
-    zh: ["♪ 晨曦。🎹 明亮的鋼琴。再點我，就換下一首！", "♪ 追劇夜。🎬 電影感的配樂，低音沉穩。再點我，就換下一首！", "♪ 十里洋場。🎺 單簧管和小號的搖擺樂，好開心！再點我，就換下一首！", "♪ 午後上行。🎹 一小段主題慢慢長大，bossa 的鼓在後面輕輕推著走。再點我，就換下一首！", "♪ 早安咖啡。☕ 陽光 D 大調，鋼琴、木箱鼓和鐵琴的輕快早晨律動。再點我，就換下一首！", "♪ 週日華爾滋。🎹 三拍子的鋼琴，在午後慢慢轉圈。再點我，就換下一首！", "♪ 金色潮汐。🌅 112 BPM 陽光 F 大調，平台鋼琴、長笛、寬廣墊音與 808 律動。再點我，就換下一首！", "♪ 雨霽首班車。雨停了，尼龍弦接著唱。再點我，就換下一首！", "♪ 留燈的人。巷口有一扇窗亮著，鋼琴慢慢走回家。再點我，就換下一首！", "♪ 渡口的燈。船繞過橋墩，弦樂又回來了。再點我，就換下一首！", "♪ 海灣傍晚的窗。法國號起句，長笛回答。再點我，就換下一首！"],
-    en: ["♪ Afternoon at the window. 🎹 Bright piano. Tap me again for the next one!", "♪ Series night. 🎬 A cinematic score with a deep bass. Tap me again for the next one!", "♪ Bund Swing (十里洋場). 🎺 Clarinet and trumpet swing, so happy! Tap me again for the next one!", "♪ Afternoon Ascending. 🎹 A small theme that slowly grows, with a bossa kit pushing gently underneath. Tap me again for the next one!", "♪ Morning Pour. ☕ Sunlit D major: bright piano, cajon and vibraphone in an upbeat groove. Tap me again for the next one!", "♪ Sunday Waltz. 🎹 A piano turning slowly in three, on a Sunday afternoon. Tap me again for the next one!", "♪ Golden Tide. 🌅 112 BPM sunlit F major: grand piano, concert flute, wide pad and crisp 808. Tap me again for the next one!", "♪ First Train After Rain. Nylon strings in the morning light. Tap me again for the next one!", "♪ A Light Left On. A lit window, and a piano walking home. Tap me again for the next one!", "♪ Lights at the Landing. Tap me again for the next one!", "♪ Windows at the Bay. The flute answers the horn. Tap me again for the next one!"],
+    zh: ["♪ 晨曦。🎹 明亮的鋼琴。再點我，就換下一首！", "♪ 追劇夜。🎬 電影感的配樂，低音沉穩。再點我，就換下一首！", "♪ 十里洋場。🎺 單簧管和小號的搖擺樂，好開心！再點我，就換下一首！", "♪ 午後上行。🎹 一小段主題慢慢長大，bossa 的鼓在後面輕輕推著走。再點我，就換下一首！", "♪ 早安咖啡。☕ 陽光 D 大調，鋼琴、木箱鼓和鐵琴的輕快早晨律動。再點我，就換下一首！", "♪ 週日華爾滋。🎹 三拍子的鋼琴，在午後慢慢轉圈。再點我，就換下一首！", "♪ 金色潮汐。🌅 112 BPM 陽光 F 大調，平台鋼琴、長笛、寬廣墊音與 808 律動。再點我，就換下一首！", "♪ 雨霽首班車。雨停了，尼龍弦接著唱。再點我，就換下一首！", "♪ 留燈的人。巷口有一扇窗亮著，鋼琴慢慢走回家。再點我，就換下一首！", "♪ 渡口的燈。船繞過橋墩，弦樂又回來了。再點我，就換下一首！", "♪ 海灣傍晚的窗。法國號起句，長笛回答。再點我，就換下一首！", "♪ 初燈時分。鋼琴與長笛在黃昏裡互相回應。再點我，就換下一首！"],
+    en: ["♪ Afternoon at the window. 🎹 Bright piano. Tap me again for the next one!", "♪ Series night. 🎬 A cinematic score with a deep bass. Tap me again for the next one!", "♪ Bund Swing (十里洋場). 🎺 Clarinet and trumpet swing, so happy! Tap me again for the next one!", "♪ Afternoon Ascending. 🎹 A small theme that slowly grows, with a bossa kit pushing gently underneath. Tap me again for the next one!", "♪ Morning Pour. ☕ Sunlit D major: bright piano, cajon and vibraphone in an upbeat groove. Tap me again for the next one!", "♪ Sunday Waltz. 🎹 A piano turning slowly in three, on a Sunday afternoon. Tap me again for the next one!", "♪ Golden Tide. 🌅 112 BPM sunlit F major: grand piano, concert flute, wide pad and crisp 808. Tap me again for the next one!", "♪ First Train After Rain. Nylon strings in the morning light. Tap me again for the next one!", "♪ A Light Left On. A lit window, and a piano walking home. Tap me again for the next one!", "♪ Lights at the Landing. Tap me again for the next one!", "♪ Windows at the Bay. The flute answers the horn. Tap me again for the next one!", "♪ First Lamps of Dusk. Piano and flute answer each other at dusk. Tap me again for the next one!"],
     auto: { zh: "♪ 電視喇叭輕輕放著音樂。點喇叭可以關掉。", en: "♪ Music from the TV speakers. Tap a speaker to turn it off." },
     hint: { zh: "點我選歌，或試試旁邊的唱片機 🎵", en: "Tap me to DJ, or try the record player 🎵" }, // Paul 2026-11-19: the music lives on the record player now
   };
-  const MUSIC_COVERS = ["./cafe/art/room04-record-cover-0-v1.webp", "./cafe/art/room04-record-cover-5-v1.webp", "./cafe/art/room04-record-cover-3-v1.webp", "./cafe/art/room04-record-cover-4-v1.webp", "/music-lounge/covers/morning-pour.webp?v=1", "/music-lounge/covers/sunday-waltz.webp?v=1", "/music-lounge/covers/golden-tide.webp?v=1", "/music-lounge/covers/first-train.webp", "/music-lounge/covers/a-light-left-on.webp", landing.cover, bayWindows.cover];
+  const MUSIC_COVERS = ["./cafe/art/room04-record-cover-0-v1.webp", "./cafe/art/room04-record-cover-5-v1.webp", "./cafe/art/room04-record-cover-3-v1.webp", "./cafe/art/room04-record-cover-4-v1.webp", "/music-lounge/covers/morning-pour.webp?v=1", "/music-lounge/covers/sunday-waltz.webp?v=1", "/music-lounge/covers/golden-tide.webp?v=1", "/music-lounge/covers/first-train.webp", "/music-lounge/covers/a-light-left-on.webp", landing.cover, bayWindows.cover, firstLamps.cover];
   const RECORD_LINES = {
-    zh: ["♪ 正在播放：晨曦 🎹 明亮的鋼琴。下一首：追劇夜。再點唱片機就停。", "♪ 正在播放：追劇夜 🎬 電影感的配樂。下一首：十里洋場。再點唱片機就停。", "♪ 正在播放：十里洋場 🎺 開心的搖擺樂。下一首：午後上行。再點唱片機就停。", "♪ 正在播放：午後上行 🎹 一段慢慢升上去的主題。下一首：早安咖啡。再點唱片機就停。", "♪ 正在播放：早安咖啡 ☕ 陽光 D 大調輕快律動。下一首：週日華爾滋。再點唱片機就停。", "♪ 正在播放：週日華爾滋 🎹 三拍子的午後鋼琴。下一首：金色潮汐。再點唱片機就停。", "♪ 正在播放：金色潮汐 🌅 陽光 F 大調鋼琴長笛與 808。下一首：雨霽首班車。再點唱片機就停。", "♪ 正在播放：雨霽首班車。下一首：留燈的人。再點唱片機就停。", "♪ 正在播放：留燈的人。下一首：渡口的燈。再點唱片機就停。", "♪ 正在播放：渡口的燈。下一首：海灣傍晚的窗。再點唱片機就停。", "♪ 正在播放：海灣傍晚的窗。下一首：晨曦。再點唱片機就停。"],
-    en: ["♪ Now playing: Afternoon at the window 🎹 Bright piano. Next: Series night. Tap the record player again to stop.", "♪ Now playing: Series night 🎬 A cinematic score. Next: Bund Swing. Tap the record player again to stop.", "♪ Now playing: Bund Swing (十里洋場) 🎺 A happy swing. Next: Afternoon Ascending. Tap the record player again to stop.", "♪ Now playing: Afternoon Ascending 🎹 A theme that keeps rising. Next: Morning Pour. Tap the record player again to stop.", "♪ Now playing: Morning Pour ☕ Sunlit D-major morning groove. Next: Sunday Waltz. Tap the record player again to stop.", "♪ Now playing: Sunday Waltz 🎹 A Sunday-afternoon piano in three. Next: Golden Tide. Tap the record player again to stop.", "♪ Now playing: Golden Tide 🌅 Sunlit F-major piano, flute and 808 groove. Next: First Train After Rain. Tap the record player again to stop.", "♪ Now playing: First Train After Rain. Next: A Light Left On. Tap the record player again to stop.", "♪ Now playing: A Light Left On. Next: Lights at the Landing. Tap the record player again to stop.", "♪ Now playing: Lights at the Landing. Next: Windows at the Bay. Tap the record player again to stop.", "♪ Now playing: Windows at the Bay. Next: Afternoon at the window. Tap the record player again to stop."],
+    zh: ["♪ 正在播放：晨曦 🎹 明亮的鋼琴。下一首：追劇夜。再點唱片機就停。", "♪ 正在播放：追劇夜 🎬 電影感的配樂。下一首：十里洋場。再點唱片機就停。", "♪ 正在播放：十里洋場 🎺 開心的搖擺樂。下一首：午後上行。再點唱片機就停。", "♪ 正在播放：午後上行 🎹 一段慢慢升上去的主題。下一首：早安咖啡。再點唱片機就停。", "♪ 正在播放：早安咖啡 ☕ 陽光 D 大調輕快律動。下一首：週日華爾滋。再點唱片機就停。", "♪ 正在播放：週日華爾滋 🎹 三拍子的午後鋼琴。下一首：金色潮汐。再點唱片機就停。", "♪ 正在播放：金色潮汐 🌅 陽光 F 大調鋼琴長笛與 808。下一首：雨霽首班車。再點唱片機就停。", "♪ 正在播放：雨霽首班車。下一首：留燈的人。再點唱片機就停。", "♪ 正在播放：留燈的人。下一首：渡口的燈。再點唱片機就停。", "♪ 正在播放：渡口的燈。下一首：海灣傍晚的窗。再點唱片機就停。", "♪ 正在播放：海灣傍晚的窗。下一首：初燈時分。再點唱片機就停。", "♪ 正在播放：初燈時分。下一首：晨曦。再點唱片機就停。"],
+    en: ["♪ Now playing: Afternoon at the window 🎹 Bright piano. Next: Series night. Tap the record player again to stop.", "♪ Now playing: Series night 🎬 A cinematic score. Next: Bund Swing. Tap the record player again to stop.", "♪ Now playing: Bund Swing (十里洋場) 🎺 A happy swing. Next: Afternoon Ascending. Tap the record player again to stop.", "♪ Now playing: Afternoon Ascending 🎹 A theme that keeps rising. Next: Morning Pour. Tap the record player again to stop.", "♪ Now playing: Morning Pour ☕ Sunlit D-major morning groove. Next: Sunday Waltz. Tap the record player again to stop.", "♪ Now playing: Sunday Waltz 🎹 A Sunday-afternoon piano in three. Next: Golden Tide. Tap the record player again to stop.", "♪ Now playing: Golden Tide 🌅 Sunlit F-major piano, flute and 808 groove. Next: First Train After Rain. Tap the record player again to stop.", "♪ Now playing: First Train After Rain. Next: A Light Left On. Tap the record player again to stop.", "♪ Now playing: A Light Left On. Next: Lights at the Landing. Tap the record player again to stop.", "♪ Now playing: Lights at the Landing. Next: Windows at the Bay. Tap the record player again to stop.", "♪ Now playing: Windows at the Bay. Next: First Lamps of Dusk. Tap the record player again to stop.", "♪ Now playing: First Lamps of Dusk. Next: Afternoon at the window. Tap the record player again to stop."],
   };
   let musicFromRecord = false; // who started the music: the record player's card follows the pieces it started; everything else keeps the robot's
   function recordPlayerInView() {
