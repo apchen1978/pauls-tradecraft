@@ -88,7 +88,7 @@ export function caseEvidence(id, t) {
     : `../${route}/?lang=${lang}`
   return `<div class="oq-evidence">
     <p><b>${t('為什麼看這項','Why it matters')}</b> ${t(...why)}</p>
-    <p><a href="${href}" target="_blank" rel="noopener noreferrer">${t('案例演練','Practice case')} · ${t(cn,en)} ↗</a>${t(...example)}</p>
+    <p><a href="${href}" target="_blank" rel="noopener noreferrer">${t('另案演練','Separate case')} · ${t(cn,en)} ↗</a>${t(...example)}</p>
     <p><b>${t('換個條件','What if?')}</b> ${t(...counter)}</p>
   </div>`
 }

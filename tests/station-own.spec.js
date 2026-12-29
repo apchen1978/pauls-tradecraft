@@ -297,6 +297,8 @@ for (const lang of ['zh','en']) for (const width of [390,1440]) {
     const risk=page.locator('.oq-decision')
     await card.locator('summary').press('Enter')
     await expect(card).toHaveAttribute('data-choice','suggested')
+    await expect(action).toBeInViewport({ratio:1})
+    await expect(action).toHaveText(lang==='zh'?'採用門檻':'Adopt limits')
     await expect(card.locator('a')).toHaveAttribute('href',`../trade-radar/?lang=${lang}&mode=engine&industry=au`)
     await expect(card.locator('.oq-evidence')).toContainText('US$560')
     await expect(card.locator('.oq-evidence')).toContainText(lang==='zh'?'換個條件':'What if?')

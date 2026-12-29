@@ -184,7 +184,7 @@ export function showChecks(container, result, settings, t, exceptions = {}) {
         <form data-standard="${id}">
           ${field('goal',t('目標','Target'),goal)}
           ${field('limit',boundary,limit)}
-          <button type="submit">${chosen ? t('更新','Update') : t('採用','Adopt')}</button>
+          <button type="submit">${chosen ? t('更新門檻','Update limits') : t('採用門檻','Adopt limits')}</button>
           <span role="alert" hidden>${rule.higher ? t('目標須高於底線。','Target must exceed the floor.') : t('上限須高於目標。','Limit must exceed the target.')}</span>
         </form>
         ${chosen ? `<button type="button" data-default="${id}">${t('撤回，回到建議值','Withdraw and preview defaults')}</button>` : ''}

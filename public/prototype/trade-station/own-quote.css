@@ -98,6 +98,7 @@
 .oq-detail p { margin-bottom: 8px; }
 .oq-detail label { min-width: 0; }
 .oq-detail [role=alert] { grid-column: 1/-1; color: #8c2713; }
+.oq-detail [data-standard] button { max-width: 94px; line-height: 1.25; }
 .oq-detail button[type=submit] { background: var(--forest); color: white; padding: 5px 11px; }
 .oq-detail [data-default] { background: transparent; border: 0; padding: 0; text-decoration: underline; }
 #oq-checks summary:focus-visible { outline: 2px solid #ffdf9f; }
@@ -125,3 +126,8 @@
 .oq-review [data-reason] { white-space: pre-wrap; }
 .oq-detail [data-revoke] { color: #812d20; border-color: #c48975; }
 #oq-checks :is([data-choice="adopted"],[data-choice="changed"]) > summary small { color: #ffdf9f; }
+
+@media(max-width: 360px) {
+  .oq-detail [data-standard] { grid-template-columns: 1fr 1fr; }
+  .oq-detail [data-standard] button { grid-column: 1/-1; max-width: none; }
+}

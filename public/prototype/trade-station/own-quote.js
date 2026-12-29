@@ -124,6 +124,16 @@ export function ownQuote(dialog,openResearch) {
     row.querySelector('summary').focus()
   }
 
+  // Reveal the controls only when the newly opened panel extends past the dialog.
+  dialog.addEventListener('toggle', event => {
+    const panel = event.target
+    if (!panel.open || !panel.matches('details[data-check], details.oq-review')) return
+    const bounds = panel.getBoundingClientRect()
+    const frame = dialog.getBoundingClientRect()
+    if (bounds.bottom <= frame.bottom && bounds.top >= frame.top) return
+    panel.scrollIntoView({block: bounds.height > frame.height ? 'start' : 'nearest', behavior: 'instant'})
+  }, true)
+
   dialog.onsubmit = event => {
     event.preventDefault()
     const form = event.target
@@ -158,7 +168,7 @@ export function ownQuote(dialog,openResearch) {
       const detail = standard.closest('.oq-detail')
       const review = detail.querySelector('details.oq-review')
       if (review) review.hidden = true
-      standard.querySelector('button').textContent = t('套用','Apply')
+      standard.querySelector('button').textContent = t('套用門檻','Apply limits')
       return
     }
     const {q}=e.target.dataset
