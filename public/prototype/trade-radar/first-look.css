@@ -60,3 +60,5 @@ html:not(.is-easy) #pitch,#realRun[hidden]{display:none}
 @media(min-width:761px){
   .is-easy body:not(.diag-active) header #findOpen{display:none}
 }
+
+#findOpen[inert], #findCard[inert] { visibility:hidden; }

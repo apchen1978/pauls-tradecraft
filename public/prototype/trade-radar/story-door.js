@@ -19,7 +19,7 @@ const say=()=>{const zh=root.lang!=='en',name=zh?'秀琴姐的雷達':'Xiuqin’
   door3.querySelector('span').textContent=third.querySelector('b').textContent=zhe
   third.querySelector('i').textContent=zh?'修了八年行李箱。做外銷第一天，他先翻保固頁。':'Eight years fixing suitcases. His first lead in export sales came from a warranty page.'
   third.querySelector('em').textContent=go
-  const find=document.getElementById('findCard');find.href='find/?lang='+(zh?'zh':'en')
+  const find=document.getElementById('findCard')
   find.querySelector('b').textContent=zh?'換一個詞，就能找你的客戶':'Change one word, find your buyers'
   find.querySelector('i').textContent=zh?'把產品換成你的，複製，貼給你平常用的 AI。不用金鑰。':'Put in your product, copy it, and paste it into the AI you already use. No key needed.'
   find.querySelector('em').textContent=zh?'換成我的產品 →':'Use my own product →'}

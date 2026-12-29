@@ -90,3 +90,30 @@ for (const lang of ["zh", "en"]) {
     await expect(page.locator("#findOpen")).toBeVisible();
   });
 }
+
+for (const width of [390, 1440]) {
+  test(`An early English click cannot land in Chinese · ${width}`, async ({page}) => {
+    await page.setViewportSize({width,height:width===390?844:900})
+    let release
+    const blocked = new Promise(resolve => {release=resolve})
+    await page.route('**/trade-radar/app.js*',async route=>{
+      await blocked
+      await route.continue()
+    })
+    try {
+      await page.goto(R+'?lang=en',{waitUntil:'commit'})
+      await page.locator('#findCard').waitFor({state:'attached'})
+      for (const selector of ['#findOpen','#findCard']) {
+        await expect(page.locator(selector)).not.toHaveAttribute('href',/lang=zh/)
+        await expect(page.locator(selector)).toBeHidden()
+      }
+    } finally {
+      release()
+    }
+    await expect(page.locator('#findOpen')).toHaveAttribute('href','find/?lang=en')
+    await expect(page.locator('#findCard')).toHaveAttribute('href','find/?lang=en')
+    await page.locator('#pitch a:visible,#findOpen:visible').first().click()
+    await expect(page).toHaveURL(/trade-radar\/find\/\?lang=en/)
+    await expect(page.locator('html')).toHaveAttribute('lang','en')
+  })
+}

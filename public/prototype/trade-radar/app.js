@@ -390,7 +390,11 @@ function shell() {
   $('mode').textContent=tr('demo')
   $('toSteps').textContent=t('↑ Steps','↑ 回到步驟')
   $('findOpen').textContent=t('Use my own product','換成我的產品')
-  $('findOpen').href='find/?lang='+(zh?'zh':'en')
+  for (const link of [$('findOpen'), $('findCard')]) {
+    link.href = 'find/?lang=' + lang()
+    link.hidden = false
+    link.inert = false
+  }
   clearTimeout(shareTimer)
   $('share')?.classList.remove('is-copied')
   if($('shareLabel')) $('shareLabel').textContent=t('Share','分享')

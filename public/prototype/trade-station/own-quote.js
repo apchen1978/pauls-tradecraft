@@ -14,6 +14,14 @@ export function ownQuote(dialog,openResearch) {
   const t = (cn,en)=>zh?cn:en
 
   const standards = createStandards(t, applyStandard)
+  function identity() {
+    // The two translated sample labels identify the same example.
+    const original = sample(zh)
+    if (values.product === original.product && values.market === original.market) {
+      return {...sample(false),family: values.family}
+    }
+    return values
+  }
 
   function draw(){
     const expanded=get('#oq-options')?.open
@@ -37,6 +45,9 @@ export function ownQuote(dialog,openResearch) {
             ${input('price',t('每單位售價 · USD','Unit price · USD'))}
             ${input('cost',t('每單位成本 · USD','Unit cost · USD'))}
           </div>
+          <label class="oq-family">${t('品類（選填）','Category (optional)')}
+            <input data-q="family" maxlength="40" autocomplete="off" placeholder="${t('如帆布袋，留空按品名比對','e.g. Totes, or match by name')}">
+          </label>
           <p class="oq-note">${t('售價與成本用同一單位。「找買家」只帶產品與市場。離開本頁即清除試算。','Use the same unit for price and cost. Find buyers carries only the product and market. Leaving clears the quote.')}</p>
           ${optionsPanel(t)}
           <button type="button" data-show-standards aria-haspopup="dialog">
@@ -53,7 +64,10 @@ export function ownQuote(dialog,openResearch) {
             <p id="oq-error" hidden></p>
             <div id="oq-totals">
               <small>${t('預估訂單貢獻','Estimated order contribution')}</small>
-              <strong id="quote-now"></strong><p id="oq-change"></p>
+              <div class="oq-amount"><strong id="quote-now"></strong><b id="oq-percent"></b></div>
+              <div id="oq-reminder" hidden></div>
+              <div id="oq-verdict"></div>
+              <p id="oq-change"></p>
               <dl>${[['offer',t('試算單價','Quoted unit price')],['sales',t('訂單金額','Order value')],['listed',t('已列成本','Listed costs')],['rate',t('貢獻率','Contribution margin')]].map(([k,label])=>`<div><dt>${label}</dt><dd id="oq-${k}"></dd></div>`).join('')}</dl>
               <dl id="oq-breakdown" hidden></dl>
               <section id="oq-checks"></section>
@@ -64,7 +78,6 @@ export function ownQuote(dialog,openResearch) {
       </div>
       <div class="oq-foot"><p>${t('示範試算，成效未驗證。未填的運費、關稅及資金成本未計入，報價須由負責人確認。','Illustrative estimate. Results unverified. Unlisted freight, duty and financing are excluded. Confirm terms before quoting.')}</p>
         <button type="button" data-q-research>${t('另開 AI 找買家與六站流程','Open AI buyer research & six stops')} ↗</button></div>`
-    standards.refreshCount()
     get('#oq-options').open=!!expanded
     showOptions(dialog,values,t,example && draft)
     for(const el of dialog.querySelectorAll('[data-q]')) {
@@ -82,6 +95,12 @@ export function ownQuote(dialog,openResearch) {
     const result=quote(values)
     showEffects(dialog,values,result,t,usd)
     showChecks(get('#oq-checks'),result,values.standards ?? {},t,values.exceptions)
+    const verdict = get('#oq-verdict')
+    const reminder = get('#oq-reminder')
+    if (get('.oq-state')?.closest('[data-level="3"]')) verdict.after(reminder)
+    else verdict.before(reminder)
+    verdict.replaceChildren(...dialog.querySelectorAll('#oq-checks .oq-decision, #oq-checks .oq-action'))
+    standards.sync(identity(), result, reminder)
     get('[data-q-jump]').textContent=(result.error?t('檢查輸入','Check inputs'):t('預估貢獻 ','Contribution ')+usd(result.now))+' ↓'
     get('#oq-title').textContent=+values.cut>0 && result.error!=='cut'
       ? t(`折 ${+values.cut}% 後，還剩多少？`,`What’s left after ${+values.cut}% off?`)
@@ -112,6 +131,7 @@ export function ownQuote(dialog,openResearch) {
     get('#oq-sales').textContent=usd(sales)
     get('#oq-listed').textContent=usd(listed)
     get('#oq-rate').textContent=rate.toFixed(2)+'%'
+    get('#oq-percent').textContent=rate.toFixed(2)+'%'
   }
 
   function applyStandard(id, pair) {
@@ -190,6 +210,11 @@ export function ownQuote(dialog,openResearch) {
       for(const k of ['reserve','minimum','per','length','width','mix','colorMin','customPer','partMin','partCost'])delete values[k]
     }
     values.exceptions = {}
+    if (['product','market','family'].includes(q)) {
+      for (const [id, pair] of Object.entries(values.standards ?? {})) {
+        if (pair.choice === 'saved') delete values.standards[id]
+      }
+    }
     values[q]=e.target.value
     if(q==='unit')showOptions(dialog,values,t,false)
     if(!example)draft=values
@@ -199,7 +224,7 @@ export function ownQuote(dialog,openResearch) {
     const btn=e.target.closest('button')
     if(!btn)return
     if (btn.hasAttribute('data-show-standards') || btn.dataset.saveForNext) {
-      standards.open(quote(values), values.standards ?? {}, btn.dataset.saveForNext)
+      standards.open(btn.dataset.saveForNext)
       return
     }
     if (btn.hasAttribute('data-q-find')) return openProductPage('../trade-radar/find/', zh, values)
