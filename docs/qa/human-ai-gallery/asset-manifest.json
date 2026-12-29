@@ -4501,5 +4501,35 @@
         "quality": 89
       }
     ]
+  },
+  {
+    "id": "sleeve-first-lamps-of-dusk",
+    "source": "public/gallery/assets/sleeve-first-lamps-of-dusk.webp",
+    "sourceSha256": "bb30cf76e9f95687ddb954e3684315acf307ed2de9c9aa86d6e07ccfa74f6bb8",
+    "derivatives": [
+      {
+        "file": "sleeve-first-lamps-of-dusk.webp",
+        "width": 1000,
+        "height": 1000,
+        "bytes": 350584,
+        "sha256": "bb30cf76e9f95687ddb954e3684315acf307ed2de9c9aa86d6e07ccfa74f6bb8"
+      },
+      {
+        "file": "sleeve-first-lamps-of-dusk-mobile.webp",
+        "width": 800,
+        "height": 800,
+        "bytes": 193234,
+        "sha256": "b1b4822c39ebb2ab88cc0c2e375d925c58a218e170b94fe865b9f16a9394090c",
+        "quality": 86
+      },
+      {
+        "file": "sleeve-first-lamps-of-dusk-thumb.webp",
+        "width": 480,
+        "height": 480,
+        "bytes": 59036,
+        "sha256": "df58e40af5825ffd2acb4f92519cbca62a6a7fb3f1e7b506e42cf7545dffc14a",
+        "quality": 80
+      }
+    ]
   }
 ]

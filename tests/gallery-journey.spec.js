@@ -74,7 +74,7 @@ test("the index keeps the section across languages and a rail can be browsed wit
   await expect(page.locator("#sound-title")).toBeInViewport();
   const rail = page.locator("#sleeves + .rail-controls");
   await rail.locator("button").last().click();
-  await expect(rail.locator("span")).toHaveText("2 / 9");
+  await expect(rail.locator("span")).toHaveText("2 / 10");
   await page.locator("#sleeves article").nth(1).locator("button").click();
   const position = page.locator("#catalog-position");
   await expect(position).toHaveText(/全館 \d+ \/ \d+/);
@@ -82,7 +82,7 @@ test("the index keeps the section across languages and a rail can be browsed wit
   await page.locator("#next").click();
   await expect(position).not.toHaveText(current);
   await page.keyboard.press("Escape");
-  await expect(rail.locator("span")).toHaveText("2 / 9");
+  await expect(rail.locator("span")).toHaveText("2 / 10");
   await menu.click();
   await page.locator('#index-links a[href="#lyrics-covers"]').click();
   await page.locator('.languages a[lang="en"]').click();

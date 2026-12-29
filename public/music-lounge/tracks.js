@@ -1,3 +1,4 @@
+import { firstLamps } from "./first-lamps-of-dusk.js?v=auto";
 import { bayWindows } from "./windows-at-the-bay.js?v=auto";
 import { landing } from "./lights-at-the-landing.js?v=auto";
 import { firstTrain } from "./first-train.js?v=nylon1";
@@ -86,6 +87,12 @@ export const COPY = {
 };
 
 export const TRACKS = [
+  {
+    id: "first-lamps-of-dusk", title: { zh: firstLamps.title, en: firstLamps.titleEn }, recording: firstLamps.src,
+    engine: "recording", seconds: 179, rooms: ["Room 01", "Room 02", "Room 03", "Room 04"], home: "Room 01", cover: firstLamps.cover,
+    mood: { zh: "雨後的石板路剛亮起第一盞暖燈，暮色慢慢收進巷口。", en: "The first warm lantern lights a rain-wet lane as dusk settles toward the harbour." },
+    made: { zh: "F 大調鋼琴先以長呼吸拉開對位樂句，電鋼琴與細碎節奏接著鋪底。長笛進來回應，大提琴在中段獨奏沉靜收束，最後由小提琴把主題帶向暖亮高潮。", en: "A grand piano opens in F major with unhurried contrapuntal lines over warm electric piano and a crisp modern pulse. Flute answers the phrase, solo cello steadies the middle, and violin lifts the returning theme." },
+  },
   {
     id: "windows-at-the-bay", title: { zh: bayWindows.title, en: bayWindows.titleEn }, recording: bayWindows.src,
     engine: "recording", seconds: 197, rooms: ["Room 01", "Room 02", "Room 03", "Room 04"], home: "Room 03", cover: bayWindows.cover,
