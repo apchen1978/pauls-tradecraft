@@ -1,3 +1,4 @@
+import { addShelfRows } from "./shelf-rows.js?v=auto";
 import { createTvShort } from "../tv-short.js?v=auto";
 import { bayWindows } from "/music-lounge/windows-at-the-bay.js?v=auto";
 import { createFirstTrain, createRecording } from "/music-lounge/first-train.js?v=auto";
@@ -1258,7 +1259,19 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const doorReveal = new THREE.Mesh(new THREE.PlaneGeometry(DOOR.w - .04, DOOR.h - .04), doorRevealMat); doorReveal.name = "door-reveal"; doorReveal.position.set(DOOR.x, DOOR.h / 2, HD + .025); root.add(doorReveal);
   const doorPivot = new THREE.Group(); doorPivot.name = "door-pivot"; doorPivot.position.set(dx0 + .01, 0, dz); root.add(doorPivot);
   const slab = new THREE.Mesh(box(DOOR.w - .02, DOOR.h - .01, .04), doorMat); slab.name = "door-slab"; slab.position.set((DOOR.w - .02) / 2, DOOR.h / 2, 0); doorPivot.add(slab);
-  const handle = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .13, 12), metalMat); handle.name = "door-handle"; handle.position.set(DOOR.w - .09 - .01, 1.0, -.06); handle.rotation.z = Math.PI / 2; doorPivot.add(handle);
+  // Stepped rose and spindle in one piece, seated on the inside face of the slab.
+  // Profiles are [radius, distance along axis] in mm. The grip returns towards the hinges.
+  const turned = (profile, sides) => new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r / 1000, h / 1000)), sides);
+  const rose = turned([[0,0],[30,0],[31,1],[31,3],[30,4],[30,7],[29,8],[17,8],[15,9],[14,12],[11,12],[11,14],[10,15],[10,51],[0,51]], 28);
+  const lever = turned([[0,-13],[9,-13],[11,-12],[12,-10],[12,12],[11,15],[10,18],[10,104],[11,106],[11,110],[10,112],[0,112]], 20);
+  rose.rotateX(-Math.PI / 2);
+  lever.rotateZ(Math.PI / 2).translate(0, 0, -.051);
+  const handle = new THREE.Mesh(mergeGeometries([rose, lever], false),
+    new THREE.MeshStandardMaterial({ color: "#837568", metalness: .55, roughness: .46 }));
+  handle.name = "door-handle";
+  handle.position.set(DOOR.w - .1, 1, -slab.geometry.parameters.depth / 2);
+  handle.castShadow = true;
+  doorPivot.add(handle);
   add(box(.045, DOOR.h + .045, .07), frameMat, "door-frame-left", dx0 - .0225, (DOOR.h + .045) / 2, dz, { shadow: false });
   add(box(.045, DOOR.h + .045, .07), frameMat, "door-frame-right", dx1 + .0225, (DOOR.h + .045) / 2, dz, { shadow: false });
   add(box(DOOR.w + .09, .045, .07), frameMat, "door-frame-top", DOOR.x, DOOR.h + .0225, dz, { shadow: false });
@@ -2818,17 +2831,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   for (const sx of [-1, 1]) bp(rb(.02, 1.8, .3), oak, "shelf-side", sx * .365, .9, 0);
   const levels = [.02, .4, .78, 1.16, 1.54, 1.79];
   for (const y of levels) bp(rb(.75, .02, .3), oak, "shelf-board", 0, y, 0);
-  // The lower four shelves keep their swappable painted rows.
-  const bookTex = {}, rowMats = [];
-  const SHELF_SETS = { mixed: ["room02-c1-full-bookshelf-v1.webp", "room02-c3-hardback-bookshelf-v1.webp", "room02-c2-seven-tenths-bookshelf-v1.webp", "room02-c4-sparse-bookshelf-v1.webp"], airy: ["room02-c4-sparse-bookshelf-v1.webp", "room02-c2-seven-tenths-bookshelf-v1.webp", "room02-c4-sparse-bookshelf-v1.webp", "room02-c2-seven-tenths-bookshelf-v1.webp"], library: ["room02-c1-full-bookshelf-v1.webp", "room02-c3-hardback-bookshelf-v1.webp", "room02-c1-full-bookshelf-v1.webp", "room02-c3-hardback-bookshelf-v1.webp"] };
-  const applyShelf = () => rowMats.forEach((mat, i) => { const t = bookTex[SHELF_SETS[chosen.shelf][i]]; if (t) { mat.map = t; mat.color.set("#ffffff"); mat.needsUpdate = true; } });
-  SHELF_SETS.mixed.forEach((_, i) => {
-    const h = levels[i + 1] - levels[i] - .02;
-    const mat = new THREE.MeshStandardMaterial({ color: "#cfc4b0", roughness: .9 }); rowMats[i] = mat;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(.71, h), mat); m.name = "shelf-books-" + i;
-    m.position.set(0, levels[i] + .01 + h / 2, -.133); m.receiveShadow = true; shelf.add(m);
-  });
-  for (const file of new Set(Object.values(SHELF_SETS).flat())) art(file, { apply: (t) => { bookTex[file] = t; applyShelf(); } });
+  const applyShelf = addShelfRows(shelf, levels, art);
   // Reuse the top row's 1420 x 440 artwork as a texture atlas. Each volume
   // stands on the board, with its original cloth spine facing into the room.
   const bookParts = [], ledge = levels[4] + .01;
@@ -2903,7 +2906,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
 
   // ---------- vinyl corner under the window: record console, turntable, two small speakers ----------
   // Real sizes: console 100 x 40 x 50 cm (stays under the 90 cm sill), turntable 45 x 35 cm with a 30 cm record, speakers 16 x 25 x 18 cm.
-  // Records stand in four open cubbies; sleeves are plain colour blocks (no album art, no text).
+  // Records stand in four open cubbies; the jackets have original geometric prints without text.
   const vin = new THREE.Group(); vin.name = "vinyl-corner"; vin.position.set(-.7, 0, -HD + .2); root.add(vin);
   const vp = hold(vin);
   for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) vp(box(.035, .12, .035), blackMat, "vinyl-leg", dx * .47, .06, dz * .17);
@@ -2911,11 +2914,13 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   vp(rb(1.0, .025, .4), oak, "vinyl-bottom", 0, .1325, 0);
   for (const x of [-.4875, -.25, 0, .25, .4875]) vp(box(.025, .33, .4), oak, "vinyl-divider", x, .31, 0);
   vp(box(1.0, .33, .01), oak, "vinyl-back", 0, .31, -.195);
-  // Records in four open cubbies. Each spine is a thin vertical face, so the whole collection is painted into one 1024 x 512 atlas (32 designs,
+  // Records in four open cubbies. Each spine is a thin vertical face, so the whole collection is painted into one 1024 x 768 atlas (32 designs,
   // no text, no logos) and merged into a single mesh: one draw call instead of 32 separate meshes, and every spine now has bands, label marks and
   // a printed edge instead of one flat colour. The last record in each row still leans, as it did before.
-  const SPINE_ATLAS = { cols: 32, cellW: 32, cellH: 512 };
-  const spineAtlas = canvasTex(1024, 512, (ctx, w, h) => {
+  const SPINE_ATLAS = { cols: 32, cellW: 32, cellH: 512, jacket: 256 };
+  const atlasW = SPINE_ATLAS.cols * SPINE_ATLAS.cellW, atlasH = SPINE_ATLAS.cellH + SPINE_ATLAS.jacket;
+  const spineAtlas = canvasTex(atlasW, atlasH, (ctx) => {
+    const h = SPINE_ATLAS.cellH;
     const palette = ["#20242c", "#d8c8a8", "#8c3b2e", "#2f3b52", "#c9a14e", "#e9e4da", "#3e5a48", "#b2566a", "#5b6b7c", "#6a4c6e", "#7a4a33", "#23303a"];
     for (let i = 0; i < SPINE_ATLAS.cols; i++) {
       const x = i * SPINE_ATLAS.cellW;
@@ -2933,24 +2938,79 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       ctx.fillStyle = "rgba(0,0,0,.22)";
       ctx.fillRect(x, 0, 3, h); ctx.fillRect(x + SPINE_ATLAS.cellW - 3, 0, 3, h);
     }
+    // Four unlettered jacket faces below the spine strip. Do not stretch the
+    // entire row of spine labels across a sleeve seen from the side.
+    const inks = ["#99442e", "#243b50", "#395c57", "#362b3c"];
+    inks.forEach((ink, i) => {
+      ctx.save();
+      ctx.translate(i * SPINE_ATLAS.jacket, SPINE_ATLAS.cellH);
+      ctx.fillStyle = ink;
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = "#e4cca0";
+      if (i === 1) {
+        // A blue pressing with concentric brass grooves around a small label.
+        ctx.strokeStyle = "#dbb674";
+        ctx.lineWidth = 3;
+        for (let r = 30; r <= 108; r += 13) {
+          ctx.beginPath(); ctx.arc(128, 128, r, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.arc(128, 128, 19, 0, Math.PI * 2); ctx.fill();
+      } else if (i === 2) {
+        for (let k = 0; k < 3; k++) {
+          const y = 72 + k * 37;
+          ctx.fillStyle = ["#d08d57", "#e7c78e", "#98afa2"][k];
+          ctx.fillRect(38 + 64 * k, y, 52, 228 - y);
+          ctx.beginPath(); ctx.arc(64 + 64 * k, y, 26, Math.PI, 2 * Math.PI); ctx.fill();
+        }
+      } else {
+        ctx.beginPath(); ctx.arc(86 + i * 24, 109, 62, 0, 2 * Math.PI); ctx.fill();
+        for (let j = 0; j < 3; j++) {
+          ctx.fillStyle = ["#bc8257", "#724536", "#1d2a34"][j];
+          ctx.beginPath(); ctx.moveTo(0, 142 + j * 24);
+          ctx.quadraticCurveTo(96 + 22 * i, 67 + 70 * j, 256, 158 + j * 24);
+          ctx.lineTo(256, 256); ctx.lineTo(0, 256); ctx.fill();
+        }
+      }
+      ctx.strokeStyle = "#ead5b67a";
+      ctx.strokeRect(12, 12, 232, 232);
+      ctx.restore();
+    });
   });
   spineAtlas.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  const spineGeometries = [], sleeveRows = [[-.37, 9], [-.125, 7], [.125, 10], [.37, 6]]; // all four cubbies keep their records, 32 in total
+  const spineGeometries = [], sleeveRows = [[-.37, 9], [-.125, 7], [.125, 10], [.37, 6]];
+  const sleeveWidth = .006, sleeveHeight = .31, shelfY = .145;
+  const halfWidth = sleeveWidth / 2, halfHeight = sleeveHeight / 2;
   let spineIndex = 0;
-  for (const [c0, n] of sleeveRows) {
+  for (const [row, [c0, n]] of sleeveRows.entries()) {
     for (let i = 0; i < n; i++) {
-      const x = c0 - .1 + i * .008 + .004, y = .145 + .155 + .001;
-      const geometry = new THREE.BoxGeometry(.006, .31, .31);
-      // BoxGeometry faces are +x, -x, +y, -y, +z, -z with 4 vertices each; the room sees the +z face, so only that face needs atlas UVs.
-      const uv = geometry.attributes.uv, cell = (spineIndex++ % SPINE_ATLAS.cols) / SPINE_ATLAS.cols;
-      for (let v = 16; v < 20; v++) uv.setXY(v, cell + uv.getX(v) / SPINE_ATLAS.cols, uv.getY(v));
-      geometry.rotateZ(i === n - 1 ? -.12 : 0);
-      geometry.translate(x + (i === n - 1 ? .018 : 0), y, .02);
+      const geometry = new THREE.BoxGeometry(sleeveWidth, sleeveHeight, sleeveHeight);
+      const { uv, normal } = geometry.attributes;
+      const cell = spineIndex++ % SPINE_ATLAS.cols;
+      for (let v = 0; v < uv.count; v++) {
+        const u = uv.getX(v), t = uv.getY(v);
+        if (Math.abs(normal.getX(v)) > .5) {
+          const size = SPINE_ATLAS.jacket;
+          uv.setXY(v, (row * size + 2 + (size - 4) * u) / atlasW, (2 + (size - 4) * t) / atlasH);
+        } else {
+          const { cellW, cellH, jacket } = SPINE_ATLAS;
+          uv.setXY(v, (cell * cellW + 1 + (cellW - 2) * u) / atlasW, (jacket + 2 + (cellH - 4) * t) / atlasH);
+        }
+      }
+      // The last sleeve rests on its lower corner and touches its neighbour at the top.
+      const angle = i === n - 1 ? .13 + row * .022 : 0;
+      const x = c0 - .1 + i * .008 + .004;
+      const centre = angle ? x - .008 + halfWidth * (1 + Math.cos(angle)) + halfHeight * Math.sin(angle) : x;
+      geometry.rotateZ(angle);
+      geometry.translate(centre, shelfY + halfHeight * Math.cos(angle) + halfWidth * Math.sin(angle), .02 + .004 * Math.cos(i * 2 + row));
       spineGeometries.push(geometry);
     }
   }
   const spineMesh = new THREE.Mesh(mergeGeometries(spineGeometries, false), new THREE.MeshStandardMaterial({ map: spineAtlas, roughness: .72, metalness: .02 }));
   spineMesh.name = "vinyl-sleeve-row"; spineMesh.castShadow = true; spineMesh.receiveShadow = true; vin.add(spineMesh);
+  const sleeveFootHeights = spineGeometries.map(g => {
+    g.computeBoundingBox();
+    return g.boundingBox.min.y;
+  });
   spineGeometries.forEach((g) => g.dispose());
 
   // Premium turntable: walnut plinth with an inset piano-black top plate, brushed aluminium platter with a felt mat, chrome spindle, a curved
@@ -3951,7 +4011,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     let sleeveMeshes = 0, sleeveVertices = 0;
     vin.traverse((o) => { if (o.isMesh && o.name === "vinyl-sleeve-row") { sleeveMeshes++; sleeveVertices += o.geometry.attributes.position.count; } });
     return {
-      sleeves: { meshes: sleeveMeshes, vertices: sleeveVertices, rows: sleeveRows.length, total: sleeveRows.reduce((n, row) => n + row[1], 0) },
+      sleeves: { meshes: sleeveMeshes, vertices: sleeveVertices, feet: sleeveFootHeights.slice(), rows: sleeveRows.length, total: sleeveRows.reduce((n, row) => n + row[1], 0) },
       turntable: {
         plinth,
         platterRadiusMm: platter ? Number((platter.geometry.parameters.radiusTop * 1000).toFixed(1)) : null,
@@ -4022,7 +4082,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     } else if (kind === "tv" && CHOICES.tv.includes(value)) {
       chosen.tv = value; applyTv(live.mood);
     } else if (kind === "shelf" && CHOICES.shelf.includes(value)) {
-      chosen.shelf = value; applyShelf();
+      applyShelf(value);
     } else return false;
     chosen[kind] = value; render(); return true;
   }
@@ -4100,6 +4160,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
         takeawayCoffee: (() => { const group = root.getObjectByName("takeaway-coffee"), cup = new THREE.Box3().setFromObject(group), keyboard = new THREE.Box3().setFromObject(root.getObjectByName("keyboard")), mouse = new THREE.Box3().setFromObject(root.getObjectByName("mouse")); const separated = (a, b) => a.max.x <= b.min.x || b.max.x <= a.min.x || a.max.z <= b.min.z || b.max.z <= a.min.z; return { visible: group.visible, meshes: group.children.filter((o) => o.isMesh).length, min: cup.min.toArray(), max: cup.max.toArray(), baseY: cup.min.y, height: cup.max.y - cup.min.y, clearsKeyboard: separated(cup, keyboard), clearsMouse: separated(cup, mouse) }; })(),
         monitor: (() => { const b = new THREE.Box3().setFromObject(root.getObjectByName("monitor-panel")); return { min: b.min.toArray(), max: b.max.toArray() }; })() },
       lounge: Object.fromEntries(["sofa", "tv-unit", "bookshelf"].map((n) => { const b = new THREE.Box3().setFromObject(root.getObjectByName(n)); return [n, { min: b.min.toArray(), max: b.max.toArray() }]; })),
+      shelfRows: shelf.children.filter(o => /^shelf-books-[0-3]$/.test(o.name)).map(({ geometry }) => ({
+        style: geometry.userData.style, depthMm: Math.round(geometry.boundingBox.getSize(new THREE.Vector3()).z * 1000),
+      })),
       shelfPhoto: portrait.material.map?.image?.src?.split("/").pop() ?? null,
       shelfClash: (() => {
         const sh = root.getObjectByName("bookshelf"), boards = [], items = [];
@@ -4110,11 +4173,10 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       coffeeCornerFit: root.getObjectByName("coffee-corner")?.userData.fit,
       plant: (() => { const b = new THREE.Box3().setFromObject(plant); return { min: b.min.toArray(), max: b.max.toArray() }; })(),
       tvPanel: (() => { const b = new THREE.Box3().setFromObject(root.getObjectByName("tv-panel")); return { min: b.min.toArray(), max: b.max.toArray() }; })(),
-      vinyl: (() => { const b = new THREE.Box3().setFromObject(vin), r = new THREE.Box3().setFromObject(record), sl = [], speakerGroup = vin.getObjectByName("vinyl-speakers"), speakerBounds = new THREE.Box3().setFromObject(speakerGroup), speakerMeshes = [];
-        vin.traverse((o) => { if (o.name === "vinyl-sleeve") sl.push(new THREE.Box3().setFromObject(o)); });
+      vinyl: (() => { const b = new THREE.Box3().setFromObject(vin), r = new THREE.Box3().setFromObject(record), sleeves = new THREE.Box3().setFromObject(spineMesh), speakerGroup = vin.getObjectByName("vinyl-speakers"), speakerBounds = new THREE.Box3().setFromObject(speakerGroup), speakerMeshes = [];
         speakerGroup.traverse((o) => { if (o.isMesh) speakerMeshes.push(o); });
         const unitBounds = speakerUnitBounds.map((box) => { const world = box.clone().applyMatrix4(vin.matrixWorld); return { min: world.min.toArray(), max: world.max.toArray(), size: world.getSize(new THREE.Vector3()).toArray() }; });
-        return { min: b.min.toArray(), max: b.max.toArray(), recordY: r.min.y, sleevesMaxY: Math.max(...sl.map((x) => x.max.y)), sleevesMinY: Math.min(...sl.map((x) => x.min.y)),
+        return { min: b.min.toArray(), max: b.max.toArray(), recordY: r.min.y, sleevesMaxY: sleeves.max.y, sleevesMinY: sleeves.min.y,
           speakers: { min: speakerBounds.min.toArray(), max: speakerBounds.max.toArray(), meshes: speakerMeshes.length, vertices: speakerMeshes.reduce((sum, o) => sum + o.geometry.attributes.position.count, 0), parts: speakerMeshes.map((o) => ({ name: o.name, vertices: o.geometry.attributes.position.count })), units: unitBounds, cabinetRoughness: speakerWood.roughness, baffleRoughness: speakerDetail.roughness } }; })(),
       radiators: [radiator, radiatorNook].map((item) => { const b = new THREE.Box3().setFromObject(item), bedFrame = new THREE.Box3().setFromObject(root.getObjectByName("bed-frame")); const boxGap = (a, c) => { const d = [a.min.x - c.max.x, c.min.x - a.max.x, a.min.y - c.max.y, c.min.y - a.max.y, a.min.z - c.max.z, c.min.z - a.max.z]; const dx = Math.max(d[0], d[1]), dy = Math.max(d[2], d[3]), dz = Math.max(d[4], d[5]); return dx < 0 && dy < 0 && dz < 0 ? Math.max(dx, dy, dz) : Math.hypot(Math.max(dx, 0), Math.max(dy, 0), Math.max(dz, 0)); }; const obstacles = Object.fromEntries(["desk", "chair", "bed-frame", "vinyl-corner", "sofa", "tv-unit"].map((name) => [name, new THREE.Box3().setFromObject(root.getObjectByName(name))])); return { name: item.name, min: b.min.toArray(), max: b.max.toArray(), vertices: radiatorGeometry.attributes.position.count, meshes: 1, clearances: Object.fromEntries(Object.entries(obstacles).map(([name, bounds]) => [name, +boxGap(b, bounds).toFixed(3)])), bedGap: +(bedFrame.min.x - b.max.x).toFixed(3), wallGap: +(item === radiator ? b.min.z + HD : b.min.x + HW).toFixed(3) }; }),
       switches: Object.fromEntries(["bed", "desk"].map((name) => { const o = switchRockers[name], b = new THREE.Box3().setFromObject(o), p = b.getCenter(new THREE.Vector3()).project(camera), preset = MOODS[mood], on = switchOverrides[name] ?? (preset.deskSpot > 0); return [name, { on, center: b.getCenter(new THREE.Vector3()).toArray(), ndc: [p.x, p.y], bedLamp: name === "bed" ? bedLamp.intensity : undefined, deskSpot: name === "desk" ? deskSpot.intensity : undefined, trackSpotsOn: name === "bed" ? roomSpots.filter((sp) => sp.intensity > 0).length : undefined, trackLensEmissive: name === "bed" ? lensMat.emissiveIntensity : undefined, locatorLit: name === "bed" ? switchLocatorMats.bed.emissiveIntensity > 0 : undefined }]; })),
