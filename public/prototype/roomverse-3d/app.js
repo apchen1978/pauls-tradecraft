@@ -691,7 +691,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   // A slim, blank television on the central panel; its glass stays dark in every mood.
   // Paul 2026-12-29: a bigger TV. The old one was 67 inches already, but a 5 cm border and a centre 1.76 m up made it look small. TV.inch is the one number to change:
   // the 16:9 screen, its thin border, the light under it and the glass all follow. The lower edge keeps 11 cm clear of the speakers.
-  const TV = { inch: 75, border: .014, bottom: .985 };
+  const TV = { inch: 80, border: .014, bottom: .985 };
   TV.w = TV.inch * .0254 * 16 / Math.hypot(16, 9); TV.h = TV.w * 9 / 16; TV.y = TV.bottom + TV.border + TV.h / 2;
   tvWallPiece(new THREE.BoxGeometry(TV.w + TV.border * 2, TV.h + TV.border * 2, .075), tvFrameMat, 0, TV.y, FRONT - .24, "tv-frame");
   const tvScreen = tvWallPiece(new THREE.PlaneGeometry(TV.w, TV.h), tvScreenMat, 0, TV.y, FRONT - .282, "tv-screen", false);
