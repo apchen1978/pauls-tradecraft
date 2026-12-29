@@ -604,3 +604,49 @@ test('Owner discretion cannot resolve missing supply, a missed deadline, buyer s
   const loss=quote({...own,cost:'20'})
   assert.equal(canReviewException(recommend(loss)[0],loss),false)
 })
+
+import { reviewLimits, readStandard, writeStandard, standardKey } from '../public/prototype/trade-station/own-standards-model.js'
+import { rules } from '../public/prototype/trade-station/own-checks.js'
+
+test('A closed order can propose stricter limits without compounding or relaxing good results', () => {
+  const check=(id,planned,actual)=>reviewLimits(id,rules[id],planned,actual)
+  assert.deepEqual(check('margin',25,20),{variance:5,suggested:{goal:23,limit:20}})
+  assert.deepEqual(check('event',3,-2).suggested,{goal:12,limit:5})
+  assert.deepEqual(check('credit',30,40).suggested,{goal:20,limit:50})
+  assert.deepEqual(check('warranty',0.1,0.3).suggested,{goal:0.8,limit:1.8})
+  assert.deepEqual(check('custom',50,100).suggested,{goal:0,limit:250})
+  assert.equal(check('margin',20,25).suggested,null)
+  assert.equal(check('batch',1,20).suggested,null)
+  assert.equal(check('credit',1.5,2),null)
+  assert.equal(check('margin',101,2),null)
+  assert.equal(check('quality',0.01,-1),null)
+  assert.equal(check('fx',0,NaN),null)
+  for (const [id,rule] of Object.entries(rules)) {
+    const result=check(id,5,rule.higher?4:6)
+    assert.equal(result.variance,1)
+    if (result.suggested) assert.equal(validPair(id,result.suggested.goal,result.suggested.limit),true)
+  }
+})
+
+test('Browser limits persist only numbers, reject stale updates and isolate invalid records', t => {
+  const map = new Map()
+  const original=Object.getOwnPropertyDescriptor(globalThis,'localStorage')
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+    getItem:key=>map.get(key)??null, setItem:(key,value)=>map.set(key,value), removeItem:key=>map.delete(key)
+  }})
+  t.after(()=>{if(original)Object.defineProperty(globalThis,'localStorage',original);else delete globalThis.localStorage})
+  const initial=readStandard('margin')
+  assert.equal(writeStandard('margin',initial,{goal:23,limit:20,notes:'private',exception:true},5),null)
+  assert.deepEqual(JSON.parse(map.get(standardKey('margin'))),{goal:23,limit:20,variance:5})
+  assert.equal(writeStandard('margin',initial,{goal:19,limit:16}),'stale')
+  assert.equal(writeStandard('margin',initial,null),'stale')
+  assert.equal(writeStandard('parts',readStandard('parts'),{goal:110,limit:90}),'invalid')
+  for(const raw of ['not JSON','null','{"limit":1,"goal":1}','{"limit":-1,"goal":6}']){
+    map.set(standardKey('event'),raw)
+    assert.equal(readStandard('event').error,'invalid')
+  }
+  assert.equal(readStandard('margin').pair.limit,20)
+  assert.equal(writeStandard('event',readStandard('event'),null),null)
+  assert.equal(map.size,1)
+  assert.equal(readStandard('constructor').error,'invalid')
+})
