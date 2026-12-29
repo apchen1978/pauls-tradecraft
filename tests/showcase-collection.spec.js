@@ -51,6 +51,7 @@ for (const [width, height, lang] of [[390, 844, "zh"], [1440, 1000, "zh"], [390,
     const entries = [
       ["leave-the-light-on", "《那盞燈還亮著》", "Leave the Light On", 82.5, "YAJyhePzBUk", null, "leave-the-light-on-directors-cut-v4.webp"],
       ["first-train-after-rain", "《雨霽首班車》", "First Train After Rain", 61, "4dkKkDzPqUQ", "BV18zUuz7Eb7", "first-train-after-rain-mobile.webp"],
+      ["violet-ferry", "《紫光渡輪》", "Violet Ferry", 15, "y3vVFLNDr34", null, "/prototype/roomverse-3d/kitchen/art/violet-ferry-end-v1.webp"],
     ];
     await expect(film.getByRole("listitem")).toHaveCount(entries.length);
     await expect(film.locator("#after-the-last-train, #one-beat-behind")).toHaveCount(0);
@@ -61,8 +62,8 @@ for (const [width, height, lang] of [[390, 844, "zh"], [1440, 1000, "zh"], [390,
       await expect(card.getByText(id === "leave-the-light-on" ? (lang === "zh" ? `導演剪輯版 · ${seconds} 秒` : `Director’s Cut · ${seconds} seconds`) : (lang === "zh" ? `光影短章 · ${seconds} 秒` : `Light & Sound Shorts · ${seconds} seconds`))).toBeVisible();
       await expect(card.getByRole("link", { name: lang === "zh" ? "在 YouTube 觀看" : "Watch on YouTube" })).toHaveAttribute("href", id === "leave-the-light-on" ? `https://www.youtube.com/watch?v=${youtube}` : `https://youtu.be/${youtube}`);
       if (bilibili) await expect(card.getByRole("link", { name: lang === "zh" ? "在 B 站觀看" : "Watch on Bilibili" })).toHaveAttribute("href", `https://www.bilibili.com/video/${bilibili}/`);
-      await expect(card.locator("img")).toHaveAttribute("src", `/images/${image}`);
-      await expect.poll(() => card.locator("img").evaluate((img) => img.complete && img.naturalWidth === 800)).toBe(true);
+      await expect(card.locator("img")).toHaveAttribute("src", image.startsWith("/") ? image : `/images/${image}`);
+      await expect.poll(() => card.locator("img").evaluate((img, expectedWidth) => img.complete && img.naturalWidth === expectedWidth, id === "violet-ferry" ? 768 : 800)).toBe(true);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
