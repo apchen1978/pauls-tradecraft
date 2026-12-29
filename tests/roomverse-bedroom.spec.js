@@ -669,6 +669,34 @@ test("TV corner: a rug in front of the TV, a game console resting inside the ope
   expect(hits3d(info.pad, info.cab), "hero pad clears the NYC taxi").toBe(false);
 });
 
+test("TV corner interaction: tapping the TV cycles modes and tapping the gamepad wakes the console into play mode", async ({ page }) => {
+  await enter(page);
+  await page.waitForTimeout(2500);
+  await page.evaluate(() => window.__bedroom.lookTo("tv"));
+  await page.waitForFunction(() => window.__bedroom.looks().name === "tv");
+  await page.waitForTimeout(300);
+  const project = async (name) => {
+    const t = await page.evaluate((n) => window.__bedroom.storyTargets()[n], name);
+    const r = await page.locator("#stage canvas").boundingBox();
+    return { x: r.x + ((t.x + 1) / 2) * r.width, y: r.y + ((1 - t.y) / 2) * r.height };
+  };
+  const tvPt = await project("tv-screen");
+  await page.mouse.click(tvPt.x, tvPt.y);
+  await expect(page.locator("#propStory")).toContainText("夜戰");
+  expect((await page.evaluate(() => window.__bedroom.info().choices.tv))).toBe("play");
+  await expect(page.locator('#swapGroups button[data-kind="tv"][data-choice="play"]')).toHaveAttribute("aria-pressed", "true");
+  await page.mouse.click(tvPt.x, tvPt.y);
+  expect((await page.evaluate(() => window.__bedroom.info().choices.tv))).toBe("game");
+  await page.mouse.click(tvPt.x, tvPt.y);
+  expect((await page.evaluate(() => window.__bedroom.info().choices.tv))).toBe("film");
+  await page.mouse.click(tvPt.x, tvPt.y);
+  expect((await page.evaluate(() => window.__bedroom.info().choices.tv))).toBe("off");
+  const padPt = await project("game-pad");
+  await page.mouse.click(padPt.x, padPt.y);
+  expect((await page.evaluate(() => window.__bedroom.info().choices.tv))).toBe("play");
+  await expect(page.locator("#propStory")).toContainText("HDMI");
+});
+
 test("rugs: each lies on the floor inside the room, none overlap, the runner clears the bed and the bedside table", async ({ page }) => {
   await enter(page);
   const r = await page.evaluate(() => window.__bedroom.rugs());
