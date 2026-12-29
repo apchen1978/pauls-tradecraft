@@ -11,12 +11,12 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 295693, meshes: 418 }),
+  scene: Object.freeze({ vertices: 300114, meshes: 419 }),
   // Draw calls of the last rendered frame after settling: desktop 1440 px and phone 390 px, default (arrival) mood.
-  openingDrawCalls: Object.freeze({ desktop: 143, phone: 112 }),
+  openingDrawCalls: Object.freeze({ desktop: 144, phone: 112 }),
   // Draw calls after switching to each mood (1.2 s later). The "tech" mood lights one more thing than the others; the sunny moods (family, chic, slow, golden) draw the dust motes and the sunbeam (two more calls: the beam is double-sided, so it is drawn in two passes).
   moodDrawCalls: Object.freeze({
-    desktop: Object.freeze({ rain: 140, family: 140, tech: 141, chic: 140, slow: 145, golden: 143, tv: 146 }),
+    desktop: Object.freeze({ rain: 141, family: 141, tech: 142, chic: 141, slow: 146, golden: 144, tv: 147 }),
     phone: Object.freeze({ rain: 109, family: 109, tech: 110, chic: 109, slow: 114, golden: 112, tv: 115 }),
   }),
     // Polish comes first (Paul, 2026-11-06): the caps are only a "still runs smoothly" guard, about 15% above what is measured, so adding detail
@@ -83,6 +83,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-29", change: "Room 01 sideboard physical spacing & clear water bottle: extend sideboard z0 (.50 -> .405, +9.5 cm, 3.5 cm clear of coffee stool), separate Shepherd plaque ~6.4 cm from record player and keep both bottles & mug solidly inside the oak top; add glossy clearcoat glass, luminous aqua water and bright meniscus ring (+1 mesh, +203 vertices) to Paul's clear bottle.", vertices: 284140, meshes: 416, desktopCalls: 142, phoneCalls: 111 },
     { date: "2026-12-29", change: "catch-up: measured on main 38d1d6e8, after the red suitcase and TV-wall shelf book changes (#2149, #2151, #2152) that were not recorded here", vertices: 295651, meshes: 417, desktopCalls: 142, phoneCalls: 111 },
     { date: "2026-12-29", change: "the ceiling pendant is a light itself (Paul): a bulb glows inside the silk (a few shader lines, no new mesh or light) and throws a soft pool on the ceiling (one additive disc: +1 mesh, +42 vertices, +1 draw call)", vertices: 295693, meshes: 418, desktopCalls: 143, phoneCalls: 112 },
+    { date: "2026-12-29", change: "Recount after the tea service, TV console laptop removal and bronze picture light. The short reuses the screen. No new lights or draw calls for playback.", vertices: 300114, meshes: 419, desktopCalls: 144, phoneCalls: 112 },
 ]),
 });
 

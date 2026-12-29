@@ -22,7 +22,7 @@ test("series night uses wine only as a default; explicit and later wall choices 
   await expect(page).not.toHaveURL(/wall=/);
 
   await page.locator("#panel .opts").first().locator('button[data-key="rain"]').click();
-  await expect(wallOptions.locator('button[data-key="original"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(wallOptions.locator('button[data-key="grasscloth"]')).toHaveAttribute("aria-pressed", "true");
   await page.locator("#panel .opts").first().locator('button[data-key="tv"]').click();
   await expect(page).toHaveURL(/wall=wine/);
   await expect(wallOptions.locator('button[data-key="wine"]')).toHaveAttribute("aria-pressed", "true");
@@ -49,7 +49,7 @@ test("series night uses wine only as a default; explicit and later wall choices 
   await page.locator("#enter").click();
   await page.waitForFunction(() => window.__room, null, { timeout: 60000 });
   await openPanel(page);
-  await expect(page.locator("#panel .opts").nth(1).locator('button[data-key="original"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#panel .opts").nth(1).locator('button[data-key="grasscloth"]')).toHaveAttribute("aria-pressed", "true");
 });
 
 test("random wall choice and the room tour preserve the visitor's wall", async ({ page }) => {
@@ -57,7 +57,7 @@ test("random wall choice and the room tour preserve the visitor's wall", async (
   await page.locator("#enter").click();
   await page.waitForFunction(() => window.__room, null, { timeout: 60000 });
   await openPanel(page);
-  await page.locator(".shuffle").click();
+  await page.locator("#panel .shuffle").click();
   const selectedWall = await page.locator("#panel .opts").nth(1).locator('button[aria-pressed="true"]').getAttribute("data-key");
   expect(selectedWall).not.toBe("wine");
   await page.locator("#panel .opts").first().locator('button[data-key="rain"]').click();
@@ -114,7 +114,7 @@ test("TV screen brightness follows all six feelings and preserves the wall throu
   await page.waitForFunction(() => window.__room?.tvWallTexturesReady(), null, { timeout: 60000 });
   await openPanel(page);
   const levels = {};
-  const defaultWalls = { rain: "original", family: "olive", tech: "mist", chic: "blush", slow: "sand", tv: "wine" };
+  const defaultWalls = { rain: "grasscloth", family: "olive", tech: "mist", chic: "blush", slow: "sand", tv: "wine" };
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
     for (const mood of MOODS) {
