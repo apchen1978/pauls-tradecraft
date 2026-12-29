@@ -2,9 +2,8 @@ import { test, expect } from "@playwright/test";
 import { LEDGER, CAPS, budgetFor } from "./helpers/room03-ledger.js";
 import { mkdirSync, statSync } from "node:fs";
 
-// Whole-room exact measured vertex ceiling follows the single Room 03 ledger.
-// Old cap 70,000 -> measured 70,539 (+476) for this approved detail pass; no headroom was added here.
-const ROOM_VERTEX_CAP = LEDGER.scene.vertices;
+// The measured scene and the allowed budget are separate entries in the Room 03 ledger.
+const ROOM_VERTEX_CAP = LEDGER.baseVertexLimit;
 // Default desktop camera. 2026-10-31: pulled 0.2 m back along the same line of sight (was [0.22, 1.64, 1.52]) so the table front and the front chairs are not cropped.
 const DESKTOP_CAMERA = [0.242141, 1.658234, 1.711458];
 

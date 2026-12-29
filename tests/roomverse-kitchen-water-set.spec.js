@@ -4,7 +4,7 @@ const PAGE = "/prototype/roomverse-3d/kitchen/";
 
 async function loadRoom(page, width = 1440) {
   await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
-  await page.goto(`${PAGE}?lang=zh`);
+  await page.goto(`${PAGE}?lang=zh&mood=daylight`);
   await page.waitForFunction(
     () => window.__room03?.info && window.__room03.info().drawCallsLastFrame > 0 && window.__room03.info().furniture.table === "glb",
     null,
