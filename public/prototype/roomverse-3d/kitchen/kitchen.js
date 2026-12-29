@@ -39,7 +39,7 @@ const HOUSE_PLAQUE = Object.freeze({
 });
 const ROUNDING_SEGMENTS = 2;
 const COLORS = Object.freeze({
-  cream: 0xf0e8da, oak: 0xbc8a53, beam: 0xe2d9c8, ceiling: 0xe1cfaf, olive: 0x71805b,
+  cream: 0xf0e8da, oak: 0xbc8a53, beam: 0xe2d9c8, ceiling: 0xe1cfaf, olive: 0x859873,
   stone: 0xc9c0ae, black: 0x282a27, steel: 0x8e918b, jute: 0xc4ae80,
   terracotta: 0xad452b, opal: 0xf2d7a0,
 });
@@ -838,7 +838,7 @@ function makeMaterials() {
     windowBeam,
     oak: std(COLORS.oak, 0.76, { map: makeWoodTexture(false) }),
     beam: std(COLORS.beam, 0.79, { map: makeWoodTexture(false) }),
-    olive: std(COLORS.olive, 0.88, { map: makeCabinetTexture() }),
+    olive: std(COLORS.olive, 0.69, { map: makeCabinetTexture() }),
     // Paul 2026-11-21 (colour-blocking, more vibrant): the oven-side base cabinets turn a dusty terracotta clay, the warm complement of the slate-blue credenza opposite.
     clay: std(0xb9735a, 0.88, { map: makeCabinetTexture() }),
     stone: std(COLORS.stone, 0.45, { map: makeFineNoise(23, 0.025) }),
@@ -1156,7 +1156,7 @@ function buildKitchen(b, m) {
   counterGeometry.rotateX(Math.PI / 2); counterGeometry.translate(0, counterTop, 0);
   addGeometryToBucket(b, "counter", m.stone, counterGeometry, [0, 0, 0]);
   {
-    // Main backsplash in the same glazed subway tile as the wok side (GrokBot 2026-10-31: a Bay Area kitchen wants a handmade-looking tile), tinted a pale sage-oat so it
+    // Main backsplash in the same glazed subway tile as the wok side (GrokBot 2026-10-31: a Bay Area kitchen wants a handmade-looking tile), tinted a pale sea glass so it
     // sits between the olive cabinets and the mist-blue wall. The picture is shared with the wok tile and loaded once; the plain stone colour is the fallback.
     const tileRepeatM = (1024 / 109) * 0.075;
     m.mainTile = m.stone.clone();
@@ -9784,8 +9784,8 @@ export async function start({ stage, arrivalMood = "daylight", onReady = () => {
       wokTileState.material.needsUpdate = true;
       wokTileState.status = "loaded";
       materials.mainTile.map = texture;
-      materials.mainTile.color.setHex(0xdde5d0);
-      materials.mainTile.roughness = 0.8;
+      materials.mainTile.color.setHex(0xe2ece6);
+      materials.mainTile.roughness = 0.55;
       materials.mainTile.needsUpdate = true;
       render();
     }, undefined, () => {

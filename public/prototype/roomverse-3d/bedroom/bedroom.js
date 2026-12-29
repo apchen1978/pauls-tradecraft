@@ -1377,9 +1377,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const north = BED.z - BED.l / 2; // z of the head end
   // A low upholstered platform bed (Codex's D1 reference): the fabric frame floats on small black feet and the headboard is three
   // soft horizontal channels, 95 cm tall. Not a wooden slab, not a classic bed.
-  const upholst = new THREE.MeshStandardMaterial({ map: weaveTexture("#b9ad9d", "#8f8576"), roughness: 1 });
+  const upholst = new THREE.MeshStandardMaterial({ color: "#8a9bab", map: weaveTexture("#b9ad9d", "#8f8576"), roughness: 1 });
   const bedFoot = new THREE.MeshStandardMaterial({ color: "#23262b", roughness: .45, metalness: .25 });
-  art("room02-boucle-v1.webp", { repeat: [3.3, 3.3], apply: (t) => { upholst.map = t; upholst.color.setScalar(1.35); upholst.needsUpdate = true; } }); // bouclé: the little looped yarn that reads as soft upholstery
+  art("room02-boucle-v1.webp", { repeat: [3.3, 3.3], apply: (t) => { upholst.map = t; upholst.color.multiplyScalar(1.35); upholst.needsUpdate = true; } }); // bouclé: the little looped yarn that reads as soft upholstery
   for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) part(box(.07, .07, .07), bedFoot, "bed-leg", BED.x + dx * (BED.w / 2 - .1), .035, BED.z + dz * (BED.l / 2 - .12));
   part(softBox(BED.w + .06, .19, BED.l + .06, .035), upholst, "bed-frame", BED.x, .165, BED.z); // 7 cm to 26 cm, floating on the feet
   part(softBox(BED.w, .22, BED.l - .02, .03), sheetMat, "bed-mattress", BED.x, .26 + .11, BED.z); // top at 48 cm
@@ -3194,7 +3194,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // window from x -1.2 to -0.2, and the panel gathers at x -0.94 to -0.66). Moving it outward would cover the house plaque, so both panels are now sill-length:
   // the hem stops at 0.95 m, 15 cm above the highest thing on the console, and the two sides stay symmetrical.
   const curtains = new THREE.Group(); curtains.name = "curtains"; curtains.visible = chosen.window === "linen"; root.add(curtains);
-  const linenMat = new THREE.MeshStandardMaterial({ vertexColors: true, map: weaveTexture("#efe8da", "#c9bfa9"), roughness: 1, side: THREE.DoubleSide });
+  const linenMat = new THREE.MeshStandardMaterial({ color: "#91acc6", vertexColors: true, map: weaveTexture("#efe8da", "#c9bfa9"), roughness: 1, side: THREE.DoubleSide });
   { const rod = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, WINDOW.w + .6, 10), metalMat); rod.rotation.z = Math.PI / 2; rod.position.set(WINDOW.x, wTop + .2, -HD + .12); rod.name = "curtain-rod"; curtains.add(rod); }
   // The top row sits inside the rod. Hold the pleats forward of the blind cassette,
   // then release them into wider, uneven folds. Reuse the last rows for the sewn hem.

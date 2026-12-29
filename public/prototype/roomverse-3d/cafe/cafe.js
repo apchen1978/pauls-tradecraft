@@ -46,7 +46,7 @@ function counterShift(x) {
 const BACK_BAR = Object.freeze({ x0: -2.6, x1: 3.0, depth: 0.5, height: 0.9, top: 0.03 });
 
 const COLORS = Object.freeze({
-  wall: 0xf4e7d1, ceiling: 0xf6f3ec, floor: 0xac9d90, oak: 0xbd8d57, olive: 0x46552f, black: 0x2b2e2e,
+  wall: 0xf4e7d1, ceiling: 0xf6f3ec, floor: 0xac9d90, oak: 0xbd8d57, olive: 0x455b48, black: 0x2b2e2e,
   steel: 0xd9dddf, stone: 0xeeeae4, plant: 0x5f8a45, terracotta: 0xc4623a, robot: 0xf2f0ea, chalk: 0x2f3334,
 });
 
@@ -126,8 +126,8 @@ function chalkMenuTexture(image, copy) {
 export const LOOK_GROUPS = Object.freeze({
   brick: Object.freeze({ red: [1, 1, 1], umber: [0.9, 0.78, 0.64], grey: [0.78, 1.75, 2.6], dusty: [1.2, 2.7, 3.9], white: "white", dark: "dark" }), // a string is a painted texture pair from Codex card 51 B (a colour and a height map); an array is a tint of the red brick
   counter: Object.freeze({ honey: [1, 1, 1], walnut: [0.55, 0.43, 0.35], pale: [1.1, 1.3, 1.65], grey: [0.95, 1.2, 1.5] }),
-  back: Object.freeze({ olive: 0x4d5d3c, navy: 0x2f4560, terracotta: 0xa5563b, charcoal: 0x3a3d3f, sage: 0x88977a }),
-  wainscot: Object.freeze({ same: null, olive: 0x4d5d3c, navy: 0x2f4560, terracotta: 0xa5563b, charcoal: 0x3a3d3f, sage: 0x88977a, cream: 0xe4d8c0, walnut: 0x5a3d2b, oat: 0xc9b896 }),
+  back: Object.freeze({ olive: COLORS.olive, navy: 0x2f4560, terracotta: 0xa5563b, charcoal: 0x3a3d3f, sage: 0x88977a }),
+  wainscot: Object.freeze({ same: null, olive: COLORS.olive, navy: 0x2f4560, terracotta: 0xa5563b, charcoal: 0x3a3d3f, sage: 0x88977a, cream: 0xe4d8c0, walnut: 0x5a3d2b, oat: 0xc9b896 }),
   // The plank ceiling's tint: [colour multiplied over the white boards, the glow that stands in for light bounced up from the floor]. White stays the default: it is the lightest surface, it
   // lifts the dark herringbone floor and the red brick, and it is the morning light's natural partner. The others are for the random cafe (warm wood echoes Room 03).
   ceiling: Object.freeze({ white: [0xffffff, 0xf4f1ea], warmwood: [0xf0d4a0, 0xd9b27a], sage: [0xcfdcc4, 0xa9bd9c], clay: [0xeac3b0, 0xc88a6e], slate: [0x9fb0c4, 0x4f6a88] }),
@@ -135,7 +135,7 @@ export const LOOK_GROUPS = Object.freeze({
   floor: Object.freeze({ greybrown: [1, 1, 1], warmoak: [1.25, 1.0, 0.78], walnut: [0.62, 0.52, 0.46], pale: [1.18, 1.16, 1.12], terrazzo: "room04-floor-terrazzo-v1.webp", herringbone: "room04-floor-herringbone.webp", slate: "room04-floor-slate.webp" }), // strings are painted floor tiles from Codex cards 51 C and 52 F
   lamp: Object.freeze({ bamboo: 1, rings: 2 }), // Codex card 50: the two designs Paul kept. "bamboo": the bamboo cloud over the window seat and paper rings over the counter; "rings": the other way round
   scarf: Object.freeze({ olive: 0x66763f, terracotta: 0xc4623a, mustard: 0xd6a43a, navy: 0x2f4560, rose: 0xd49a96 }),
-  chair: Object.freeze({ bentwood: 0x8a1f1c, black: 0x2a2a2c, natural: 0xc9a06a, forest: 0x2f4a3a, terracotta: 0xa5563b, navy: 0x2f4560 }),
+  chair: Object.freeze({ bentwood: 0x66252a, black: 0x2a2a2c, natural: 0xc9a06a, forest: 0x2f4a3a, terracotta: 0xa5563b, navy: 0x2f4560 }),
   gallery: Object.freeze({ a: 1, b: 2, c: 3, d: 4 }),
   rug: Object.freeze({ weave: "", jute: "room04-rug-1-jute.webp", wool: "room04-rug-2-wool-lattice.webp", abstract: "room04-rug-3-abstract.webp", stripe: "room04-rug-4-stripe.webp", ivory: "../../tex/rug-ivory-v1.webp", medallion: "../../tex/rug-medallion-v1.webp", slate: "../../bedroom/art/room02-a1-living-rug-v1.webp", arches: "../../bedroom/art/room02-rug-modern-v1.webp", oat: "../../bedroom/art/room02-rug-oat-v1.webp" }), // the round rug at the window seat (Codex card 52 B)
   menu: Object.freeze({ board: ["room04-menu-board-a-v1.webp", "room04-menu-board-b-v1.webp"], chalk: ["room04-menu-a-chalk-art-big.webp", "room04-menu-a-small.webp"], minimal: ["room04-menu-b-minimal-big.webp", "room04-menu-b-small.webp"], script: ["room04-menu-c-script-big.webp", "room04-menu-c-small.webp"] }), // the two chalk menus (Codex card 52 D)
@@ -2720,13 +2720,12 @@ export async function start({ stage, onReady = () => {}, onMenuTap = () => {} })
   grainMap.wrapS = grainMap.wrapT = THREE.RepeatWrapping;
   grainMap.anisotropy = 4;
   materials.windowChair = materials.bentwood.clone();
-  materials.windowChair.color.setHex(LOOK_GROUPS.chair[DEFAULT_LOOK.chair]); // the window chairs open black (Paul, 2026-11-15: the other chairs are all the same warm wood); bentwood and natural stay in the looks
+  materials.windowChair.color.setHex(LOOK_GROUPS.chair[DEFAULT_LOOK.chair]);
   materials.windowChair.map = grainMap;
   materials.windowChair.bumpMap = grainMap;
   materials.windowChair.bumpScale = 0.001;
-  // The black chairs read as flat cut-outs (Paul 2026-12-11): black has almost no diffuse light to show a shape, so a little room reflection is added, on this material only,
-  // the way a lacquered bentwood chair catches the window. Roughness 0.49 -> 0.32 and an environment reflection of 0.7 (the same baked probe the gold, ceramic and steel use).
-  materials.windowChair.roughness = 0.32;
+  // Satin lacquer keeps the window reflection broad enough to reveal the curved wood.
+  materials.windowChair.roughness = 0.43;
   materials.windowChair.envMap = reflectionEnv; materials.windowChair.envMapIntensity = 0.7; reflectiveBase.windowChair = 0.7;
 
   const weave = makeWindowCaneTexture();
