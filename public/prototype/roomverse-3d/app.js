@@ -1,4 +1,5 @@
 import { createTvShort } from "./tv-short.js?v=auto";
+import { sofaScarf, scarfBorder } from "./sofa-scarf.js?v=auto";
 import { bayWindows } from "/music-lounge/windows-at-the-bay.js?v=auto";
 import { landing } from "/music-lounge/lights-at-the-landing.js?v=auto";
 // ROOMVERSE 3D: the same soft-furnishing idea as ROOM MODE REMOTE, as a small 3D room you can turn.
@@ -2232,6 +2233,17 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
         };
         for (let pass = 0; pass < 4; pass++) relax(zone);
         for (let pass = 0; pass < 12; pass++) relax(shoulders);
+        // The remnant by the terracotta pillow folds back on itself. Fair only the
+        // inner right crease, pinning the outer arm, crown and seat contact points.
+        const crease = [];
+        for (const [i, zWeight] of zone) {
+          v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
+          const x = v.x - SX, z = v.z - back;
+          const weight = zWeight * smooth(.55, .67, x) * (1 - smooth(.83, .865, x))
+            * smooth(.345, .46, z) * (1 - smooth(.76, .86, z)) * (1 - smooth(.79, .85, v.y));
+          if (weight > 0) crease.push([i, weight]);
+        }
+        for (let pass = 0; pass < 160; pass++) relax(crease);
       }
       // the old cushions' baked colours (dark green/orange undersides) are still on the vertices they were pressed into, and show as smudges around the new cushions:
       // repaint those vertices from their clean neighbours, a ring at a time, so the sofa fabric runs on under and beside the scatter cushions
@@ -2413,6 +2425,15 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   };
   pillowMat.customProgramCacheKey = () => "sofa-weave-pillow-nap";
   const sofaBox = new THREE.Box3().setFromObject(sofaObj);
+  const scarfKnit = knitTextures(true);
+  scarfBorder(scarfKnit);
+  const armScarf = new THREE.Mesh(sofaScarf(), new THREE.MeshStandardMaterial({
+    ...scarfKnit, vertexColors: true, bumpScale: .002, roughness: .96,
+  }));
+  armScarf.position.set(SX, 0, sofaBox.min.z);
+  armScarf.name = "sofa-blue-scarf";
+  armScarf.castShadow = armScarf.receiveShadow = true;
+  scene.add(armScarf);
   // [tile, x offset from the sofa centre, lean from upright, yaw, roll] - leaning on the backrest, one a little more turned than the other
   // Paul 2026-11-11: the pillows looked far bigger than the laptop on the coffee table; 40 x 27 x 40 cm is the common 16-inch throw pillow (they were 48 x 32 x 48)
   const PILLOW_DIM = [.40, .27, .40];
@@ -5419,12 +5440,12 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   const STAND_BASE_R = .205, STAND_DISC_H = .036;
   // 精品喀什米爾的細織紋：人字紋短斜線交錯，配一張同圖的凹凸貼圖，
   // 讓布面會吃光而不是一片平的紅。顏色維持原本的暖紅，不加點綴色。
-  function knitTextures() {
+  function knitTextures(neutral = false) {
     const size = 256;
     const make = () => { const c = document.createElement("canvas"); c.width = c.height = size; return c; };
     const albedo = make(), bump = make();
     const actx = albedo.getContext("2d"), bctx = bump.getContext("2d");
-    actx.fillStyle = "#b43c40"; actx.fillRect(0, 0, size, size);
+    actx.fillStyle = neutral ? "#e7e7e7" : "#b43c40"; actx.fillRect(0, 0, size, size);
     bctx.fillStyle = "#808080"; bctx.fillRect(0, 0, size, size);
     const step = 8;
     // Paired loops catch light on one strand, with a tighter rib at each selvedge.
@@ -5435,12 +5456,12 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
         for (const ctx of [actx, bctx]) {
           ctx.lineCap = "round";
           ctx.lineWidth = rib ? 3.5 : 2.8;
-          ctx.strokeStyle = ctx === actx ? "#982c36" : "#686868";
+          ctx.strokeStyle = ctx === actx ? (neutral ? "#c5c5c5" : "#982c36") : "#686868";
           ctx.beginPath();
           ctx.moveTo(x - 3, y);
           ctx.quadraticCurveTo(x - 3, y + 4, x, y + 7);
           ctx.stroke();
-          ctx.strokeStyle = ctx === actx ? (rib ? "#dc7062" : "#ca514e") : "#a6a6a6";
+          ctx.strokeStyle = ctx === actx ? (neutral ? "#ffffff" : rib ? "#dc7062" : "#ca514e") : "#a6a6a6";
           ctx.beginPath();
           ctx.moveTo(x + 2.8, y);
           ctx.quadraticCurveTo(x + 3, y + 4, x, y + 7);
