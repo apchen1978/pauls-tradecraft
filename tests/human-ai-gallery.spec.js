@@ -65,7 +65,12 @@ for (const lang of ["zh", "en"]) {
 
 test("collection: bilingual records, local images, provenance and required-field rejection", () => {
   expect(() => validatePieces(PIECES)).not.toThrow();
-  expect(PIECES).toHaveLength(180);
+  expect(PIECES).toHaveLength(185);
+  const walks = PIECES.filter(p => p.city);
+  expect(walks).toHaveLength(93);
+  expect(new Set(walks.map(p => p.city.en)).size).toBe(18);
+  expect(walks.filter(p => p.city.en === "Rovaniemi").map(p => p.lesson))
+    .toEqual(["city-rovaniemi", "rovaniemi", "arcticpost", "aurora", "cabin"]);
   expect(PIECES.some(piece => piece.id === "room04-shanghai-bund-dawn")).toBe(false);
   expect(PIECES.slice(6, 11).map((piece) => piece.id)).toEqual([
     "roomverse-room01-concept",

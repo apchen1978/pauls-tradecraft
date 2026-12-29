@@ -4531,5 +4531,103 @@
         "quality": 80
       }
     ]
+  },
+  {
+    "id": "ws-rovaniemi-village",
+    "source": "well-said/codex/images/rovaniemi-village.webp",
+    "sourceSha256": "dcb7b28fcca96cfb6223a46d3533905fe4d7db33ded9da8e0b475ed085532509",
+    "derivatives": [
+      {
+        "file": "ws-rovaniemi-village.webp",
+        "width": 960,
+        "height": 384,
+        "bytes": 110748,
+        "sha256": "dcb7b28fcca96cfb6223a46d3533905fe4d7db33ded9da8e0b475ed085532509"
+      },
+      {
+        "file": "ws-rovaniemi-village-mobile.webp",
+        "width": 800,
+        "height": 320,
+        "bytes": 84182,
+        "sha256": "16b9926aa6cfeef808abcd2155b5037b6e04f7b0dd5bfc126fd77e34c1ace249"
+      },
+      {
+        "file": "ws-rovaniemi-village-thumb.webp",
+        "width": 480,
+        "height": 192,
+        "bytes": 34438,
+        "sha256": "0f61a585e99ef86336046bfe414d3d6ee764cdcac1e7498b6efa74899b10b6e8"
+      }
+    ]
+  },
+  {
+    "id": "ws-rovaniemi",
+    "source": "well-said/codex/images/life-rovaniemi.webp",
+    "sourceSha256": "9fed62828f742c2d2523270ce5b1b5285a41a1d6ed591e5c29033162f65ec481",
+    "derivatives": [
+      {
+        "file": "ws-rovaniemi.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 94892,
+        "sha256": "9fed62828f742c2d2523270ce5b1b5285a41a1d6ed591e5c29033162f65ec481"
+      },
+      {
+        "file": "ws-rovaniemi-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 81636,
+        "sha256": "db6079c50aecc298ea758500ff81700eabf13c4ae94baaee353858d4c2be0695"
+      },
+      {
+        "file": "ws-rovaniemi-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 48040,
+        "sha256": "4f130b3ada8aebbca170886befce58b92ea18eced2a373417c08309e88ffe2d8"
+      }
+    ]
+  },
+  {
+    "id": "ws-arcticpost",
+    "source": "well-said/codex/images/city-arcticpost.webp",
+    "sourceSha256": "828b6dbd60d805016d55163ed25e32be70d410de7e85c55688fca228dab47bc6",
+    "derivatives": [
+      {
+        "file": "ws-arcticpost.webp",
+        "width": 504,
+        "height": 336,
+        "bytes": 68718,
+        "sha256": "828b6dbd60d805016d55163ed25e32be70d410de7e85c55688fca228dab47bc6"
+      }
+    ]
+  },
+  {
+    "id": "ws-aurora",
+    "source": "well-said/codex/images/city-aurora.webp",
+    "sourceSha256": "64b0226b2037832e866331ce58bb60d4d73f33c2ff60b8c2610ab686bcbb9ce2",
+    "derivatives": [
+      {
+        "file": "ws-aurora.webp",
+        "width": 504,
+        "height": 336,
+        "bytes": 62638,
+        "sha256": "64b0226b2037832e866331ce58bb60d4d73f33c2ff60b8c2610ab686bcbb9ce2"
+      }
+    ]
+  },
+  {
+    "id": "ws-cabin",
+    "source": "well-said/codex/images/city-cabin.webp",
+    "sourceSha256": "073325a17ac3cc6834af291a24aedfa9d38a63366c5ed162e518ce84b843f383",
+    "derivatives": [
+      {
+        "file": "ws-cabin.webp",
+        "width": 504,
+        "height": 336,
+        "bytes": 69068,
+        "sha256": "073325a17ac3cc6834af291a24aedfa9d38a63366c5ed162e518ce84b843f383"
+      }
+    ]
   }
 ]
