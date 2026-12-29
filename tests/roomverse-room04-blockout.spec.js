@@ -301,6 +301,9 @@ test("Room 04 lounge plants grow from their soil and clear the wainscot and sofa
   expect(plant.leafCount).toBe(154);
   expect(plant.leafPrototypeVertices).toBe(70);
   expect(plant.leafBoundsMm.xMax).toBeLessThanOrEqual(3195); // right wall is x = 3200 mm
+  // The fig reaches over the outlet at z = 2.73 m, with room behind it for the front wall trim.
+  expect(plant.leafBoundsMm.zMin).toBeLessThan(2730);
+  expect(plant.leafBoundsMm.zMax).toBeLessThan(3540);
   expect(plant.leafBoundsMm.zMin).toBeGreaterThan(2150); // banquette ends near z = 2130 mm
   // The oak cap of the 3.2 m wall projects 60 mm. The nearest point
   // of the rolled arm is z = .335 - .105 * 1.06, or 223.7 mm.
