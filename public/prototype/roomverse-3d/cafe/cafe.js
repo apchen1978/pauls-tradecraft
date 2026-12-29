@@ -58,7 +58,7 @@ const COLORS = Object.freeze({
 const MOODS = Object.freeze({
   morning: Object.freeze({ sun: 3.0, sunColor: 0xfff3e6, sunPosition: [-7.0, 3.2, 1.8], hemi: 1.3, hemiSky: 0xf3f5f8, hemiGround: 0xd9d0c4, ambient: 0.34, track: 5.0, trackColor: 0xffd9a8, exposure: 1.0, sky: 0xdfe7ee, street: 0xffffff, lamp: 0, reflect: 1, pendant: 0.12, shaft: 0.1, tv: 0.34, steam: 0.3, neon: 0 , stoolColor: 0xdcc09a, caneSeat: 0xcaa66b, leatherSeat: 0xb5583a}),
   noon: Object.freeze({ lounge: 1.2, sun: 3.6, sunColor: 0xffffff, sunPosition: [-5.0, 6.6, 1.0], hemi: 1.5, hemiSky: 0xf7f9fc, hemiGround: 0xe0d8cc, ambient: 0.38, track: 2.5, trackColor: 0xfff0dc, exposure: 1.0, sky: 0xe6eef5, street: 0xfff8ec, lamp: 0, reflect: 1.1, pendant: 0.05, shaft: 0.05, tv: 0.34, steam: 0.18, neon: 0 , stoolColor: 0xdec4a0, caneSeat: 0xcdab73, leatherSeat: 0xb65b3d}),
-  golden: Object.freeze({ stone: 0.72, lounge: 0.9, sun: 3.6, sunColor: 0xffc890, sunPosition: [-7.0, 1.5, 1.2], hemi: 1.0, hemiSky: 0xf6eadc, hemiGround: 0xc8b49a, ambient: 0.28, track: 5.2, trackColor: 0xffd4a0, exposure: 1.02, sky: 0xe8d5c0, street: 0xfff0e0, lamp: 0.6, reflect: 0.85, pendant: 0.45, shaft: 0.18, tv: 0.34, steam: 0.36, neon: 0 , stoolColor: 0xd8b886, caneSeat: 0xcaa66b, leatherSeat: 0xb5583a}),
+  golden: Object.freeze({ stone: 0.52, lounge: 0.9, sun: 3.6, sunColor: 0xffc890, sunPosition: [-7.0, 1.5, 1.2], hemi: 1.0, hemiSky: 0xf6eadc, hemiGround: 0xc8b49a, ambient: 0.28, track: 5.2, trackColor: 0xffd4a0, exposure: 1.02, sky: 0xe8d5c0, street: 0xfff0e0, lamp: 0.6, reflect: 0.85, pendant: 0.45, shaft: 0.18, tv: 0.34, steam: 0.36, neon: 0 , stoolColor: 0xd8b886, caneSeat: 0xcaa66b, leatherSeat: 0xb5583a}),
   rain: Object.freeze({ sun: 0, sunColor: 0xdbe6f2, sunPosition: [-6.0, 4.0, 1.5], hemi: 1.05, hemiSky: 0xcfd9e4, hemiGround: 0x9a958d, ambient: 0.3, track: 8.0, trackColor: 0xffd7a0, exposure: 1.0, sky: 0xb9c4ce, street: 0xffffff, lamp: 0.9, reflect: 0.7, pendant: 0.85, shaft: 0, tv: 0.34, steam: 0.4, rain: true, neon: 0.75, glow: 0.5 , stoolColor: 0x9a5a44, caneSeat: 0x9a5a44, leatherSeat: 0x8f3a34}),
   closing: Object.freeze({ sun: 0, sunColor: 0x8fa4d6, sunPosition: [-6.0, 3.0, 1.5], hemi: 0.42, hemiSky: 0x7a8fc4, hemiGround: 0x4b4450, ambient: 0.17, track: 7.0, trackColor: 0xffc27a, exposure: 1.1, sky: 0x2c3550, street: 0x93a3d8, lamp: 3.6, reflect: 0.45, pendant: 2.5, shaft: 0, tv: 0.34, steam: 0.42, neon: 1.0, glow: 1 , stoolColor: 0x8a4a3a, caneSeat: 0x7d4438, leatherSeat: 0x7a2f2b}),
   series: Object.freeze({ sun: 0, sunColor: 0x8fa4d6, sunPosition: [-6.0, 3.0, 1.5], hemi: 0.44, hemiSky: 0x6f80b8, hemiGround: 0x413d4c, ambient: 0.17, track: 2.4, trackColor: 0xffc27a, exposure: 1.1, sky: 0x232b44, street: 0x8696cc, lamp: 2.4, reflect: 0.45, steam: 0.4, tv: 1, pendant: 1.1, shaft: 0, neon: 0.9, glow: 0.6 , stoolColor: 0x2b2422, caneSeat: 0x2a2422, leatherSeat: 0x241d1c}),
@@ -7462,7 +7462,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     }
     look.yaw = yaw; look.pitch = Math.min(0.6, Math.max(-0.6, look.pitch + dPitch)); applyLook();
   }
-  function setView(name, instant = false, cinema = false) {
+  function setView(name, instant = false, cinema = false, T = 900) {
     if (!cinema) tvShort.stop();
     const to = cinema ? station([.46, 1.46, .82], [X1, 1.5, .45], Math.max(33, 2 * Math.atan(.32 / camera.aspect) * 180 / Math.PI)) : STATIONS[name]; if (!to) return false;
     const run = ++viewRun, from = { position: look.position.clone(), yaw: look.yaw, pitch: look.pitch, fov: look.fov }; glideRun++;
@@ -7470,7 +7470,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     viewName = name;
     const done = () => { look.position.copy(to.position); look.yaw = from.yaw + turn; look.pitch = to.pitch; look.fov = to.fov; applyLook(true); };
     if (instant || reducedMotion()) { done(); return true; }
-    const t0 = performance.now(), T = 900, ease = (k) => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    const t0 = performance.now(), ease = (k) => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
     const step = (now) => {
       if (run !== viewRun) return;
       const k = Math.min(1, (now - t0) / T), e = ease(k);
@@ -7479,6 +7479,18 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
       if (k < 1) requestAnimationFrame(step); else done();
     };
     requestAnimationFrame(step); return true;
+  }
+  // The opening look round: from the cat's corner, past the street window, to the bar with its two robots. Any touch, key or button hands the view over at once.
+  let openingTimer = 0, openingEnds = 0;
+  function openingLook(onArrive) {
+    if (reducedMotion() || viewName !== DEFAULT_STATION) return false;
+    const run = viewRun; openingEnds = performance.now() + 5700;
+    openingTimer = setTimeout(() => { if (run !== viewRun) return; setView("entry", false, false, 4500); onArrive?.(); }, 1200);
+    return true;
+  }
+  function stopOpening() {
+    if (performance.now() > openingEnds) return false;
+    openingEnds = 0; clearTimeout(openingTimer); viewRun++; return true;
   }
   const setCenterView = (on) => setView(on ? "middle" : DEFAULT_STATION, true); // kept for the tests and older callers
   renderer.domElement.tabIndex = 0;
@@ -7535,7 +7547,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
 
   const instance = {
     firstLookReady: () => galleryRef.readyKey === currentLook.gallery && ["room04-floor-herringbone.webp", "room04-window-xintiandi-golden-v1.webp", "room04-street-corner-golden-v1.webp"].every((file) => loadedArt.has(file)),
-    camera, controls, render, resize, setMood, setShortLanguage: tvShort.setLang,
+    camera, controls, render, resize, setMood, openingLook, stopOpening, setShortLanguage: tvShort.setLang,
     moods: () => Object.keys(MOODS),
     benchmark: (frames = 120) => {
       const t0 = performance.now(), gl = renderer.getContext(), pixel = new Uint8Array(4);

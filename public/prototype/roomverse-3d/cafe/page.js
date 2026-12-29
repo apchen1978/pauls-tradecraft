@@ -518,12 +518,22 @@ async function enterRoom() {
   look = room.look(); $("randomLook").disabled = false; $("swaps").hidden = false; renderCopy(); syncLookUrl();
   placeUi();
   window.__room04 = room; // test hook
+  openingLook();
 } catch (error) {
   console.error(error);
   document.body.classList.add("welcome");
   renderCopy();
   $("status").textContent = COPY[lang].failed; $("poster").hidden = false; $("poster").classList.remove("is-loading"); entering = false;
  }
+}
+// The first visit opens with a slow look from the cat's corner to the bar. It plays once per browser, never with reduced motion or hint=0, and any touch or key ends it where it is.
+const OPENING_KEY = "room04-opening-look";
+function openingLook() {
+  if (params.get("hint") === "0") return;
+  try { if (localStorage.getItem(OPENING_KEY)) return; localStorage.setItem(OPENING_KEY, "1"); } catch { return; }
+  if (!room.openingLook(() => { currentView = "entry"; renderCopy(); })) return;
+  const stop = () => { room.stopOpening(); for (const type of ["pointerdown", "keydown"]) removeEventListener(type, stop, true); };
+  for (const type of ["pointerdown", "keydown"]) addEventListener(type, stop, true);
 }
 $("enter").addEventListener("click", enterRoom);
 if (["room01", "room02", "room03"].includes(params.get("from"))) enterRoom();
