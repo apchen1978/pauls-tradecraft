@@ -1,5 +1,6 @@
 import { createTvShort } from "./tv-short.js?v=auto";
 import { sofaScarf, scarfBorder } from "./sofa-scarf.js?v=auto";
+import { weaveDusk } from "./hall-scarf.js?v=auto";
 import { firstLamps } from "/music-lounge/first-lamps-of-dusk.js?v=auto";
 import { bayWindows } from "/music-lounge/windows-at-the-bay.js?v=auto";
 import { landing } from "/music-lounge/lights-at-the-landing.js?v=auto";
@@ -2426,7 +2427,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   };
   pillowMat.customProgramCacheKey = () => "sofa-weave-pillow-nap";
   const sofaBox = new THREE.Box3().setFromObject(sofaObj);
-  const scarfKnit = knitTextures(true);
+  const scarfKnit = knitTextures();
   scarfBorder(scarfKnit);
   const armScarf = new THREE.Mesh(sofaScarf(), new THREE.MeshStandardMaterial({
     ...scarfKnit, vertexColors: true, bumpScale: .002, roughness: .96,
@@ -5440,13 +5441,13 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   // dropping about 80 cm.
   const STAND_BASE_R = .205, STAND_DISC_H = .036;
   // 精品喀什米爾的細織紋：人字紋短斜線交錯，配一張同圖的凹凸貼圖，
-  // 讓布面會吃光而不是一片平的紅。顏色維持原本的暖紅，不加點綴色。
-  function knitTextures(neutral = false) {
+  // 兩條圍巾用一樣的中性底紗和凹凸，各自織上配色。
+  function knitTextures() {
     const size = 256;
     const make = () => { const c = document.createElement("canvas"); c.width = c.height = size; return c; };
     const albedo = make(), bump = make();
     const actx = albedo.getContext("2d"), bctx = bump.getContext("2d");
-    actx.fillStyle = neutral ? "#e7e7e7" : "#b43c40"; actx.fillRect(0, 0, size, size);
+    actx.fillStyle = "#e7e7e7"; actx.fillRect(0, 0, size, size);
     bctx.fillStyle = "#808080"; bctx.fillRect(0, 0, size, size);
     const step = 8;
     // Paired loops catch light on one strand, with a tighter rib at each selvedge.
@@ -5457,12 +5458,12 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
         for (const ctx of [actx, bctx]) {
           ctx.lineCap = "round";
           ctx.lineWidth = rib ? 3.5 : 2.8;
-          ctx.strokeStyle = ctx === actx ? (neutral ? "#c5c5c5" : "#982c36") : "#686868";
+          ctx.strokeStyle = ctx === actx ? "#c5c5c5" : "#686868";
           ctx.beginPath();
           ctx.moveTo(x - 3, y);
           ctx.quadraticCurveTo(x - 3, y + 4, x, y + 7);
           ctx.stroke();
-          ctx.strokeStyle = ctx === actx ? (neutral ? "#ffffff" : rib ? "#dc7062" : "#ca514e") : "#a6a6a6";
+          ctx.strokeStyle = ctx === actx ? "#ffffff" : "#a6a6a6";
           ctx.beginPath();
           ctx.moveTo(x + 2.8, y);
           ctx.quadraticCurveTo(x + 3, y + 4, x, y + 7);
@@ -5490,11 +5491,15 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     for (let i = 0; i < 44; i++) {
       const x = (i + .5) * (w / 44) + (i % 3 - 1) * 0.6;
       const len = h * (.6 + ((i * 37) % 34) / 100);
-      ctx.strokeStyle = i % 3 === 0 ? "#8f2528" : "#a83234";
-      ctx.lineWidth = 3.4;
+      ctx.strokeStyle = i % 11 === 2 ? "#e49b61" : i % 3 === 0 ? "#781b32" : "#ba3137";
+      ctx.lineWidth = 3.8;
+      ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(x, 0);
       ctx.bezierCurveTo(x + 2, len * .4, x - 2, len * .75, x + (i % 2 ? 2 : -2), len);
+      ctx.stroke();
+      ctx.strokeStyle = i % 11 === 2 ? "#ffdaa4" : "#e76b54";
+      ctx.lineWidth = 1;
       ctx.stroke();
     }
     const tex = new THREE.CanvasTexture(canvas);
@@ -5671,8 +5676,10 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   // folds. The cloth is one surface S(u, f): u = -1 and +1 are the hems and 0 is the hook, f runs across the width. It crosses the hook bar about 5 cm wide, then each tail turns to face the room and
   // opens to about 13 cm, the rest of the 30 cm taken up by folds of uneven depth. Tails 85 and 75 cm, side by side, one a little in front.
   const SCARF_ROLL = .015, HOOK_RADIUS = .0065;
+  const longDrop = .85, shortDrop = .75;
+  const scarfLengthAt = u => u < 0 ? longDrop : shortDrop;
   function scarfPoint(u, f) {
-    const sgn = u < 0 ? -1 : 1, len = u < 0 ? .85 : .75, ease = (x) => THREE.MathUtils.smoothstep(x, 0, 1);
+    const sgn = u < 0 ? -1 : 1, len = scarfLengthAt(u), ease = (x) => THREE.MathUtils.smoothstep(x, 0, 1);
     const d = Math.abs(u) * len * (1 + (Math.abs(u) > .5 ? .012 * Math.sin(f * 6 + sgn) * (Math.abs(u) - .5) * 2 : 0)); // the hem is not a ruler line
     const phi = Math.min(Math.PI / 2, d / SCARF_ROLL), open = ease(d / .62), turn = -sgn * ease(d / .20) * (Math.PI / 2 - .22 - sgn * .10);
     const hang = Math.max(0, d - SCARF_ROLL * Math.PI / 2);
@@ -5691,22 +5698,23 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   function knitScarf(width, thick, along, across) {
     const cols = across + 1, ring = cols * 2 + 2, positions = [], uvs = [], colors = [], indices = [];
     const dU = new THREE.Vector3(), dF = new THREE.Vector3(), n = new THREE.Vector3();
-    const at = (u, f, side, tone, t) => {
+    const at = (u, f, side, tone) => {
       const here = scarfPoint(u, f), h = .004;
       dF.subVectors(scarfPoint(u, Math.min(.5, f + h)).p, scarfPoint(u, Math.max(-.5, f - h)).p);
       dU.subVectors(scarfPoint(Math.min(1, u + h), f).p, scarfPoint(Math.max(-1, u - h), f).p);
       n.crossVectors(dU, dF).normalize(); // outwards on both tails
       const half = thick * .5 * (.45 + .55 * Math.min(1, Math.abs(u) / .25)) * .8;
       const p = here.p.addScaledVector(n, half * side);
-      positions.push(p.x, p.y, p.z); uvs.push(f + .5, t * 4);
+      // Use the physical drop, not the rows clustered at the brass hook.
+      positions.push(p.x, p.y, p.z); uvs.push(f + .5, (longDrop + u * scarfLengthAt(u)) / (longDrop + shortDrop));
       const shade = tone * THREE.MathUtils.clamp(1 + here.fold * .36, .42, 1.32); colors.push(shade, shade, shade);
     };
     for (let i = 0; i <= along; i++) {
       const t = i / along, s = t * 2 - 1, u = Math.sign(s) * Math.pow(Math.abs(s), 1.55); // rows gather towards the hook, where the cloth bends most
-      for (let j = 0; j < cols; j++) at(u, j / across - .5, 1, 1, t);
-      at(u, .5, 0, .94, t);
-      for (let j = cols - 1; j >= 0; j--) at(u, j / across - .5, -1, .82, t);
-      at(u, -.5, 0, .94, t);
+      for (let j = 0; j < cols; j++) at(u, j / across - .5, 1, 1);
+      at(u, .5, 0, .94);
+      for (let j = cols - 1; j >= 0; j--) at(u, j / across - .5, -1, .82);
+      at(u, -.5, 0, .94);
     }
     for (let i = 0; i < along; i++) for (let k = 0; k < ring; k++) {
       const a = i * ring + k, b = i * ring + (k + 1) % ring, c = (i + 1) * ring + k, d = (i + 1) * ring + (k + 1) % ring;
@@ -5757,9 +5765,10 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
       roughness: 1, metalness: 0, clearcoat: .1, clearcoatRoughness: .5,
     });
     const knit = knitTextures();
+    weaveDusk(knit);
     standScarfMat = new THREE.MeshStandardMaterial({
       color: "#ffffff", roughness: .96, metalness: 0, side: THREE.DoubleSide, vertexColors: true,
-      map: knit.map, bumpMap: knit.bumpMap, bumpScale: .0035,
+      map: knit.map, bumpMap: knit.bumpMap, bumpScale: .0025,
     });
     // A soft pile picks up grazing light along the folds, even in the dim entrance.
     standScarfMat.onBeforeCompile = (shader) => {
@@ -5772,7 +5781,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     };
     standScarfMat.customProgramCacheKey = () => "room01-scarf-wool-v1";
     const fringeMat = new THREE.MeshStandardMaterial({
-      color: "#b9787a", roughness: .96, metalness: 0, side: THREE.DoubleSide,
+      color: "#ebc6b7", roughness: .96, metalness: 0, side: THREE.DoubleSide,
       map: scarfFringeTexture(), transparent: true, alphaTest: .35, depthWrite: false,
     });
     const baseMesh = standPart(weightedBaseGeometry(), standBaseMat, "hall-stand-base", group);
