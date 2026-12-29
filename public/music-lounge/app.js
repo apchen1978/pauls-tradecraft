@@ -533,7 +533,7 @@ function makeTrackCard(track) {
   const actions = document.createElement("div");
   actions.className = "track-actions";
   actions.append(pauseButton, button);
-  const video = track.video || (track.id === "series-night" && "https://youtu.be/9PEkYWZSeqM");
+  const video = track.video;
   function addLink(href, label) {
     const link = document.createElement("a");
     link.href = href;
