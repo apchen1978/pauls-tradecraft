@@ -317,7 +317,7 @@ function deskMouse() {
   return [mergeGeometries([shell, wheel], false), new THREE.MeshStandardMaterial({ map, roughness: .52 })];
 }
 
-export async function start({ stage, bubble = null, hitTarget = null, lang = "zh", copy = () => ({}), onTravelChoice = () => {} }) {
+export async function start({ stage, bubble = null, hitTarget = null, lang = "zh", copy = () => ({}), onTravelChoice = () => {}, onChoiceChange = () => {} }) {
   const compact = matchMedia("(max-width: 768px), (max-width: 1024px) and (max-height: 500px)").matches;
   // Painted surfaces from Codex (floor, walls, rugs, oak, fabrics, window dressings, screen, bookshelf rows). Each material starts with a
   // code-drawn stand-in and swaps to the painting when it arrives, so a slow or failed download never leaves a blank room.
@@ -797,6 +797,23 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       showPropStory(now === 8 ? "vinyl-music-bay" : now === 7 ? "vinyl-music-light" : now === 6 ? "vinyl-music-train" : now === 5 ? "vinyl-music-golden" : now === 4 ? "vinyl-music-morning" : now === 3 ? "vinyl-music-game" : now === 2 ? "vinyl-music-night" : now === 0 ? "vinyl-music" : now === 1 ? "vinyl-music-b" : "vinyl-corner");
       return;
     }
+    if (story === "tv-screen" || story === "tv-panel") {
+      const cur = chosen.tv === "auto" ? (mood === "weekend" || mood === "series" ? "film" : mood === "night" ? "play" : "off") : chosen.tv;
+      const next = ({ off: "play", play: "game", game: "film", film: "off" })[cur] ?? "play";
+      setChoice("tv", next); onChoiceChange("tv", next);
+      showPropStory("tv-screen-" + next);
+      return;
+    }
+    if (story === "game-pad" || story === "game-pad-dock" || story === "game-console" || story === "tv-bay-game-cases") {
+      const cur = chosen.tv === "auto" ? (mood === "weekend" || mood === "series" ? "film" : mood === "night" ? "play" : "off") : chosen.tv;
+      if (cur === "off" || cur === "film") {
+        setChoice("tv", "play"); onChoiceChange("tv", "play");
+        showPropStory("game-pad-wake");
+        return;
+      }
+      showPropStory(story === "game-pad-dock" ? "game-pad-ready" : story);
+      return;
+    }
     if (story) showPropStory(story === "bedside-phone" && mood === "night" ? "phone-music" : story === "bedside-phone" && mood === "series" ? "bedside-phone-lit" : story);
   });
   el.addEventListener("pointercancel", endDrag);
@@ -804,6 +821,16 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // Tap a small prop to read one line about it (Room 03's entry nook does the same). Zero geometry: the tap ray finds the prop group by
   // name; the bedside pocket is tiny, so a ray through its slightly enlarged box also counts when nothing else is in front of it.
   const PROP_STORIES = {
+    "tv-screen": true, "tv-panel": true, "game-pad": { zh: "雙人手把就緒中，夜戰隨時開打。", en: "Two controllers ready for tonight's co-op run." }, "game-pad-dock": true,
+    "game-pad-wake": { zh: "手把一拿起來就透過 HDMI 喚醒電視進入〈夜戰〉模式！", en: "Picking up the controller woke the console and TV straight into the game!" },
+    "game-pad-ready": { zh: "P1 霧白與 P2 充電座雙手把都亮著電青燈條，第二位隨時加入。", en: "Both P1 chalk-white and P2 docked controllers glow cyan — ready for player two." },
+    "game-console": { zh: "主機和六盒實體遊戲片就收在開放格裡，點電視可切換主機首頁。", en: "Console and six boxed games sit in the open bay — tap the TV to see the home menu." },
+    "tv-bay-game-cases": { zh: "精選的六款主機遊戲收藏，最右邊那盒昨晚才玩過。", en: "Six boxed console favourites; the leaning one on the right was played last night." },
+    "tv-soundbar": { zh: "電視下方這支霧黑聲霸讓夜戰與電影都有立體聲場。", en: "The matte charcoal soundbar under the bezel anchors the room's game and film audio." },
+    "tv-screen-play": { zh: "電視開啟：〈夜戰〉雙人合作模式（再點螢幕可切換主機首頁／電影／關閉）。", en: "TV on: 2-player night co-op (tap screen again to cycle home / film / off)." },
+    "tv-screen-game": { zh: "電視切換：主機待機首頁選單（再點螢幕切換電影／關閉）。", en: "TV switched: Console home menu (tap screen to cycle film / off)." },
+    "tv-screen-film": { zh: "電視切換：黃昏山屋電影中（再點螢幕關閉電視）。", en: "TV switched: Dusk cabin film playing (tap screen to turn off)." },
+    "tv-screen-off": { zh: "電視已關閉（點電視螢幕或手把即可喚醒開機）。", en: "TV is off (tap the screen or a controller to wake)." },
     "bedside-pocket": { zh: "床邊口袋：眼鏡盒和充電盤，是睡前最後一個動作。", en: "The bedside pocket: glasses case and charging puck, the last thing before sleep." },
     "vinyl-corner": { zh: "黑膠一次只放一張，A 面放完才翻面。", en: "One record at a time; flip it only when side A ends." },
     "vinyl-music": { zh: "♪ 布魯克林窗台（A 面）。🎹 鋼琴和老派節拍。點唱片換下一首，點唱針停止。", en: "♪ Brooklyn Windowsill (side A). 🎹 Piano over a dusty beat. Tap the record for the next piece, tap the needle to stop." },
@@ -2778,6 +2805,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   tp(box(.3, .012, .2), blackMat, "tv-foot", 0, .456, 0);
   tp(rb(.95, .55, .035), blackMat, "tv-panel", 0, .75, 0); // 47 cm to 102 cm
   const screenFace = new THREE.Mesh(new THREE.PlaneGeometry(.92, .52), tvScreen); screenFace.name = "tv-screen"; screenFace.position.set(0, .75, .0185); tv.add(screenFace);
+  tp(box(.008, .0025, .002), new THREE.MeshStandardMaterial({ color: "#e04040", emissive: "#e04040", emissiveIntensity: .9 }), "tv-standby-led", .445, .480, .0185);
   const shelf = new THREE.Group(); shelf.name = "bookshelf"; shelf.position.set(-HW + .15, 0, 2.08); shelf.rotation.y = Math.PI / 2; root.add(shelf);
   const bp = hold(shelf);
   bp(box(.75, 1.8, .012), oak, "shelf-back", 0, .9, -.14);
@@ -3705,15 +3733,16 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const tvBias = new THREE.Mesh(new THREE.PlaneGeometry(1.95, 1.2), tvGlowMat()); tvBias.name = "tv-bias-light"; tvBias.position.set(0, .76, -.185); tvBias.visible = false; tvBias.renderOrder = 2; tvLight.add(tvBias);
   const tvSpill = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.5).rotateX(-Math.PI / 2), tvGlowMat()); tvSpill.name = "tv-floor-spill"; tvSpill.position.set(0, .03, .85); tvSpill.visible = false; tvSpill.renderOrder = 2; tvLight.add(tvSpill);
   const TV_GLOW = { film: { tint: "#ffa66a", bias: .7, spill: .3 }, play: { tint: "#6ec8ff", bias: 1.25, spill: .62 }, game: { tint: "#7d92ff", bias: .95, spill: .45 } };
-  const consoleLed = root.getObjectByName("game-console-light"), padLed = root.getObjectByName("game-pad-light"), dockLed = root.getObjectByName("game-pad-dock-light");
+  const consoleLed = root.getObjectByName("game-console-light"), padLed = root.getObjectByName("game-pad-light"), dockLed = root.getObjectByName("game-pad-dock-light"), tvStandbyLed = root.getObjectByName("tv-standby-led");
   const applyTv = (moodName) => { // "auto": a film on the weekend and series moods, a game in the late-night game mood, off otherwise; the visitor can force it
     const mode = chosen.tv === "auto" ? (moodName === "weekend" || moodName === "series" ? "film" : moodName === "night" ? "play" : "off") : chosen.tv;
-    const on = mode !== "off", glow = TV_GLOW[mode], k = MOODS[moodName]?.time === "night" ? 1 : .3; // a lit screen glows less in daylight
+    const on = mode !== "off", gaming = mode === "play" || mode === "game", glow = TV_GLOW[mode], k = MOODS[moodName]?.time === "night" ? 1 : .3; // a lit screen glows less in daylight
     tvFace.material.emissiveMap = on ? (mode === "game" ? tvTex.game : tvTexOf(mode)) : null; tvFace.material.emissiveIntensity = !on ? 0 : mode === "play" ? 1.05 : .9; tvFace.material.needsUpdate = true;
     for (const [m, level] of [[tvBias, glow?.bias], [tvSpill, glow?.spill]]) { m.visible = on; if (on) { m.material.color.set(glow.tint); m.material.opacity = level * k; } }
-    if (consoleLed) consoleLed.material.emissiveIntensity = mode === "play" ? 3 : 1.4; // the console and pads are in use when the game is on
-    if (padLed) padLed.material.emissiveIntensity = mode === "play" ? 3.2 : 1.4;
-    if (dockLed) dockLed.material.emissiveIntensity = mode === "play" ? 2.6 : 1.2;
+    if (tvStandbyLed) { const sc = on ? (gaming ? "#56e0ff" : "#b8e6ff") : "#e04040"; tvStandbyLed.material.color.set(sc); tvStandbyLed.material.emissive.set(sc); tvStandbyLed.material.emissiveIntensity = on ? 1.15 : .9; }
+    if (consoleLed) { const cc = gaming ? "#4aa8ff" : "#f0963a"; consoleLed.material.color.set(cc); consoleLed.material.emissive.set(cc); consoleLed.material.emissiveIntensity = mode === "play" ? 3 : gaming ? 2.2 : .85; }
+    if (padLed) padLed.material.emissiveIntensity = mode === "play" ? 3.2 : gaming ? 2.2 : .65;
+    if (dockLed) dockLed.material.emissiveIntensity = mode === "play" ? 2.6 : gaming ? 1.8 : .6;
   };
   const blindFabric = root.getObjectByName("blind-fabric"), blindBar = root.getObjectByName("blind-bar");
   const setBlind = (drop) => { blindFabric.scale.y = drop / .18; blindFabric.position.y = wTop - drop / 2; blindBar.position.y = wTop - drop; };
