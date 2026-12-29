@@ -326,7 +326,7 @@ test.describe("Room 03 Bay Area Kitchen", () => {
     expect(info.meshes).toBeLessThanOrEqual(CAPS.meshes);
     expect(info.drawCallsLastFrame).toBeLessThanOrEqual(130);
     expect(info.roundingSegments).toBe(2);
-    expect(info.materialColors.cabinet).toBe("#71805b");
+    expect(info.materialColors.cabinet).toBe("#859873");
     expect(info.cabinetSample.meanLuminance, "upper cabinet face should read at least 10% brighter than the 04cda76 sample (71.23/255)").toBeGreaterThan(78.36);
     expect(info.cabinetSample.green).toBeGreaterThan(info.cabinetSample.blue * 1.2);
     expect(info.sceneBounds.kitchen.size[0]).toBeCloseTo(4.24, 2);
