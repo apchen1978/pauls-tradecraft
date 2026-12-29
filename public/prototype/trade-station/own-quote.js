@@ -1,4 +1,4 @@
-import { showChecks, validPair } from './own-checks.js?v=auto'
+import { showChecks, validPair, recommend, canReviewException } from './own-checks.js?v=auto'
 import { openProductPage } from '../trade-radar/product-link.js?v=auto'
 import {optionsPanel,showOptions,toggleOption,optionError,showEffects} from './own-options.js?v=auto'
 import {quote, units, measured} from './own-model.js?v=auto'
@@ -74,7 +74,7 @@ export function ownQuote(dialog,openResearch) {
     get('#oq-judgment').hidden=!example
     const result=quote(values)
     showEffects(dialog,values,result,t,usd)
-    showChecks(get('#oq-checks'),result,values.standards ?? {},t)
+    showChecks(get('#oq-checks'),result,values.standards ?? {},t,values.exceptions)
     get('[data-q-jump]').textContent=(result.error?t('檢查輸入','Check inputs'):t('預估貢獻 ','Contribution ')+usd(result.now))+' ↓'
     get('#oq-title').textContent=+values.cut>0 && result.error!=='cut'
       ? t(`折 ${+values.cut}% 後，還剩多少？`,`What’s left after ${+values.cut}% off?`)
@@ -108,9 +108,14 @@ export function ownQuote(dialog,openResearch) {
   }
 
   function applyStandard(id, pair) {
+    values.exceptions = {}
     values.standards ??= {}
     if (pair) values.standards[id] = pair
     else delete values.standards[id]
+    refreshCheck(id)
+  }
+
+  function refreshCheck(id) {
     update()
     const row = get(`[data-check="${id}"]`)
     const more = row.closest('.oq-more')
@@ -119,9 +124,30 @@ export function ownQuote(dialog,openResearch) {
     row.querySelector('summary').focus()
   }
 
+  // Reveal the controls only when the newly opened panel extends past the dialog.
+  dialog.addEventListener('toggle', event => {
+    const panel = event.target
+    if (!panel.open || !panel.matches('details[data-check], details.oq-review')) return
+    const bounds = panel.getBoundingClientRect()
+    const frame = dialog.getBoundingClientRect()
+    if (bounds.bottom <= frame.bottom && bounds.top >= frame.top) return
+    panel.scrollIntoView({block: bounds.height > frame.height ? 'start' : 'nearest', behavior: 'instant'})
+  }, true)
+
   dialog.onsubmit = event => {
     event.preventDefault()
     const form = event.target
+    const exception = form.dataset.exception
+    if (exception) {
+      const reason = form.elements.reason.value.trim()
+      const result = quote(values)
+      const row = recommend(result, values.standards).find(item => item.id === exception)
+      if (!reason || !values.standards?.[exception] || !canReviewException(row, result)) return
+      values.exceptions ??= {}
+      values.exceptions[exception] = reason
+      refreshCheck(exception)
+      return
+    }
     const id = form.dataset.standard
     const goal = form.elements.goal.valueAsNumber
     const limit = form.elements.limit.valueAsNumber
@@ -130,10 +156,21 @@ export function ownQuote(dialog,openResearch) {
       form.elements.limit.focus()
       return
     }
-    applyStandard(id, {goal, limit})
+    const previous = values.standards?.[id]
+    const edited = Array.from(form.querySelectorAll('input')).some(field => field.valueAsNumber !== Number(field.defaultValue))
+    const choice = edited ? 'changed' : previous?.choice ?? 'adopted'
+    applyStandard(id, {goal, limit, choice})
   }
 
   dialog.oninput=e=>{
+    const standard = e.target.closest('[data-standard]')
+    if (standard) {
+      const detail = standard.closest('.oq-detail')
+      const review = detail.querySelector('details.oq-review')
+      if (review) review.hidden = true
+      standard.querySelector('button').textContent = t('套用門檻','Apply limits')
+      return
+    }
     const {q}=e.target.dataset
     if(!q)return
     if(example && q!=='cut'){
@@ -145,6 +182,7 @@ export function ownQuote(dialog,openResearch) {
     if(q==='unit' && e.target.value!==values.unit) {
       for(const k of ['reserve','minimum','per','length','width','mix','colorMin','customPer','partMin','partCost'])delete values[k]
     }
+    values.exceptions = {}
     values[q]=e.target.value
     if(q==='unit')showOptions(dialog,values,t,false)
     if(!example)draft=values
@@ -154,6 +192,10 @@ export function ownQuote(dialog,openResearch) {
     const btn=e.target.closest('button')
     if(!btn)return
     if (btn.hasAttribute('data-q-find')) return openProductPage('../trade-radar/find/', zh, values)
+    if (btn.dataset.revoke) {
+      delete values.exceptions[btn.dataset.revoke]
+      return refreshCheck(btn.dataset.revoke)
+    }
     if (btn.dataset.default) return applyStandard(btn.dataset.default, null)
     if(btn.hasAttribute('data-q-jump')){
       const target=get('.oq-result')
@@ -162,6 +204,7 @@ export function ownQuote(dialog,openResearch) {
       return
     }
     if(btn.dataset.trait || btn.hasAttribute('data-q-clear')){
+      values.exceptions = {}
       toggleOption(values,btn.dataset.trait||'clear',example)
       showOptions(dialog,values,t,example && draft)
       update()
@@ -186,6 +229,7 @@ export function ownQuote(dialog,openResearch) {
       get(example?'[data-quote-cut="5"]':'[data-q=product]').focus()
     }
     if(btn.dataset.quoteCut!==undefined){
+      values.exceptions = {}
       values.cut=btn.dataset.quoteCut
       get('[data-q=cut]').value=values.cut
       update()
