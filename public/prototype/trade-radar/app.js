@@ -9,6 +9,7 @@ import {openTrial, researchTask} from './trial.js?v=auto'
 import { freightCase, sampleTerms } from './freight.js?v=3'
 import { openResearch, recentCount } from './research.js?v=47'
 import { showFieldNotes } from './field-notes.js?v=auto'
+import { showProductStudy } from './product-study.js?v=auto'
 import { attachAssociate, clearBriefs } from './colleague.js?v=9'
 import { renderTerms, bindTerms, termsChanged } from './terms.js?v=7'
 import { forgetDoors } from './doors.js?v=2'
@@ -879,6 +880,7 @@ function terms() {
     rows:applied?[...rows].sort(byFit).map(r=>({id:r.id,name:r.name,mark:initials(r),tier:tier(r.score),gap:!!r.supplyGaps?.length})):null,
     open:x=>{if(!easy) return $('list').querySelector(`[data-open="${x}"]`)?.click();peek={id:x,order};terms()}}:null)
   updateCardLink(guided&&applied&&leads.get(id)?.complete?id:null,lead,routes?.find(r=>r.buyer===lead?.id),fit)
+  showProductStudy($('steps'), guided && applied ? id : null, zh, easy)
   // Keep the standard desk's first screen available for its company list.
   const followUp = $('followUp')
   if (easy) $('cardLaunch').before(followUp)

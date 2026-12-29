@@ -2,6 +2,23 @@
 
 A bilingual, browser-only prototype for choosing which companies deserve research before the first order. All observations, inboxes and example domains are simulated. No live discovery, AI inference, verified buyer intent or automated outreach.
 
+## Product checks before quoting
+
+In either view, open the product-specific link on the green answer card. A worked example changes one buying condition, shows the calculation, and leaves the visitor with a question for the buyer. See [product-study.js](../public/prototype/trade-radar/product-study.js) and [its browser tests](../tests/radar-product-study.spec.js). The modal uses the existing artwork. It stores nothing and cannot modify rankings, scores, quotes, buyer approvals or trial inputs.
+
+For each new product, name the units and measurement method, show the smallest change that affects a real action, and identify what still requires a sample, document or buyer confirmation. Keep both languages, test both views and check an edge case. Use the references below to check terminology. Dimensions, quantities and buying conditions in the exercises are illustrative and do not describe the photographed products or verified buyer requirements.
+
+| Product | Decision and evidence boundary | Reference examples checked 2026-12-30 |
+|---|---|---|
+| UAE wallcoverings | Paul’s six example widths belong in channel discovery. Preserve the declared roll width. The exercise assumes the selected width is usable, gives drops across the wall, and excludes height, matching and waste. The separate ranking example models only 53 and 106 cm. | [52.5 cm](https://watts1874.co.uk/products/ravenna-wallpaper), [53 and 106 cm](https://rasch.de/eu/Guide/), [27 in / 68.6 cm](https://houstonwallpapering.com/product/rousseau-dove-wallpaper-by-cole-son/), [70 cm](https://cole-and-son.com/en-us/products/acacia-canopy-roll), [roll vs pattern width](https://edge.arte-international.com/media/3bcd24e6-9e80-4fcb-8243-05097f5b379c/Sapphire_DataSheet_WEB.pdf#page=1) |
+| German curtains | Round up to whole panels first, then to whole packs. Treat fullness as a choice. Confirm drop and wash results separately. | [Single panel](https://jysk.de/vorhange/vorgefertigte-vorhange/schwere-vorhange/vorhang-roxen-1x140x245-beige), [pair, per-panel width and fullness](https://www.ikea.com/de/de/p/annakajsa-2-gardinenschals-abdunk-weiss-mit-gardinenband-80640909/) |
+| US luggage | Compare each external dimension, including wheels and handles. Only height and expanded depth vary here. Check the relevant carrier and physical sizer before promising fit. | [One airline’s limit](https://www.aa.com/web/i18n/travel-info/baggage/carry-on-baggage.html), [case vs overall sizes](https://travelpro.com/products/maxlite%C2%AE-air-v2-carry-on-hardside-spinner) |
+| Backpack | Straight insertion checks width alone. Use a real device to test corners and zip travel. | [Separate compartment dimensions](https://www.thule.com/en-us/laptop-bags-sleeves/briefcases/thule-crossover-2-backpack-30l-_-3205258) |
+| Folding bowl | Folded size informs the pack. Full cartons, colour splits and quantities are separate scenario assumptions, not a minimum order. | [Folded dimensions and materials](https://www.richell-shop.jp/c/pet/156033) |
+| Umbrella | Measure packed length against the tray. The sleeve allowance is a sample assumption. | [Open diameter and closed length](https://bluntumbrellas.com/products/blunt-metro) |
+| Insulated bottle | Confirm the agreed usable fill line with the actual lid. No certification or performance claims. | [Fill-line guidance](https://store.zojirushi.com/pages/additional-recipes/cold-buster-soothie) |
+| Sockets | Drive and opening are distinct fields. Check each item in the set. | [3/8-inch drive with 10 mm opening](https://www.tekton.com/3-8-inch-drive-x-10-mm-shallow-6-point-socket-shd12110) |
+
 ## Try it
 
 Run `npm run dev` and open `/prototype/trade-radar/?lang=en` or `?lang=zh`. Vite copies the directory from `public/prototype` to the same URL in the production build. GitHub Pages hosts static files. No homepage registration or change to flagship ordering.

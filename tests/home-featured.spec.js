@@ -15,6 +15,8 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator("#multi-agent-run a")).toHaveAttribute("href", await page.locator(".hero-proof").getAttribute("href"));
       await expect(page.locator("#trade-radar")).toContainText(lang === "zh" ? "非即時企業搜尋" : "No live search");
       await expect(page.locator("#trade-radar")).toContainText(lang === "zh" ? "八款產品" : "Eight products");
+      await expect(page.locator("#trade-radar")).toContainText(lang === "zh" ? "規格實戰" : "spec checks");
+      await expect(page.locator("#trade-radar")).toContainText(lang === "zh" ? "106 公分卷寬" : "106 cm rolls");
       await expect(page.locator("#trade-radar")).toContainText(lang === "zh" ? "澳洲白馬保溫瓶" : "insulated bottles for Australia");
       await expect(page.locator("#trade-radar")).toContainText(lang === "zh" ? "台灣製造（Made in Taiwan，MIT）" : "Taiwan-made (MIT) hardware tools");
       await expect(page.locator("#trade-radar")).toContainText(lang === "zh" ? "《談判的第二步》" : "The Counteroffer");

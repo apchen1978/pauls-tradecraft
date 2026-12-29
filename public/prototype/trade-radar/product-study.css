@@ -1,0 +1,88 @@
+/* Short spec checks share the answer card, never the buyer ranking. */
+.steps .study-entry{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:4px 12px}
+.study-entry ol{flex:1;min-width:0}
+.steps .study-entry:has(ol){flex-wrap:wrap}
+.steps .study-entry ol{flex-wrap:wrap}
+@media(max-width:1090px){
+  .steps .study-entry ol{gap:0}
+  .steps .study-entry li+li:before{width:8px}
+  .steps .study-entry li button{padding-inline:4px}
+}
+#tradeStudy{min-height:44px;flex:none;background:transparent;color:#ffe0a6;text-decoration:underline;text-decoration-color:#efd29780;text-underline-offset:4px;font-size:14px;font-weight:650;line-height:1.35;border:0;padding:0 3px}
+#tradeStudy:after{content:'↗';font-size:17px}
+#tradeStudy:hover{text-decoration:underline;text-underline-offset:4px}
+#tradeStudy:focus-visible{outline:2px solid #fee7b6;outline-offset:1px}
+@media(min-width:761px){#tradeStudy{margin-block:-7px}}
+@media(max-width:760px){
+  .study-entry ol{margin-block:0;min-width:min-content}
+  .steps .study-entry:has(ol){column-gap:4px;margin-bottom:0}
+  .steps .study-entry ol{margin-block:0}
+  #tradeStudy{font-size:13px;gap:3px}
+  .study-entry:has(ol) #tradeStudy:after{content:none}
+  .steps .study-entry ol{flex-wrap:nowrap}
+}
+.study-sheet{--study-accent:#875e24;width:min(940px,95vw);max-height:93dvh;padding:0;scrollbar-width:thin;color:#183c38;background:#fffefa;border:0;box-shadow:0 24px 86px #081b1b5e;overscroll-behavior:contain}
+.study-sheet::backdrop{background:#082420ba;backdrop-filter:blur(4px)}
+.study-sheet button{min-height:44px;color:inherit;background:none;border:1px solid transparent;cursor:pointer}
+.study-sheet button:focus-visible{outline:3px solid #ba761a;outline-offset:2px}
+.study-bar{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:1;padding:6px 14px 6px 25px;color:#173d36;background:#faf8f1;border-bottom:1px solid #d6ddd5;font-size:14px;font-weight:680;letter-spacing:.025em}
+.study-bar span span{color:var(--study-accent)}
+.study-bar button{font-size:26px;font-weight:400;line-height:1;min-width:44px;border-radius:50%}
+.study-bar button:hover{background:#e6ede4}
+.study-body{display:grid;grid-template-columns:35% minmax(0,1fr)}
+.study-spec{background:#f0f3ec;padding-bottom:14px}
+.study-spec img{display:block;width:100%;height:202px;object-fit:cover;object-position:center}
+.study-spec h3{font-size:17px;margin:22px 24px 8px}
+.study-spec dl{margin:0 24px;display:block}
+.study-spec dl div{border-top:1px solid #cdd7cd;padding:12px 0}
+.study-spec dt,.study-ask b{color:var(--study-accent);font-size:14px;font-weight:720}
+.study-spec dd{margin:4px 0 0;color:#314e48;font-size:14.5px;line-height:1.65}
+.study-case{min-width:0;padding:29px 32px 24px}
+.study-case small{font-size:12px;color:var(--study-accent);font-weight:700;letter-spacing:.095em}
+.study-sheet .study-case h2{font:650 clamp(24px,2.25vw,31px)/1.32 Georgia,"Noto Serif TC","PMingLiU",serif;color:#133b34;margin:9px 0 10px;text-wrap:balance}
+.study-case p{margin:0;font-size:16px;line-height:1.65}
+.study-case fieldset{border:0;min-width:0;padding:0;margin:18px 0 0}
+.study-case legend{padding:0;margin-bottom:7px;font-size:14px;font-weight:650}
+.study-case fieldset div{display:flex;gap:6px;flex-wrap:wrap}
+.study-case fieldset button{flex:1 1 auto;min-width:48px;border:1px solid #bdccc4;border-radius:8px;background:#fff;font-size:15px;font-weight:640;padding:6px 11px;font-variant-numeric:tabular-nums}
+.study-case button:hover{border-color:#285f52}
+.study-case button[aria-pressed=true]{color:#fff;background:#13564a;border-color:#13564a}
+.study-result{margin:20px 0;padding:18px 20px;background:#0e3934;color:#fff;border-radius:12px}
+.study-result>div:first-child{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 8px}
+.study-result strong{font-size:23px;line-height:1.32;color:#ffda96}
+.study-result span{color:#fff6e5;font-variant-numeric:tabular-nums;font-size:16px}
+.study-wall{display:block;stroke:none;width:100%;height:auto;margin:12px 0}
+.study-packs,.study-size{display:flex;gap:8px;margin-top:12px}
+.study-packs span{flex:1;display:flex;gap:3px;border:1px solid #a7ccc5a3;border-radius:5px;padding:4px}
+.study-packs i{display:block;flex:1;height:22px;border-radius:2px;background:repeating-linear-gradient(90deg,#77b3a3,#b0d5ca 6px,#77b3a3 10px)}
+.study-packs i.spare{background:repeating-linear-gradient(135deg,#f4ce89 0 3px,#a37738 3px 6px)}
+.study-size{gap:5px}
+.study-result .study-size span{flex:1;padding:6px;background:#ffffff12;border-radius:5px;font-size:13px}
+.study-size b{display:block;white-space:nowrap;font-weight:650;font-size:14px}
+.study-size .over{border-bottom:2px solid #f9bd74;color:#ffe1ad}
+.study-case p,.study-spec dd{text-wrap:pretty}
+.study-result p{font-size:15px;color:#e4f2ed;margin-top:8px;line-height:1.55}
+.study-ask{padding-left:15px;border-left:3px solid #cca15b}
+.study-ask p{margin-top:4px;font-weight:580}
+.study-case footer{display:block;margin:20px 0 0;border-top:1px solid #e1e3dc;padding:12px 0 0;font-size:13px;color:#516763;line-height:1.5}
+@media(max-width:760px){
+  .study-sheet{width:min(95vw,520px);max-height:94dvh}
+  .study-bar{padding:3px 6px 3px 16px;font-size:13px}
+  .study-body{display:flex;flex-direction:column}
+  .study-case{order:-1;padding:18px}
+  .study-case fieldset{margin-top:13px}
+  .study-case fieldset div:has(button:nth-child(6)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .study-case fieldset button{font-size:14px;padding:6px}
+  .study-case p{font-size:15px}
+  .study-result{margin:15px 0;padding:14px}
+  .study-result .study-size span{padding:5px 4px;font-size:12px;text-align:center}
+  .study-size b{font-size:12px}
+  .study-size{gap:3px}
+  .study-result strong{font-size:21px}
+  .study-case footer{margin-top:14px}
+  .study-spec{padding:16px 18px 6px}
+  .study-spec h3{margin:0 0 10px;line-height:52px}
+  .study-spec img{float:right;width:84px;height:52px;border-radius:8px}
+  .study-spec dl{margin:0;clear:both}
+}
+@media print{.study-entry #tradeStudy,.study-sheet{display:none}}
