@@ -479,6 +479,7 @@ function words(){
   for(const e of document.querySelectorAll('[data-en]')){e.dataset.zh??=e.textContent;e.textContent=zh?e.dataset.zh:e.dataset.en}
   for(const e of document.querySelectorAll('[data-hint-en]')){e.dataset.hintZh??=e.placeholder;e.placeholder=zh?e.dataset.hintZh:e.dataset.hintEn}
   for(const e of document.querySelectorAll('[data-value-en]')){e.dataset.valueZh??=e.defaultValue;if([e.dataset.valueZh,e.dataset.valueEn].includes(e.value)) e.value=zh?e.dataset.valueZh:e.dataset.valueEn}
+  $('#annual-case').href='../five-points/?lang='+t('zh','en')
   $('#home').href='/?lang='+(zh?'zh':'en')+'&view=business'
   $('#lang').textContent=t('English','中文')
   $('#cases').innerHTML=CASES.map(([id,img,name])=>`<button type="button" data-case="${id}" aria-pressed="false"><img src="../trade-radar/${img}-800.webp?v=4" alt="" width="48" height="34">${say2(name)}</button>`).join('')

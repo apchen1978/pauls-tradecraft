@@ -406,7 +406,7 @@ function shell() {
     <p>${t('Synthetic leads · No live search or verified intent','合成名單 · 非即時搜尋 · 採購意願未核實')}</p></div>
     <div class="radar-actions"><button id="rd-resume" type="button" aria-haspopup="dialog" hidden>${t("Continue research","繼續研究")} ↗</button>
     <a id="diagnosticHero" class="diag-hero-btn" href="?lang=${lang()}&mode=engine" aria-current="${diagnosticOpen ? 'page' : 'false'}">${t('Diagnostic Engine','實戰診斷引擎')}</a>
-    <a id="playStories" href="play/?lang=${lang()}"><img alt="" src="story-xiaoqing/door.webp" width="28" height="28"><span>${t('Play stories','玩故事')}</span></a>
+    <a id="playStories" href="../decision-room/?lang=${lang()}"><span>${t('Cases & stories','案例與故事')}</span><span aria-hidden="true">→</span></a>
     <button id="guideOpen" aria-haspopup="dialog" aria-controls="guide">${t('Guide','導覽')}</button></div>`
   if($('diagnosticOpen')) {
     $('diagnosticOpen').textContent=t('Diagnostic Engine','實戰診斷引擎')

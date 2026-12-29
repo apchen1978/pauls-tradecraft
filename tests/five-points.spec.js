@@ -59,6 +59,7 @@ for(const lang of ['zh','en']) for(const width of [390,1440]) {
     }
     await expect(at('#totals')).toContainText('50,000')
     await expect(at('#pending')).toContainText('3,200')
+    await expect(story.locator('.case-links a').nth(1)).toHaveAttribute('href','../tools-us-deal/?lang='+lang)
     await expect(at('.quote blockquote')).toContainText(lang==='zh'?'白紙黑字':'in writing')
     await at('[data-switch]').first().click()
     await expect(field('sales')).toHaveValue('')

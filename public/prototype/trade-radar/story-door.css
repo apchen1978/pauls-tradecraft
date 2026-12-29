@@ -21,8 +21,7 @@
 }
 
 /* Beside the guide, outside the two work modes. No extra row above the radar. */
-#playStories{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:4px 12px 4px 6px;border-radius:22px;background:#fff0cf;border:1px solid #dfbd87;color:#6d3219;text-decoration:none;white-space:nowrap;font-size:14px;font-weight:700}
-#playStories img{border-radius:50%;object-fit:cover}
+#playStories{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:4px 12px;border-radius:22px;background:#fff0cf;border:1px solid #dfbd87;color:#6d3219;text-decoration:none;white-space:nowrap;font-size:14px;font-weight:700}
 #playStories:hover{background:#ffe0a2}
 #playStories:focus-visible{outline:3px solid #a64616;outline-offset:2px}
 @media(max-width:1000px){
@@ -38,11 +37,12 @@
   #hero h1 span{font-size:12px}
 }
 @media(max-width:425px){
-  html[lang=en] #playStories img{display:none}
-  html[lang=en] #hero>div:first-child .radar-signature{font-size:11px;line-height:1.15}
+  #playStories span[aria-hidden]{display:none}
+  html[lang=en] #hero>div:first-child .radar-signature{font-size:11px;line-height:1.15;letter-spacing:-.22px}
+  html[lang=en] #hero #guideOpen{padding-inline:5px;min-width:46px}
+  html[lang=en] #hero #playStories{padding-inline:5px;letter-spacing:-.15px}
 }
 @media(max-width:385px){
-  #playStories img{display:none}
   #hero>div:first-child .radar-signature{font-size:11px}
 }
 @media(max-width:365px){

@@ -33,11 +33,13 @@ export function HomePlayLine() {
   const { lang } = useLang();
   return (
     <div id="home-play" className="mx-auto max-w-7xl px-4 pt-1 md:px-6">
-      <a
-        href={`/prototype/four-decisions/?lang=${lang}`}
-        className="home-play-link inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-gold hover:underline focus-visible:outline-2 focus-visible:outline-gold"
-      >
-        {lang === "en" ? "Or play a 3-minute business call first" : "或先玩一個 3 分鐘的商業判斷"} <ArrowRight size={15} aria-hidden />
+      <a className="home-play-link" href={`/prototype/decision-room/?lang=${lang}`}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <path d="M3 4h7l2 2 2-2h7v15h-7l-2 1-2-1H3zM12 6v14M5.5 9h4m-4 4h4m5-4h4m-4 4h4"/>
+        </svg>
+        <strong>{lang === "en" ? "The Decision Room" : "商業判斷現場"}</strong>
+        <span>{lang === "en" ? "4 cases, your call" : "四個難題，換你決定"}</span>
+        <ArrowRight size={18} aria-hidden />
       </a>
     </div>
   );

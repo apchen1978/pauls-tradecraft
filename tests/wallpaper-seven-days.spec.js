@@ -234,6 +234,7 @@ for(const lang of ['zh','en'])for(const width of [390,1440]){
     await expect(at('[data-reminder="0"]')).toBeChecked()
     await p.click('#lang')
     await fit()
+    await expect(p.locator('.case-links a').nth(1)).toHaveAttribute('href','../five-points/?lang='+lang)
     const [download]=await Promise.all([p.waitForEvent('download'),p.click('[data-action=save]')])
     const text=Buffer.concat(await(await download.createReadStream()).toArray()).toString('utf8')
     expect(download.suggestedFilename()).toBe('WP-01-'+lang+'.txt')

@@ -139,6 +139,7 @@ for(const width of [390,1440])for(const lang of ['zh','en']){
     }
     expect(images.size).toBe(5)
     await fit();await snap('summary')
+    await expect(page.locator('.case-links a').nth(1)).toHaveAttribute('href','../carry-on-service/?lang='+lang)
     const [download]=await Promise.all([page.waitForEvent('download'),page.click('#save')])
     const text=await readFile(await download.path(),'utf8')
     for(const s of [quotes[4][zh?0:1],'23,400','147.95','ACT/365','12.77%'])expect(text).toContain(s)

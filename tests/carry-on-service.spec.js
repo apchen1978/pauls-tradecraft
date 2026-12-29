@@ -168,6 +168,7 @@ for(const lang of ['zh','en']) for(const width of [390,1440]){
         await fit(p);await p.click('.actions .primary')
       }
       await fit(p);await capture(p,channel+'-end')
+      await expect(p.locator('.case-links a').nth(1)).toHaveAttribute('href','../wallpaper-seven-days/?lang='+lang)
       const [d]=await Promise.all([p.waitForEvent('download'),p.click('[data-save]')])
       const text=await readFile(await d.path(),'utf8')
       expect(d.suggestedFilename()).toBe('LG-01-'+lang+'.txt')
