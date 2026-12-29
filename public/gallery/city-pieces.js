@@ -1,5 +1,5 @@
 // One entry per composition, including each distinct lighting or interior study.
-// ID, city (zh/en), dimensions, title (zh/en), description (zh/en).
+// ID, city (zh/en), dimensions, title (zh/en), description (zh/en), optional Well Said route.
 const scenes = [
   ["ws-coffee","倫敦","London",960,640,"河岸咖啡","Over Coffee","筆記本攤開在兩杯咖啡之間，倫敦的午後從一個問題開始。","A notebook lies open between two coffees as the afternoon begins with a question."],
   ["ws-tate","倫敦","London",504,332,"跨過泰晤士河","Across the Thames","千禧橋的斜線把目光引向泰特現代美術館的高煙囪。","The Millennium Bridge draws a line toward the chimney of Tate Modern."],
@@ -89,14 +89,19 @@ const scenes = [
   ["ws-room-hudson-touch","紐約","New York",756,504,"指尖的停頓","Between Her Fingers","她低頭翻看三塊布樣，手指停在織紋上。","Her fingertips pause on the weave as she studies the three swatches."],
   ["ws-room-hudson-stock","紐約","New York",756,504,"一張名片","A Card Changes Hands","她抬起目光，微笑著把名片遞向畫外。","She looks up with a smile and extends a card beyond the frame."],
   ["ws-room-hudson-needs","紐約","New York",756,504,"到了這一層","This Is My Floor","電梯門開了，她在走廊入口回頭道別。","The doors open and she turns for a last goodbye."],
+  ["ws-rovaniemi-village","羅瓦涅米","Rovaniemi",960,384,"北極圈的藍線","The Blue Line","天色漸暗，聖誕老人村的紅燈柱一盞盞亮起。雪地上的藍線標出北極圈。","As dusk settles over Santa Claus Village, the red lantern posts light up along the blue line marking the Arctic Circle.","city-rovaniemi"],
+  ["ws-rovaniemi","羅瓦涅米","Rovaniemi",960,640,"寄一點北方的光","A Little Northern Light","凱米河畔，來自台灣的設計師和嘉雯低頭看著剛畫好的橋燈。這張卡片要寄給媽媽。","On the bank of the Kemijoki, a designer from Taiwan and his friend Jia Wen study his painting of the bridge lights. The postcard is for his mother.","rovaniemi"],
+  ["ws-arcticpost","羅瓦涅米","Rovaniemi",504,336,"落印之前","Before the Stamp Falls","櫃檯上，木柄印章懸在明信片上方。還差一枚北極圈郵戳，就能寄回台灣。","A postal clerk holds a wooden stamp just above the card. One Arctic Circle postmark and it’s on its way to Taiwan.","arcticpost"],
+  ["ws-aurora","羅瓦涅米","Rovaniemi",504,336,"雪落無聲","The Sound of Snow","兩人坐在木屋外等雲散。雪落得這麼安靜，嘉雯卻想起檳城老家屋頂上的雨聲。","Two friends wait for the clouds to part. In the hush of falling snow, Jia Wen remembers rain on her mother’s roof in Penang.","aurora"],
+  ["ws-cabin","羅瓦涅米","Rovaniemi",504,336,"為星空留一扇窗","A Window for the Stars","嘉雯望著窗邊，旅宿經理的筆停在圖上。桌上的布樣展開了，窗簾拉開時能留下多少天空？","Jia Wen looks up as the lodge manager studies the sketch. With the fabric swatches spread out, they consider how much sky the open curtains will reveal.","cabin"],
 ];
 
-export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titleEn, sceneZh, sceneEn]) => {
+export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titleEn, sceneZh, sceneEn, lesson]) => {
   const base = "assets/" + id;
   const image = base + ".webp";
   const study = id.startsWith("ws-room-");
   return {
-    id, city: {zh, en}, date: "2026-12-27", width, height,
+    id, city: {zh, en}, lesson, date: en === "Rovaniemi" ? "2026-12-30" : "2026-12-27", width, height,
     frame: study ? "walnut-gold" : "pale-oak",
     image,
     imageSmall: width > 800 ? base + "-mobile.webp" : image,
