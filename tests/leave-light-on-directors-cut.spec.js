@@ -8,7 +8,7 @@ for (const lang of ["zh", "en"]) {
       const film = page.locator("#showcase-short-film");
       const card = film.locator("#leave-the-light-on");
       await expect(card).toBeVisible();
-      await expect(film.getByRole("listitem")).toHaveCount(2);
+      await expect(film.getByRole("listitem")).toHaveCount(4);
       await expect(film.getByRole("listitem").first()).toHaveAttribute("id", "leave-the-light-on");
       await expect(card.getByText(lang === "zh" ? "導演剪輯版 · 82.5 秒" : "Director’s Cut · 82.5 seconds")).toBeVisible();
       await expect(card.locator("a")).toHaveAttribute("href", "https://www.youtube.com/watch?v=YAJyhePzBUk");
