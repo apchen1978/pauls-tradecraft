@@ -1,0 +1,248 @@
+import {mills, offers, checks, deadline, inspection, exportCost, initial, position, revise, review} from './corridor-model.js?v=auto'
+
+const money=n=>(n<0?'−':'')+'US$'+Math.abs(n).toLocaleString('en-US')
+const portrait=state=>'haddad-'+state+'-480.webp'
+const queries=['Dubai hotel wallcoverings distributor project references','Dubai hotel fit-out contractor wallcovering submittal','Dubai residential wallpaper showroom 53 cm']
+const arrow='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>'
+const pick=(key,value,selected,html)=>`<button type="button" data-pick="${key}" data-value="${value}" aria-pressed="${selected===value}">${html}</button>`
+
+// Keep the phone's list on the first screen in Standard view.
+const phone=matchMedia('(max-width:760px)')
+function placeEntry(host,btn){
+  const action=host.querySelector('.ans-do')
+  if(phone.matches && action && host.querySelector('.study-entry ol'))action.append(btn)
+  else host.querySelector('#tradeStudy')?.after(btn)
+}
+phone.addEventListener('change',()=>{
+  const btn=document.getElementById('corridor-open')
+  if(btn)placeEntry(btn.closest('#steps'),btn)
+})
+export function corridorEntry(host,zh,active,rows,excluded){
+  const study=host.querySelector('#tradeStudy')
+  let btn=host.querySelector('#corridor-open')
+  if(!active||!study){btn?.remove();return}
+  if(!btn){
+    btn=document.createElement('button')
+    btn.id='corridor-open'
+    btn.type='button'
+    btn.setAttribute('aria-haspopup','dialog')
+  }
+  btn.innerHTML=`<img alt="" width="26" height="26" src="${portrait('neutral')}"><span>${zh?'杜拜飯店案':'Dubai hotel deal'}</span><span>${zh?'飯店案':'Hotel case'}</span>${arrow}`
+  placeEntry(host,btn)
+  btn.onclick=()=>openRoom(zh,rows?.find(r=>r.buyer==='ae1'),excluded.includes('ae1'))
+}
+
+function openRoom(zh,route,held) {
+  const room=document.createElement('dialog')
+  room.className='dx-room'
+  room.setAttribute('aria-labelledby','dx-title')
+  let s=initial(),step=0
+  const t=(cn,en)=>zh?cn:en
+  const $=sel=>room.querySelector(sel)
+  const labels=()=>[t('找買家','Buyer'),t('找工廠','Mill'),t('談條件','Terms'),t('履約風險','Delivery')]
+  const millName=i=>t(['長單廠','短單廠'][i],['Volume mill','Short-run mill'][i])
+  const unit=n=>t(n+' 卷',n+' rolls')
+  const facts=()=>({
+    order:t('採購簽核人與書面訂單相符，量、價、付款條件一致','Authorised PO matches volume, price and payment terms'),
+    report:t('顧問接受本款 106 公分膠面結構的防火報告','Consultant accepts the fire report for this 106 cm vinyl SKU'),
+    shade:t('核色樣已簽，同染批卷號、留樣及補貨辦法已核對','Signed shade sample, lot IDs, retained sample and replacement plan match'),
+    funds:t('訂金已入帳，墊款及餘貨處理已獲內部核准','Deposit cleared and funding and residual stock approved internally'),
+    slot:t('排產與驗貨日已書面確認，船期另核','Run and inspection dates confirmed in writing, sailing checked separately'),
+    late:t('超出備貨期限，須重談日期或另核產能','Readiness deadline missed. Renegotiate the date or recheck capacity')
+  })
+  function radarNote(){
+    if(held)return t('雷達上這家已暫緩。這裡只推演，不解除暫緩。','On hold in Radar. This rehearsal cannot remove the hold.')
+    if(!route)return t('原試算的數量待修正。以下另用工程案條件演練。','Check the quantity in Radar. This exercise uses its own project terms.')
+    const reasons={moq:t('起訂量超出通路上限','minimum above channel limit'),width:t('缺 106 公分','106 cm unavailable'),fire:t('未備防火報告','missing fire report')}
+    if(route.gaps.length)return t('原試算仍有缺口，','Still open in Radar — ')+route.gaps.map(k=>reasons[k]).join(' · ')+t('。本案另找工程廠。','. Explore a different supplier here.')
+    return t('雷達試算每色上限 '+route.qty+' 卷。符合通路條件，採購權仍待查。','Radar assumes up to '+route.qty+' rolls per colour. Channel fit alone leaves authority open.')
+  }
+  function buyer(){
+    const leads=[
+      ['Dune Meridian',t('工程經銷','Project dealer'),t('先請 Layla 引薦採購，確認誰簽單。設計師選了顏色，款項由誰付？','Ask Layla for a purchasing introduction. Once design selects a shade, who signs the order and pays?')],
+      ['Tamar Court',t('裝修承包','Fit-out contractor'),t('先向承包商要顧問的送審清單，再查材料由誰採購。不要把同一案算成兩張訂單。','Get the consultant’s submittal list, then identify who buys materials. Two contacts on one project still represent one enquiry.')],
+      ['Saffron Arch',t('住宅經銷','Showroom distributor'),t('這條通路主力是 53 公分住宅卷。本案指定 106 公分，先回工程端確認圖面。','A 53 cm showroom range is a weak fit. Return to the project team for the 106 cm drawing.')]
+    ]
+    return `<div class="dx-voice"><img src="${portrait('neutral')}" alt="Layla Haddad">
+      <div><small>LAYLA HADDAD　/　DUNE MERIDIAN</small><blockquote>${t('「第三卷要是深了一點，走廊上的客人都看得見。」','“If the third roll is a shade darker, every guest will notice.”')}</blockquote>
+      <p>${t('她替飯店挑壁布，想看整套樣冊，願意付快遞費。她能簽這 300 卷嗎？','She will cover courier charges for the full collection. Can she authorise 300 rolls?')}</p></div></div>
+      <h3>${t('同一張圖面，先查誰？','One drawing. Who would you check first?')}</h3>
+      <div class="dx-leads">${leads.map(([name,role],i)=>pick('contact',i,s.contact,`<b>${name}</b><span>${role}</span>`)).join('')}</div>
+      <p class="dx-tip" role="status">${leads[s.contact][2]}</p>
+      <p class="dx-note">${radarNote()}</p>
+      <details><summary>${t('怎麼找出這類窗口？','How do I find this kind of contact?')}</summary>
+        <code>${queries[s.contact]}</code>
+        <p>${t('從飯店完工案例回查選材人、承包商與經銷商。比對同一專案、同款壁布，再查誰能簽單。','Trace completed hotel projects to the specifier, contractor and dealer. Match the project and wallcovering, then verify signing authority.')}</p>
+      </details>`
+  }
+  function mill(){
+    const delta=mills.map((m,mill)=>position({...s,mill}).spend)
+    const extra=position({...s,mill:0}).stock
+    return `<small>${t('製程比對　/　同款同色','MILL ENQUIRY　/　ONE COLOUR')}</small>
+      <h2>${extra?t('每卷省 2 美元，為什麼反而多付 300？','US$2 less per roll. Why pay US$300 more?'):t('如果買方也收 350 卷呢？','What if the buyer takes all 350?')}</h2>
+      <p>${t('找能做 106 公分壓紋膠面壁布的印花、壓紋和分切廠。兩份回價都要追到實際廠址與同款測報。','Look for printing, embossing and slitting for 106 cm vinyl wallcovering. Trace both offers to the plant and the exact test article.')}</p>
+      <div class="dx-mills">${mills.map((m,i)=>pick('mill',i,s.mill,`<span><b>${millName(i)}</b><em>${t('每色起做 ','Min. ')}${unit(m.minimum)}</em></span><span>${money(m.unit)} × ${Math.max(s.qty,m.minimum)}<em>${m.days} ${t('天生產','production days')}</em></span><strong>${money(delta[i])}</strong>`)).join('')}</div>
+      <p class="dx-tip" role="status">${extra?t('長單廠多做 50 卷，成本 US$900。買家若只收 300 卷，這批貨由誰留、誰付？','The extra 50 rolls tie up US$900 at cost. If the buyer takes only 300, who holds and pays for the rest?'):t('兩廠都做 350 卷時，長單廠少付 US$700，但多用 5 天。要先取得買方書面增量。','At 350 rolls the volume mill costs US$700 less but takes five more days. Get the higher quantity in writing first.')}</p>
+      <details><summary>${t('拿什麼證據才值得打樣？','What would justify sampling?')}</summary><p>${t('追問實際生產線、淨幅公差、壓紋與底材、報告款號、同批留樣及重印色差處理。先拿走廊燈下的並排實樣給顧問核色。','Request line details, width tolerance, emboss and backing, report SKU, retained samples and a reprint policy. Review adjacent drops under corridor lighting.')}</p>
+      <code>106 cm embossed vinyl hotel wallcovering manufacturer printing slitting dye lot</code></details>`
+  }
+  function terms(){
+    const p=position(s)
+    const groups=[['qty',t('買方收貨量','Buyer takes'),unit],['price',t('FOB 單價／卷','FOB per roll'),money],['deposit',t('買方預付','Buyer deposit'),n=>n+'%']]
+    const reply=s.price===26
+      ? s.deposit===40?t('「價格跟預付都提高了。你能替我們留同染批的補料嗎？」','“More per roll and more upfront. Could you hold matching stock for repairs?”')
+        :t('「單價高了兩美元。這個價包含哪些驗貨安排？」','“Two dollars more per roll. What inspection does that include?”')
+      : s.deposit===40?t('「四成訂金要送財務審。能先看到排產表嗎？」','“Finance would have to approve 40%. Can we see the production schedule?”')
+        :t('「每卷 24 美元，只付兩成，行嗎？」','“US$24 a roll and 20% down. Can you do it?”')
+    return `<div class="dx-voice dx-compact"><img src="${portrait(s.price===24?'open':'skeptical')}" alt="Layla Haddad"><div><small>${t('買方還價　/　模擬','BUYER COUNTEROFFER　/　SIMULATION')}</small><h2>${reply}</h2></div></div>
+      <div class="dx-terms">${groups.map(([key,label,format])=>`<div><b>${label}</b><div>${offers[key].map(n=>pick(key,n,s[key],format(n))).join('')}</div></div>`).join('')}</div>
+      <p class="dx-tip" role="status">${s.qty===350?t('增量 50 卷須寫入訂單。','Get the extra 50 in writing. '):''}${s.deposit===40?t(`四成預付比兩成少墊 ${money(p.sales/5)}，整批收支差不變。`,`40% down cuts funding by ${money(p.sales/5)} versus 20%, with no change in the batch balance. `):t(`若改談四成預付，可少墊 ${money(p.sales/5)}。`,`40% down would reduce funding by ${money(p.sales/5)}. `)}${s.price===24?t(`每卷讓 2 美元，少收 ${money(2*s.qty)}。`,`The US$2 concession costs ${money(2*s.qty)}.`):t('先談對價，別先答應留貨。','Agree on scope before promising reserves.')}</p>
+      <p class="dx-note">${t('先簽樣、收訂金，再投產。工廠出貨前付清，買方見裝船單據付尾款。以上皆為試談。','Proposed sequence: signed sample and deposit before production, mill paid before dispatch, buyer balance against shipping documents.')}</p>`
+  }
+  function release(){
+    const {slack}=review(s)
+    const m=mills[s.mill]
+    const elapsed=m.days+inspection+s.delay
+    return `<small>${t('原訂第 30 天備妥　/　不含海運','READY BY DAY 30　/　BEFORE OCEAN TRANSIT')}</small>
+      <h2>${t('核色晚五天，還趕得上嗎？','Can we absorb a five-day shade delay?')}</h2>
+      <div class="dx-time"><div>${[0,5].map(n=>pick('delay',n,s.delay,n?t('晚 5 天','5 days late'):t('準時簽樣','On time'))).join('')}</div>
+      <strong role="status">${slack<0?t(`晚 ${-slack} 天`,`${-slack} days late`):t(`餘裕 ${slack} 天`,`${slack} days spare`)}</strong></div>
+      <svg class="dx-track" aria-hidden="true" viewBox="0 0 ${Math.max(deadline,elapsed)} 1" preserveAspectRatio="none">
+        <rect width="${s.delay}" height="1" fill="#ba6139"/>
+        <rect x="${s.delay}" width="${m.days}" height="1" fill="#185955"/>
+        <rect x="${s.delay+m.days}" width="${inspection}" height="1" fill="#cca05b"/>
+        <path d="M${deadline} 0v1" stroke="#512912" stroke-width=".15"/>
+      </svg>
+      <p class="dx-note">${t(`等簽樣 ${s.delay} 天 ＋ 生產 ${m.days} 天 ＋ 驗貨 ${inspection} 天 ＝ ${elapsed} 天。假設訂金準時入帳。`,`${s.delay} days waiting + ${m.days} production + ${inspection} inspection = ${elapsed} days, assuming the deposit arrives on time.`)}</p>
+      <div class="dx-samples">
+        <div aria-hidden="true" class="dx-cuts ${s.fault?'dx-dark':''}"><i>01</i><i>02</i><i>03</i></div>
+        <button data-pick="fault" data-value="${1-s.fault}">${s.fault?t('換卷後重驗','Recheck replacement'):t('試試第三卷偏深','Simulate a darker roll 03')}</button>
+      </div>
+      <p class="dx-note" role="status">${s.fault?t('先隔離第三卷。按簽樣、卷號和走廊燈光比對，再核換卷及驗貨日。','Isolate roll 03. Compare against the signed sample under corridor lighting. Recheck the replacement and inspection date.'):t('色樣僅作示意。實際須在指定光源下並排驗色。','Illustrative swatches only. Check physical drops side by side under specified lighting.')}</p>
+      <h3>${t('假設補齊了哪些證據？','Which checks would be complete?')}</h3>
+      <div class="dx-checks">${checks.map(k=>`<label><input type="checkbox" ${k==='shade'&&s.fault?'disabled':''} value="${k}" ${s.proof.includes(k)?'checked':''}>${facts()[k]}</label>`).join('')}</div>
+      <p class="dx-note">${t('勾選只供推演。換廠須重查，換條件會清除受影響的項目。','Simulation only. Changing a mill resets evidence. Revised terms reopen affected checks.')}</p>`
+  }
+
+  function ledger(){
+    const p=position(s), m=mills[s.mill], {missing}=review(s)
+    const amount=(label,n)=>`<div><dt>${label}</dt><dd>${money(n)}</dd></div>`
+    const retry=t('交負責人覆核，尚未放行','Ready for human review only')
+    const verdict=s.fault?t('先隔離第三卷','Hold roll 03'):missing.includes('late')?t('先重談備貨日','Renegotiate the ready date'):missing.length?t(`尚有 ${missing.length} 項待核`,`${missing.length} checks open`):retry
+    const action=[t('比較兩家工廠','Compare the mills'),t('換你開條件','Build a counteroffer'),t('看履約風險','Check delivery risk'),t('查看交接單','View handover')]
+    return `<small>${t('本案試算','WORKING TERMS')} <span>FOB　/　USD</span></small>
+      <h3>${millName(s.mill)} · ${money(m.unit)} × ${unit(p.made)}</h3>
+      <dl>${amount(t('買方收 ','Buyer takes ')+unit(s.qty)+' × '+money(s.price),p.sales)}
+      ${amount(t('整批付廠','Full mill bill'),p.spend)}${amount(t('出口前費用','Pre-export expenses'),p.local)}
+      ${amount(t('整批收支差','Batch cash balance'),p.balance)}</dl>
+      <div class="dx-total"><span>${t('收到尾款前，要先墊','Cash needed before final payment')}</span>
+        <strong>${money(p.bridge)}</strong>
+        <p>${t('先收 ','Receive ')}${s.deposit}% ${t('訂金','upfront')} · ${money(p.advance)}</p>
+      </div>
+      <p class="dx-stock">${p.stock?t(`多做 ${unit(p.stock)}，占用 ${money(p.stockCost)}，已含在付廠款。`,`${unit(p.stock)} left over tie up ${money(p.stockCost)}, included in the mill bill.`):t('按試談量，無多做的庫存。','No surplus at this proposed quantity.')}</p>
+      <details class="dx-calc"><summary>${t('看計算依據','Show calculations')}</summary>
+        <p>${t(`FOB 由買方負擔海運。每出一卷，出口前費用 ${money(exportCost)}。整批收支差＝貨款－整批付廠－出口前費用，餘貨未計轉售，未扣樣冊、利息及其他費用，不代表淨利。`,`FOB, ocean freight for the buyer. Pre-export expenses are ${money(exportCost)} per roll shipped. Batch balance deducts the full mill run and export expenses from sales. No resale proceeds, swatches, interest or overheads included. Not net profit.`)}</p>
+        <p>${t('先墊','Funding')} = ${p.spend} + ${p.local} − ${p.advance} = ${money(p.bridge)}</p>
+      </details>
+      <div class="dx-verdict" role="status">${verdict}</div>
+      <div class="dx-dock"><span role="status">${step===3?verdict:t('先墊款 · 試算','Cash needed · Demo')}<b>${money(p.bridge)}</b></span>
+        <button class="dx-next" data-next>${action[step]} ${arrow}</button></div>`
+  }
+  function memo(){
+    const p=position(s), {missing,slack}=review(s)
+    const names=['Dune Meridian','Tamar Court','Saffron Arch']
+    const actions={
+      order:t('業務先確認採購權與書面條件。','Sales to verify authority and the written terms.'),
+      report:t('請工程顧問核對本款測報。','Ask the consultant to check the SKU report.'),
+      shade:t('品管先封樣，依染批分卷。','Quality to seal a sample and separate rolls by lot.'),
+      funds:t('財務核對到帳、墊款及餘貨。','Finance to verify funds and surplus stock.'),
+      slot:t('請工廠回書面排程。','Request the mill schedule in writing.'),
+      late:t('業務重談備貨日，工廠重排產能。','Sales to reset the ready date with the mill.')
+    }
+    return [
+      t('杜拜飯店案｜合成示範 · 成效未驗證','Dubai hotel | Synthetic exercise · Outcomes unverified'),
+      t('選材窗口 Layla Haddad · Dune Meridian，優先查證 ','Specifier Layla Haddad · Dune Meridian. Check first — ')+names[s.contact],
+      t('走廊 40 公尺 · 106 公分壓紋膠面 · 單色','40 m corridor · 106 cm embossed vinyl · One colour'),
+      t('試談，買方收 ','Proposed buyer volume ')+unit(s.qty)+' × '+money(s.price)+' FOB · '+s.deposit+'% '+t('預付','deposit'),
+      millName(s.mill)+' · '+unit(p.made)+' × '+money(mills[s.mill].unit)+' · '+t('餘貨 ','Surplus ')+unit(p.stock)+' ('+money(p.stockCost)+')',
+      t('付廠 ','Mill ')+money(p.spend)+' + '+t('出口前費用 ','pre-export ')+money(p.local)+' − '+t('買方訂金 ','deposit ')+money(p.advance)+' = '+t('先墊 ','funding ')+money(p.bridge),
+      t('整批收支差，未扣樣冊、利息及其他費用 ','Batch balance before samples, interest and overheads ')+money(p.balance),
+      t(`備貨第 ${deadline-slack} 天／原訂 ${deadline} 天，另核船期。`,`Ready day ${deadline-slack} against day ${deadline}. Verify sailing separately.`),
+      ...checks.map(k=>(s.proof.includes(k)?t('假設已核','Assumed checked'):t('待核','Open'))+' · '+facts()[k]),
+      ...(s.fault?[t('第三卷偏深，隔離後重新核色並確認驗貨日。','Roll 03 on hold. Recheck shade and inspection date after replacement.')]:[]),
+      t('下一步　','Next — ')+(actions[slack<0?'late':missing[0]]||t('交負責人覆核。','Decision-maker review.')),
+      t('本次不構成報價、交期承諾或出貨核准。','No quotation, delivery commitment or release authorised.')
+    ].join('\n')
+  }
+
+  function draw(focus){
+    const expanded=$('.dx-calc')?.open
+    const info=$('.dx-main details')?.open
+    room.lang=t('zh-Hant','en')
+    room.innerHTML=`<div class="dx-wrap">
+      <div class="dx-top"><button data-exit>← TradeRadar</button><span>TRADE<span>RADAR</span>　/　DEAL ROOM</span>
+      <button data-reset>${t('重新試算','Reset')}</button><button data-lang>${t('English','中文')}</button></div>
+      <div class="dx-cover">
+        <small>DXB　/　01　　<span>${t('阿聯 · 飯店工程示範','UAE · HOSPITALITY DEMO')}</span></small>
+        <h1 id="dx-title" tabindex="-1" autofocus>${t('杜拜，四十公尺的走廊','The Dubai corridor')}</h1>
+        <p>${t('106 公分壓紋膠面壁布　·　單色 300 卷詢單','106 cm embossed vinyl　·　300 rolls requested in one colour')}</p>
+      </div>
+      <div class="dx-sheet">
+        <nav aria-label="${t('本案進度','Deal stages')}">${labels().map((name,i)=>`<button data-dx-step="${i}" ${i===step?'aria-current="step"':''}><span>0${i+1}</span>${name}</button>`).join('')}</nav>
+        <div class="dx-desk">
+          <section class="dx-main">${[buyer,mill,terms,release][step]()}</section>
+          <aside>${ledger()}</aside>
+        </div>
+        <div class="dx-foot">${t('合成示範 · 成效未驗證。條件僅供推演，未報價、未下單或核准出貨。','Simulated enquiry · Outcomes unverified. No quote, order or shipment authorised.')}
+        <span>DXB　/　106</span></div>
+      </div></div>`
+    if(expanded)$('.dx-calc').open=true
+    if(info&&$('.dx-main details'))$('.dx-main details').open=true
+    if(focus)$(focus)?.focus({preventScroll:true})
+  }
+  function go(i){
+    step=i
+    draw('[data-dx-step="'+i+'"]')
+    room.scrollTop=0
+  }
+  function handover(){
+    const d=document.createElement('dialog')
+    d.className='dx-memo'
+    d.setAttribute('aria-labelledby','dx-label')
+    d.innerHTML=`<h2 id="dx-label" tabindex="-1" autofocus>${t('這一單，下一位接手','Deal handover')}</h2><textarea readonly aria-labelledby="dx-label"></textarea>
+      <div role="status"></div><button data-copy>${t('複製交接單','Copy handover')}</button><button data-close>${t('回到本案','Back to case')}</button>`
+    room.append(d)
+    const field=d.querySelector('textarea')
+    field.value=memo()
+    d.querySelector('[data-copy]').onclick=async()=>{
+      try{await navigator.clipboard.writeText(field.value);d.querySelector('div').textContent=t('已複製','Copied')}
+      catch{field.focus();field.select();d.querySelector('div').textContent=t('請手動複製選取文字。','Copy the selected text manually.')}
+    }
+    d.querySelector('[data-close]').onclick=()=>d.close()
+    d.onclose=()=>d.remove()
+    d.showModal()
+    field.scrollTop=0
+  }
+  room.onclick=e=>{
+    const b=e.target.closest('button')
+    if(!b)return
+    const d=b.dataset
+    if('exit' in d)return room.close()
+    if('lang' in d){zh=!zh;return draw('[data-lang]')}
+    if('reset' in d){s=initial();return go(0)}
+    if('next' in d)return step===3?handover():go(step+1)
+    if('dxStep' in d)return go(+d.dxStep)
+    if(d.pick){
+      s=revise(s,d.pick,+d.value)
+      draw(d.pick==='fault'?'[data-pick="fault"]':`[data-pick="${d.pick}"][data-value="${d.value}"]`)
+    }
+  }
+  room.onchange=e=>{
+    const k=e.target.value
+    if(checks.includes(k)){s=revise(s,'proof',k);draw('input[value="'+k+'"]')}
+  }
+  room.onclose=()=>room.remove()
+  document.body.append(room)
+  draw()
+  room.showModal()
+}
