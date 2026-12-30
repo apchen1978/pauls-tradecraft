@@ -180,7 +180,7 @@ function decisionNote(){
   if(!s.step){
     const m=model(s);
     return `<div class="pt-stakes">
-      <div>${t('訂單貢獻已達標','Contribution meets target')}<b>${money(m.net)}</b></div>
+      <div>${t('邊際貢獻已達標','Contribution meets target')}<b>${money(m.net)}</b></div>
       <div>${t('但資金還差','Funding shortfall')}<b>${money(m.peak-limit)}</b></div>
     </div>`;
   }
@@ -255,7 +255,7 @@ function updateFx(){
     const on=model({...s,[id]:true}), off=model({...s,[id]:false});
     const dPeak=on.peak-off.peak, dNet=on.net-off.net;
     const sign=n=>(n>0?'+':n<0?'−':'±')+'$'+Math.abs(n).toLocaleString('en-US');
-    el.textContent=t(`打開：最高墊款 ${sign(dPeak)} · 貢獻 ${sign(dNet)}`,`Switch on: peak funding ${sign(dPeak)} · contribution ${sign(dNet)}`);
+    el.textContent=t(`打開：最高墊款 ${sign(dPeak)} · 邊際貢獻 ${sign(dNet)}`,`Switch on: peak funding ${sign(dPeak)} · contribution ${sign(dNet)}`);
     el.classList.toggle('is-good',dPeak<0);
     el.classList.toggle('is-bad',dPeak>0);
   });
@@ -277,7 +277,7 @@ function updateLedger(){
   water(s.step===4?null:m.peak,limit,money,t);
   treasury(drop?model(s,true,s.delay):m,limit,goal,en,drop,summary);
   $('#ledger').innerHTML=`<div class="pt-caption pt-assumed">${summary}</div><div class="pt-grid">
-    ${stat(t('訂單貢獻','Contribution'),drop?0:m.net,!drop&&ok,drop?t('未接單','On hold'):(ok?t('達標','Met'):t('未達','Below'))+' · ≥ $5,000',meterSvg(drop?0:m.net,8000,goal,!drop&&ok,false))}
+    ${stat(t('邊際貢獻','Contribution'),drop?0:m.net,!drop&&ok,drop?t('未接單','On hold'):(ok?t('達標','Met'):t('未達','Below'))+' · ≥ $5,000',meterSvg(drop?0:m.net,8000,goal,!drop&&ok,false))}
     ${stat(t('最高墊款','Peak funding'),drop?0:m.peak,drop||safe,drop?t('未接單','On hold'):(safe?t('額度內','Within'):t('超額','Over'))+' · ≤ $15,000',meterSvg(drop?0:m.peak,25000,limit,drop||safe,true))}</div>
     <div class="pt-terms">${t('本局設定 · FOB 基隆（貨裝上船前由我方負責），海運由買方負擔。門檻僅供示範。','FOB Keelung (we are responsible until the goods are on board) · Buyer pays ocean freight. Illustrative limits only.')}</div>`;
   renderDossier();
@@ -298,7 +298,7 @@ function updateLedger(){
   const cash=drop?model(s,true,s.delay):m;
   $('#cash').innerHTML=`<div class="pt-fine">
    ${drop?t('以下推演照簽原單的結果。','Hypothetical acceptance of the original PO. '):''}
-   ${t(`收入 ${money(cash.sales)}，布款 $21,600（每平方公尺 $9），出口前費用 ${money(cash.handling)}，延期費 ${money(cash.fee)}。訂單貢獻 ${money(cash.net)}，未扣固定費用、稅及資金成本。`,
+   ${t(`收入 ${money(cash.sales)}，布款 $21,600（每平方公尺 $9），出口前費用 ${money(cash.handling)}，延期費 ${money(cash.fee)}。邊際貢獻 ${money(cash.net)}，未扣固定費用、稅及資金成本。`,
       `Revenue ${money(cash.sales)} less $21,600 for material ($9/m²), ${money(cash.handling)} for pre-export costs and ${money(cash.fee)} in credit fees leaves ${money(cash.net)} before overhead, tax and financing costs.`)}
    <p>${s.credit?t('各批裝船日付六成布款及按量分攤的延期費，四成布款於該批第 100 天付。','60% of material and the pro rata fee are due at shipment, 40% on day 100 of each lot.'):t('每批裝船日付清該批布款。','The mill is paid in full as each lot ships.')}
    ${t('每批裝船日另付 $600。從首批裝船日算起，同日先付款再收款。未簽約的四館不計入收入。','Each shipment also costs $600. Day 0 is the first shipment. Pay before collecting on the same day. Four unconfirmed hotels are excluded.')}</p>
@@ -327,7 +327,7 @@ function verdictParts(){
     why=t(`最高墊款：裝船日起算 ${money(a.peak)}，簽收日起算 ${money(b.peak)}。兩者差 ${diff}。`,`Peak funding: ${money(a.peak)} from the on-board date, ${money(b.peak)} from site receipt. The gap is ${diff}.`);
   }else if(signed()){
     title=t(`簽到了訂單，周轉金卻差 ${shortage}。`,`Order secured. Funding falls ${shortage} short.`);
-    why=b.peak>a.peak?t(`工地簽收晚了 20 天。訂單貢獻沒變，最高墊款卻增加 ${diff}。`,`Site receipt adds 20 days. Contribution stays the same, but peak funding rises by ${diff}.`):
+    why=b.peak>a.peak?t(`工地簽收晚了 20 天。邊際貢獻沒變，最高墊款卻增加 ${diff}。`,`Site receipt adds 20 days. Contribution stays the same, but peak funding rises by ${diff}.`):
         t('收款前就要付清布款和出口前費用。可以試著分批或向布廠爭取帳期。','All costs fall due before payment. Try split shipments or credit from the mill.');
   }else if(!a.ok){
     title=t('Mia 同意改約，條件仍未達標。','Mia agreed. The order still misses a target.');
@@ -491,7 +491,7 @@ function strategyMatrix(){
     <b>${t('哪一對電話最賺，哪一對最省周轉金？','Which pair earns more, and which ties up less cash?')}</b></summary>
     <p class="pt-caption">${t('★ 為本局組合。皆以改約為「裝船日起算 90 天」且報滿上限試算。','★ Marks your pair. Calculated at each pair’s unlocked price ceiling under “90 days from shipment”.')}</p>
     <table class="pt-matrix-table" aria-label="${t('三組電話策略比較','Comparison of all three two-call pairs')}">
-      <thead><tr><th>${t('電話組合','Call pair')}</th><th>${t('上限','Max')}</th><th>${t('貢獻','Contrib.')}</th><th>${t('墊款','Peak')}</th><th>${t('緩衝','Buffer')}</th></tr></thead>
+      <thead><tr><th>${t('電話組合','Call pair')}</th><th>${t('上限','Max')}</th><th>${t('邊際貢獻','Contrib.')}</th><th>${t('墊款','Peak')}</th><th>${t('緩衝','Buffer')}</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
     <div class="pt-unknowns">
@@ -521,7 +521,7 @@ function encore(){
     ${option('lock',t('首批付清，第二批先付兩成，另付 $300 保留費','Pay for the first lot plus 20% of the second and a $300 fee'))}
     ${option('hold',t('先不承諾，要求書面確認','Wait for written confirmation'))}</div>
     <div role="status">${m?`<div class="pt-newresult"><strong>${s.batch==='hold'?t('暫緩接單','On hold'):m.ok?t('兩項門檻都達標','Both targets met'):t('超出額度 ','Over the limit by ')+money(m.peak-limit)}</strong>
-      <div>${t('訂單貢獻','Contribution')} ${money(m.net)} · ${t('最高墊款','Peak funding')} ${money(m.peak)}</div>
+      <div>${t('邊際貢獻','Contribution')} ${money(m.net)} · ${t('最高墊款','Peak funding')} ${money(m.peak)}</div>
       <p>${note}</p>${m.flows.length?book(m):''}</div>`:''}</div>
     <p class="pt-caption">${t('同染批仍須確認樣品和允收色差。','Even one dye lot needs an approved sample and agreed color tolerance.')}</p>`;
 }
@@ -531,7 +531,7 @@ function reviewSteps(){
     const calls=s.calls.slice(0,n);
     return {calls,price:1150+(calls.includes('buy')?30:0),split:calls.includes('site'),credit:calls.includes('mill')};
   };
-  const nums=(o)=>{ const m=model(o); return `<div class="pt-rv-nums"><span>${t('貢獻','Contribution')} <b class="${m.net>=goal?'pt-good':'pt-bad'}">${money(m.net)}</b></span><span>${t('最高墊款','Peak funding')} <b class="${m.peak<=limit?'pt-good':'pt-bad'}">${money(m.peak)}</b></span></div>`; };
+  const nums=(o)=>{ const m=model(o); return `<div class="pt-rv-nums"><span>${t('邊際貢獻','Contribution')} <b class="${m.net>=goal?'pt-good':'pt-bad'}">${money(m.net)}</b></span><span>${t('最高墊款','Peak funding')} <b class="${m.peak<=limit?'pt-good':'pt-bad'}">${money(m.peak)}</b></span></div>`; };
   const quote=(k)=>`<p class="pt-rv-quote">${en?'“'+phone[k].voice[1]+'”':'「'+phone[k].voice[0]+'」'}</p><p class="pt-rv-memo"><span class="pt-badge is-fact">${t('已查證','Verified')}</span> ${t(...phone[k].memo)}</p>`;
   const unasked=['buy','site','mill'].find(k=>!s.calls.includes(k));
   const a=model(s),b=model(s,true);
@@ -614,7 +614,7 @@ function refresh(){
 function glossary(){
   const rows=[
     ['最高墊款','Peak funding','收到客戶的錢之前，你最多要先掏出多少現金。','The most cash you have to put in before the customer pays.'],
-    ['訂單貢獻','Contribution','這筆單扣掉貨款、運費等成本後，實際賺到的錢。','What the order earns after goods, freight and other costs.'],
+    ['邊際貢獻','Contribution margin','營業收入扣掉貨款、出口前費用等變動成本後剩下的錢，還沒扣固定費用。','Sales minus goods, pre-export costs and other variable costs, before fixed costs.'],
     ['FOB','FOB','貨裝上船以前由賣方負責，海運費由買方付。','The seller is responsible until the goods are on board; the buyer pays ocean freight.'],
     ['提單 B/L','Bill of lading (B/L)','貨交給船公司時拿到的收據，上面寫著裝船日。','The receipt from the shipping line; it shows the on-board date.'],
     ['採購單 PO','Purchase order (PO)','客戶正式下單的文件，付款條件寫在裡面。','The customer’s formal order; the payment terms are written in it.'],

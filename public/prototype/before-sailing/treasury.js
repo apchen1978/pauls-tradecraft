@@ -106,7 +106,7 @@ export function treasury(m,limit,goal,en,held,terms){
       b.after<goal?t('扣資金成本後低於示範目標，優先重談價格。','Below the illustrative target after funding costs. Revisit the price.'):
       t('扣資金成本後仍達示範目標，可送審。須由有權主管核決。','The modeled contribution meets target. Refer for management review.')
     const memo=[terms,t(`試談預付 ${d}%，內規 ${hurdle}%。`,`Proposed deposit ${d}%, policy ${hurdle}%.`),authority,
-      t(`預計內調 ${money(b.used)}，短借 ${money(b.bank)}，估息 ${money(b.interest)}，內調成本 ${dollars(b.internalCost)}，調整後貢獻率 ${margin(b)}。`,`Internal ${money(b.used)}, loan ${money(b.bank)}, interest ${money(b.interest)}, internal cost ${dollars(b.internalCost)}, adjusted contribution ${margin(b)}.`),
+      t(`預計內調 ${money(b.used)}，短借 ${money(b.bank)}，估息 ${money(b.interest)}，內調成本 ${dollars(b.internalCost)}，調整後邊際貢獻率 ${margin(b)}。`,`Internal ${money(b.used)}, loan ${money(b.bank)}, interest ${money(b.interest)}, internal cost ${dollars(b.internalCost)}, adjusted contribution ${margin(b)}.`),
       finance,decision,t('僅供策略討論，未核准。','For discussion only. Not approved.')].join('\n')
     const minimum=minimumDeposit(m,c)
     // Step curves preserve exact event-day balances rather than inventing gradual cash moves.
@@ -186,10 +186,10 @@ export function treasury(m,limit,goal,en,held,terms){
       ${row(t('借款天數','Days drawn'),a.days,b.days)}
       ${row(t('估計利息','Interest'),money(a.interest),money(b.interest))}
       ${row(t('內調成本','Internal cost'),dollars(a.internalCost),dollars(b.internalCost))}
-      ${row(t('調整後貢獻','After funding'),dollars(a.after),dollars(b.after))}
-      ${row(t('貢獻率','Contribution %'),margin(a),margin(b))}
+      ${row(t('調整後邊際貢獻','After funding'),dollars(a.after),dollars(b.after))}
+      ${row(t('邊際貢獻率','Contribution %'),margin(a),margin(b))}
       </tbody></table>
-      <p>${t('調整後貢獻 ÷ 銷售額。未含完整費用，並非毛利率或淨利率。','Contribution after funding / sales. Not a gross or net profit margin.')}</p>
+      <p>${t('調整後邊際貢獻 ÷ 營業收入。未扣固定費用，不是毛利率，也不是淨利率。','Contribution after funding / sales. Not a gross or net profit margin.')}</p>
       ${minimum>0?`<div class="fd-min">${t('只用自有資金所需預付','Upfront using allocated cash only')} <b>${minimum}%</b></div>`:''}
       <div class="fd-next"><b>${held?t('暫緩中 · 假設重談','On hold · What if'):t('送審前 · 試談方案','Proposed terms · Not approved')}</b>
       <div>${authority}</div><div>${t('財務','Finance')} · ${finance}</div><div>${t('主管','Management')} · ${decision}</div></div>

@@ -26,7 +26,7 @@ export default function BeforeSailingFeature() {
             </p>
             <ResultStrip
               className="my-4"
-              items={en ? [["The order earns", "US$5,400"], ["Yet cash falls short", "US$7,200"]] : [["這筆訂單帳上賺", "US$5,400"], ["出貨時，現金卻還差", "US$7,200"]]}
+              items={en ? [["The order earns", "US$5,400"], ["Yet cash falls short", "US$7,200"]] : [["這筆單的邊際貢獻", "US$5,400"], ["出貨時，現金卻還差", "US$7,200"]]}
             />
             <div>
               <a className="work-link" href={base + "?lang=" + lang}>
