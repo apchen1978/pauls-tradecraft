@@ -28,6 +28,10 @@ if (currentPage === "home" && (!location.hash || location.hash === "#top")) {
   root.append(intro);
 }
 
+// Section pages (?view=…) need the collection code as well; fetch it alongside the app
+// instead of after it, so the loading line is shown for less time.
+if (currentPage !== "home") import("./CollectionPage.jsx").catch(() => {});
+
 import("./mount.jsx").then(({ mount }) => mount(root)).catch(error => {
   console.error(error);
   const retry = document.createElement("button");

@@ -416,3 +416,32 @@
 @media(max-width:354px) {
   .home-play-link span {display:none}
 }
+
+/* While a section page's code downloads: a quiet centred line that only fades in
+   if the wait is noticeable, instead of plain text at the top-left corner. */
+.page-loading {
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: .625rem;
+  padding: 7rem 1.5rem 0;
+  color: var(--color-moss);
+  font-size: .875rem;
+  letter-spacing: .04em;
+  animation: page-loading-in .3s ease .5s both;
+}
+.page-loading-dot {
+  width: .5rem;
+  height: .5rem;
+  margin-top: .4rem;
+  border-radius: 999px;
+  background: #eccb94;
+  animation: page-loading-pulse 1.2s ease-in-out infinite;
+}
+@keyframes page-loading-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes page-loading-pulse { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) {
+  .page-loading { animation: none; }
+  .page-loading-dot { animation: none; }
+}
