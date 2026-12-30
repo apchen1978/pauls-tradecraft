@@ -145,8 +145,8 @@ export const LOOK_GROUPS = Object.freeze({
   clock: Object.freeze({ tech: 1, classic: 2, wood: 3 }), // the wall clock (Codex card 49): A futuristic, B classical brass, or the round oak one. The hands show the real time.
   // Room 01's wallpapers, shared from ../tex/: [file, metres per tile]. "none" keeps the painted wall colour.
   lounge: Object.freeze({
-    // Default Lounge palette: vintage oxblood red leather Chesterfield sofa paired with warm cognac leather club armchair and tailored fabric poufs.
-    terracotta: [0x89352d, 0x9d8964, 0xc9bdae, 0xd9cdbb, 0xbf874d],
+    // Default Lounge palette: vintage oxblood red leather Chesterfield sofa paired with an oat leather armchair on a dark walnut frame and tailored fabric poufs.
+    terracotta: [0x89352d, 0x9d8964, 0xc9bdae, 0xd9cdbb, 0xd9c8a4],
     olive: [0x89926c, 0xd1bea0, 0xb97f6b, 0xe2d5bd, 0x9a7448],
     navy: [0x3f5369, 0xbfb39f, 0xb4897b, 0xd9ccba, 0xa25f4d],
     plum: [0x735461, 0xc6a99e, 0xd6c0b2, 0xdfd0bf, 0x677a6c],
@@ -5199,6 +5199,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
 
     const ax = 1.70, az = 2.50, aYaw = Math.PI + 0.32;
     const chairPart = (key, g) => part(key, place(g, ax, az, aYaw, 0.012));
+    const CHAIR_WALNUT = 0x4e2f1e; // the frame and the legs: dark walnut, two clear steps below the leather, so every joint shows
     const armchairLegTips = [];
     const rotArmchair = (px, py, pz) => ({
       x: ax + px * Math.cos(aYaw) + pz * Math.sin(aYaw),
@@ -5208,7 +5209,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     for (const side of [-1, 1]) {
       for (const end of [-1, 1]) {
         const upper = [side * 0.265, 0.35, end * 0.241];
-        const leg = chairPart("oakDeep", rodGeometry([side * 0.304, 0.003, end * 0.287], upper, 0.025));
+        const leg = chairPart("loungeDetail", colorize(rodGeometry([side * 0.304, 0.003, end * 0.287], upper, 0.025), CHAIR_WALNUT));
         leg.computeBoundingBox();
         const label = `lounge-armchair-leg-${side}-${end}`;
         armchairLegTips.push({ name: `${label}-seat`, tip: rotArmchair(upper[0], upper[1], upper[2]) });
@@ -5216,13 +5217,13 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
         // Antique brass foot ferrule matching the Chesterfield legs.
         chairPart("gold", rodGeometry([side * 0.304, 0.004, end * 0.287], [side * 0.299, 0.044, end * 0.281], 0.0262));
       }
-      chairPart("oakDeep", tubeGeometry([[side * 0.31, 0.34, 0.23], [side * 0.343, 0.61, 0.22],
-        [side * 0.343, 0.63, -0.05], [side * 0.31, 0.59, -0.27]], 0.029));
-      // Padded cognac leather arm rest pad with brass end studs along the top of the curved walnut arm.
-      chairPart("loungeChair", shadeLeather(roundedBox(0.062, 0.028, 0.36, 0.014, 0.008, 4).translate(side * 0.343, 0.652, 0.04), 0xffe9d8, 0x9b6b4e, 0.64));
-      for (const sz of [-0.11, 0.19]) chairPart("gold", new THREE.SphereGeometry(0.0055, 6, 4).scale(1, 0.6, 1).translate(side * 0.343, 0.666, sz));
+      chairPart("loungeDetail", colorize(tubeGeometry([[side * 0.31, 0.34, 0.23], [side * 0.343, 0.61, 0.22],
+        [side * 0.343, 0.63, -0.05], [side * 0.31, 0.59, -0.27]], 0.029), CHAIR_WALNUT));
+      // Padded leather arm rest pad with brass end studs along the top of the curved walnut arm.
+      chairPart("loungeChair", shadeLeather(roundedBox(0.062, 0.028, 0.36, 0.014, 0.008, 4).translate(side * 0.343, 0.664, 0.04), 0xffe9d8, 0x9b6b4e, 0.64));
+      for (const sz of [-0.11, 0.19]) chairPart("gold", new THREE.SphereGeometry(0.0055, 6, 4).scale(1, 0.6, 1).translate(side * 0.343, 0.678, sz));
     }
-    const armchairSeat = chairPart("oakDeep", roundedBox(0.66, 0.09, 0.61, 0.034, 0.012).translate(0, 0.315, 0));
+    const armchairSeat = chairPart("loungeDetail", colorize(roundedBox(0.66, 0.09, 0.61, 0.034, 0.012).translate(0, 0.315, 0), CHAIR_WALNUT));
     armchairSeat.computeBoundingBox();
     const armchairSupport = { shape: "rect", x0: armchairSeat.boundingBox.min.x, x1: armchairSeat.boundingBox.max.x,
       z0: armchairSeat.boundingBox.min.z, z1: armchairSeat.boundingBox.max.z, y: armchairSeat.boundingBox.min.y };
@@ -5285,8 +5286,8 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
         chairPart("loungeDetail", colorize(tilt(new THREE.TorusGeometry(0.0115, 0.0017, 4, 10).translate(bx0, by0, zBase - 0.012)), 0xa16a3d));
       }
       // Clean dark-walnut horizontal rear trim rail + subtle antique brass studs so the chair looks bespoke from behind too.
-      chairPart("oakDeep", tilt(roundedBox(0.54, 0.042, 0.018, 0.008, 0.004, 3).translate(0, 0.145, -0.056)));
-      chairPart("oakDeep", tilt(roundedBox(0.54, 0.042, 0.018, 0.008, 0.004, 3).translate(0, -0.145, -0.056)));
+      chairPart("loungeDetail", colorize(tilt(roundedBox(0.54, 0.042, 0.018, 0.008, 0.004, 3).translate(0, 0.145, -0.056)), CHAIR_WALNUT));
+      chairPart("loungeDetail", colorize(tilt(roundedBox(0.54, 0.042, 0.018, 0.008, 0.004, 3).translate(0, -0.145, -0.056)), CHAIR_WALNUT));
       for (let k = -4; k <= 4; k++) {
         chairPart("gold", tilt(new THREE.SphereGeometry(0.0042, 6, 4).scale(1, 1, 0.55).translate(k * 0.06, 0.145, -0.066)));
       }
