@@ -33,7 +33,7 @@ for (const [width, lang] of [[390,"zh"],[1440,"en"]]) {
     const zh = lang==="zh"
     await page.setViewportSize({width,height:width===390?844:900})
     await page.goto("/?lang="+lang)
-    await expect(page.locator(".paths-life")).toHaveAttribute("href","#home-well-said")
+    await expect(page.locator(".paths-life")).toHaveCount(0)
     await expect(page.locator(".paths-arts")).toHaveAttribute("href","/?lang="+lang+"&view=arts")
     await page.locator(".reverse-entry").click()
     const pane = page.locator("dialog[open] .sf-panel")

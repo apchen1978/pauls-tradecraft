@@ -22,15 +22,6 @@ export default function HomePaths() {
         </a>
       </div>
       <div className="paths-collection">
-        <a className="paths-life" href="#home-well-said">
-          <img src="/images/home-well-said-taipei.webp" width="800" height="533" alt="" loading="lazy" />
-          <div>
-            <small>{en ? "ENGLISH WITH FRIENDS" : "給老朋友的生活英文"}</small>
-            <h2>Well <em>Said</em></h2>
-            <p>{en ? "“The usual?” What would you say at your favourite breakfast spot?" : "熟悉的早餐店，今天學會用英文說「跟平常一樣」。"}</p>
-            <b>{en ? "Start with one line" : "從一句話開始"} <ArrowRight aria-hidden="true"/></b>
-          </div>
-        </a>
         <a className="paths-arts" href={pageUrl("arts",lang)}>
           <img src="/gallery/assets/sleeve-lights-at-the-landing-mobile.webp" width="800" height="800" alt="" loading="lazy" />
           <div>
