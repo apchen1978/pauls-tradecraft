@@ -10526,7 +10526,7 @@ export async function start({ stage, arrivalMood = "daylight", onShortView = () 
     // (exposure 1.20 -> 0.88, hemi 0.55 -> 0.34, ambient 0.26 -> 0.15, ceilingEmissive 0.55 -> 0.20).
     night: Object.freeze({
       ...sharedLook,
-      sun: 0, hemi: 0.34, ambient: 0.15, pendant: 7.0, under: 2.7, side: 2.3,
+      sun: 0, hemi: 0.34, ambient: 0.15, pendant: 7.0, under: 2.43, side: 2.3,
       exposure: 0.88, yard: 0xd2dcf0, yardMap: "courtyard-night-moon-v1", globe: 1.55, sky: "night",
       cableCarArtGain: 0.78,
       floor: 0xc2a77b, jute: 0xd9c99f, ceilingEmissive: 0.20,
@@ -11176,6 +11176,8 @@ export async function start({ stage, arrivalMood = "daylight", onShortView = () 
     ambient.intensity = look.ambient; ambient.color.setHex(look.ambientColor);
     pendantReflection.value = Math.min(.92, look.pendant * .22);
     pendantLight.intensity = look.pendant; underLight.intensity = look.under; sideLight.intensity = look.side;
+    // Widen the existing cabinet task beam only in daylight/night; reset explicitly on every mood change.
+    underLight.angle = (name === "daylight" || name === "night") ? Math.PI / 2.8 : Math.PI / 3.5;
     if (floorLampLight) { floorLampLight.intensity = look.floorLamp; floorLampLight.visible = look.floorLamp > 0; }
     mediaUnit.fairyLights.material.opacity = look.tableLamp > 0 || nookSaved ? .54 : .06;
     if (tableLampLight) { tableLampLight.intensity = nookSaved ? .36 : look.tableLamp; tableLampLight.visible = tableLampLight.intensity > 0; }
@@ -11643,7 +11645,7 @@ export async function start({ stage, arrivalMood = "daylight", onShortView = () 
       pendantCastsShadow: pendantLight.castShadow, pendantShadowMapSize: pendantLight.shadow.mapSize.toArray(),
       sun: sun.intensity, hemi: hemi.intensity,
       ambient: ambient.intensity, pendant: pendantLight.intensity,
-      under: underLight.intensity, side: sideLight.intensity,
+      under: underLight.intensity, underAngle: underLight.angle, side: sideLight.intensity,
       exposure: renderer.toneMappingExposure,
       goldenFloorPatch: sunlightPatch.visible ? materials.sunlight.opacity : 0,
       windowBounce: windowWallBounce.visible ? windowWallBounce.material.opacity : 0,
