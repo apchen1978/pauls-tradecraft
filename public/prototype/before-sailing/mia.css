@@ -1,0 +1,26 @@
+:root{font:16px/1.55 "Segoe UI","Microsoft JhengHei",sans-serif;color:#142f3c;background:#edece6;--teal:#12625e;--line:#deded3}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}main{width:min(1110px,94%);margin:auto}
+header, .terms,.bar>div,#comparison>div:not(.bar),#breakdown>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{height:70px;font-weight:600}header div,small{font:600 12px/1.5 "Segoe UI",sans-serif;letter-spacing:.15em;color:#8c6330}
+button,input,a{font:inherit;color:inherit;border:1px solid #cccfc7;border-radius:7px;background:transparent;min-height:44px;padding:7px 14px}
+a,button{cursor:pointer;font-weight:600}a{display:inline-flex;align-items:center;text-decoration:none;border:none;padding:0}
+button:hover{box-shadow:0 0 0 2px #ba925c}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #be8634;outline-offset:2px}
+.hero{color:#fff8e9;padding:30px 4%;background:linear-gradient(92deg,#081f2cf7 3%,#102b3ce0 38%,#10283726),url(./harbor-1600.webp) center 55%/cover;border-radius:17px;box-shadow:0 12px 32px #132d3b18}
+.hero small{color:#ffda98}h1,h2,.numbers b{font-family:Georgia,"Songti TC","PMingLiU",serif;line-height:1.22}
+h1{font-size:clamp(30px,3.1vw,46px);margin:10px 0}.hero p{color:#fff;max-width:580px;text-shadow:0 1px 5px #102532}
+.numbers{display:flex;margin-top:24px;gap:5%;font-size:14px}.numbers div{min-width:12%}.numbers b{display:block;font-weight:400;font-size:clamp(23px,2.3vw,36px);margin-top:3px}.numbers div:last-child b{color:#ffda98}
+.columns{display:grid;grid-template-columns: .95fr 1.05fr;gap:18px;margin:18px 0}
+.sheet{padding:24px 30px;border-radius:15px;background:#fffef9;border:1px solid var(--line);box-shadow:0 6px 20px #18344508}
+h2{font-size:26px;margin:7px 0 12px}p,footer{font-size:14px;color:#526672}footer{padding:0 0 30px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}
+label{font-size:14px;font-weight:600}input[type=number]{margin-top:4px;width:100%;font-size:19px;font-weight:600;background:#f7f6ef;font-variant-numeric:tabular-nums}
+.check{display:flex;align-items:center;gap:8px;cursor:pointer}.check input{accent-color:var(--teal);width:20px}
+details{margin:14px 0;border-block:1px solid var(--line);padding:5px 0}summary{cursor:pointer;padding:10px 0;color:var(--teal)}
+.terms{align-items:end}.terms label{width:32%}#floor{font-size:14px;color:var(--teal);background:#e9f2ed;min-height:46px}
+.bar{margin:12px 0;font-size:15px}.bar strong{color:var(--teal);font-size:18px}.bar .amber{color:#a34c22}
+meter{display:block;width:100%;height:13px;appearance:none;background:#eae8df;border:0;border-radius:8px;overflow:hidden}
+meter::-webkit-meter-bar{border:0;background:#eae8df}meter::-webkit-meter-optimum-value{background:var(--teal)}.bar:has(.amber) meter::-webkit-meter-optimum-value{background:#b77b43}
+.bar p{font-size:13px}#comparison>div:not(.bar),#breakdown>div{font-size:15px;padding:4px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+aside{border-left:3px solid #c89655;background:#f8f3e7;padding:9px 12px;font-size:15px;margin:9px 0}
+.action{background:#0d4547;color:white;width:100%;padding:12px}#msg{margin-top:8px;font-size:13px}
+@media(max-width:760px){header{height:58px}header div{font-size:10px}.columns{display:flex;flex-direction:column-reverse;gap:12px;margin:12px 0}.sheet{padding:17px}.hero{padding:20px 16px;background-image:linear-gradient(90deg,#0a2032ed,#132e3b99),url(./harbor-800.webp)}.numbers{font-size:12px;justify-content:space-between;gap:2%;margin-top:16px}.numbers b{font-size:22px}.numbers div{min-width:0;overflow-wrap:anywhere}h2{font-size:23px}.terms button{max-width:63%;padding:5px 8px}.bar{margin:9px 0}small{font-size:11px}}
