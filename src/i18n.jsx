@@ -71,7 +71,7 @@ const dict = {
       snapshotChromeLabel: "示範案例（示意資料）· 商務決策工作台",
       snapshotCta: "看這筆訂單卡在哪裡",
       snapshotPreview: {
-        label: "示範案例 · 成效未驗證",
+        label: "決策摘要",
         statusLabel: "目前建議",
         status: "先別承諾 · 交負責人判斷",
         humanDecision: "工作台只建議，人做最終決定。",
@@ -1239,7 +1239,7 @@ const dict = {
       snapshotChromeLabel: "Demo case (illustrative data) · Commercial Decision Desk",
       snapshotCta: "See where this order is stuck",
       snapshotPreview: {
-        label: "Demo case · outcomes unverified",
+        label: "Decision summary",
         statusLabel: "Current recommendation",
         status: "Not yet · decision-maker decides",
         humanDecision: "The desk recommends; the human decides.",

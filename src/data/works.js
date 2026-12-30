@@ -1416,13 +1416,13 @@ export const works = [
     zh: {
       title: "供應商評級台",
       desc: "價格只是起點：先過資格、看證據，才決定誰能當主力。",
-      tag: "供應商判斷 · 示範 · 成效未驗證",
+      tag: "供應商判斷",
       caseSummary: "以示範資料對照只看價格與分數的排名，以及先判資格、看證據的決策。建議保留待補證據與由人拍板的邊界。",
     },
     en: {
       title: "Supplier Scorecard",
       desc: "Price is only a starting point: check eligibility and evidence before naming a primary supplier.",
-      tag: "Supplier decision · Demo · Outcomes unverified",
+      tag: "Supplier decision",
       caseSummary: "Illustrative data contrasts a score-and-price ranking with a decision that checks eligibility and evidence first. Open evidence and the human decision remain visible.",
     },
     case: {

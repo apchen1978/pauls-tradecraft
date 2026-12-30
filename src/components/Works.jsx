@@ -7,7 +7,6 @@ import {
   Receipt,
   Briefcase,
   CaretDown,
-  Info,
 } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { firstContainerStory, works } from "../data/works.js";
@@ -71,18 +70,6 @@ function stageLabel(work, lang) {
   const stage = work.case?.stage;
   if (!stage) return "";
   return typeof stage === "string" ? stage : stage[lang] || "";
-}
-
-function LiveChip({ t, tone = "light" }) {
-  const className = tone === "dark"
-    ? "inline-flex items-center gap-1 rounded-pill border border-bone/30 px-2 py-0.5 text-xs font-semibold normal-case  text-ondark"
-    : "inline-flex items-center gap-1 rounded-pill border border-forest/20 px-2 py-0.5 text-xs font-semibold normal-case  text-forest";
-  return (
-    <span className={className} title={t.works.liveExplain} aria-label={`${t.works.statusLive}. ${t.works.liveExplain}`}>
-      {t.works.statusLive}
-      <Info size={12} weight="bold" aria-hidden="true" />
-    </span>
-  );
 }
 
 function GbdActions() {
@@ -453,7 +440,6 @@ function SpendingInsightDetails({ data, tone = "light" }) {
 function CaseStudy({ c, related, link, linkLabel, workingEvidence, casePage, tone = "light", workId }) {
   const { lang, t } = useLang();
   const f = (field) => (field ? field[lang] : "");
-  const stageTag = typeof c.stageTag === "string" ? c.stageTag : c.stageTag?.[lang];
   const labels = t.works.caseStudy;
   const isDark = tone === "dark";
   const styles = isDark
@@ -480,10 +466,6 @@ function CaseStudy({ c, related, link, linkLabel, workingEvidence, casePage, ton
   return (
     <details className={`group mt-4 border-t px-6 pt-4 pb-6 ${styles.details}`}>
       <summary className={`flex cursor-pointer list-none flex-wrap items-center gap-x-2 gap-y-1.5 rounded-pill border px-4 py-2.5 text-sm font-semibold transition-colors [&::-webkit-details-marker]:hidden ${styles.summary}`}>
-        <span className={`rounded-pill px-2.5 py-0.5 text-xs font-semibold ${styles.stage}`}>
-          {f(c.stage)}
-           {stageTag ? ` · ${stageTag}` : ""}
-        </span>
         <span className="flex-1 whitespace-nowrap">{labels.label}</span>
         <CaretDown size={14} weight="bold" className="shrink-0 transition-transform group-open:rotate-180" />
       </summary>
@@ -688,7 +670,6 @@ function FeaturedSystem({ work }) {
         <div className="px-6 pb-6 pt-8 md:px-10 md:pt-11 lg:col-start-1 lg:row-start-1 lg:px-9 lg:pb-0 lg:pt-9">
           <div data-featured-copy className="flex flex-wrap items-center gap-2 text-xs font-medium  text-gold">
             <span>{copy.tag}</span>
-            {work.verified && work.link && <LiveChip t={t} tone="dark" />}
             <MaturityChip label={stageLabel(work, lang)} tone="dark" />
           </div>
           <h3 data-featured-copy className="mt-5 max-w-md text-3xl font-medium leading-[1.08] tracking-[-0.03em] text-bone md:text-4xl">{copy.title}</h3>
@@ -904,7 +885,6 @@ export default function Works() {
               <span>{copy.tag}</span>
               {isPrimary && <span className="rounded-pill border border-amber/35 bg-amber/[0.08] px-2 py-0.5 text-xs  text-amber">{t.works.primaryEntry}</span>}
               {w.id === "ai-native-market-entry" && <span className="rounded-pill border border-forest/25 bg-forest/[0.06] px-2 py-0.5 text-xs font-semibold normal-case tracking-normal text-forest">{t.works.supportingEvidence}</span>}
-              {w.verified && w.link && <LiveChip t={t} />}
               <MaturityChip label={stageLabel(w, lang)} />
             </div>
             <h3 className={`mt-2.5 flex items-center gap-2 text-xl font-medium tracking-[-0.02em] md:text-2xl ${wide ? "lg:text-3xl" : ""}`}>
@@ -968,7 +948,6 @@ export default function Works() {
             ) : <p className="mt-auto pt-4 text-xs font-medium text-moss">
               {w.link ? (
                 <span className="inline-flex items-center gap-2 text-forest">
-                  {w.linkType === "demo" && <span className="rounded-pill border border-forest/20 bg-forest/[0.06] px-2 py-0.5 text-xs font-medium  text-forest">{t.works.demoLabel}</span>}
                   <ArrowUpRight size={13} weight="bold" />
                   {linkLabel}
                 </span>
