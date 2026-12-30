@@ -405,10 +405,11 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const wrapPi = (a) => Math.atan2(Math.sin(a), Math.cos(a)); // the short way round
   // Like Room 03's close-up corner: the first time a look frames something tappable, a one-line hint says where to tap (Paul 2026-11-11).
   const lookHinted = new Set();
-  function hintForLook(name) { const key = name === "work" ? "hint-work" : name === "bed" ? "hint-bed" : null; if (!key || lookHinted.has(key)) return; lookHinted.add(key); setTimeout(() => { if (lookName === name) showPropStory(key); }, 1500); }
+  function hintForLook(name) { const key = name === "work" ? "hint-work" : name === "bed" ? "hint-bed" : name === "sofa" ? "hint-sofa" : null; if (!key || lookHinted.has(key)) return; lookHinted.add(key); setTimeout(() => { if (lookName === name) showPropStory(key); }, 1500); }
   function lookTo(name, cinema = false) {
     if (!cinema) tvShort.stop();
     const to = LOOKS[name]; if (!to) return Promise.resolve(false);
+    if (name !== lookName && storyKey?.startsWith("hint-")) { clearTimeout(storyTimer); storyCaption.style.opacity = "0"; storyKey = null; }
     hintForLook(name);
     lookName = name; glide++;
     const abs = cinema || !Array.isArray(to);
@@ -857,6 +858,13 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     "bedside-phone": { zh: "手機面朝下放著，今晚不想被打擾。", en: "The phone lies face down; not to be disturbed tonight." },
     "hint-work": { zh: "點一下：螢幕邊的小便條。", en: "Tap: the little note on the monitor." },
     "hint-bed": { zh: "點一下：床頭的手機。", en: "Tap: the phone by the bed." },
+    "hint-sofa": { zh: "點一下茶几上的熱美式與貝果點心，或轉向窗邊黑膠聽音樂。", en: "Tap the coffee and bagel on the travertine table, or turn to the vinyl corner." },
+    "sofa-stone-table": { zh: "石材小茶几上備好剛烤好的芝麻貝果、餅乾與熱美式。", en: "A travertine table set with a toasted sesame bagel, a cookie and hot black coffee." },
+    "sofa-table-mug": { zh: "這杯熱美式還冒著白煙，坐在藍灰沙發剛好伸手拿。", en: "Hot black coffee steaming beside the slate sofa." },
+    "sofa-table-pastry-plate": { zh: "布魯克林芝麻貝果搭巧克力碎餅乾，剛剛好配下午茶。", en: "A toasted Brooklyn sesame bagel with cream cheese and a chocolate-chip cookie." },
+    "sofa-table-book-a": { zh: "茶几上放著兩本讀到一半的精裝書與鋼筆。", en: "Two hardbacks and a fountain pen waiting on the travertine table." },
+    "sofa-table-book-b": { zh: "茶几上放著兩本讀到一半的精裝書與鋼筆。", en: "Two hardbacks and a fountain pen waiting on the travertine table." },
+    "bed-wall-sconce": { zh: "床頭右側補了一盞小壁燈，睡前翻幾頁書剛好不刺眼。", en: "A warm reading sconce beside the headboard for a few quiet pages before sleep." },
     "desk-note": { zh: "便條 2/3：「今晚早點睡，明天的光更好。」", en: "Note 2/3: “Go to bed early tonight; tomorrow's light is better.”" },
     "phone-music": { zh: "手機螢幕上的月亮，和杯子上的那一輪很像。", en: "The moon on the phone looks just like the one on the cup." },
     "bedside-phone-lit": { zh: "手機亮了一下：「到家了嗎？窗邊的燈幫你開著。」", en: "The phone lights up: “Home yet? I left the window lamp on for you.”" },
@@ -2263,12 +2271,27 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const bedsidePocket = buildTableProps();
   const deskChair = buildDeskChair(chair, compact);
 
-  // The sneakers rest on the small mat just inside the door.
+  // The sneakers rest on a textured woven coir door mat with a subtle charcoal border just inside the door.
   const recolour = (g, colours) => g.traverse((o) => { if (o.isMesh && colours[o.material.name]) { o.material.color.set(colours[o.material.name]); o.material.vertexColors = false; o.material.needsUpdate = true; } });
-  { const mat = new THREE.Mesh(rb(.55, .012, .34), new THREE.MeshStandardMaterial({ color: "#b9a78a", roughness: 1 }), "door-mat"); mat.name = "door-mat"; mat.position.set(DOOR.x - .02, .006, HD - .42); mat.receiveShadow = true; root.add(mat); }
+  {
+    const doorMatTex = canvasTex(256, 160, (ctx, w, h) => {
+      ctx.fillStyle = "#b8a78c"; ctx.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 3) for (let x = 0; x < w; x += 6) {
+        const shift = (y % 6 === 0) ? 0 : 3;
+        ctx.fillStyle = ((x + y) % 9 === 0) ? "rgba(75,60,44,.16)" : "rgba(255,248,234,.14)";
+        ctx.fillRect(x + shift, y, 4, 2);
+      }
+      ctx.strokeStyle = "#48453f"; ctx.lineWidth = 10; ctx.strokeRect(5, 5, w - 10, h - 10);
+      ctx.strokeStyle = "rgba(255,246,230,.28)"; ctx.lineWidth = 2; ctx.strokeRect(12, 12, w - 24, h - 24);
+    });
+    const matGeo = rb(.55, .012, .34);
+    { const p = matGeo.attributes.position, uv = matGeo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + .275) / .55, (p.getZ(i) + .17) / .34); uv.needsUpdate = true; }
+    const mat = new THREE.Mesh(matGeo, new THREE.MeshStandardMaterial({ map: doorMatTex, roughness: .95 }), "door-mat");
+    mat.name = "door-mat"; mat.position.set(DOOR.x - .02, .006, HD - .42); mat.receiveShadow = true; root.add(mat);
+  }
   loadGlb(new URL("./models/sneakers-cream-rust-v1.glb", import.meta.url).href, { roughness: .8 }).then((g) => {
     recolour(g, { upper: "#ece6dc", sole: "#d9cdb8", accent: "#c4622d", laces: "#f1ece3", lining: "#3a3a3e" });
-    g.name = "sneakers"; g.position.set(DOOR.x - .02, .012, HD - .42); g.rotation.y = Math.PI + .5; root.add(g); redraw(); // toes towards the room, the way they come off at the door
+    g.name = "sneakers"; g.position.set(DOOR.x - .015, .012, HD - .415); g.rotation.y = Math.PI + .42; root.add(g); redraw(); // toes towards the room, the way they come off at the door
   }).catch(() => {});
   // The olive TradeRadar pack carries the folded bowl on its shoulder webbing.
   const travelBagSpot = { x: -.51, z: -1.2, yaw: 2.52 };
@@ -2292,7 +2315,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       const sl = new THREE.Mesh(soleGeo, soleMat); sl.rotation.x = Math.PI / 2; sl.position.y = .019; sl.castShadow = sl.receiveShadow = true; g.add(sl); // the shape's +y (toe) becomes +z, the thickness points down
       for (const mx of [-1, 1]) { const st = new THREE.Mesh(strap(mx), strapMat); st.scale.y = .7; st.castShadow = true; g.add(st); }
       const post = new THREE.Mesh(new THREE.CylinderGeometry(.007, .007, .02, 8), strapMat); post.position.set(0, .028, .085); g.add(post); return g; };
-    pair.name = "flip-flops"; pair.position.set(-1.42, 0, -1.75); root.add(pair); // under the desk's front edge, toes towards the wall
+    pair.name = "flip-flops"; pair.position.set(-1.36, 0, -1.24); pair.rotation.y = .14; root.add(pair); // stepped clear of the chair legs onto open oak beside the desk
     const l = makeFlip(); l.position.set(0, 0, -.13); l.rotation.y = -Math.PI / 2 + .12; pair.add(l);
     const r = makeFlip(); r.scale.x = -1; r.position.set(.03, 0, .12); r.rotation.y = -Math.PI / 2 - .35; pair.add(r); } // the right one has been kicked a little crooked
 
@@ -2318,17 +2341,17 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const sofaMat = new THREE.MeshStandardMaterial({ color: "#8197ab", map: sofaLinen, bumpMap: sofaWeave, bumpScale: 2.6, vertexColors: true, roughness: .94 });
   const sofaFrameMat = sofaMat.clone(); sofaFrameMat.color.multiplyScalar(.84); // Paul 2026-11-28: more depth. The frame (base, arms, back) is a shade deeper than the cushions, so the seat and back cushions stand out of it
   const sofaLegMat = woodMat("#b38759", { rough: .7, tint: "#e3d6cc" });
-  const tvReflect = canvasTex(256, 144, (ctx, w, h) => { // a switched-off TV is not flat black: it holds a faint reflection of the window and the room
-    ctx.fillStyle = "#0c0e12"; ctx.fillRect(0, 0, w, h);
-    const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, "rgba(190,205,225,.20)"); g.addColorStop(.45, "rgba(190,205,225,.05)"); g.addColorStop(1, "rgba(255,230,200,.03)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    // The window's ghost used to be a pale rectangle cut by one upright and one cross bar: four panes, which read as a Windows logo on a dark screen (Paul 2026-12-10).
-    // Now it is only soft light with no corners and no bars: a wide slanted sheen and one blurred glow, the way glass really smears a bright window.
-    const sheen = ctx.createLinearGradient(w * .05, h * .95, w * .55, h * .05); sheen.addColorStop(0, "rgba(205,220,240,0)"); sheen.addColorStop(.42, "rgba(205,220,240,.085)"); sheen.addColorStop(.62, "rgba(205,220,240,.03)"); sheen.addColorStop(1, "rgba(205,220,240,0)");
+  const tvReflect = canvasTex(256, 144, (ctx, w, h) => { // a switched-off TV is not flat black: it holds a faint studio glass reflection without pane bars
+    ctx.fillStyle = "#101318"; ctx.fillRect(0, 0, w, h);
+    const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, "rgba(195,212,235,.26)"); g.addColorStop(.45, "rgba(195,212,235,.08)"); g.addColorStop(1, "rgba(255,224,185,.07)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    const sheen = ctx.createLinearGradient(w * .04, h * .96, w * .62, h * .04); sheen.addColorStop(0, "rgba(215,228,245,0)"); sheen.addColorStop(.40, "rgba(215,228,245,.15)"); sheen.addColorStop(.54, "rgba(255,244,228,.07)"); sheen.addColorStop(1, "rgba(215,228,245,0)");
     ctx.fillStyle = sheen; ctx.fillRect(0, 0, w, h);
-    const glow = ctx.createRadialGradient(w * .26, h * .30, 2, w * .26, h * .30, w * .30); glow.addColorStop(0, "rgba(205,220,240,.10)"); glow.addColorStop(1, "rgba(205,220,240,0)");
+    const glow = ctx.createRadialGradient(w * .25, h * .30, 2, w * .25, h * .30, w * .34); glow.addColorStop(0, "rgba(215,228,245,.16)"); glow.addColorStop(1, "rgba(215,228,245,0)");
     ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
+    const warmRing = ctx.createRadialGradient(w * .74, h * .24, 2, w * .74, h * .24, w * .22); warmRing.addColorStop(0, "rgba(255,214,160,.11)"); warmRing.addColorStop(1, "rgba(255,214,160,0)");
+    ctx.fillStyle = warmRing; ctx.fillRect(0, 0, w, h);
   });
-  const tvScreen = new THREE.MeshStandardMaterial({ color: "#ffffff", map: tvReflect, roughness: .12, metalness: .3 });
+  const tvScreen = new THREE.MeshStandardMaterial({ color: "#ffffff", map: tvReflect, roughness: .10, metalness: .28 });
   // A fully procedural, source-clean two-seater: soft rounded volumes, woven cover, and four tapered oak feet.
   const sofa = new THREE.Group(); sofa.name = "sofa"; sofa.userData.source = "procedural";
   const sofaBody = new THREE.Group(); sofaBody.name = "sofa-procedural"; sofaBody.userData.source = "procedural"; sofa.add(sofaBody);
@@ -2530,7 +2553,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       const brassTrim = new THREE.MeshStandardMaterial({ color: "#d8b46e", roughness: .32, metalness: .72, emissive: "#4d3812", emissiveIntensity: .35 });
       const rim = T(new THREE.TorusGeometry(.2805, .0030, 6, 40), brassTrim, "sofa-table-brass-rim", tx0, top - .004, tz0); rim.rotation.x = Math.PI / 2;
       const collar = T(new THREE.TorusGeometry(.053, .0034, 6, 24), brassTrim, "sofa-table-brass-collar", tx0, .024, tz0); collar.rotation.x = Math.PI / 2;
-      const px = tx0 - .125, pz = tz0 - .115, snackParts = [];
+      const px = tx0 - .11, pz = tz0 - .095, snackParts = [];
       const addS = (g, hex) => {
         const q = g.index ? g.toNonIndexed() : g; q.deleteAttribute("uv");
         const col = new THREE.Color(hex), n = q.attributes.position.count, arr = new Float32Array(n * 3);
@@ -2708,10 +2731,12 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     // 3) Six Physical Console Game Disc Cases standing beside the PS4-style console inside the open lower-right bay
     const caseParts = [];
     const spineCols = ["#c43e31", "#2c827d", "#d8922b", "#4e3c8a", "#327a57", "#3a4c64"];
+    const spineDz = [0, .009, -.002, .004, -.003, .002];
+    const spineYaw = [-.02, .04, 0, -.03, .02, 0];
     for (let i = 0; i < 6; i++) {
       const lean = i === 5 ? .15 : 0;
       const cx = i === 5 ? .115 : .022 + i * .0158;
-      const caseAt = (g, hex) => caseParts.push(tvTone(g.rotateZ(lean).translate(cx, .17, .015), hex));
+      const caseAt = (g, hex) => caseParts.push(tvTone(g.rotateY(spineYaw[i]).rotateZ(lean).translate(cx, .17, .015 + spineDz[i]), hex));
       caseAt(box(.0135, .172, .134).translate(0, .086, 0), "#1b2230"); // dark outer shell
       caseAt(box(.0142, .022, .135).translate(0, .161, 0), "#1862d8"); // iconic PS-blue upper header band
       caseAt(box(.0140, .148, .003).translate(0, .075, .0665), spineCols[i]); // coloured game spine facing the room
@@ -3150,8 +3175,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   }
   // Card I: a "Record player" look, like Room 03's record view: the camera walks to a spot in front of, to the right of and above the deck and looks down at it
   // (an absolute look, the way "Stand in the middle" works); any other look button walks back out.
-  { const tt = new THREE.Vector3(TT.x - .05, platterY, TT.z).add(vin.position), off = new THREE.Vector3(.55, .26, .62); // same framing as Rooms 03/04: about 17 degrees down, 0.87 m out, from the front-right (the desk chair stays at the left edge, the speaker clear on the right)
-    LOOKS.record = { pos: tt.clone().add(off), yaw: Math.atan2(off.x, off.z), pitch: -Math.atan2(off.y, Math.hypot(off.x, off.z)), zoom: compact ? .95 : 1.15 }; }
+  { const tt = new THREE.Vector3(TT.x - .05, platterY, TT.z).add(vin.position), off = new THREE.Vector3(.48, .26, .64); // left enough to keep the left speaker clear of the desk chair back
+    LOOKS.record = { pos: tt.clone().add(off), yaw: Math.atan2(off.x, off.z), pitch: -Math.atan2(off.y, Math.hypot(off.x, off.z)), zoom: compact ? .95 : 1.12 }; }
   function deckSync() { // call after anything that may start or stop the music
     const playing = !!recordMusic.state().playing;
     if (playing === deck.playing) return;
@@ -3493,8 +3518,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // one slim mirror door, a dark rail top and bottom. 160 x 55 cm, 225 cm high, clear of the door (x < -0.7) and the light switch.
   { const W = { w: 1.6, d: .55, h: 2.25, x: .4 }, wz = HD - W.d / 2, g = new THREE.Group(); g.name = "wardrobe"; g.visible = centred; root.add(g); // shown while standing in the middle (the opening look)
     const mirrorTex = canvasTex(64, 256, (ctx, w, h) => { const gr = ctx.createLinearGradient(0, 0, w, h); gr.addColorStop(0, "#c9d3da"); gr.addColorStop(.35, "#eef3f5"); gr.addColorStop(.5, "#d6dee3"); gr.addColorStop(1, "#aeb9c1"); ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h); ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(26, 0); ctx.lineTo(10, h); ctx.lineTo(-8, h); ctx.fill(); }); // a soft glass sheen, so the mirror reads as glass
-    const veneer = canvasTex(256, 256, (ctx, w, h) => { ctx.fillStyle = "#e0cba8"; ctx.fillRect(0, 0, w, h); for (let i = 0; i < 120; i++) { const y = (i * 53) % h; ctx.strokeStyle = i % 3 ? `rgba(104,70,36,${(.08 + (i % 6) * .025).toFixed(3)})` : `rgba(255,240,215,${(.12 + (i % 4) * .03).toFixed(3)})`; ctx.lineWidth = .9 + (i % 4) * .7; ctx.beginPath(); ctx.moveTo(0, y); ctx.bezierCurveTo(w * .3, y + ((i * 7) % 11) - 5, w * .65, y + ((i * 11) % 11) - 5, w, y + ((i * 5) % 9) - 4); ctx.stroke(); } }), veneerBump = veneer.clone(); veneerBump.colorSpace = THREE.NoColorSpace; veneerBump.needsUpdate = true;
-    const doorMat = new THREE.MeshStandardMaterial({ map: veneer, bumpMap: veneerBump, bumpScale: 1.6, roughness: .46 }); // plain veneer, drawn here: the painted oak is a strip made for boards and stretches on a tall door
+    const veneer = canvasTex(256, 256, (ctx, w, h) => { ctx.fillStyle = "#d6c09d"; ctx.fillRect(0, 0, w, h); for (let i = 0; i < 120; i++) { const y = (i * 53) % h; ctx.strokeStyle = i % 3 ? `rgba(98,66,34,${(.05 + (i % 5) * .016).toFixed(3)})` : `rgba(250,236,214,${(.06 + (i % 4) * .018).toFixed(3)})`; ctx.lineWidth = .8 + (i % 4) * .6; ctx.beginPath(); ctx.moveTo(0, y); ctx.bezierCurveTo(w * .3, y + ((i * 7) % 11) - 5, w * .65, y + ((i * 11) % 11) - 5, w, y + ((i * 5) % 9) - 4); ctx.stroke(); } }), veneerBump = veneer.clone(); veneerBump.colorSpace = THREE.NoColorSpace; veneerBump.needsUpdate = true;
+    const doorMat = new THREE.MeshStandardMaterial({ map: veneer, bumpMap: veneerBump, bumpScale: .75, roughness: .64 }); // calm matte white-oak veneer so the right side of sofa view stays restful
     const wp = hold(g), mirrorMat = new THREE.MeshStandardMaterial({ map: mirrorTex, color: "#ffffff", roughness: .08, metalness: .6, envMapIntensity: 1.2 }), railMat = new THREE.MeshStandardMaterial({ color: "#3a3c3f", roughness: .4, metalness: .5 });
     const dz = HD - W.d + .03; // the door plane, 3 cm inside the front edge; the room is north of the wall (smaller z)
     wp(box(W.w, W.h, W.d - .05), wallMat, "wardrobe-carcass", W.x, W.h / 2, HD - (W.d - .05) / 2);
@@ -3526,6 +3551,28 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   };
   // Keep the original compact wall switch, aligned directly below the bed poster.
   wallLightSwitch("bed", BED.x + .02, 1.115, -HD + .005, 0);
+  // Minimalist warm brass + linen reading sconce on the open north wall right of the bed poster (clear of bedPoster max.x = 1.49 and east wall x = 2.00; zero real Three.js Light added).
+  const bedSconceShadeMat = new THREE.MeshStandardMaterial({ color: "#f6efe2", emissive: "#ffc985", emissiveIntensity: .12, roughness: .75 });
+  const bedSconceWashTex = canvasTex(128, 160, (ctx, w, h) => {
+    const g = ctx.createRadialGradient(w * .5, h * .46, 2, w * .5, h * .5, w * .48);
+    g.addColorStop(0, "rgba(255,212,150,.92)"); g.addColorStop(.42, "rgba(255,196,122,.38)"); g.addColorStop(1, "rgba(255,186,110,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  });
+  const bedSconceWashMat = new THREE.MeshBasicMaterial({ map: bedSconceWashTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, toneMapped: false });
+  {
+    const sconce = new THREE.Group(); sconce.name = "bed-wall-sconce"; sconce.position.set(1.74, 1.34, -HD); root.add(sconce);
+    const sconceBrass = new THREE.MeshStandardMaterial({ color: "#c49e60", roughness: .34, metalness: .66 });
+    const brassGeo = mergeGeometries([
+      new THREE.CylinderGeometry(.044, .046, .012, 24).rotateX(Math.PI / 2).translate(0, 0, .006),
+      new THREE.CylinderGeometry(.009, .009, .072, 12).rotateX(Math.PI / 2).translate(0, 0, .044),
+      new THREE.CylinderGeometry(.007, .007, .042, 12).translate(0, .021, .080),
+    ], false);
+    const brassMesh = new THREE.Mesh(brassGeo, sconceBrass); brassMesh.name = "bed-sconce-brass"; brassMesh.castShadow = true; sconce.add(brassMesh);
+    const sconceShade = new THREE.Mesh(new THREE.CylinderGeometry(.042, .062, .125, 28, 1, false).translate(0, .095, .080), bedSconceShadeMat);
+    sconceShade.name = "bed-sconce-shade"; sconceShade.castShadow = true; sconce.add(sconceShade);
+    const wash = new THREE.Mesh(new THREE.PlaneGeometry(.58, .72), bedSconceWashMat);
+    wash.name = "bed-sconce-wash"; wash.position.set(0, .04, .004); wash.renderOrder = 1; sconce.add(wash);
+  }
   wallLightSwitch("desk", -HW + .005, 1.06, -.88, Math.PI / 2);
   plate(.086, .086, -HW + .005, .3, -.92, Math.PI / 2, "socket-desk");
   plate(.086, .086, BED.x - BED.w / 2 - .55, .3, -HD + .005, 0, "socket-bed");
@@ -3989,6 +4036,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     sun.intensity = m.sun[0]; sun.color.set(m.sun[1]); sun.position.y = m.sun[2]; // a lower sun in the early morning reaches further in
     fill.intensity = m.fill[0]; fill.color.set(m.fill[1]);
     bedLamp.intensity = m.bedLamp; deskSpot.intensity = m.deskPool ?? m.deskSpot; downlightLens.material.emissiveIntensity = m.deskSpot * .4; for (const sp of roomSpots) sp.intensity = m.deskSpot * .7; bedDownSpot.intensity = m.deskSpot * .7; lensMat.emissiveIntensity = m.deskSpot * .4; shade.material.emissiveIntensity = m.shade;
+    bedSconceShadeMat.emissiveIntensity = m.shade;
+    bedSconceWashMat.opacity = m.bedLamp > 0 ? Math.min(.55, .14 + m.bedLamp * .13) : 0;
     pocketGlowMat.emissiveIntensity = BEDSIDE_POCKET_GLOW[name] ?? 0;
     applyBedsidePhone(name);
     screenLight.intensity = m.screen; monitor.material.color.setScalar(m.monitor);
