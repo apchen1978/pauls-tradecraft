@@ -58,7 +58,7 @@ export function director(host,state,zh,inspect,back,view=0){
     const total=rows.filter(r=>r.rank===0).length
     host.replaceChildren()
     const mast=node('div',null,'dr-mast')
-    mast.append(node('small','Your experience. Your rules. Your radar.'),node('h2',t('把你的選客經驗，交給下一位同事。','Give the next colleague your decision rules.')),node('p',state.mode+' · '+state.task))
+    mast.append(node('small',t('你的經驗，你的規則，你的雷達。','Your experience. Your rules. Your radar.')),node('h2',t('把你的選客經驗，交給下一位同事。','Give the next colleague your decision rules.')),node('p',state.mode+' · '+state.task))
     const controls=node('div',null,'dr-controls')
     function select(label,options,k){
       const box=node('label',label),menu=node('select')

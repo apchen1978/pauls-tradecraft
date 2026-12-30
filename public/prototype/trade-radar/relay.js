@@ -77,7 +77,7 @@ export function showRelay(host,{id,zh,scope}){
   host.hidden=false
   host.innerHTML=`<div class="re-shot">
     <img src="${art}-800.webp" alt="" width="800" height="800" loading="lazy">
-    <div><small>01　 /　 TRADE RADAR</small><p>${t(cn,en)}</p>
+    <div><small>01　 /　 ${t('海外商機雷達','TRADE RADAR')}</small><p>${t(cn,en)}</p>
       <span><img src="${face}-neutral-480.webp" alt="" width="36" height="36" loading="lazy">${name}　·　${t('模擬買家提問','Practice question')}</span>
     </div>
   </div>

@@ -47,7 +47,7 @@ export function renderRealRun(host,{zh,on}){
   host.hidden=!on
   if(!on) return
   const t=(en,cn)=>zh?cn:en, l=zh?'zh':'en'
-  put(host,`<div class="rr-lead"><small>FIELD NOTES${t(' · A real search',' · 一次真實的市場探索')}</small>
+  put(host,`<div class="rr-lead"><small>${t('FIELD NOTES · A real search','實查手記 · 一次真實的市場探索')}</small>
       <h2 id="realRunTitle">${t('AI found eight companies. Why not email them all today?','AI 找到八家公司，為什麼還不能直接寄開發信？')}</h2>
       <p>${t('We asked: who in Singapore might buy our tea?','我們問的是：茶葉賣到新加坡，可以找誰？')}</p></div>
     <ul class="rr-tally">${TALLY.map(([n,x])=>`<li><b>${n}</b><span>${esc(x[zh?0:1])}</span></li>`).join('')}</ul>
