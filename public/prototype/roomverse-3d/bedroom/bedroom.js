@@ -12,6 +12,7 @@ import * as THREE from "../vendor/three.module.min.js"; // same self-hosted thre
 import { mergeGeometries, mergeVertices } from "../vendor/BufferGeometryUtils.js";
 import { finishListeningCorner, finishMoonCup, moonScreen, glassesShell } from "./listening-corner.js?v=auto";
 import { createSneakers } from "./sneakers.js?v=auto";
+import { createCoffeeMachine } from "./coffee-machine.js?v=auto";
 import { buildDeskChair, evaMaterials, soleShadow, fitSoles, linenFinish, bedsideWisp } from "./brooklyn-finishes.js?v=auto";
 import { measureRobotFace, addCompanion, buildRobotDetail } from "../robot-detail.js?v=auto"; // the little robot's finer parts, shared by Rooms 01, 02 and 03
 import { loadModel, loadGlb } from "./models.js?v=10";
@@ -2320,8 +2321,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       for (const mx of [-1, 1]) { const st = new THREE.Mesh(strap(mx), strapMat); st.scale.y = .7; st.castShadow = true; g.add(st); }
       const post = new THREE.Mesh(new THREE.CylinderGeometry(.007, .007, .02, 8), strapMat); post.position.set(0, .028, .085); g.add(post); return g; };
     pair.name = "flip-flops"; pair.position.set(-1.36, 0, -1.24); pair.rotation.y = .14; root.add(pair); // stepped clear of the chair legs onto open oak beside the desk
-    const l = makeFlip(); l.position.set(0, 0, -.13); l.rotation.y = -Math.PI / 2 + .12; pair.add(l);
-    const r = makeFlip(); r.scale.x = -1; r.position.set(.03, 0, .12); r.rotation.y = -Math.PI / 2 - .35; pair.add(r); } // the right one has been kicked a little crooked
+    const l = makeFlip(); l.position.set(-.045, 0, -.13); l.rotation.y = -Math.PI / 2 + .12; pair.add(l);
+    const r = makeFlip(); r.scale.x = -1; r.position.set(.135, 0, .135); r.rotation.y = -Math.PI / 2 - .35; pair.add(r); } // the right one has been kicked a little crooked
 
   // ---------- lounge zone: sofa facing a TV on the west wall, coffee table, bookshelf ----------
   // Real sizes: 2-seater sofa 160 x 85 cm, seat at 44 cm, back at 82 cm; coffee table 90 x 50 x 40 cm, 33 cm in front of the sofa;
@@ -2596,28 +2597,13 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       pen.rotation.z = Math.PI / 2; pen.rotation.y = .5; pen.position.set(tx0 - .03, top + .03 + .024 + .0054, tz0 + .06); stoneTable.add(pen); }
     { // the glazed brick-red mug of Rooms 03 and 04 (no emblem): a hollow lathe body with a rolled rim, a half-loop handle with cap spheres, black coffee 15 mm under the rim and thin gold rim and foot rings
       const mug = new THREE.Group(); mug.name = "sofa-table-mug"; mug.position.set(tx0 + .1, top, tz0 - .09); stoneTable.add(mug); const M = hold(mug), yaw = -.62;
-      const glaze = new THREE.MeshStandardMaterial({ color: 0xb0533c, roughness: .3 }), coffee = new THREE.MeshStandardMaterial({ color: 0x3b2418, roughness: .35 }), gold = new THREE.MeshStandardMaterial({ color: 0xe2bd74, roughness: .3, metalness: .7, emissive: 0x4d3812, emissiveIntensity: .5 });
+      const glaze = new THREE.MeshStandardMaterial({ color: 0xb0533c, roughness: .3 }), coffee = new THREE.MeshStandardMaterial({ name: "Dark coffee surface", color: 0x3b2418, roughness: .35 }), gold = new THREE.MeshStandardMaterial({ color: 0xe2bd74, roughness: .3, metalness: .7, emissive: 0x4d3812, emissiveIntensity: .5 });
       const profile = [[0, 0], [.0330, 0], [.0375, .0035], [.0400, .008], [.0400, .0900], [.0392, .0944], [.0376, .0952], [.0356, .0948], [.0342, .0900], [.0342, .0140], [.0320, .0110], [0, .0110]].map(([r, h]) => new THREE.Vector2(r, h));
       M(new THREE.LatheGeometry(profile, 48), glaze, "mug-body", 0, 0, 0); M(new THREE.CircleGeometry(.0338, 28).rotateX(-Math.PI / 2), coffee, "mug-coffee", 0, .080, 0);
       const dirX = Math.cos(yaw), dirZ = -Math.sin(yaw), loop = .0365, tube = .0052;
       M(new THREE.TorusGeometry(.0255, tube, 12, 32, Math.PI).rotateZ(-Math.PI / 2).rotateY(yaw), glaze, "mug-handle", dirX * loop, .051, dirZ * loop);
       for (const side of [-1, 1]) M(new THREE.SphereGeometry(tube, 10, 8), glaze, "mug-handle-cap", dirX * loop, .051 + side * .0255, dirZ * loop);
       M(new THREE.TorusGeometry(.0374, .0016, 8, 56).rotateX(Math.PI / 2), gold, "mug-rim", 0, .0948, 0); M(new THREE.TorusGeometry(.0403, .0011, 8, 56).rotateX(Math.PI / 2), gold, "mug-foot-ring", 0, .016, 0);
-      // steam: 22 soft points that curl up 16 cm over the rim and fade (Room 04's rig); a still curl is always there, and it drifts while the table is in view
-      const COUNT = 22, data = { pos: new Float32Array(COUNT * 3), col: new Float32Array(COUNT * 3), seed: new Float32Array(COUNT) }; for (let i = 0; i < COUNT; i++) data.seed[i] = (i * .618034 + .07 * Math.sin(i * 5.3)) % 1;
-      const sc = document.createElement("canvas"); sc.width = sc.height = 64; const sg = sc.getContext("2d"), grad = sg.createRadialGradient(32, 32, 2, 32, 32, 30); grad.addColorStop(0, "rgba(255,255,255,.85)"); grad.addColorStop(.5, "rgba(255,255,255,.3)"); grad.addColorStop(1, "rgba(255,255,255,0)"); sg.fillStyle = grad; sg.fillRect(0, 0, 64, 64);
-      const steamTex = new THREE.CanvasTexture(sc); steamTex.colorSpace = THREE.SRGBColorSpace;
-      const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(data.pos, 3)); geo.setAttribute("color", new THREE.BufferAttribute(data.col, 3));
-      const steam = new THREE.Points(geo, new THREE.PointsMaterial({ map: steamTex, size: .055, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: .7, blending: THREE.AdditiveBlending, depthWrite: false })); steam.name = "sofa-table-steam"; steam.frustumCulled = false; steam.raycast = () => {}; mug.add(steam);
-      const stepSteam = (t) => { for (let i = 0; i < COUNT; i++) { const life = (t * .26 + data.seed[i]) % 1, widen = .25 + life * 1.6, sway = Math.sin(t * .9 + life * 5.2 + data.seed[i] * 6) * .012 * widen, spread = Math.sin(data.seed[i] * 40) * .008 * widen;
-        data.pos[i * 3] = sway + spread + life * .014; data.pos[i * 3 + 1] = .098 + life * .16; data.pos[i * 3 + 2] = Math.cos(t * .7 + life * 4.1 + data.seed[i] * 7) * .009 * widen + Math.cos(data.seed[i] * 31) * .006 * widen;
-        const fade = Math.sin(Math.PI * Math.min(1, life * 1.05)) * (1 - life * .5); data.col[i * 3] = fade; data.col[i * 3 + 1] = fade; data.col[i * 3 + 2] = fade * .97; }
-        geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true; };
-      stepSteam(7.3);
-      // The room only draws on demand, so the drift runs a light loop (about 20 frames a second) while the mug is inside the picture and the page is visible; with reduced motion the curl stays still.
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), at = new THREE.Vector3(), t0 = performance.now();
-        const seen = () => { if (document.hidden || !ready) return false; camera.updateMatrixWorld(); pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pv); return frustum.containsPoint(mug.getWorldPosition(at).setY(top + .15)); };
-        const tick = () => { if (travelling) { setTimeout(tick, 150); return; } /* never draw over a camera glide */ if (seen()) { const t1 = performance.now(); stepSteam(7.3 + (t1 - t0) / 1000); redraw(); setTimeout(tick, Math.max(70, (performance.now() - t1) * 5)); /* a slow device draws less often: at most about a fifth of the time goes to the steam */ } else setTimeout(tick, 600); }; setTimeout(tick, 1500); }
     }
   }
   const ringTable = (g, name, r, topY, topR, topH, topMat) => {
@@ -2632,6 +2618,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const cp = hold(padG);
   const steamPhase = { value: 0 };
   let mugSteam = null;
+  // The mug on the sofa table wears the same single wisp as the bedside mug (it used to be a row of bright puffs).
+  const tableSteam = bedsideWisp(root.getObjectByName("sofa-table-mug"), steamPhase);
+  if (tableSteam) { tableSteam.name = "sofa-table-steam"; root.add(tableSteam); }
   loadGlb(new URL("./models/mug-v1.glb", import.meta.url).href, { height: .095, roughness: .4 }).then((g) => {
     g.name = "bedside-mug"; g.position.set(tx + .09, .5, tz + .1); g.rotation.y = -.7; root.add(g);
     finishMoonCup(g);
@@ -2861,7 +2850,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const shelf = new THREE.Group(); shelf.name = "bookshelf"; shelf.position.set(-HW + .15, 0, 2.08); shelf.rotation.y = Math.PI / 2; root.add(shelf);
   const bp = hold(shelf);
   bp(box(.75, 1.8, .012), oak, "shelf-back", 0, .9, -.14);
-  for (const sx of [-1, 1]) bp(rb(.02, 1.8, .3), oak, "shelf-side", sx * .365, .9, 0);
+  for (const sx of [-1, 1]) { const g = rb(.02, 1.8, .3), { position, uv } = g.attributes; // the grain runs up the whole side in one piece
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, .5 + position.getY(i) / 1.84, .3 + sx * .12 + position.getZ(i) * .8 + position.getX(i));
+    bp(g, oak, "shelf-side", sx * .365, .9, 0); }
   const levels = [.02, .4, .78, 1.16, 1.54, 1.79];
   for (const y of levels) bp(rb(.75, .02, .3), oak, "shelf-board", 0, y, 0);
   const applyShelf = addShelfRows(shelf, levels, art);
@@ -3324,6 +3315,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     // Keep the machine and the full gusset of the coffee bag inside the 390 mm top.
     const machine = g.getObjectByName("machine");
     machine.position.x += .068;
+    machine.clear(); machine.add(...createCoffeeMachine(softBox)); // Paul 2026-12-31: a finer machine in the same place; the cabinet stays
     const corner = new THREE.Group(); corner.name = "coffee-corner"; g.add(corner);
     const put = (name, geo, material, x, y, z) => {
       const item = new THREE.Mesh(geo, material);
@@ -4154,7 +4146,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     camera.updateProjectionMatrix();
   }
   const render = () => {
-    if (mugSteam) mugSteam.rotation.y = Math.atan2(camera.position.x - mugSteam.position.x, camera.position.z - mugSteam.position.z);
+    for (const wisp of [mugSteam, tableSteam]) if (wisp) wisp.rotation.y = Math.atan2(camera.position.x - wisp.position.x, camera.position.z - wisp.position.z);
     renderer.render(scene, camera); positionRobotBubble(); positionVinylRing();
   };
   const tvShort = createTvShort({
