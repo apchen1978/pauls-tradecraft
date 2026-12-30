@@ -36,14 +36,17 @@ export default function TradeRadarFeature() {
             <h2 id="trade-radar-title" className="text-2xl font-semibold leading-tight lg:text-3xl">
               {en ? "TradeRadar" : "TradeRadar 海外商機雷達"}
             </h2>
-            <p className="text-sm text-sky-100/85">{en ? "Eight products · Sample data · No live search" : "八款產品 · 示範資料 · 非即時企業搜尋"}</p>
+            <p className="text-sm text-sky-100/85">{en ? "Eight products · Sample data · No live search" : "八款產品規格實戰 · 示範資料 · 非即時企業搜尋"}</p>
           </div>
           <div className="space-y-1 md:space-y-1.5">
             <p className="text-balance text-lg font-semibold leading-snug lg:text-xl">
-              {en ? "Where could your product sell next? Explore markets, then verify buyers." : "手上的產品，下一步賣往哪裡？先找方向，再查證買家。"}
+              {en ? "Who buys your product, and can you meet their terms?" : "先找哪位買家？對方開的條件，你接得下來嗎？"}
             </p>
             <p className="text-pretty text-sm leading-relaxed text-ondark lg:text-base">
-              {en ? "Will six drops cover a 420 cm wall? Try 68.6 and 70 cm rolls. Use spec checks to qualify buyers or research factories for eight products, including insulated bottles for Australia and Taiwan-made (MIT) hardware tools. Export a one-page executive brief, practise The Counteroffer in Well Said and keep your rules in My Trade Playbook." : "420 公分的牆，六幅貼得滿嗎？用卷寬實算找出差距，再換到採購端，查誰能做出這一款。從澳洲白馬保溫瓶到台灣製造（Made in Taiwan，MIT）五金工具，八款規格實戰都能雙向探索。匯出一頁主管簡報，從《談判的第二步》到 Well Said 練習，將準則存進 My Trade Playbook。"}
+              {en ? "Explore eight deal simulations, from insulated bottles for Australia to Taiwan-made (MIT) hardware tools. Use spec checks to assess buyers and factories. Pin plan A, change one term and compare costs or delivery dates side by side." : "從澳洲白馬保溫瓶到台灣製造（Made in Taiwan，MIT）五金工具，八場交易實戰帶你查買家、選工廠。保留方案 A，改一個條件，看看兩案的成本或交期差多少。"}
+            </p>
+            <p className="text-balance text-sm leading-relaxed text-sky-100/85">
+              {en ? "Export a one-page executive brief, practise The Counteroffer in Well Said and save your rules in My Trade Playbook." : "匯出一頁主管簡報，從《談判的第二步》到 Well Said 練習，把判斷準則存進 My Trade Playbook。"}
             </p>
           </div>
           <ResultStrip

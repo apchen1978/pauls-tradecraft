@@ -7,10 +7,16 @@ export default function HomePaths() {
   const en = lang === "en";
   return (
     <div className="paths-home">
-      <a className="reverse-entry" href={`/prototype/trade-radar/?lang=${lang}&product=ae&sourcing=factory`}>
-        <span>{en ? "Buying instead? The mill lists 53 and 106 cm. Can it make your 68.6 cm roll?" : "換你採購。工廠型錄只有 53 和 106 公分，能替你做 68.6 公分嗎？"}</span>
-        <strong>{en ? "Find factories" : "我要找工廠"} <ArrowRight aria-hidden="true" /></strong>
-      </a>
+      <div className="radar-routes">
+        <a className="reverse-entry" href={`/prototype/trade-radar/?lang=${lang}&product=ae&sourcing=factory`}>
+          <span>{en ? "The mill lists 53 and 106 cm. Can it make your 68.6 cm roll?" : "工廠型錄只有 53 和 106 公分，能替你做 68.6 公分嗎？"}</span>
+          <strong>{en ? "Find factories" : "我要找工廠"} <ArrowRight aria-hidden="true" /></strong>
+        </a>
+        <a className="deal-entry" href={`/prototype/trade-radar/?lang=${lang}&product=uk&case=desk`}>
+          <span>{en ? "50 days to ship a London gift set. Which sample comes first, the bag or the umbrella?" : "倫敦禮盒要在 50 天內出貨。背包和雨傘，先簽哪份樣？"}</span>
+          <strong>{en ? "Compare A/B" : "試比方案 A／B"} <ArrowRight aria-hidden="true" /></strong>
+        </a>
+      </div>
       <div className="paths-collection">
         <a className="paths-life" href="#home-well-said">
           <img src="/images/home-well-said-taipei.webp" width="800" height="533" alt="" loading="lazy" />

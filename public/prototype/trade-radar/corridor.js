@@ -1,5 +1,9 @@
 import {mills, offers, checks, deadline, inspection, exportCost, initial, position, revise, review} from './corridor-model.js?v=auto'
 
+import {markets,deskCopy} from './deal-book.js?v=auto'
+import {deskView} from './deal-view.js?v=auto'
+import {opening,change} from './deal-model.js?v=auto'
+
 const money=n=>(n<0?'−':'')+'US$'+Math.abs(n).toLocaleString('en-US')
 const portrait=state=>'haddad-'+state+'-480.webp'
 const queries=['Dubai hotel wallcoverings distributor project references','Dubai hotel fit-out contractor wallcovering submittal','Dubai residential wallpaper showroom 53 cm']
@@ -14,29 +18,36 @@ function placeEntry(host,btn){
   else host.querySelector('#tradeStudy')?.after(btn)
 }
 phone.addEventListener('change',()=>{
-  const btn=document.getElementById('corridor-open')
+  const btn=document.querySelector('.dx-open')
   if(btn)placeEntry(btn.closest('#steps'),btn)
 })
-export function corridorEntry(host,zh,active,rows,excluded){
+export function corridorEntry(host,zh,id,rows,held){
   const study=host.querySelector('#tradeStudy')
-  let btn=host.querySelector('#corridor-open')
+  let btn=host.querySelector('.dx-open')
+  const active=id==='ae'||markets.includes(id)
   if(!active||!study){btn?.remove();return}
   if(!btn){
     btn=document.createElement('button')
-    btn.id='corridor-open'
+    btn.className='dx-open'
     btn.type='button'
     btn.setAttribute('aria-haspopup','dialog')
   }
-  btn.innerHTML=`<img alt="" width="26" height="26" src="${portrait('neutral')}"><span>${zh?'杜拜飯店案':'Dubai hotel deal'}</span><span>${zh?'飯店案':'Hotel case'}</span>${arrow}`
+  const desk=id==='ae'?null:deskCopy(id,(cn,en)=>zh?cn:en)
+  btn.id=desk?'deal-open':'corridor-open'
+  const name=desk?desk.name:(zh?'杜拜飯店案':'Dubai hotel deal')
+  btn.innerHTML=`<img alt="" width="26" height="26" src="${desk?desk.face+'-neutral-480.webp':portrait('neutral')}"><span>${name}</span><span>${desk?(zh?'實戰案':'Deal room'):(zh?'飯店案':'Hotel case')}</span>${arrow}`
   placeEntry(host,btn)
-  btn.onclick=()=>openRoom(zh,rows?.find(r=>r.buyer==='ae1'),excluded.includes('ae1'))
+  btn.onclick=()=>openRoom(zh,rows?.find(r=>r.buyer==='ae1'),held,id)
 }
 
-function openRoom(zh,route,held) {
+function openRoom(zh,route,held,id) {
   const room=document.createElement('dialog')
   room.className='dx-room'
   room.setAttribute('aria-labelledby','dx-title')
-  let s=initial(),step=0
+  const extra=id!=='ae'
+  const start=()=>extra?opening(id):initial()
+  let s=start(),step=0,world,pinned,comparison=''
+  if(extra)room.classList.add('dg', 'dg-'+id)
   const t=(cn,en)=>zh?cn:en
   const $=sel=>room.querySelector(sel)
   const labels=()=>[t('找買家','Buyer'),t('找工廠','Mill'),t('談條件','Terms'),t('履約風險','Delivery')]
@@ -175,26 +186,53 @@ function openRoom(zh,route,held) {
     ].join('\n')
   }
 
+  function summary(state){
+    if(extra)return deskView(id,state,t,held,step,arrow,pick).summary
+    const {bridge}=position(state)
+    const {missing}=review(state)
+    return {amount:money(bridge),status:state.fault?t('隔離第三卷','Hold roll 03'):missing.includes('late')?t('備貨逾期','Ready date missed'):
+      missing.length?t('待核 '+missing.length+' 項',missing.length+' checks open'):t('送主管覆核','Human review only'),
+      condition:[millName(state.mill),unit(state.qty),money(state.price)+' FOB',state.deposit+'%',t('核色延遲 ','Shade delay ')+state.delay+t(' 天','d')].join(' · ')}
+  }
+  function comparePanel(){
+    comparison=''
+    if(!pinned)return ''
+    const plans=[summary(pinned),world?.summary??summary(s)]
+    const title=t('方案比較 · 僅本次推演','Compare · This rehearsal only')
+    const line=i=>i?'B':'A'
+    comparison=[title,...plans.map((p,i)=>line(i)+'  '+p.condition+' · '+p.amount+' · '+p.status)].join('\n')
+    return `<div class="dg-compare" role="status" aria-label="${title}">${plans.map((p,i)=>
+      `<div><strong>${line(i)}</strong><div><b>${p.amount}</b> <em>${p.status}</em><p>${p.condition}</p></div></div>`).join('')}</div>`
+  }
+
   function draw(focus){
     const expanded=$('.dx-calc')?.open
     const info=$('.dx-main details')?.open
+    if(extra)world=deskView(id,s,t,held,step,arrow,pick)
+    const hero=id==='au'?'desk':id
+    const heroWidth=id==='au'?1600:1254
     room.lang=t('zh-Hant','en')
     room.innerHTML=`<div class="dx-wrap">
       <div class="dx-top"><button data-exit>← TradeRadar</button><span>TRADE<span>RADAR</span>　/　DEAL ROOM</span>
+      <button data-pin aria-pressed="${!!pinned}">${pinned?t('清除對照','Clear A'):t('保留方案 A','Pin A')}</button>
       <button data-reset>${t('重新試算','Reset')}</button><button data-lang>${t('English','中文')}</button></div>
       <div class="dx-cover">
-        <small>DXB　/　01　　<span>${t('阿聯 · 飯店工程示範','UAE · HOSPITALITY DEMO')}</span></small>
+        ${extra?`<img class="dg-art" alt="" src="negotiation/${hero}-800.webp" srcset="negotiation/${hero}-800.webp 800w, negotiation/${hero}-${heroWidth}.webp ${heroWidth}w" sizes="(max-width:760px) 100vw, 840px">
+        <small>${world.c.code}　/　0${markets.indexOf(id)+2}　　<span>${world.c.market} · ${t('示範','DEMO')}</span></small>
+        <h1 id="dx-title" tabindex="-1" autofocus>${world.c.title}</h1>
+        <p>${world.c.spec}</p>`:`<small>DXB　/　01　　<span>${t('阿聯 · 飯店工程示範','UAE · HOSPITALITY DEMO')}</span></small>
         <h1 id="dx-title" tabindex="-1" autofocus>${t('杜拜，四十公尺的走廊','The Dubai corridor')}</h1>
-        <p>${t('106 公分壓紋膠面壁布　·　單色 300 卷詢單','106 cm embossed vinyl　·　300 rolls requested in one colour')}</p>
+        <p>${t('106 公分壓紋膠面壁布　·　單色 300 卷詢單','106 cm embossed vinyl　·　300 rolls requested in one colour')}</p>`}
       </div>
       <div class="dx-sheet">
         <nav aria-label="${t('本案進度','Deal stages')}">${labels().map((name,i)=>`<button data-dx-step="${i}" ${i===step?'aria-current="step"':''}><span>0${i+1}</span>${name}</button>`).join('')}</nav>
+        ${comparePanel()}
         <div class="dx-desk">
-          <section class="dx-main">${[buyer,mill,terms,release][step]()}</section>
-          <aside>${ledger()}</aside>
+          <section class="dx-main">${extra?world.content:[buyer,mill,terms,release][step]()}</section>
+          <aside>${extra?world.ledger:ledger()}</aside>
         </div>
         <div class="dx-foot">${t('合成示範 · 成效未驗證。條件僅供推演，未報價、未下單或核准出貨。','Simulated enquiry · Outcomes unverified. No quote, order or shipment authorised.')}
-        <span>DXB　/　106</span></div>
+        <a class="dg-studio" href="negotiation/?lang=${t('zh','en')}&case=${id}" target="_blank" rel="noopener">${t('到《談判的第二步》另練一輪','Open a separate counteroffer drill')} ↗</a></div>
       </div></div>`
     if(expanded)$('.dx-calc').open=true
     if(info&&$('.dx-main details'))$('.dx-main details').open=true
@@ -213,7 +251,7 @@ function openRoom(zh,route,held) {
       <div role="status"></div><button data-copy>${t('複製交接單','Copy handover')}</button><button data-close>${t('回到本案','Back to case')}</button>`
     room.append(d)
     const field=d.querySelector('textarea')
-    field.value=memo()
+    field.value=[extra?world.memo():memo(),comparison].filter(Boolean).join('\n\n')
     d.querySelector('[data-copy]').onclick=async()=>{
       try{await navigator.clipboard.writeText(field.value);d.querySelector('div').textContent=t('已複製','Copied')}
       catch{field.focus();field.select();d.querySelector('div').textContent=t('請手動複製選取文字。','Copy the selected text manually.')}
@@ -229,16 +267,18 @@ function openRoom(zh,route,held) {
     const d=b.dataset
     if('exit' in d)return room.close()
     if('lang' in d){zh=!zh;return draw('[data-lang]')}
-    if('reset' in d){s=initial();return go(0)}
+    if('pin' in d){pinned=pinned?null:s;return draw('[data-pin]')}
+    if('reset' in d){s=start();pinned=null;return go(0)}
     if('next' in d)return step===3?handover():go(step+1)
     if('dxStep' in d)return go(+d.dxStep)
     if(d.pick){
-      s=revise(s,d.pick,+d.value)
+      s=extra?change(id,s,d.pick,+d.value):revise(s,d.pick,+d.value)
       draw(d.pick==='fault'?'[data-pick="fault"]':`[data-pick="${d.pick}"][data-value="${d.value}"]`)
     }
   }
   room.onchange=e=>{
     const k=e.target.value
+    if(extra&&['0','1','2'].includes(k)){s=change(id,s,'proof',+k);draw('input[value="'+k+'"]');return}
     if(checks.includes(k)){s=revise(s,'proof',k);draw('input[value="'+k+'"]')}
   }
   room.onclose=()=>room.remove()
