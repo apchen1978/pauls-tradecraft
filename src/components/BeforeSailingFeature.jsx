@@ -21,8 +21,8 @@ export default function BeforeSailingFeature() {
             <h2 id="sail-title">{en ? "Before Sailing" : "離港之前"}{!en && <em lang="en">Before Sailing</em>}</h2>
             <p className="decision-question">{en ? "The order is profitable. Can you fund it?" : "訂單有賺，出貨前的現金夠嗎？"}</p>
             <p className="decision-result">{en
-              ? "Make two calls and pick terms. Compare peak cash needs with your credit limit for on-time and late payment."
-              : "打兩通電話，選付款條款。對照準時和晚收時的最高墊款，看會不會超過額度。"}
+              ? "Make two calls in Keelung. Compare peak cash needs if payment comes on time or late. For your own plan C, start from the Well Said debrief."
+              : "基隆這一單，打兩通電話，比較準時和晚收時的最高墊款。想算自己談的方案 C？從 Well Said 復盤帶進來。"}
             </p>
             <ResultStrip
               className="my-4"

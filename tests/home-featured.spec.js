@@ -33,6 +33,10 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator(".own-entry")).toHaveAttribute("href", "/prototype/trade-radar/find/?lang=" + lang);
       const feature = (await page.locator("#trade-radar").innerText()).replaceAll("\u200b", "");
       expect(feature).toContain(lang === "zh" ? "方案 C" : "plan C");
+      expect(feature).toContain(lang === "zh" ? "資金缺口" : "cash runs short");
+      expect(feature).toContain(lang === "zh" ? "《離港之前》" : "Before Sailing");
+      expect(lesson).toContain(lang === "zh" ? "空運差額" : "extra air freight");
+      await expect(page.locator("#before-sailing")).toContainText("Well Said");
       await expect(page.locator(".hero-start")).toHaveText(lang === "zh" ? "試用 TradeRadar" : "Try TradeRadar");
       await expect(page.locator(".hero-proof")).toHaveText(lang === "zh" ? "AI 查核實錄：為何 8 家留 6 家？" : "AI review: Why 6 of 8?");
       await expect(page.locator("#trade-radar")).toContainText(lang === "zh" ? "一頁主管簡報" : "one-page executive brief");
