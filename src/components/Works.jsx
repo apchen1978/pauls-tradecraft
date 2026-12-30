@@ -1018,14 +1018,6 @@ export default function Works() {
       <div className={`${si === 0 ? "" : "mt-12"} border-t border-line pt-7`}>
         <h3 className={`font-medium tracking-[-0.02em] ${si === 0 ? "text-xl text-forest md:text-2xl" : "text-lg text-ink"}`}>{sec.label}</h3>
         {sec.note && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-moss">{sec.note}</p>}
-        {sec.id === "commercial" && (
-          <>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-moss">
-              <a href={`${firstContainerStory.href}?lang=${lang}`} className="font-semibold text-forest underline decoration-forest/25 underline-offset-4 hover:text-amber">{firstContainerStory.label[lang]}</a>
-              {" "}{firstContainerStory.note[lang]}
-            </p>
-          </>
-        )}
       </div>
       <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-3 md:gap-y-8">
         {sec.works.map((w) => renderCard(w))}
@@ -1034,7 +1026,7 @@ export default function Works() {
   );
 
   return (
-    <section id="works-catalog" aria-label={t.works.sub} className="mx-auto max-w-7xl scroll-mt-24 px-4 py-24 md:px-6 md:py-28">
+    <section id="works-catalog" aria-label={lang === "zh" ? "作品目錄" : "Work catalogue"} className="mx-auto max-w-7xl scroll-mt-24 px-4 py-24 md:px-6 md:py-28">
       {sections.slice(0, 1).map((sec, si) => renderSection(sec, si))}
       {sections.length > 1 && (
         <details className="group/more mt-16 border-t border-line">
