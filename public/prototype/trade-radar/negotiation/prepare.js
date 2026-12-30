@@ -3,7 +3,7 @@ import {startMia,reviewForMia} from './mia-bridge.js?v=auto'
 import {readBook,writeBook} from './book.js?v=auto'
 import {brief} from './briefs.js?v=auto'
 
-export function prepare(root,id,zh,current,pinned){
+export function prepare(root,id,zh,current,pinned,origin){
   const t=(z,en)=>zh?z:en,lang=zh?'zh':'en'
   const c=id==='au'?{buyer:'Mia Lawson',face:'lawson',title:t('代存與承購','Storage and ownership'),lines:[]}:brief(id,t)
   const book=readBook()
@@ -25,6 +25,7 @@ export function prepare(root,id,zh,current,pinned){
     <small>TRADE RADAR　/　WELL SAID</small><h2 id="pre-name">${t('和 ','Meet ')}${c.buyer}${t(' 上桌','')}</h2></div><button data-close aria-label="${t('關閉','Close')}">×</button></div>
     <div class="pre-content">
     <div data-setup>
+    <p class="dj-pre"></p>
     <h3>${pinned?t('你想先談哪一案？','Which plan will you lead with?'):t('把目前方案交給私人教練','Take this plan to your coach')}</h3>
     <div class="pre-pair">${pinned?card('A'):''}${card('B')}</div>
     <p data-lead></p>
@@ -96,5 +97,8 @@ export function prepare(root,id,zh,current,pinned){
   }
   d.onclose=()=>{stop?.();d.remove()}
   $('[data-close]').onclick=$('[data-stop]').onclick=()=>d.close()
+  const firm=c.firm||'Wattle Dispatch'
+  const intro=d.querySelector('.dj-pre')
+  if(intro)intro.textContent=t('模擬詢單 · ','Practice · ')+firm+' · '+(origin?.held?t('仍在暫緩名單。','Still on hold.'):origin?.alternate?t('查證窗口不會換掉本案買家。','A different research contact does not change this buyer.'):t('新分頁開啟，保留本頁。','Opens in a new tab. Keep this one open.'))
   root.append(d);edit();d.showModal()
 }

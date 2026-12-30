@@ -1,3 +1,4 @@
+import {progress} from '../trade-radar/deal-progress.js?v=auto'
 import {acceptContext,decisionData,number,signed,usd,twd} from './decision-data.js?v=auto'
 
 function waterfall(d,t){
@@ -21,7 +22,7 @@ function waterfall(d,t){
     ${d.target<=hi?'<path d="M0 '+y(d.target)+'H380" stroke="#bb8d40" stroke-dasharray="4 3"/>':''}</svg>`
 }
 
-function sheet(d,t,date){
+export function sheet(d,t,date){
   const metric=(k,v,n)=>`<div><span>${k}</span><strong>${v}</strong><small>${n}</small></div>`
   const row=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`
   const heading=(no,title)=>`<h3><i>${no}</i>${title}</h3>`
@@ -125,7 +126,7 @@ export function createBrief(ticket,active){
       document.documentElement.lang=t('zh-Hant','en')
       document.title='Tradecraft – '+d.product+' – '+t('主管決策簡報','Executive Decision Brief')
       view.innerHTML=`<div class="eb-nav"><button id="eb-back">← ${t('回試算','Worksheet')}</button><span>TRADE RADAR　/　${t('主管決策簡報','EXECUTIVE BRIEF')}</span>
-        <button id="eb-lang">${t('English','中文')}</button><button id="eb-print">${t('列印／存 PDF','Print / save PDF')} ↗</button></div>`+sheet(d,t,date)
+        <button id="eb-lang">${t('English','中文')}</button><button id="eb-print">${t('列印／存 PDF','Print / save PDF')} ↗</button></div>`+progress(6,!en)+sheet(d,t,date)
       view.querySelector('#eb-back').onclick=close
       view.querySelector('#eb-lang').onclick=()=>{en=!en;render();view.querySelector('#eb-lang').focus()}
       const print=view.querySelector('#eb-print')

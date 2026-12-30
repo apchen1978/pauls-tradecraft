@@ -15,7 +15,7 @@ import { attachAssociate, clearBriefs } from './colleague.js?v=9'
 import { renderTerms, bindTerms, termsChanged } from './terms.js?v=7'
 import { forgetDoors } from './doors.js?v=2'
 import { renderSteps, bindSteps, markStep, forgetSteps, startTalk, triedMarkets } from './steps.js?v=5'
-import { startView, easyWanted, setView, forgetView, renderEasyMore, bindEasy } from './easy.js?v=auto'
+import { screeningChoice, startView, easyWanted, setView, forgetView, renderEasyMore, bindEasy } from './easy.js?v=auto'
 import { renderDial, slideRows, pointAt } from './radar-dial.js?v=2'
 import { unmet, needs, regain } from './reasons.js?v=auto'
 import { renderPitch, renderRealRun, keepAnswerInView } from './first-look.js?v=auto'
@@ -808,7 +808,7 @@ const firstAsk=(id,lead)=>{const q=askOf(deskQuestion[id]);return q&&(!q.company
 const askFor=r=>{const id=deskMarket(), q=view==='all'&&askOf(deskQuestion[id]), who=q&&(q.company||leads.get(id)?.lead?.name);return who&&who===r.name?q.ask[zh?1:0]:approach(r)}
 // The terms as they stand on the page, for the sentence that explains a change.
 const offerNow=()=>{const v=id=>$(id)?.value;return {width:v('wallWidth'),moq:v({ae:'wallMoq',jp:'petMoq',sg:'moq'}[deskMarket()]),fabric:v('curtainMetres'),finished:v('curtainPieces'),price:v('price'),days:v('days')}}
-function updateCardLink(id,lead,route,fit){
+function updateCardLink(id,lead,route,fit,journey){
   const el=$('cardLaunch')
   // Keep the first leads visible. The simple view hides the entire results column.
   if(easyWanted()) $('easyMore').before(el)
@@ -825,7 +825,7 @@ function updateCardLink(id,lead,route,fit){
     <button type="button" class="take-opportunity">${t('Get my export card','帶走海外商機卡')} ↓</button>`
   el.querySelector('.lot-link').onclick=event=>launchTrial(event,true)
   const show=()=>openCard({
-    id,zh,where:label(lead.country),company:lead.name,terms,why,fit,
+    id,zh,where:label(lead.country),company:lead.name,terms,why,fit,journey,
     ask:firstAsk(id,lead),follow:route?.next?label(route.next):'',
     spares:$('luggageSpares')?.value,supply:$('curtainSupply')?.value,
     gift:document.querySelector('[data-umbrella-supply][aria-pressed=true]')?.dataset.umbrellaSupply
@@ -880,9 +880,12 @@ function terms() {
     product:label(markets.find(m=>m.id===id).product),img:$('markets').querySelector('[aria-pressed=true] img'),
     rows:applied?[...rows].sort(byFit).map(r=>({id:r.id,name:r.name,mark:initials(r),tier:tier(r.score),gap:!!r.supplyGaps?.length})):null,
     open:x=>{if(!easy) return $('list').querySelector(`[data-open="${x}"]`)?.click();peek={id:x,order};terms()}}:null)
-  updateCardLink(guided&&applied&&leads.get(id)?.complete?id:null,lead,routes?.find(r=>r.buyer===lead?.id),fit)
-  showProductStudy($('steps'), guided && applied ? id : null, zh, easy)
-  corridorEntry($('steps'),zh,guided && applied ? id : null,wallRows,paused)
+  const sample=guided&&applied?id:null
+  showProductStudy($('steps'),sample,zh,easy)
+  const journey=corridorEntry($('steps'),zh,sample,wallRows,paused,
+    sample?{lead:lead?.name,held:paused,terms:screeningChoice(id)}:null)
+  updateCardLink(sample&&leads.get(id)?.complete?id:null,lead,routes?.find(r=>r.buyer===lead?.id),fit,journey)
+  journey?.place(easy)
   // Keep the standard desk's first screen available for its company list.
   const followUp = $('followUp')
   if (easy) $('cardLaunch').before(followUp)

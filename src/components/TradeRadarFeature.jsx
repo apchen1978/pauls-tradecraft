@@ -34,7 +34,7 @@ export default function TradeRadarFeature() {
           </p>
           <div className="space-y-1">
             <h2 id="trade-radar-title" className="text-2xl font-semibold leading-tight lg:text-3xl">
-              {en ? "TradeRadar" : "TradeRadar 海外商機雷達"}
+              {en ? "TradeRadar 5.0" : "TradeRadar 5.0 海外商機雷達"}
             </h2>
             <p className="text-sm text-sky-100/85">{en ? "Eight products · Sample data · No live search" : "八款產品規格實戰 · 示範資料 · 非即時企業搜尋"}</p>
           </div>
@@ -43,10 +43,10 @@ export default function TradeRadarFeature() {
               {en ? "Who buys your product, and can you meet their terms?" : "先找哪位買家？對方開的條件，你接得下來嗎？"}
             </p>
             <p className="text-pretty text-sm leading-relaxed text-ondark lg:text-base">
-              {en ? "Start with your product and market. Get a buyer search brief for your AI and a first question to ask. Or try eight deal simulations with spec checks, from insulated bottles for Australia to Taiwan-made (MIT) hardware tools." : "輸入你的產品和市場，看看先找哪種買家、第一句問什麼，再把搜尋指令交給自己的 AI。也可以試試八場交易實戰，從澳洲白馬保溫瓶到台灣製造（Made in Taiwan，MIT）五金工具。"}
+              {en ? "Use your own product to draft a buyer search. Or follow The Deal Journey in six stages, from spec checks to a decision. Try insulated bottles for Australia or Taiwan-made (MIT) hardware tools." : "換成你的產品，取得找買家的搜尋指令。也能從澳洲白馬保溫瓶、台灣製造（Made in Taiwan，MIT）五金工具等八場交易中挑一場，從找買家到做決策，走完六站。"}
             </p>
             <p className="text-balance text-sm leading-relaxed text-sky-100/85">
-              {en ? "Pin plan A, change one term for B and negotiate both in Well Said. In all eight deals, check if cash runs short on plan C in Before Sailing. Test FX and discounts in After the Rate Decision. Review The Counteroffer or save a rule in My Trade Playbook. Export buyer fit, terms and risks as a one-page executive brief in English or Chinese." : "八場交易都能這樣練。保留方案 A，改一項條件做成 B，帶兩案到 Well Said 談。用方案 C 在《離港之前》算資金缺口，再到《一碼之後》看匯率一變，還能讓多少。回看《談判的第二步》，把準則存入 My Trade Playbook。買家、條件與風險可匯成一頁主管簡報，中文、英文任選。"}
+              {en ? "Preview a one-page executive brief in English or Chinese for all eight deals. Pin plan A, compare factories and take both plans to Well Said. Check if cash runs short on plan C in Before Sailing. Test FX in After the Rate Decision. Save a rule from The Counteroffer in My Trade Playbook." : "先看一頁主管簡報範例，中文、英文任選。從商機卡接著試談，保留方案 A，換家工廠做 B，帶兩案到 Well Said 談。用方案 C 在《離港之前》算資金缺口，到《一碼之後》試匯率，再把《談判的第二步》的準則存入 My Trade Playbook。"}
             </p>
           </div>
           <ResultStrip

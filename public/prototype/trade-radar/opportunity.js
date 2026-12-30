@@ -1,5 +1,5 @@
 // Local snapshot only. No company records, contact details or customer storage are read here.
-const photos={au:'flask',us:'carryon',de:'curtain',uk:'umbrella',jp:'bowl',ae:'wallpaper',sg:'backpack','tools-us':'tools'}
+export const photos={au:'flask',us:'carryon',de:'curtain',uk:'umbrella',jp:'bowl',ae:'wallpaper',sg:'backpack','tools-us':'tools'}
 const destinations={au:['澳洲','Australia'],us:['美國','USA'],de:['德國','Germany'],uk:['英國','UK'],jp:['日本','Japan'],ae:['阿聯','UAE'],sg:['新加坡／阿聯','Singapore / UAE'],'tools-us':['美國','USA']}
 const products={au:['保溫瓶','Insulated bottle'],us:['登機箱','Carry-on'],de:['遮光窗簾','Curtains'],uk:['摺疊傘','Umbrellas'],jp:['寵物摺疊水碗','Pet bowls'],ae:['壁紙','Wallpaper'],sg:['旅行背包','Backpacks'],'tools-us':['MIT 五金工具','Taiwan-made Tools']}
 const evidence={
@@ -159,6 +159,7 @@ export function openCard(data){
  const canvas=dialog.querySelector('canvas'),status=dialog.querySelector('[role=status]')
  const field=dialog.querySelector('textarea')
  field.value=plain;field.setAttribute('aria-label',card.title)
+ data.journey?.card(dialog)
  document.body.append(dialog)
  draw(canvas,card)
  const photo=new Image()

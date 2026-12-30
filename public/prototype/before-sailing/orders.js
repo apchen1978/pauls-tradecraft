@@ -1,3 +1,4 @@
+import {progress,linkNext} from '../trade-radar/deal-progress.js?v=auto'
 import {createBrief} from './decision-brief.js?v=auto'
 let report,spoken=false
 import {firstLot} from '../after-rate-decision/receivable.js?v=auto'
@@ -22,6 +23,8 @@ function render(){
   $('home').href='./?lang='+t('zh','en')
   $('lang').textContent=t('EN','中文')
   document.documentElement.lang=t('zh-Hant','en')
+  $('fund-route').hidden=!ticket
+  $('fund-route').innerHTML=progress(screen?5:4,!en)
   if(screen){
     document.title=t('一碼之後','After the Rate Decision')+' · Dave Miller'
     screen.render()
@@ -68,6 +71,7 @@ function render(){
     const r=calculate(s,input)?.[stage],deal=ticket.id==='tools-us'?exposure(s,r,input,stage):firstLot(ticket.id,s,r,input,stage)
     if(!deal||!port)return
     invalidate()
+    $('fund-route').innerHTML=progress(5,!en)
     screen=(ticket.id==='tools-us'?desk:markets)(deal,t,{
       preview:fx=>report.open({ticket,input,stage,fx},spoken),
       invalidate,connected:()=>!!port,
@@ -106,6 +110,7 @@ function draw(){
   }
   Array.from(pick.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===stage)))
   if($('fxDesk'))$('fxDesk').disabled=!port||!r||(ticket.id==='tools-us'&&!exposure(s,r,input,stage))
+  linkNext($('fxDesk'),!en)
   $('return').disabled=!r||!port
   $('msg').textContent=port?t('僅把選項與試算結果帶給私人教練。買家看不到資金底線。','Only your coach sees the funding result. Cash limits stay private.'):t('交接已結束，請從復盤重開。','Connection ended. Reopen from your review.')
   if(ticket.id==='tools-us'&&port&&r&&input.apr>30)$('msg').textContent=t('《一碼之後》支援年息 0–30%。請先核對利率。','After the Rate Decision accepts 0–30% APR. Check the rate first.')

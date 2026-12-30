@@ -1,3 +1,4 @@
+import {linkNext} from '../trade-radar/deal-progress.js?v=auto'
 import {stressTest} from './ohio-model.js?v=auto'
 
 const n=v=>Math.abs(v).toLocaleString('en-US')
@@ -116,6 +117,7 @@ export function desk(deal,t,{back,send,invalidate,connected,preview}){
   function paint(){
     const c=stressTest(deal,state)
     $('openBrief').disabled=$('oh-send').disabled=!connected()||!c
+    linkNext($('openBrief'),document.documentElement.lang!=='en')
     $('oh-send').textContent=t('帶回私人教練','Return to my coach')+' →'
     $('oh-status').textContent=connected()?t('底線、利率和成本不會交給買家。','Your target, rate and costs stay private.'):t('連線已結束。請重新從復盤開啟。','Session ended. Reopen from your review.')
     $('oh-slider').disabled=state.discount===null||state.discount>10

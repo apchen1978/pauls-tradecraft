@@ -58,6 +58,18 @@ export function forgetView(){try{localStorage.removeItem(KEY)}catch{}}
 
 const valueNow=term=>term.startsWith('#')?document.querySelector(term)?.value:document.querySelector(`${term}[aria-pressed=true]`)?.dataset.umbrellaSupply
 
+// Display only the actual first screening control. The exercise has its own terms.
+export function screeningChoice(id){
+  const c=cases[id],now=valueNow(c.term),choice=c.choices.find(([v])=>v===now)
+  const qty=['sg','jp'].includes(id)&&Number.isInteger(+now)&&+now>0
+  return [false,true].map(zh=>{
+    const units=qty?now+(zh?' 件':' units'):choice?.[zh?2:1]
+    if(!units)return zh?'條件待核':'Check terms'
+    if(id==='jp')return units+(document.getElementById('petMixed')?.checked?(zh?'可混色':' mixed'):(zh?'不可混色':' no mixing'))
+    return units
+  })
+}
+
 // The case and its one question, above the answer.
 export function easyTop(market,zh,tried){
   const c=cases[market],now=valueNow(c.term)
