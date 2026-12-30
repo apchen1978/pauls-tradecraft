@@ -5,29 +5,13 @@
 export const selectedWorksContent = {
   zh: {
     eyebrow: "品牌與空間",
-    headline: "從軟裝官網到 3D 展間",
-    lead: "在 MORI 看材質怎麼選，走進 ROOMVERSE 看它們放在一起的樣子。",
+    headline: "走進 3D 展間",
+    lead: "上面第 1 步的 MORI 讓客人挑材質；這裡走進 ROOMVERSE，看軟裝放進空間的樣子。",
     hoverPreviewCta: "查看作品詳情",
     items: [
       {
-        id: "portfolio-mori",
-        index: "01",
-        category: "Brand Landing Page",
-        title: "MORI 軟裝品牌官網",
-        subtitle: "軟裝品牌官網 · 從第一眼到詢價",
-        description:
-          "窗簾與軟裝的品牌示範頁：低飽和的窗邊畫面、日照與遮光對比，以及只留在瀏覽器的空間需求 Brief。示範／成效未驗證。",
-        tags: ["品牌官網", "窗簾軟裝", "空間 Brief"],
-        coverSrc: "/images/cover-mori-soft-furnishing.webp?v=4",
-        coverAlt: "MORI v2 客廳裡的深綠窗簾、白紗與單椅",
-        visualTheme: "mori",
-        href: "https://apchen1978.github.io/mori-soft-furnishing-v2/",
-        external: true,
-        cta: "開啟示範頁",
-      },
-      {
         id: "portfolio-roomverse",
-        index: "02",
+        index: "01",
         category: "3D Web Experience",
         title: "ROOMVERSE 3D 空間幻境",
         subtitle: "3D 空間習作 · 讓買家在瀏覽器先感受空間與產品氛圍",
@@ -45,29 +29,13 @@ export const selectedWorksContent = {
   },
   en: {
     eyebrow: "Brand & space",
-    headline: "From a design site to a 3D showroom",
-    lead: "Explore material choices at MORI, then step inside ROOMVERSE to see how a room comes together.",
+    headline: "Step into a 3D showroom",
+    lead: "MORI in step 1 above helps shoppers pick materials. Here, step inside ROOMVERSE to see how a room comes together.",
     hoverPreviewCta: "Preview Work",
     items: [
       {
-        id: "portfolio-mori",
-        index: "01",
-        category: "Brand Landing Page",
-        title: "MORI Soft-Furnishing Site",
-        subtitle: "Soft-Furnishing Brand Site · From First Look to Inquiry",
-        description:
-          "A soft-furnishing brand demo: a quiet window scene, a daylight and blackout comparison, and a space brief that stays in the browser. Demo; outcomes not verified.",
-        tags: ["Brand Site", "Soft Furnishing", "Space Brief"],
-        coverSrc: "/images/cover-mori-soft-furnishing.webp?v=4",
-        coverAlt: "MORI v2 living room with deep green drapes, sheer curtains, and a chair",
-        visualTheme: "mori",
-        href: "https://apchen1978.github.io/mori-soft-furnishing-v2/",
-        external: true,
-        cta: "Open the Demo",
-      },
-      {
         id: "portfolio-roomverse",
-        index: "02",
+        index: "01",
         category: "3D Web Experience",
         title: "ROOMVERSE 3D Showroom",
         subtitle: "3D spatial study · letting buyers feel the room before reading a spec sheet",

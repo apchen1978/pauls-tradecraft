@@ -739,7 +739,6 @@ const dict = {
       ],
       boundary: "協作分工來自實際製作過程。互動情境使用範例資料，成效未驗證。",
       ctaStory: "看人與 AI 怎麼分工",
-      ctaTeam: "看他們怎麼分工",
       ctaHowMade: "看一次真實的退件與修正",
     },
     everydayWorkshop: {
@@ -1908,7 +1907,6 @@ const dict = {
       ],
       boundary: "These roles reflect how we built the site. The interactive examples use sample data. Outcomes are unverified.",
       ctaStory: "See how human & AI split work",
-      ctaTeam: "See how they split the work",
       ctaHowMade: "See a real rejection and fix",
     },
     everydayWorkshop: {

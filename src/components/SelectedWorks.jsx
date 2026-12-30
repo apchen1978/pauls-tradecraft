@@ -102,7 +102,7 @@ export default function SelectedWorks() {
         {/* Four cards: one column on a phone, two on a tablet. Desktop is either
             two-by-two (desktopGrid.pair) or four across (desktopGrid.row).
             Both class strings stay in source so either layout can be previewed. */}
-        <ul className={`mt-7 grid grid-cols-1 gap-5 lg:gap-6 ${desktopGrid}`}>
+        <ul className={`mt-7 grid grid-cols-1 gap-5 lg:gap-6 ${content.items.length > 1 ? desktopGrid : "max-w-3xl"}`}>
           {content.items.map((item) => {
             const linkProps = item.external
               ? { target: "_blank", rel: "noopener noreferrer" }
@@ -111,7 +111,6 @@ export default function SelectedWorks() {
             return (
               <li key={item.id} className="flex">
                 <article
-                  id={item.id === "portfolio-mori" ? "mori-soft-furnishing-website" : undefined}
                   className="glass-card hairline-gradient group flex w-full flex-col overflow-hidden rounded-card transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_42px_-18px_rgba(56,189,248,0.22)]"
                 >
                   {/* 16:9 Real Media / Key-Art Frame */}

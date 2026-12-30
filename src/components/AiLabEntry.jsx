@@ -41,7 +41,6 @@ export default function AiLabEntry() {
             </div>
             <div className="mt-3 flex flex-wrap gap-x-4 text-sm text-ondark">
               <a className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-bone" href={lab}>{c.lab}</a>
-              <a className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-bone" href={`${lab}#company-context-kit`}>{lang === "zh" ? "帶走公司範本" : "Get the team brief"}</a>
               <a className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-bone" href={`/ai-lab/ai-orchestrator/?lang=${lang}`}>{c.method}</a>
               <a className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-bone" href={`${lab}#part3`}>{c.team}</a>
             </div>
