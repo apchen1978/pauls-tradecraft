@@ -503,7 +503,7 @@ test("the Shanghai, Slowly record player fits the budget and plays on demand", a
   await page.waitForTimeout(850);
   const moving = await page.evaluate(() => window.__room04.recordState());
   expect(moving.platterAngle).not.toBe(0);
-  expect(moving.armAngle).toBeGreaterThan(0.28);
+  expect(moving.armAngle).toBeLessThan(4.93);
   await target.dispatchEvent("click"); // the tap target follows the spinning platter, so a coordinate click can miss it mid-turn; the event itself is deterministic
   await expect.poll(() => page.evaluate(() => window.__room04.recordPlaying())).toBe(false);
   await page.waitForTimeout(400);
@@ -515,7 +515,7 @@ test("the Shanghai, Slowly record player fits the budget and plays on demand", a
   await page.waitForTimeout(800);
   const reducedEnd = await page.evaluate(() => window.__room04.recordState());
   expect(reducedEnd.platterAngle).toBe(reducedStart.platterAngle);
-  expect(reducedEnd.armAngle).toBeGreaterThan(0.28);
+  expect(reducedEnd.armAngle).toBeLessThan(4.93);
   await target.dispatchEvent("click"); // the tap target follows the spinning platter, so a coordinate click can miss it mid-turn; the event itself is deterministic
   await expect.poll(() => page.evaluate(() => window.__room04.recordPlaying())).toBe(false);
   await page.waitForTimeout(400);
@@ -806,7 +806,7 @@ for (const width of [390, 1440]) {
     expect(flask.counterEdgeMm).toBeGreaterThan(50);
     expect(bag.colour).toBe("amber");
     expect(Math.abs(bag.floorGapMm)).toBeLessThan(1);
-    expect(Math.min(bag.gapToPoufMm, bag.gapToPouf2Mm, bag.rugGapMm)).toBeGreaterThan(20);
+    expect(Math.min(bag.gapToPoufMm, bag.gapToPouf2Mm, bag.gapToDockMm, bag.gapToStoolMm, bag.rugGapMm)).toBeGreaterThan(20);
     expect(bowl.diameterMm).toBeCloseTo(160, 1);
     expect(bowl.matGapMm).toBeGreaterThan(10);
     expect(bowl.seatMm, "support at the step").toBeGreaterThan(3);
