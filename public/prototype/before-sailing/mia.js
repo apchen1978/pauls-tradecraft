@@ -70,11 +70,11 @@ function draw(){
   }
   const {sales,spend,net,base,trial}=q
   const amount=(label,n)=>'<div>'+label+'<b>'+usd(n)+'</b></div>'
-  $('numbers').innerHTML=amount(t('折後訂單','Sales'),sales)+amount(t('首批支出','Upfront costs'),spend)+amount(t('扣息前貢獻','Pre-interest'),net)
+  $('numbers').innerHTML=amount(t('折後訂單','Sales'),sales)+amount(t('首批支出','Upfront costs'),spend)+amount(t('扣息前邊際貢獻','Pre-interest'),net)
   $('breakdown').innerHTML=amount('300 × $11　− '+lot.cut+'%',sales)+amount(t('含蓋 300 × $6','Incl. lids · 300 × $6'),q.goods)+amount(lot.qty+' × '+usd(lot.cents/100),q.sleeves)+amount(t('舊蓋另付','Legacy lids'),q.old)+amount(t('其他費用','Other costs'),state.extra)+'<p>'+t('通用蓋假設同價。首批吸收全部套環成本，餘 ','Same price assumed for standard lids. All sleeves charged now. Unused: ')+(lot.qty-300)+t(' 個。預估量和代存都不抵貨款。',' units. Forecasts and storage do not count as payment.')+'</p>'
   const bar=(label,r)=>`<div class="bar"><div>${label}<strong class="${r.shortfall?'amber':''}">${r.shortfall?t('缺 ','Gap ')+usd(r.shortfall):t('餘 ','Free ')+usd(cash-r.peak)}</strong></div><meter min="0" max="${spend}" value="${r.peak}"></meter><p>${t('最高墊款 ','Peak ')+usd(r.peak)+' / '+t('首批支出 ','Upfront ')+usd(spend)+' · '+t('自有 ','Cash ')+usd(cash)}</p></div>`
   $('comparison').innerHTML=bar(t('未收預付','No deposit'),base)+bar((reply?'Mia · ':t('試談 ','Proposed '))+pct+'%',trial)+
-    amount(t('先收預付','Deposit received first'),sales*pct/100)+amount(t('預估利息','Estimated interest')+' · '+trial.days+t(' 天',' days'),trial.interest)+amount(t('扣息後貢獻','After interest'),trial.after)+
+    amount(t('先收預付','Deposit received first'),sales*pct/100)+amount(t('預估利息','Estimated interest')+' · '+trial.days+t(' 天',' days'),trial.interest)+amount(t('扣息後邊際貢獻','After interest'),trial.after)+
     '<aside>'+ (trial.after<=0?t('暫緩。預付能改善現金流，仍要重談價格或成本。','Hold. A deposit improves timing. Revisit price or costs.'):trial.shortfall?t('仍須籌資。先談提高預付，或請財務確認短借。','Funding needed. Seek a larger deposit or confirm financing.'):t('自有資金可支應。先確認套環報價與洗測，再送主管核決。','Cash covers this lot. Confirm sleeve pricing and wash tests before sign-off.'))+'</aside>'
 }
 function send(){

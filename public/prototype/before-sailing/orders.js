@@ -78,13 +78,13 @@ function draw(){
   const main=s.qty*input.cost
   $('basis').innerHTML=row(t('首批基本成本','Base cost')+' · '+s.qty+(s.extras?' × NT$470.40':' × '+usd(input.cost)),main)+
     row(t('餘量、專案及其他支出','Surplus, project & other costs'),Math.max(0,r.spent-main))
-  $('numbers').innerHTML=row(t('訂單收入','Sales'),r.sales)+row(t('首批支出','Outlay'),r.spent)+row(t('扣息後貢獻','After interest'),r.after)
+  $('numbers').innerHTML=row(t('訂單收入','Sales'),r.sales)+row(t('首批支出','Outlay'),r.spent)+row(t('扣息後邊際貢獻','After interest'),r.after)
   const bar=(label,q)=>`<div class="bar"><div>${label}<strong class="${q.shortfall?'amber':''}">${q.shortfall?t('缺 ','Gap ')+usd(q.shortfall):t('餘 ','Free ')+usd(input.cash-q.peak)}</strong></div>
     <meter min="0" max="${q.spent}" value="${q.peak}"></meter><p>${t('最高墊款 ','Peak ')+usd(q.peak)+t(' ／ 自有 ',' / Available ')+usd(input.cash)}</p></div>`
   const floor=r.min===null?t('全額預付仍不足','Even 100% falls short'):t('免借款至少預付 ','Minimum to avoid borrowing: ')+r.min+'%'
   $('comparison').innerHTML=bar(labels[0]+' · '+word(start.value),start)+(stage?bar(labels[stage]+' · '+word(r.value),r):'')+
-    (s.extras?row(t('買方每組落地估算','Landed per set'),r.value+s.extras)+'<div>'+t('我方扣息前貢獻率','Pre-interest margin')+'<b>'+r.margin.toFixed(2)+'%</b></div>':row(t('投產前收款','Collected up front'),r.advance+s.advance))+
-    row(t('預估利息','Interest')+' · '+r.days+t(' 天',' days'),r.interest)+row(t('扣息後貢獻','After interest'),r.after)+
+    (s.extras?row(t('買方每組落地估算','Landed per set'),r.value+s.extras)+'<div>'+t('我方扣息前邊際貢獻率','Pre-interest margin')+'<b>'+r.margin.toFixed(2)+'%</b></div>':row(t('投產前收款','Collected up front'),r.advance+s.advance))+
+    row(t('預估利息','Interest')+' · '+r.days+t(' 天',' days'),r.interest)+row(t('扣息後邊際貢獻','After interest'),r.after)+
     '<p class="floor">'+floor+t(' · 只看資金',' · Cash only')+'</p>'+
     '<aside><b>'+(r.hold?t('暫緩，先重核條件','Hold for review'):r.shortfall?t('仍有缺口，先問財務','Funding gap · consult finance'):t('資金足夠，仍待核准','Funded · approval pending'))+'</b><br>'+s.guard+'</aside>'
 }

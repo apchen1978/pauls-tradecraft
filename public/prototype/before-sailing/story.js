@@ -101,7 +101,7 @@ const cast = [
 const endings = {
   gatekeeper: {
     name: ['提單守門人', 'The B/L Gatekeeper'],
-    hint: ['改約為裝船日起算，且貢獻與墊款雙雙達標', 'Amend to on-board date and meet both targets'],
+    hint: ['改約為裝船日起算，且邊際貢獻與墊款雙雙達標', 'Amend to on-board date and meet both targets'],
     epilogue: [
       '18:05，基隆港外燈塔亮起。Mia 回信附上改寫後的 PO——起算日落回提單裝船日，這筆單賺得到，也活得下來。',
       '18:05. The Keelung breakwater light flickers on. Mia sends back the revised PO—90 days from on-board date. Profitable, and fundable.'
@@ -111,7 +111,7 @@ const endings = {
     name: ['現金流爆表', 'Cash-Flow Squeeze'],
     hint: ['照單簽回原條款，體驗「賺錢卻墊爆」', 'Sign the PO as written and hit a cash crunch'],
     epilogue: [
-      '18:02，訂單進了系統，帳面毛利好看；但簽收日多出來的 20 天，讓第 105 天成了周轉金最緊的一夜。',
+      '18:02，訂單進了系統，帳上的邊際貢獻好看；但簽收日多出來的 20 天，讓第 105 天成了周轉金最緊的一夜。',
       '18:02. The order books cleanly on paper, yet those 20 hidden transit days turn day 105 into a liquidity cliff.'
     ]
   },
