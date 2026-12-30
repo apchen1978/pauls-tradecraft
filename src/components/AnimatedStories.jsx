@@ -43,7 +43,7 @@ const STORIES = [
 ];
 
 const COPY = {
-  zh: { eyebrow: "動畫故事 · ANIMATED STORIES", headline: "五個 35 秒，看人與 AI 怎麼一起把事做好。", intro: "不用讀說明，直接看它播。每一支都可以暫停、跳場景，音樂預設是關的。", play: "播放 · 35 秒", note: "示範資料，成效未驗證。" },
+  zh: { eyebrow: "動畫故事", headline: "五個 35 秒，看人與 AI 怎麼一起把事做好。", intro: "不用讀說明，直接看它播。每一支都可以暫停、跳場景，音樂預設是關的。", play: "播放 · 35 秒", note: "示範資料，成效未驗證。" },
   en: { eyebrow: "ANIMATED STORIES", headline: "Five 35-second stories of how people and AI get work done.", intro: "No reading required: just watch. Each one can be paused or skipped by scene, and the music is off by default.", play: "Play · 35 s", note: "Example data; outcomes not verified." },
 };
 

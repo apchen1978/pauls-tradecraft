@@ -20,6 +20,9 @@ if (currentPage === "home" && (!location.hash || location.hash === "#top")) {
   const split = copy.headline.indexOf(lang === "en" ? "." : "，") + 1;
   title.querySelector("span").textContent = copy.headline.slice(split);
   title.prepend(copy.headline.slice(0, split));
+  const native = intro.querySelector(".hero-native");
+  native.firstChild.textContent = copy.native[0] + " ";
+  native.lastChild.textContent = " " + copy.native[1];
   for (const node of intro.querySelectorAll("[data-copy]")) {
     node.textContent = copy[node.dataset.copy];
   }
