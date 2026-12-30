@@ -1,3 +1,5 @@
+import {firstLot} from '../after-rate-decision/receivable.js?v=auto'
+import {markets} from '../after-rate-decision/markets.js?v=auto'
 import {exposure} from '../after-rate-decision/ohio-model.js?v=auto'
 import {desk} from '../after-rate-decision/ohio.js?v=auto'
 let screen
@@ -47,7 +49,7 @@ function render(){
     <section class="sheet right"><small>PLAN C　 /　${t('談判籌碼','TRADE-OFF')}</small>
     <h2>${s.label}</h2>
     <div class="pick"></div><div id="comparison" aria-live="polite"></div>
-    ${ticket.id==='tools-us'?'<button id="fxDesk">'+t('進入《一碼之後》試匯率與讓價','Test FX & discounts in After the Rate Decision')+' →</button>':''}
+    <button id="fxDesk">${t('進入《一碼之後》試匯率與讓價','Test FX & discounts in After the Rate Decision')} →</button>
     <button class="action" id="return">${t('回到談判桌','Back to the buyer')} →</button>
     <p id="msg" role="status"></p></section></div>
     <footer>${t('合成案例，成效未驗證。金額為美元，年息以 365 天單利計。只計已列費用，未取得訂單或核准。','Simulated case. Outcomes unverified. USD, 365-day simple interest. Listed costs only. No order or approval.')}</footer>`
@@ -61,10 +63,10 @@ function render(){
   $('reset').onclick=()=>{input=defaults(s);stage=1;change();render();$('reset').focus()}
   $('return').onclick=send
   if($('fxDesk'))$('fxDesk').onclick=()=>{
-    const r=calculate(s,input)?.[stage],deal=exposure(s,r,input,stage)
+    const r=calculate(s,input)?.[stage],deal=ticket.id==='tools-us'?exposure(s,r,input,stage):firstLot(ticket.id,s,r,input,stage)
     if(!deal||!port)return
     invalidate()
-    screen=desk(deal,t,{
+    screen=(ticket.id==='tools-us'?desk:markets)(deal,t,{
       invalidate,connected:()=>!!port,
       back(){
         invalidate();screen=null
@@ -75,7 +77,7 @@ function render(){
       },
       send:summary=>{
         if(!port)return
-        port.postMessage({v:1,type:'ohio',revision,stage,...summary})
+        port.postMessage({v:1,type:ticket.id==='tools-us'?'ohio':'market',revision,stage,...summary})
         openerWindow.focus()
       }
     })
@@ -99,7 +101,7 @@ function draw(){
     Array.from(pick.children).forEach((b,i)=>b.onclick=()=>{stage=i;change()})
   }
   Array.from(pick.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===stage)))
-  if($('fxDesk'))$('fxDesk').disabled=!port||!exposure(s,r,input,stage)
+  if($('fxDesk'))$('fxDesk').disabled=!port||!r||(ticket.id==='tools-us'&&!exposure(s,r,input,stage))
   $('return').disabled=!r||!port
   $('msg').textContent=port?t('僅把選項與試算結果帶給私人教練。買家看不到資金底線。','Only your coach sees the funding result. Cash limits stay private.'):t('交接已結束，請從復盤重開。','Connection ended. Reopen from your review.')
   if(ticket.id==='tools-us'&&port&&r&&input.apr>30)$('msg').textContent=t('《一碼之後》支援年息 0–30%。請先核對利率。','After the Rate Decision accepts 0–30% APR. Check the rate first.')

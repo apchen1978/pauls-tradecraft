@@ -1,3 +1,6 @@
+import {sydney} from '../after-rate-decision/receivable.js?v=auto'
+import {markets} from '../after-rate-decision/markets.js?v=auto'
+let screen
 import {validLot,quote} from './mia-model.js?v=auto'
 const $=id=>document.getElementById(id)
 let en=new URLSearchParams(location.search).get('lang')==='en'
@@ -14,6 +17,7 @@ function language(){
   $('home').textContent='← '+t('離港之前','Before Sailing')
   $('home').href='./?lang='+t('zh','en')
   document.title=t('離港之前','Before Sailing')+' · Mia / Sydney'
+  if(screen){screen.render();return}
   if(!lot){
     $('desk').innerHTML='<section class="hero"><small>WELL SAID　/　SYDNEY</small><h1>'+t('先到談判桌選方案 C','Start with Plan C')+'</h1><p>'+t('從 Mia 的復盤開啟試算。若交接已結束，請回原分頁重新開啟。','Open this worksheet from Mia’s review. If the link expired, reopen it there.')+'</p><a href="'+origin+(origin.includes('127.0')?'':'/well-said')+'/codex/mia.html?buyer=au&lang='+t('zh','en')+'">Well Said →</a></section>'
     return
@@ -36,6 +40,7 @@ function language(){
   <h2 id="stage"></h2><div class="terms">${field('pct',t('試談預付 %','Deposit %'),100,0.1)}
   <button id="floor"></button></div>
   <div id="comparison" aria-live="polite"></div>
+  <button id="fxDesk">${t('進入《一碼之後》試匯率與讓價','Test FX & discounts in After the Rate Decision')} →</button>
   <button class="action" id="return"></button>
   <p id="msg" role="status"></p></section></div>
   <footer>${t('示範資料 · 成效未驗證。美元計價，按實際缺口單利試算，全年 365 天。打樣、洗測及其他未列支出請另填。尚待品牌核色與主管核准。','Illustration only · outcomes unverified. USD, simple interest on the gap over 365 days. Add samples, wash tests and other missing costs. Brand and management sign-off pending.')}</footer>`
@@ -46,19 +51,41 @@ function language(){
   $('floor').onclick=()=>{state.pct=quote(lot,state).min;$('pct').value=state.pct;change()}
   $('reset').onclick=()=>{state={...defaults};change();language();$('reset').focus()}
   $('return').onclick=send
+  $('fxDesk').onclick=()=>{
+    const deal=sydney(lot,quote(lot,state),state)
+    if(!deal||!port)return
+    invalidate()
+    screen=markets(deal,t,{
+      invalidate,connected:()=>!!port,
+      back(){
+        invalidate();screen=null
+        document.body.classList.remove('oh-mode')
+        $('home').onclick=null
+        document.querySelector('header div').textContent='SYDNEY　 /　 USD'
+        language();$('fxDesk').focus()
+      },
+      send(summary){
+        if(!port)return
+        port.postMessage({v:1,type:'market',revision,...summary})
+        source.focus()
+      }
+    })
+  }
   draw()
+}
+function invalidate(){
+  port?.postMessage({v:1,type:'invalidate',revision:++revision})
 }
 function change(){
   reply=false
-  revision++
-  port?.postMessage({v:1,type:'invalidate',revision})
+  invalidate()
   draw()
 }
 function draw(){
   const q=quote(lot,state)
   const {cash,pct}=state
   $('stage').textContent=reply?t('Mia 的還價，夠嗎？','Does Mia’s counter work?'):t('把預付款當成談判條件','Negotiate the deposit')
-  $('return').disabled=!q||!port
+  $('fxDesk').disabled=$('return').disabled=!q||!port
   $('return').textContent=t('帶條件回去跟 Mia 談','Negotiate with Mia')+' →'
   $('msg').textContent=!port?t('連線已結束，請從復盤重新開啟。','Session ended. Reopen from the review.'):t('回傳試談比例、缺口與最低預付給私人教練。買家只看到你選的提案。','Send the rate, gap and minimum to your private coach. Mia sees only the proposal you choose.')
   $('floor').disabled=q?.min==null
@@ -87,7 +114,8 @@ function send(){
 function end(){
   port?.close();port=null
   window.removeEventListener('message',start)
-  if(lot)draw()
+  if(screen)screen.paint()
+  else if(lot)draw()
 }
 function start(e){
   if(e.source!==source||e.origin!==origin||e.data?.type!=='mia:lot'||!validLot(e.data)||e.ports.length!==1)return
@@ -98,6 +126,10 @@ function start(e){
   port.onmessage=({data:d})=>{
     if(d?.v!==1)return
     if(d.type==='end')return end()
+    if(screen){
+      if(d.type==='extend'&&d.revision===revision)screen.review()
+      return
+    }
     if(d.type!=='counter'||d.revision!==revision||!Number.isFinite(d.pct)||d.pct<0||d.pct>100)return
     state.pct=d.pct;reply=true;revision++;language()
     $('stage').scrollIntoView({block:'center'})
