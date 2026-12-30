@@ -370,18 +370,19 @@
 
 /* Well Said: a restrained editorial feature, not a second homepage hero. */
 .home-well-said { background: var(--folio-ink); }
-.home-well-said-card { display: grid; grid-template-columns: 1.1fr 1fr; overflow: hidden; border-radius: 7px; background: #f4eee1; color: #172e3b; border: 1px solid #bba98a; }
-.home-well-said-copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: clamp(1.35rem, 3.3vw, 3rem); min-width: 0; }
+.home-well-said-card { display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); overflow: hidden; border-radius: 18px; background: #f4eee1; color: #172e3b; border: 1px solid #bba98a; }
+.home-well-said-copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: clamp(1.25rem, 2.7vw, 2.6rem); min-width: 0; }
 .home-well-said-kicker { color: #705b35; font-size: .72rem; font-weight: 700; letter-spacing: .13em; line-height: 1.4; }
-#home-well-said-heading { font-family: "Baskerville", "Baskerville Old Face", Georgia, "Times New Roman", serif; font-size: clamp(2.35rem, 4.65vw, 3.85rem); font-weight: 400; letter-spacing: -.045em; line-height: 1.1; margin-top: .55rem; color: #172e3b; }
+#home-well-said-heading { font-family: "Baskerville", "Baskerville Old Face", Georgia, "Times New Roman", serif; font-size: clamp(3.15rem, 5.25vw, 4.65rem); font-weight: 400; letter-spacing: -.045em; line-height: 1.1; margin-top: .55rem; color: #172e3b; }
 #home-well-said-heading em { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 400; letter-spacing: -.075em; color: #934b3d; }
 /* Echo Well Said's original curved gold brand swash, extended across this wordmark. */
 #home-well-said-heading::after { content: ""; display: block; width: 96%; height: .115em; margin: .10em 0 0 .04em; border-top: .075em solid #c78a3d; border-radius: 50%; transform: rotate(-3deg); pointer-events: none; }
 .home-well-said-subtitle { font-size: clamp(1rem, 1.55vw, 1.25rem); font-weight: 600; line-height: 1.5; margin-top: .65rem; }
+.home-well-said-line { font: italic clamp(1.24rem, 1.78vw, 1.65rem)/1.32 Georgia, serif; color: #155c54; margin: 1.15rem 0 0; text-wrap: balance; }
 .home-well-said-intro { color: #46565a; line-height: 1.7; font-size: .94rem; margin-top: .65rem; max-width: 42ch; }
 .home-well-said-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.15rem; margin-top: 1.3rem; }
-.home-well-said-actions a { display: inline-flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 44px; font-size: .9rem; font-weight: 650; line-height: 1.4; border-radius: 4px; }
-.home-well-said-primary { background: #203d4b; color: #fff7e9; padding: .65rem .9rem; border: 1px solid #203d4b; }
+.home-well-said-actions a { display: inline-flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 44px; font-size: .9rem; font-weight: 650; line-height: 1.4; border-radius: 10px; }
+.home-well-said-primary { background: #0c605b; color: #fff7e9; padding: .65rem .9rem; border: 1px solid #203d4b; }
 .home-well-said-secondary { color: #294b56; text-decoration: underline; text-underline-offset: .3em; padding: .15rem .1rem; }
 .home-well-said-actions a:focus-visible { outline: 2px solid #785f33; outline-offset: 3px; }
 .home-well-said-primary:hover { background: #345662; }
@@ -391,8 +392,8 @@
   .home-well-said-card { grid-template-columns: 1fr; }
   .home-well-said-copy { padding: 1.3rem 1.15rem 1.1rem; }
   .home-well-said-actions { width: 100%; gap: .25rem .7rem; margin-top: 1rem; }
-  .home-well-said-actions a { font-size: .82rem; }
-  .home-well-said-image { height: auto; aspect-ratio: 16/9; object-fit: cover; }
+  .home-well-said-actions a { font-size: .9rem; }
+  .home-well-said-image { height: auto; aspect-ratio: 3/2; object-fit: cover; }
 }
 /* The existing one-line slot above TradeRadar. */
 .home-play-link {
