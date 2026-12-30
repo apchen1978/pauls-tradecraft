@@ -35,9 +35,11 @@ for (const lang of ["zh", "en"]) {
 
       const rows = section.locator("ol a");
       await expect(rows).toHaveCount(3);
-      expect(await rows.evaluateAll((items) => items.map((item) => new URL(item.href).pathname))).toEqual(["/prototype/four-decisions/", "/prototype/eight-weeks/", "/prototype/rfq-90-seconds/"]);
+      // Paul 2026-12-30: English swaps the two Chinese-only games for bilingual ones.
+      expect(await rows.evaluateAll((items) => items.map((item) => new URL(item.href).pathname))).toEqual(lang === "en" ? ["/prototype/concession-map/", "/prototype/read-the-numbers/", "/prototype/rfq-90-seconds/"] : ["/prototype/four-decisions/", "/prototype/eight-weeks/", "/prototype/rfq-90-seconds/"]);
+      if (lang === "en") expect(await plain(section)).not.toContain("Chinese only");
       for (const href of await rows.evaluateAll((items) => items.map((item) => item.getAttribute("href")))) expect(href).toContain(`lang=${lang}`);
-      expect(await plain(rows.nth(1))).toContain(lang === "en" ? "short by 1,400,000 in week 8" : "第 8 週缺 140 萬");
+      expect(await plain(rows.nth(1))).toContain(lang === "en" ? "orders fall to 0" : "第 8 週缺 140 萬");
       expect(await rows.locator("img").evaluateAll((images) => images.map((img) => img.loading))).toEqual(["lazy", "lazy", "lazy"]);
       const all = section.locator('a[href*="view=more"]');
       await expect(all).toHaveCount(1);
