@@ -7185,7 +7185,9 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     washi.color.setScalar(.72 - .53 * closing);
     washi.emissiveIntensity = .36 + .94 * Math.min(.72, live.pendant) - .40 * closing;
     materials.sconceGlow.emissiveIntensity = Math.min(1.65, 1.5 * Math.max(live.pendant, live.lounge || 0));
-    materials.pendantShade.emissiveIntensity = live.pendant; materials.lampGlow.emissiveIntensity = 0.1 + Math.min(live.pendant, 1.4) * 0.68; materials.floorShade.emissiveIntensity = .13 + Math.min(1.05, live.pendant * .82); materials.bamboo.emissiveIntensity = 0.1 + live.pendant * 0.9; pendantLight.intensity = live.pendant * 0.9; sconceLight.intensity = Math.max(Math.max(0, live.pendant - 0.22) * 0.72, live.lounge || 0); floorLampLight.intensity = Math.max(0, live.pendant - 0.22) * 1.75;
+    materials.pendantShade.emissiveIntensity = live.pendant; materials.lampGlow.emissiveIntensity = 0.1 + Math.min(live.pendant, 1.4) * 0.68; materials.floorShade.emissiveIntensity = .13 + Math.min(1.05, live.pendant * .82); materials.bamboo.emissiveIntensity = 0.1 + live.pendant * 0.9; pendantLight.intensity = live.pendant * 0.9; sconceLight.intensity = Math.max(Math.max(0, live.pendant - 0.22) * 0.72, live.lounge || 0); // Extend only the existing reading lamp's throw across the basket in the dim moods; the light strength and colour stay unchanged.
+    floorLampLight.distance = 2.4 + 0.30 * Math.min(1, live.glow * 2);
+    floorLampLight.intensity = Math.max(0, live.pendant - 0.22) * 1.75;
   }
   const tvShort = createTvShort({
     stage, city: "shanghai", screen: scene.getObjectByName("tv-screen"), bounce: tvLight.color, render,
@@ -7676,6 +7678,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
         basketGapMm: (box("cat-basket-rattan").min.y - box("cat-nook-rug").max.y) * 1000 };
     },
     floorLampLight: () => floorLampLight.intensity, sconceLight: () => sconceLight.intensity,
+    catLampState: () => ({ distance: floorLampLight.distance, intensity: floorLampLight.intensity, color: floorLampLight.color.getHex(), position: floorLampLight.position.toArray(), decay: floorLampLight.decay, glow: live.glow, exposure: renderer.toneMappingExposure }),
     soundState, soundTracks: () => [...titles], refreshRecordMetadata: player.refreshMetadata,
     vibeState: () => ({ neon: neonSign.material.opacity, neonVisible: neonSign.visible, haloVisible: neonHalo.visible }),
     lookYaw: () => look.yaw, glideRunning: () => glideRun,

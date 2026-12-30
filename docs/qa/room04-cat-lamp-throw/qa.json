@@ -1,0 +1,1599 @@
+{
+  "sha": "66cd3678c01d89efe845666302b329dd2405e677",
+  "candidateSHA256": "9e8bc652082a33ac32be31a11f538e852d99deda04de2515bfa5b0b3d18fd9b5",
+  "gpu": {
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 130V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendor": "Google Inc. (Intel)"
+  },
+  "opening": {
+    "original": {
+      "stats": {
+        "calls": 81,
+        "triangles": 268286,
+        "geometries": 152,
+        "textures": 68,
+        "programs": 61
+      },
+      "vertices": 299948,
+      "meshes": 159,
+      "art": [
+        "../../kitchen/art/room03-print-poster-leaf-v1.webp",
+        "../../kitchen/art/room03-print-poster-sun-v1.webp",
+        "../../tex/left-wall-harbor-dusk-mobile-v2.webp",
+        "room04-brick-red-height-v1.webp",
+        "room04-brick-red-v1.webp",
+        "room04-clock-a-dial.webp",
+        "room04-clock-b-dial.webp",
+        "room04-counter-stone-v1.webp",
+        "room04-floor-herringbone.webp",
+        "room04-menu-board-a-v1.webp",
+        "room04-menu-board-b-v1.webp",
+        "room04-oak-panel-v1.webp",
+        "room04-print-ai-open-horizon.webp",
+        "room04-print-p1-plane-street.webp",
+        "room04-print-p2-shikumen-door.webp",
+        "room04-print-p4-coffee-cup.webp",
+        "room04-print-p5-river-boat.webp",
+        "room04-print-p6-window-shadow.webp",
+        "room04-print-p7-bicycle.webp",
+        "room04-print-p8-steam.webp",
+        "room04-print-river-evening-v1.webp",
+        "room04-rug-3-abstract.webp",
+        "room04-street-corner-golden-v1.webp",
+        "room04-tv-s1-rain-street.webp",
+        "room04-window-xintiandi-golden-v1.webp"
+      ],
+      "lights": 13,
+      "lamp": {
+        "dist": 2.4,
+        "intensity": 0.4025,
+        "color": 16760698,
+        "pos": [
+          -2.88,
+          1.524,
+          2
+        ]
+      }
+    },
+    "candidate": {
+      "stats": {
+        "calls": 81,
+        "triangles": 268286,
+        "geometries": 152,
+        "textures": 68,
+        "programs": 61
+      },
+      "vertices": 299948,
+      "meshes": 159,
+      "art": [
+        "../../kitchen/art/room03-print-poster-leaf-v1.webp",
+        "../../kitchen/art/room03-print-poster-sun-v1.webp",
+        "../../tex/left-wall-harbor-dusk-mobile-v2.webp",
+        "room04-brick-red-height-v1.webp",
+        "room04-brick-red-v1.webp",
+        "room04-clock-a-dial.webp",
+        "room04-clock-b-dial.webp",
+        "room04-counter-stone-v1.webp",
+        "room04-floor-herringbone.webp",
+        "room04-menu-board-a-v1.webp",
+        "room04-menu-board-b-v1.webp",
+        "room04-oak-panel-v1.webp",
+        "room04-print-ai-open-horizon.webp",
+        "room04-print-p1-plane-street.webp",
+        "room04-print-p2-shikumen-door.webp",
+        "room04-print-p4-coffee-cup.webp",
+        "room04-print-p5-river-boat.webp",
+        "room04-print-p6-window-shadow.webp",
+        "room04-print-p7-bicycle.webp",
+        "room04-print-p8-steam.webp",
+        "room04-print-river-evening-v1.webp",
+        "room04-rug-3-abstract.webp",
+        "room04-street-corner-golden-v1.webp",
+        "room04-tv-s1-rain-street.webp",
+        "room04-window-xintiandi-golden-v1.webp"
+      ],
+      "lights": 13,
+      "lamp": {
+        "dist": 2.4,
+        "intensity": 0.4025,
+        "color": 16760698,
+        "pos": [
+          -2.88,
+          1.524,
+          2
+        ]
+      }
+    }
+  },
+  "records": [
+    {
+      "kind": "original",
+      "shot": 18,
+      "lang": "zh",
+      "canvas": [
+        1440,
+        810
+      ],
+      "camera": [
+        -1.39,
+        0.79,
+        2.08
+      ],
+      "target": [
+        -2.44,
+        0.27,
+        3.02
+      ],
+      "fov": 40,
+      "mood": "closing",
+      "exposure": 1.1660000000000001,
+      "beforeStats": {
+        "stats": {
+          "calls": 56,
+          "triangles": 206618,
+          "geometries": 156,
+          "textures": 83,
+          "programs": 66
+        },
+        "vertices": 299632,
+        "meshes": 159,
+        "art": [
+          "../../bedroom/art/room02-rug-oat-v1.webp",
+          "../../kitchen/art/room03-print-poster-leaf-v1.webp",
+          "../../kitchen/art/room03-print-poster-sun-v1.webp",
+          "../../tex/left-wall-harbor-dusk-mobile-v2.webp",
+          "../../tex/rug-medallion-v1.webp",
+          "room04-brick-red-height-v1.webp",
+          "room04-brick-red-v1.webp",
+          "room04-clock-a-dial.webp",
+          "room04-clock-b-dial.webp",
+          "room04-counter-stone-v1.webp",
+          "room04-floor-herringbone.webp",
+          "room04-menu-board-a-v1.webp",
+          "room04-menu-board-b-v1.webp",
+          "room04-oak-panel-v1.webp",
+          "room04-print-ai-open-horizon.webp",
+          "room04-print-p1-plane-street.webp",
+          "room04-print-p2-shikumen-door.webp",
+          "room04-print-p4-coffee-cup.webp",
+          "room04-print-p5-river-boat.webp",
+          "room04-print-p6-window-shadow.webp",
+          "room04-print-p7-bicycle.webp",
+          "room04-print-p8-steam.webp",
+          "room04-print-river-evening-v1.webp",
+          "room04-rug-3-abstract.webp",
+          "room04-street-corner-golden-v1.webp",
+          "room04-street-corner-night-v1.webp",
+          "room04-street-corner-rain-v1.webp",
+          "room04-tv-s1-rain-street.webp",
+          "room04-window-xintiandi-golden-v1.webp",
+          "room04-window-xintiandi-night-v1.webp",
+          "room04-window-xintiandi-rain-v1.webp"
+        ],
+        "lights": 13,
+        "distance": 2.4,
+        "intensity": 3.9899999999999998,
+        "color": 16760698,
+        "position": [
+          -2.88,
+          1.524,
+          2
+        ],
+        "cat": {
+          "loaded": true,
+          "x": -2.7,
+          "y": 0.0865,
+          "z": 3.12,
+          "yaw": 2.16,
+          "nook": [
+            -2.7,
+            3.12
+          ],
+          "cushionTop": 0.0945,
+          "scale": 1.15,
+          "widthM": 0.45999999999999996,
+          "heightM": 0.1909
+        },
+        "rim": 0.12000000000000001,
+        "steel": {
+          "batches": [
+            {
+              "name": "(unnamed)",
+              "vertices": 340,
+              "colorVertices": 340,
+              "white": 340,
+              "shell": 0,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 4080
+            },
+            {
+              "name": "polish-steel",
+              "vertices": 10583,
+              "colorVertices": 10583,
+              "white": 9299,
+              "shell": 1284,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 126996
+            }
+          ],
+          "tint": 0.7874122893910657,
+          "roughness": 0.35,
+          "bump": 0.008,
+          "metalness": 0.85
+        },
+        "physics": []
+      },
+      "afterStats": {
+        "stats": {
+          "calls": 56,
+          "triangles": 206618,
+          "geometries": 156,
+          "textures": 83,
+          "programs": 66
+        },
+        "vertices": 335520,
+        "meshes": 186,
+        "art": [
+          "../../bedroom/art/room02-rug-oat-v1.webp",
+          "../../kitchen/art/room03-print-poster-leaf-v1.webp",
+          "../../kitchen/art/room03-print-poster-sun-v1.webp",
+          "../../tex/left-wall-harbor-dusk-mobile-v2.webp",
+          "../../tex/rug-medallion-v1.webp",
+          "room04-brick-red-height-v1.webp",
+          "room04-brick-red-v1.webp",
+          "room04-clock-a-dial.webp",
+          "room04-clock-b-dial.webp",
+          "room04-counter-stone-v1.webp",
+          "room04-floor-herringbone.webp",
+          "room04-menu-board-a-v1.webp",
+          "room04-menu-board-b-v1.webp",
+          "room04-oak-panel-v1.webp",
+          "room04-print-ai-open-horizon.webp",
+          "room04-print-p1-plane-street.webp",
+          "room04-print-p2-shikumen-door.webp",
+          "room04-print-p4-coffee-cup.webp",
+          "room04-print-p5-river-boat.webp",
+          "room04-print-p6-window-shadow.webp",
+          "room04-print-p7-bicycle.webp",
+          "room04-print-p8-steam.webp",
+          "room04-print-river-evening-v1.webp",
+          "room04-rug-3-abstract.webp",
+          "room04-street-corner-golden-v1.webp",
+          "room04-street-corner-night-v1.webp",
+          "room04-street-corner-rain-v1.webp",
+          "room04-tv-s1-rain-street.webp",
+          "room04-window-xintiandi-golden-v1.webp",
+          "room04-window-xintiandi-night-v1.webp",
+          "room04-window-xintiandi-rain-v1.webp"
+        ],
+        "lights": 13,
+        "distance": 2.4,
+        "intensity": 3.9899999999999998,
+        "color": 16760698,
+        "position": [
+          -2.88,
+          1.524,
+          2
+        ],
+        "cat": {
+          "loaded": true,
+          "x": -2.7,
+          "y": 0.0865,
+          "z": 3.12,
+          "yaw": 2.16,
+          "nook": [
+            -2.7,
+            3.12
+          ],
+          "cushionTop": 0.0945,
+          "scale": 1.15,
+          "widthM": 0.45999999999999996,
+          "heightM": 0.1909
+        },
+        "rim": 0.12000000000000001,
+        "steel": {
+          "batches": [
+            {
+              "name": "(unnamed)",
+              "vertices": 340,
+              "colorVertices": 340,
+              "white": 340,
+              "shell": 0,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 4080
+            },
+            {
+              "name": "polish-steel",
+              "vertices": 10583,
+              "colorVertices": 10583,
+              "white": 9299,
+              "shell": 1284,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 126996
+            }
+          ],
+          "tint": 0.7874122893910657,
+          "roughness": 0.35,
+          "bump": 0.008,
+          "metalness": 0.85
+        },
+        "physics": []
+      }
+    },
+    {
+      "kind": "candidate",
+      "shot": 18,
+      "lang": "zh",
+      "canvas": [
+        1440,
+        810
+      ],
+      "camera": [
+        -1.39,
+        0.79,
+        2.08
+      ],
+      "target": [
+        -2.44,
+        0.27,
+        3.02
+      ],
+      "fov": 40,
+      "mood": "closing",
+      "exposure": 1.1660000000000001,
+      "beforeStats": {
+        "stats": {
+          "calls": 56,
+          "triangles": 206618,
+          "geometries": 156,
+          "textures": 83,
+          "programs": 66
+        },
+        "vertices": 299632,
+        "meshes": 159,
+        "art": [
+          "../../bedroom/art/room02-rug-oat-v1.webp",
+          "../../kitchen/art/room03-print-poster-leaf-v1.webp",
+          "../../kitchen/art/room03-print-poster-sun-v1.webp",
+          "../../tex/left-wall-harbor-dusk-mobile-v2.webp",
+          "../../tex/rug-medallion-v1.webp",
+          "room04-brick-red-height-v1.webp",
+          "room04-brick-red-v1.webp",
+          "room04-clock-a-dial.webp",
+          "room04-clock-b-dial.webp",
+          "room04-counter-stone-v1.webp",
+          "room04-floor-herringbone.webp",
+          "room04-menu-board-a-v1.webp",
+          "room04-menu-board-b-v1.webp",
+          "room04-oak-panel-v1.webp",
+          "room04-print-ai-open-horizon.webp",
+          "room04-print-p1-plane-street.webp",
+          "room04-print-p2-shikumen-door.webp",
+          "room04-print-p4-coffee-cup.webp",
+          "room04-print-p5-river-boat.webp",
+          "room04-print-p6-window-shadow.webp",
+          "room04-print-p7-bicycle.webp",
+          "room04-print-p8-steam.webp",
+          "room04-print-river-evening-v1.webp",
+          "room04-rug-3-abstract.webp",
+          "room04-street-corner-golden-v1.webp",
+          "room04-street-corner-night-v1.webp",
+          "room04-street-corner-rain-v1.webp",
+          "room04-tv-s1-rain-street.webp",
+          "room04-window-xintiandi-golden-v1.webp",
+          "room04-window-xintiandi-night-v1.webp",
+          "room04-window-xintiandi-rain-v1.webp"
+        ],
+        "lights": 13,
+        "distance": 2.4,
+        "intensity": 3.9899999999999998,
+        "color": 16760698,
+        "position": [
+          -2.88,
+          1.524,
+          2
+        ],
+        "cat": {
+          "loaded": true,
+          "x": -2.7,
+          "y": 0.0865,
+          "z": 3.12,
+          "yaw": 2.16,
+          "nook": [
+            -2.7,
+            3.12
+          ],
+          "cushionTop": 0.0945,
+          "scale": 1.15,
+          "widthM": 0.45999999999999996,
+          "heightM": 0.1909
+        },
+        "rim": 0.12000000000000001,
+        "steel": {
+          "batches": [
+            {
+              "name": "(unnamed)",
+              "vertices": 340,
+              "colorVertices": 340,
+              "white": 340,
+              "shell": 0,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 4080
+            },
+            {
+              "name": "polish-steel",
+              "vertices": 10583,
+              "colorVertices": 10583,
+              "white": 9299,
+              "shell": 1284,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 126996
+            }
+          ],
+          "tint": 0.7874122893910657,
+          "roughness": 0.35,
+          "bump": 0.008,
+          "metalness": 0.85
+        },
+        "physics": []
+      },
+      "afterStats": {
+        "stats": {
+          "calls": 56,
+          "triangles": 206618,
+          "geometries": 156,
+          "textures": 83,
+          "programs": 66
+        },
+        "vertices": 335520,
+        "meshes": 186,
+        "art": [
+          "../../bedroom/art/room02-rug-oat-v1.webp",
+          "../../kitchen/art/room03-print-poster-leaf-v1.webp",
+          "../../kitchen/art/room03-print-poster-sun-v1.webp",
+          "../../tex/left-wall-harbor-dusk-mobile-v2.webp",
+          "../../tex/rug-medallion-v1.webp",
+          "room04-brick-red-height-v1.webp",
+          "room04-brick-red-v1.webp",
+          "room04-clock-a-dial.webp",
+          "room04-clock-b-dial.webp",
+          "room04-counter-stone-v1.webp",
+          "room04-floor-herringbone.webp",
+          "room04-menu-board-a-v1.webp",
+          "room04-menu-board-b-v1.webp",
+          "room04-oak-panel-v1.webp",
+          "room04-print-ai-open-horizon.webp",
+          "room04-print-p1-plane-street.webp",
+          "room04-print-p2-shikumen-door.webp",
+          "room04-print-p4-coffee-cup.webp",
+          "room04-print-p5-river-boat.webp",
+          "room04-print-p6-window-shadow.webp",
+          "room04-print-p7-bicycle.webp",
+          "room04-print-p8-steam.webp",
+          "room04-print-river-evening-v1.webp",
+          "room04-rug-3-abstract.webp",
+          "room04-street-corner-golden-v1.webp",
+          "room04-street-corner-night-v1.webp",
+          "room04-street-corner-rain-v1.webp",
+          "room04-tv-s1-rain-street.webp",
+          "room04-window-xintiandi-golden-v1.webp",
+          "room04-window-xintiandi-night-v1.webp",
+          "room04-window-xintiandi-rain-v1.webp"
+        ],
+        "lights": 13,
+        "distance": 2.6999999999999997,
+        "intensity": 3.9899999999999998,
+        "color": 16760698,
+        "position": [
+          -2.88,
+          1.524,
+          2
+        ],
+        "cat": {
+          "loaded": true,
+          "x": -2.7,
+          "y": 0.0865,
+          "z": 3.12,
+          "yaw": 2.16,
+          "nook": [
+            -2.7,
+            3.12
+          ],
+          "cushionTop": 0.0945,
+          "scale": 1.15,
+          "widthM": 0.45999999999999996,
+          "heightM": 0.1909
+        },
+        "rim": 0.12000000000000001,
+        "steel": {
+          "batches": [
+            {
+              "name": "(unnamed)",
+              "vertices": 340,
+              "colorVertices": 340,
+              "white": 340,
+              "shell": 0,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 4080
+            },
+            {
+              "name": "polish-steel",
+              "vertices": 10583,
+              "colorVertices": 10583,
+              "white": 9299,
+              "shell": 1284,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 126996
+            }
+          ],
+          "tint": 0.7874122893910657,
+          "roughness": 0.35,
+          "bump": 0.008,
+          "metalness": 0.85
+        },
+        "physics": []
+      }
+    },
+    {
+      "kind": "candidate",
+      "shot": 34,
+      "lang": "zh",
+      "canvas": [
+        1440,
+        810
+      ],
+      "camera": [
+        -2.14,
+        0.395,
+        2.72
+      ],
+      "target": [
+        -2.67,
+        0.18,
+        3.12
+      ],
+      "fov": 39,
+      "mood": "closing",
+      "exposure": 1.1660000000000001,
+      "beforeStats": {
+        "stats": {
+          "calls": 43,
+          "triangles": 166640,
+          "geometries": 156,
+          "textures": 83,
+          "programs": 66
+        },
+        "vertices": 335520,
+        "meshes": 186,
+        "art": [
+          "../../bedroom/art/room02-rug-oat-v1.webp",
+          "../../kitchen/art/room03-print-poster-leaf-v1.webp",
+          "../../kitchen/art/room03-print-poster-sun-v1.webp",
+          "../../tex/left-wall-harbor-dusk-mobile-v2.webp",
+          "../../tex/rug-medallion-v1.webp",
+          "room04-brick-red-height-v1.webp",
+          "room04-brick-red-v1.webp",
+          "room04-clock-a-dial.webp",
+          "room04-clock-b-dial.webp",
+          "room04-counter-stone-v1.webp",
+          "room04-floor-herringbone.webp",
+          "room04-menu-board-a-v1.webp",
+          "room04-menu-board-b-v1.webp",
+          "room04-oak-panel-v1.webp",
+          "room04-print-ai-open-horizon.webp",
+          "room04-print-p1-plane-street.webp",
+          "room04-print-p2-shikumen-door.webp",
+          "room04-print-p4-coffee-cup.webp",
+          "room04-print-p5-river-boat.webp",
+          "room04-print-p6-window-shadow.webp",
+          "room04-print-p7-bicycle.webp",
+          "room04-print-p8-steam.webp",
+          "room04-print-river-evening-v1.webp",
+          "room04-rug-3-abstract.webp",
+          "room04-street-corner-golden-v1.webp",
+          "room04-street-corner-night-v1.webp",
+          "room04-street-corner-rain-v1.webp",
+          "room04-tv-s1-rain-street.webp",
+          "room04-window-xintiandi-golden-v1.webp",
+          "room04-window-xintiandi-night-v1.webp",
+          "room04-window-xintiandi-rain-v1.webp"
+        ],
+        "lights": 13,
+        "distance": 2.4,
+        "intensity": 3.9899999999999998,
+        "color": 16760698,
+        "position": [
+          -2.88,
+          1.524,
+          2
+        ],
+        "cat": {
+          "loaded": true,
+          "x": -2.7,
+          "y": 0.0865,
+          "z": 3.12,
+          "yaw": 2.16,
+          "nook": [
+            -2.7,
+            3.12
+          ],
+          "cushionTop": 0.0945,
+          "scale": 1.15,
+          "widthM": 0.45999999999999996,
+          "heightM": 0.1909
+        },
+        "rim": 0.12000000000000001,
+        "steel": {
+          "batches": [
+            {
+              "name": "(unnamed)",
+              "vertices": 340,
+              "colorVertices": 340,
+              "white": 340,
+              "shell": 0,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 4080
+            },
+            {
+              "name": "polish-steel",
+              "vertices": 10583,
+              "colorVertices": 10583,
+              "white": 9299,
+              "shell": 1284,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 126996
+            }
+          ],
+          "tint": 0.7874122893910657,
+          "roughness": 0.35,
+          "bump": 0.008,
+          "metalness": 0.85
+        },
+        "physics": []
+      },
+      "afterStats": {
+        "stats": {
+          "calls": 43,
+          "triangles": 166640,
+          "geometries": 156,
+          "textures": 83,
+          "programs": 66
+        },
+        "vertices": 335520,
+        "meshes": 186,
+        "art": [
+          "../../bedroom/art/room02-rug-oat-v1.webp",
+          "../../kitchen/art/room03-print-poster-leaf-v1.webp",
+          "../../kitchen/art/room03-print-poster-sun-v1.webp",
+          "../../tex/left-wall-harbor-dusk-mobile-v2.webp",
+          "../../tex/rug-medallion-v1.webp",
+          "room04-brick-red-height-v1.webp",
+          "room04-brick-red-v1.webp",
+          "room04-clock-a-dial.webp",
+          "room04-clock-b-dial.webp",
+          "room04-counter-stone-v1.webp",
+          "room04-floor-herringbone.webp",
+          "room04-menu-board-a-v1.webp",
+          "room04-menu-board-b-v1.webp",
+          "room04-oak-panel-v1.webp",
+          "room04-print-ai-open-horizon.webp",
+          "room04-print-p1-plane-street.webp",
+          "room04-print-p2-shikumen-door.webp",
+          "room04-print-p4-coffee-cup.webp",
+          "room04-print-p5-river-boat.webp",
+          "room04-print-p6-window-shadow.webp",
+          "room04-print-p7-bicycle.webp",
+          "room04-print-p8-steam.webp",
+          "room04-print-river-evening-v1.webp",
+          "room04-rug-3-abstract.webp",
+          "room04-street-corner-golden-v1.webp",
+          "room04-street-corner-night-v1.webp",
+          "room04-street-corner-rain-v1.webp",
+          "room04-tv-s1-rain-street.webp",
+          "room04-window-xintiandi-golden-v1.webp",
+          "room04-window-xintiandi-night-v1.webp",
+          "room04-window-xintiandi-rain-v1.webp"
+        ],
+        "lights": 13,
+        "distance": 2.6999999999999997,
+        "intensity": 3.9899999999999998,
+        "color": 16760698,
+        "position": [
+          -2.88,
+          1.524,
+          2
+        ],
+        "cat": {
+          "loaded": true,
+          "x": -2.7,
+          "y": 0.0865,
+          "z": 3.12,
+          "yaw": 2.16,
+          "nook": [
+            -2.7,
+            3.12
+          ],
+          "cushionTop": 0.0945,
+          "scale": 1.15,
+          "widthM": 0.45999999999999996,
+          "heightM": 0.1909
+        },
+        "rim": 0.12000000000000001,
+        "steel": {
+          "batches": [
+            {
+              "name": "(unnamed)",
+              "vertices": 340,
+              "colorVertices": 340,
+              "white": 340,
+              "shell": 0,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 4080
+            },
+            {
+              "name": "polish-steel",
+              "vertices": 10583,
+              "colorVertices": 10583,
+              "white": 9299,
+              "shell": 1284,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 126996
+            }
+          ],
+          "tint": 0.7874122893910657,
+          "roughness": 0.35,
+          "bump": 0.008,
+          "metalness": 0.85
+        },
+        "physics": []
+      }
+    },
+    {
+      "kind": "candidate",
+      "shot": 17,
+      "lang": "zh",
+      "canvas": [
+        1440,
+        810
+      ],
+      "camera": [
+        -0.97,
+        1.13,
+        1.35
+      ],
+      "target": [
+        -2.84,
+        0.87,
+        2.36
+      ],
+      "fov": 53,
+      "mood": "closing",
+      "exposure": 1.1660000000000001,
+      "beforeStats": {
+        "stats": {
+          "calls": 70,
+          "triangles": 246792,
+          "geometries": 156,
+          "textures": 83,
+          "programs": 66
+        },
+        "vertices": 335520,
+        "meshes": 186,
+        "art": [
+          "../../bedroom/art/room02-rug-oat-v1.webp",
+          "../../kitchen/art/room03-print-poster-leaf-v1.webp",
+          "../../kitchen/art/room03-print-poster-sun-v1.webp",
+          "../../tex/left-wall-harbor-dusk-mobile-v2.webp",
+          "../../tex/rug-medallion-v1.webp",
+          "room04-brick-red-height-v1.webp",
+          "room04-brick-red-v1.webp",
+          "room04-clock-a-dial.webp",
+          "room04-clock-b-dial.webp",
+          "room04-counter-stone-v1.webp",
+          "room04-floor-herringbone.webp",
+          "room04-menu-board-a-v1.webp",
+          "room04-menu-board-b-v1.webp",
+          "room04-oak-panel-v1.webp",
+          "room04-print-ai-open-horizon.webp",
+          "room04-print-p1-plane-street.webp",
+          "room04-print-p2-shikumen-door.webp",
+          "room04-print-p4-coffee-cup.webp",
+          "room04-print-p5-river-boat.webp",
+          "room04-print-p6-window-shadow.webp",
+          "room04-print-p7-bicycle.webp",
+          "room04-print-p8-steam.webp",
+          "room04-print-river-evening-v1.webp",
+          "room04-rug-3-abstract.webp",
+          "room04-street-corner-golden-v1.webp",
+          "room04-street-corner-night-v1.webp",
+          "room04-street-corner-rain-v1.webp",
+          "room04-tv-s1-rain-street.webp",
+          "room04-window-xintiandi-golden-v1.webp",
+          "room04-window-xintiandi-night-v1.webp",
+          "room04-window-xintiandi-rain-v1.webp"
+        ],
+        "lights": 13,
+        "distance": 2.4,
+        "intensity": 3.9899999999999998,
+        "color": 16760698,
+        "position": [
+          -2.88,
+          1.524,
+          2
+        ],
+        "cat": {
+          "loaded": true,
+          "x": -2.7,
+          "y": 0.0865,
+          "z": 3.12,
+          "yaw": 2.16,
+          "nook": [
+            -2.7,
+            3.12
+          ],
+          "cushionTop": 0.0945,
+          "scale": 1.15,
+          "widthM": 0.45999999999999996,
+          "heightM": 0.1909
+        },
+        "rim": 0.12000000000000001,
+        "steel": {
+          "batches": [
+            {
+              "name": "(unnamed)",
+              "vertices": 340,
+              "colorVertices": 340,
+              "white": 340,
+              "shell": 0,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 4080
+            },
+            {
+              "name": "polish-steel",
+              "vertices": 10583,
+              "colorVertices": 10583,
+              "white": 9299,
+              "shell": 1284,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 126996
+            }
+          ],
+          "tint": 0.7874122893910657,
+          "roughness": 0.35,
+          "bump": 0.008,
+          "metalness": 0.85
+        },
+        "physics": []
+      },
+      "afterStats": {
+        "stats": {
+          "calls": 70,
+          "triangles": 246792,
+          "geometries": 156,
+          "textures": 83,
+          "programs": 66
+        },
+        "vertices": 335520,
+        "meshes": 186,
+        "art": [
+          "../../bedroom/art/room02-rug-oat-v1.webp",
+          "../../kitchen/art/room03-print-poster-leaf-v1.webp",
+          "../../kitchen/art/room03-print-poster-sun-v1.webp",
+          "../../tex/left-wall-harbor-dusk-mobile-v2.webp",
+          "../../tex/rug-medallion-v1.webp",
+          "room04-brick-red-height-v1.webp",
+          "room04-brick-red-v1.webp",
+          "room04-clock-a-dial.webp",
+          "room04-clock-b-dial.webp",
+          "room04-counter-stone-v1.webp",
+          "room04-floor-herringbone.webp",
+          "room04-menu-board-a-v1.webp",
+          "room04-menu-board-b-v1.webp",
+          "room04-oak-panel-v1.webp",
+          "room04-print-ai-open-horizon.webp",
+          "room04-print-p1-plane-street.webp",
+          "room04-print-p2-shikumen-door.webp",
+          "room04-print-p4-coffee-cup.webp",
+          "room04-print-p5-river-boat.webp",
+          "room04-print-p6-window-shadow.webp",
+          "room04-print-p7-bicycle.webp",
+          "room04-print-p8-steam.webp",
+          "room04-print-river-evening-v1.webp",
+          "room04-rug-3-abstract.webp",
+          "room04-street-corner-golden-v1.webp",
+          "room04-street-corner-night-v1.webp",
+          "room04-street-corner-rain-v1.webp",
+          "room04-tv-s1-rain-street.webp",
+          "room04-window-xintiandi-golden-v1.webp",
+          "room04-window-xintiandi-night-v1.webp",
+          "room04-window-xintiandi-rain-v1.webp"
+        ],
+        "lights": 13,
+        "distance": 2.6999999999999997,
+        "intensity": 3.9899999999999998,
+        "color": 16760698,
+        "position": [
+          -2.88,
+          1.524,
+          2
+        ],
+        "cat": {
+          "loaded": true,
+          "x": -2.7,
+          "y": 0.0865,
+          "z": 3.12,
+          "yaw": 2.16,
+          "nook": [
+            -2.7,
+            3.12
+          ],
+          "cushionTop": 0.0945,
+          "scale": 1.15,
+          "widthM": 0.45999999999999996,
+          "heightM": 0.1909
+        },
+        "rim": 0.12000000000000001,
+        "steel": {
+          "batches": [
+            {
+              "name": "(unnamed)",
+              "vertices": 340,
+              "colorVertices": 340,
+              "white": 340,
+              "shell": 0,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 4080
+            },
+            {
+              "name": "polish-steel",
+              "vertices": 10583,
+              "colorVertices": 10583,
+              "white": 9299,
+              "shell": 1284,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 126996
+            }
+          ],
+          "tint": 0.7874122893910657,
+          "roughness": 0.35,
+          "bump": 0.008,
+          "metalness": 0.85
+        },
+        "physics": []
+      }
+    },
+    {
+      "kind": "candidate",
+      "shot": 18,
+      "lang": "en",
+      "canvas": [
+        374,
+        440
+      ],
+      "camera": [
+        -1.39,
+        0.79,
+        2.08
+      ],
+      "target": [
+        -2.44,
+        0.27,
+        3.02
+      ],
+      "fov": 40,
+      "mood": "closing",
+      "exposure": 1.1660000000000001,
+      "beforeStats": {
+        "stats": {
+          "calls": 52,
+          "triangles": 199646,
+          "geometries": 156,
+          "textures": 83,
+          "programs": 66
+        },
+        "vertices": 335520,
+        "meshes": 186,
+        "art": [
+          "../../bedroom/art/room02-rug-oat-v1.webp",
+          "../../kitchen/art/room03-print-poster-leaf-v1.webp",
+          "../../kitchen/art/room03-print-poster-sun-v1.webp",
+          "../../tex/left-wall-harbor-dusk-mobile-v2.webp",
+          "../../tex/rug-medallion-v1.webp",
+          "room04-brick-red-height-v1.webp",
+          "room04-brick-red-v1.webp",
+          "room04-clock-a-dial.webp",
+          "room04-clock-b-dial.webp",
+          "room04-counter-stone-v1.webp",
+          "room04-floor-herringbone.webp",
+          "room04-menu-board-a-v1.webp",
+          "room04-menu-board-b-v1.webp",
+          "room04-oak-panel-v1.webp",
+          "room04-print-ai-open-horizon.webp",
+          "room04-print-p1-plane-street.webp",
+          "room04-print-p2-shikumen-door.webp",
+          "room04-print-p4-coffee-cup.webp",
+          "room04-print-p5-river-boat.webp",
+          "room04-print-p6-window-shadow.webp",
+          "room04-print-p7-bicycle.webp",
+          "room04-print-p8-steam.webp",
+          "room04-print-river-evening-v1.webp",
+          "room04-rug-3-abstract.webp",
+          "room04-street-corner-golden-v1.webp",
+          "room04-street-corner-night-v1.webp",
+          "room04-street-corner-rain-v1.webp",
+          "room04-tv-s1-rain-street.webp",
+          "room04-window-xintiandi-golden-v1.webp",
+          "room04-window-xintiandi-night-v1.webp",
+          "room04-window-xintiandi-rain-v1.webp"
+        ],
+        "lights": 13,
+        "distance": 2.4,
+        "intensity": 3.9899999999999998,
+        "color": 16760698,
+        "position": [
+          -2.88,
+          1.524,
+          2
+        ],
+        "cat": {
+          "loaded": true,
+          "x": -2.7,
+          "y": 0.0865,
+          "z": 3.12,
+          "yaw": 2.16,
+          "nook": [
+            -2.7,
+            3.12
+          ],
+          "cushionTop": 0.0945,
+          "scale": 1.15,
+          "widthM": 0.45999999999999996,
+          "heightM": 0.1909
+        },
+        "rim": 0.12000000000000001,
+        "steel": {
+          "batches": [
+            {
+              "name": "(unnamed)",
+              "vertices": 340,
+              "colorVertices": 340,
+              "white": 340,
+              "shell": 0,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 4080
+            },
+            {
+              "name": "polish-steel",
+              "vertices": 10583,
+              "colorVertices": 10583,
+              "white": 9299,
+              "shell": 1284,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 126996
+            }
+          ],
+          "tint": 0.7874122893910657,
+          "roughness": 0.35,
+          "bump": 0.008,
+          "metalness": 0.85
+        },
+        "physics": []
+      },
+      "afterStats": {
+        "stats": {
+          "calls": 52,
+          "triangles": 199646,
+          "geometries": 156,
+          "textures": 83,
+          "programs": 66
+        },
+        "vertices": 335520,
+        "meshes": 186,
+        "art": [
+          "../../bedroom/art/room02-rug-oat-v1.webp",
+          "../../kitchen/art/room03-print-poster-leaf-v1.webp",
+          "../../kitchen/art/room03-print-poster-sun-v1.webp",
+          "../../tex/left-wall-harbor-dusk-mobile-v2.webp",
+          "../../tex/rug-medallion-v1.webp",
+          "room04-brick-red-height-v1.webp",
+          "room04-brick-red-v1.webp",
+          "room04-clock-a-dial.webp",
+          "room04-clock-b-dial.webp",
+          "room04-counter-stone-v1.webp",
+          "room04-floor-herringbone.webp",
+          "room04-menu-board-a-v1.webp",
+          "room04-menu-board-b-v1.webp",
+          "room04-oak-panel-v1.webp",
+          "room04-print-ai-open-horizon.webp",
+          "room04-print-p1-plane-street.webp",
+          "room04-print-p2-shikumen-door.webp",
+          "room04-print-p4-coffee-cup.webp",
+          "room04-print-p5-river-boat.webp",
+          "room04-print-p6-window-shadow.webp",
+          "room04-print-p7-bicycle.webp",
+          "room04-print-p8-steam.webp",
+          "room04-print-river-evening-v1.webp",
+          "room04-rug-3-abstract.webp",
+          "room04-street-corner-golden-v1.webp",
+          "room04-street-corner-night-v1.webp",
+          "room04-street-corner-rain-v1.webp",
+          "room04-tv-s1-rain-street.webp",
+          "room04-window-xintiandi-golden-v1.webp",
+          "room04-window-xintiandi-night-v1.webp",
+          "room04-window-xintiandi-rain-v1.webp"
+        ],
+        "lights": 13,
+        "distance": 2.6999999999999997,
+        "intensity": 3.9899999999999998,
+        "color": 16760698,
+        "position": [
+          -2.88,
+          1.524,
+          2
+        ],
+        "cat": {
+          "loaded": true,
+          "x": -2.7,
+          "y": 0.0865,
+          "z": 3.12,
+          "yaw": 2.16,
+          "nook": [
+            -2.7,
+            3.12
+          ],
+          "cushionTop": 0.0945,
+          "scale": 1.15,
+          "widthM": 0.45999999999999996,
+          "heightM": 0.1909
+        },
+        "rim": 0.12000000000000001,
+        "steel": {
+          "batches": [
+            {
+              "name": "(unnamed)",
+              "vertices": 340,
+              "colorVertices": 340,
+              "white": 340,
+              "shell": 0,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 4080
+            },
+            {
+              "name": "polish-steel",
+              "vertices": 10583,
+              "colorVertices": 10583,
+              "white": 9299,
+              "shell": 1284,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 126996
+            }
+          ],
+          "tint": 0.7874122893910657,
+          "roughness": 0.35,
+          "bump": 0.008,
+          "metalness": 0.85
+        },
+        "physics": []
+      }
+    },
+    {
+      "kind": "candidate",
+      "shot": 36,
+      "lang": "en",
+      "canvas": [
+        1440,
+        810
+      ],
+      "camera": [
+        0.12,
+        1.54,
+        1.68
+      ],
+      "target": [
+        0.24,
+        1.59,
+        -1.2
+      ],
+      "fov": 56,
+      "mood": "closing",
+      "exposure": 1.1660000000000001,
+      "beforeStats": {
+        "stats": {
+          "calls": 123,
+          "triangles": 308132,
+          "geometries": 158,
+          "textures": 88,
+          "programs": 66
+        },
+        "vertices": 335520,
+        "meshes": 186,
+        "art": [
+          "../../bedroom/art/room02-rug-oat-v1.webp",
+          "../../kitchen/art/room03-print-poster-leaf-v1.webp",
+          "../../kitchen/art/room03-print-poster-sun-v1.webp",
+          "../../tex/left-wall-harbor-dusk-mobile-v2.webp",
+          "../../tex/rug-medallion-v1.webp",
+          "room04-brick-red-height-v1.webp",
+          "room04-brick-red-v1.webp",
+          "room04-clock-a-dial.webp",
+          "room04-clock-b-dial.webp",
+          "room04-counter-stone-v1.webp",
+          "room04-floor-herringbone.webp",
+          "room04-menu-board-a-v1.webp",
+          "room04-menu-board-b-v1.webp",
+          "room04-oak-panel-v1.webp",
+          "room04-print-ai-open-horizon.webp",
+          "room04-print-p1-plane-street.webp",
+          "room04-print-p2-shikumen-door.webp",
+          "room04-print-p4-coffee-cup.webp",
+          "room04-print-p5-river-boat.webp",
+          "room04-print-p6-window-shadow.webp",
+          "room04-print-p7-bicycle.webp",
+          "room04-print-p8-steam.webp",
+          "room04-print-river-evening-v1.webp",
+          "room04-rug-3-abstract.webp",
+          "room04-street-corner-golden-v1.webp",
+          "room04-street-corner-night-v1.webp",
+          "room04-street-corner-rain-v1.webp",
+          "room04-tv-s1-rain-street.webp",
+          "room04-window-xintiandi-golden-v1.webp",
+          "room04-window-xintiandi-night-v1.webp",
+          "room04-window-xintiandi-rain-v1.webp"
+        ],
+        "lights": 13,
+        "distance": 2.4,
+        "intensity": 3.9899999999999998,
+        "color": 16760698,
+        "position": [
+          -2.88,
+          1.524,
+          2
+        ],
+        "cat": {
+          "loaded": true,
+          "x": -2.7,
+          "y": 0.0865,
+          "z": 3.12,
+          "yaw": 2.16,
+          "nook": [
+            -2.7,
+            3.12
+          ],
+          "cushionTop": 0.0945,
+          "scale": 1.15,
+          "widthM": 0.45999999999999996,
+          "heightM": 0.1909
+        },
+        "rim": 0.12000000000000001,
+        "steel": {
+          "batches": [
+            {
+              "name": "(unnamed)",
+              "vertices": 340,
+              "colorVertices": 340,
+              "white": 340,
+              "shell": 0,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 4080
+            },
+            {
+              "name": "polish-steel",
+              "vertices": 10583,
+              "colorVertices": 10583,
+              "white": 9299,
+              "shell": 1284,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 126996
+            }
+          ],
+          "tint": 0.7874122893910657,
+          "roughness": 0.35,
+          "bump": 0.008,
+          "metalness": 0.85
+        },
+        "physics": []
+      },
+      "afterStats": {
+        "stats": {
+          "calls": 123,
+          "triangles": 308132,
+          "geometries": 158,
+          "textures": 88,
+          "programs": 66
+        },
+        "vertices": 335520,
+        "meshes": 186,
+        "art": [
+          "../../bedroom/art/room02-rug-oat-v1.webp",
+          "../../kitchen/art/room03-print-poster-leaf-v1.webp",
+          "../../kitchen/art/room03-print-poster-sun-v1.webp",
+          "../../tex/left-wall-harbor-dusk-mobile-v2.webp",
+          "../../tex/rug-medallion-v1.webp",
+          "room04-brick-red-height-v1.webp",
+          "room04-brick-red-v1.webp",
+          "room04-clock-a-dial.webp",
+          "room04-clock-b-dial.webp",
+          "room04-counter-stone-v1.webp",
+          "room04-floor-herringbone.webp",
+          "room04-menu-board-a-v1.webp",
+          "room04-menu-board-b-v1.webp",
+          "room04-oak-panel-v1.webp",
+          "room04-print-ai-open-horizon.webp",
+          "room04-print-p1-plane-street.webp",
+          "room04-print-p2-shikumen-door.webp",
+          "room04-print-p4-coffee-cup.webp",
+          "room04-print-p5-river-boat.webp",
+          "room04-print-p6-window-shadow.webp",
+          "room04-print-p7-bicycle.webp",
+          "room04-print-p8-steam.webp",
+          "room04-print-river-evening-v1.webp",
+          "room04-rug-3-abstract.webp",
+          "room04-street-corner-golden-v1.webp",
+          "room04-street-corner-night-v1.webp",
+          "room04-street-corner-rain-v1.webp",
+          "room04-tv-s1-rain-street.webp",
+          "room04-window-xintiandi-golden-v1.webp",
+          "room04-window-xintiandi-night-v1.webp",
+          "room04-window-xintiandi-rain-v1.webp"
+        ],
+        "lights": 13,
+        "distance": 2.6999999999999997,
+        "intensity": 3.9899999999999998,
+        "color": 16760698,
+        "position": [
+          -2.88,
+          1.524,
+          2
+        ],
+        "cat": {
+          "loaded": true,
+          "x": -2.7,
+          "y": 0.0865,
+          "z": 3.12,
+          "yaw": 2.16,
+          "nook": [
+            -2.7,
+            3.12
+          ],
+          "cushionTop": 0.0945,
+          "scale": 1.15,
+          "widthM": 0.45999999999999996,
+          "heightM": 0.1909
+        },
+        "rim": 0.12000000000000001,
+        "steel": {
+          "batches": [
+            {
+              "name": "(unnamed)",
+              "vertices": 340,
+              "colorVertices": 340,
+              "white": 340,
+              "shell": 0,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 4080
+            },
+            {
+              "name": "polish-steel",
+              "vertices": 10583,
+              "colorVertices": 10583,
+              "white": 9299,
+              "shell": 1284,
+              "invalid": 0,
+              "outside": 0,
+              "bytes": 126996
+            }
+          ],
+          "tint": 0.7874122893910657,
+          "roughness": 0.35,
+          "bump": 0.008,
+          "metalness": 0.85
+        },
+        "physics": []
+      }
+    }
+  ],
+  "errors": [],
+  "missing": [],
+  "originalReq": [
+    "/music-lounge/first-lamps-of-dusk.js",
+    "/music-lounge/first-train.js",
+    "/music-lounge/lights-at-the-landing.js",
+    "/music-lounge/sunday-waltz.js",
+    "/music-lounge/windows-at-the-bay.js",
+    "/portfolio-return.css",
+    "/portfolio-return.js",
+    "/prototype/roomverse-3d/bedroom/art/room02-rug-oat-v1.webp",
+    "/prototype/roomverse-3d/bedroom/models.js",
+    "/prototype/roomverse-3d/cafe/",
+    "/prototype/roomverse-3d/cafe/art/room04-brick-red-height-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-brick-red-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-clock-a-dial.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-clock-b-dial.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-counter-stone-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-floor-herringbone.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-menu-board-a-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-menu-board-b-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-oak-panel-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-print-ai-open-horizon.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-print-p1-plane-street.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-print-p2-shikumen-door.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-print-p4-coffee-cup.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-print-p5-river-boat.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-print-p6-window-shadow.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-print-p7-bicycle.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-print-p8-steam.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-print-river-evening-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-rug-3-abstract.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-street-corner-golden-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-street-corner-night-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-street-corner-rain-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-tv-s1-rain-street.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-window-xintiandi-golden-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-window-xintiandi-night-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-window-xintiandi-rain-v1.webp",
+    "/prototype/roomverse-3d/cafe/cafe.js",
+    "/prototype/roomverse-3d/cafe/cat.js",
+    "/prototype/roomverse-3d/cafe/lounge-companion.js",
+    "/prototype/roomverse-3d/cafe/page.js",
+    "/prototype/roomverse-3d/cafe/physics-audit.js",
+    "/prototype/roomverse-3d/cafe/poster-shanghai-desktop.webp",
+    "/prototype/roomverse-3d/cafe/sound.js",
+    "/prototype/roomverse-3d/golden-tide-score.js",
+    "/prototype/roomverse-3d/horn.js",
+    "/prototype/roomverse-3d/kitchen/art/room03-print-poster-leaf-v1.webp",
+    "/prototype/roomverse-3d/kitchen/art/room03-print-poster-sun-v1.webp",
+    "/prototype/roomverse-3d/media-player.js",
+    "/prototype/roomverse-3d/models/plant.glb",
+    "/prototype/roomverse-3d/models/robot.glb",
+    "/prototype/roomverse-3d/models/room04-cat-v1.glb",
+    "/prototype/roomverse-3d/morning-score.js",
+    "/prototype/roomverse-3d/night-score.js",
+    "/prototype/roomverse-3d/piano.js",
+    "/prototype/roomverse-3d/radar-backpack.js",
+    "/prototype/roomverse-3d/reed.js",
+    "/prototype/roomverse-3d/robot-detail.js",
+    "/prototype/roomverse-3d/rooms.js",
+    "/prototype/roomverse-3d/strings.js",
+    "/prototype/roomverse-3d/tex/left-wall-harbor-dusk-mobile-v2.webp",
+    "/prototype/roomverse-3d/tex/rug-medallion-v1.webp",
+    "/prototype/roomverse-3d/travel-door.css",
+    "/prototype/roomverse-3d/travel-door.js",
+    "/prototype/roomverse-3d/tv-short.css",
+    "/prototype/roomverse-3d/tv-short.js",
+    "/prototype/roomverse-3d/vendor/BufferGeometryUtils.js",
+    "/prototype/roomverse-3d/vendor/GLTFLoader.js",
+    "/prototype/roomverse-3d/vendor/OrbitControls.js",
+    "/prototype/roomverse-3d/vendor/three.module.min.js",
+    "/prototype/roomverse-3d/welcome.css",
+    "/seo-lang.js"
+  ],
+  "candidateReq": [
+    "/music-lounge/first-lamps-of-dusk.js",
+    "/music-lounge/first-train.js",
+    "/music-lounge/lights-at-the-landing.js",
+    "/music-lounge/sunday-waltz.js",
+    "/music-lounge/windows-at-the-bay.js",
+    "/portfolio-return.css",
+    "/portfolio-return.js",
+    "/prototype/roomverse-3d/bedroom/art/room02-rug-oat-v1.webp",
+    "/prototype/roomverse-3d/bedroom/models.js",
+    "/prototype/roomverse-3d/cafe/",
+    "/prototype/roomverse-3d/cafe/art/room04-brick-red-height-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-brick-red-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-clock-a-dial.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-clock-b-dial.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-counter-stone-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-floor-herringbone.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-menu-board-a-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-menu-board-b-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-oak-panel-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-print-ai-open-horizon.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-print-p1-plane-street.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-print-p2-shikumen-door.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-print-p4-coffee-cup.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-print-p5-river-boat.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-print-p6-window-shadow.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-print-p7-bicycle.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-print-p8-steam.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-print-river-evening-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-rug-3-abstract.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-street-corner-golden-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-street-corner-night-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-street-corner-rain-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-tv-s1-rain-street.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-window-xintiandi-golden-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-window-xintiandi-night-v1.webp",
+    "/prototype/roomverse-3d/cafe/art/room04-window-xintiandi-rain-v1.webp",
+    "/prototype/roomverse-3d/cafe/cafe.js",
+    "/prototype/roomverse-3d/cafe/cat.js",
+    "/prototype/roomverse-3d/cafe/lounge-companion.js",
+    "/prototype/roomverse-3d/cafe/page.js",
+    "/prototype/roomverse-3d/cafe/physics-audit.js",
+    "/prototype/roomverse-3d/cafe/poster-shanghai-desktop.webp",
+    "/prototype/roomverse-3d/cafe/sound.js",
+    "/prototype/roomverse-3d/golden-tide-score.js",
+    "/prototype/roomverse-3d/horn.js",
+    "/prototype/roomverse-3d/kitchen/art/room03-print-poster-leaf-v1.webp",
+    "/prototype/roomverse-3d/kitchen/art/room03-print-poster-sun-v1.webp",
+    "/prototype/roomverse-3d/media-player.js",
+    "/prototype/roomverse-3d/models/plant.glb",
+    "/prototype/roomverse-3d/models/robot.glb",
+    "/prototype/roomverse-3d/models/room04-cat-v1.glb",
+    "/prototype/roomverse-3d/morning-score.js",
+    "/prototype/roomverse-3d/night-score.js",
+    "/prototype/roomverse-3d/piano.js",
+    "/prototype/roomverse-3d/radar-backpack.js",
+    "/prototype/roomverse-3d/reed.js",
+    "/prototype/roomverse-3d/robot-detail.js",
+    "/prototype/roomverse-3d/rooms.js",
+    "/prototype/roomverse-3d/strings.js",
+    "/prototype/roomverse-3d/tex/left-wall-harbor-dusk-mobile-v2.webp",
+    "/prototype/roomverse-3d/tex/rug-medallion-v1.webp",
+    "/prototype/roomverse-3d/travel-door.css",
+    "/prototype/roomverse-3d/travel-door.js",
+    "/prototype/roomverse-3d/tv-short.css",
+    "/prototype/roomverse-3d/tv-short.js",
+    "/prototype/roomverse-3d/vendor/BufferGeometryUtils.js",
+    "/prototype/roomverse-3d/vendor/GLTFLoader.js",
+    "/prototype/roomverse-3d/vendor/OrbitControls.js",
+    "/prototype/roomverse-3d/vendor/three.module.min.js",
+    "/prototype/roomverse-3d/welcome.css",
+    "/seo-lang.js"
+  ],
+  "imageDiff": {
+    "18-1440": {
+      "changed4Pct": 82.09,
+      "meanAbsRGB": 5.058,
+      "nearWhitePctBefore": 0.0,
+      "nearWhitePctAfter": 0.0
+    },
+    "34-1440": {
+      "changed4Pct": 89.323,
+      "meanAbsRGB": 6.166,
+      "nearWhitePctBefore": 0.0,
+      "nearWhitePctAfter": 0.0
+    },
+    "17-1440": {
+      "changed4Pct": 48.192,
+      "meanAbsRGB": 3.37,
+      "nearWhitePctBefore": 0.183,
+      "nearWhitePctAfter": 0.183
+    },
+    "18-390": {
+      "changed4Pct": 93.362,
+      "meanAbsRGB": 6.033,
+      "nearWhitePctBefore": 0.0,
+      "nearWhitePctAfter": 0.0
+    },
+    "36-1440": {
+      "changed4Pct": 0.0,
+      "meanAbsRGB": 0.0,
+      "nearWhitePctBefore": 0.217,
+      "nearWhitePctAfter": 0.217
+    }
+  },
+  "baselineByteIdentical": true
+}
