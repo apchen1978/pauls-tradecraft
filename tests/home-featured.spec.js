@@ -40,6 +40,8 @@ for (const lang of ["zh", "en"]) {
       const fxTitle = lang === "zh" ? "《一碼之後》" : "After the Rate Decision";
       expect(feature).toContain(fxTitle);
       expect(feature).toContain("TradeRadar 5.0");
+      expect(feature).toContain(lang === "zh" ? "什麼證據會讓我改判？" : "What evidence would change my mind?");
+      expect(lesson).toContain(lang === "zh" ? "交易摘要" : "deal brief");
       expect(feature).toContain(lang === "zh" ? "走完六站" : "six stages");
       expect(feature).toContain(lang === "zh" ? "先看一頁主管簡報範例" : "Preview a one-page executive brief");
       expect(lesson).toContain(lang === "zh" ? "第三站" : "stage three");

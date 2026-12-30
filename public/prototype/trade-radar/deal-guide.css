@@ -1,0 +1,54 @@
+.dg-note,.dg-hint{--dg-ink:#112f39;--dg-forest:#125348;--dg-gold:#96642b;font:14px/1.5 "Segoe UI","Microsoft JhengHei",system-ui,sans-serif!important;letter-spacing:0;text-align:left;box-sizing:border-box}
+body details.dg-note{padding:0;margin:0;border:1px solid #cfdcd6;background:#fffef9;color:var(--dg-ink);border-radius:12px;overflow:hidden;box-shadow:0 4px 12px #11383306}
+.dg-note *{box-sizing:border-box}
+body details.dg-note>summary{display:flex;align-items:center;gap:15px;padding:10px 16px;min-height:50px;cursor:pointer;background:transparent;color:inherit;text-decoration:none;list-style:none;font:inherit;border:none;border-radius:0}
+body details.dg-note>summary::after,body details.dg-note>summary::before,body details.dg-note>summary::-webkit-details-marker{display:none;content:none}
+.dg-note summary:focus-visible{outline:2px solid #b47730;outline-offset:-3px}
+.dg-note>summary:hover{background:#f6f6ee}
+.dg-note .dg-tab,.dg-note .dg-reveal{display:flex;gap:7px;align-items:center;color:var(--dg-gold);font-weight:650;font-size:13px;flex:none}
+.dg-note .dg-tab b{font:inherit}
+.dg-now{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;flex:1;line-height:1.45;min-width:0;overflow-wrap:anywhere}
+.dg-now span{font-weight:650}
+.dg-now em{font-style:normal;color:#48616a;font-size:13px;font-variant-numeric:tabular-nums}
+.dg-note .dg-reveal{margin-left:auto;color:var(--dg-forest)}
+.dg-reveal:after{content:'+';font:20px/1 Georgia}
+[open] .dg-reveal:after{content:'−'}
+.dg-inside{display:grid;grid-template-columns:1fr 1.16fr;gap:22px;padding:14px 16px 16px;border-top:1px solid #d7e1dc;background:#fbfcf8}
+.dg-lines>div{display:grid;grid-template-columns:minmax(60px,auto) 1fr;gap:12px;font-size:14px;padding:7px 0;overflow-wrap:anywhere}
+.dg-lines>div+div{border-top:1px solid #dae2dd}
+.dg-lines b{min-width:76px;color:#315658;font-weight:600}
+.dg-evidence{background:linear-gradient(125deg,#0d2b38,#105449);color:#fffef5;padding:15px 19px;border-radius:8px;align-self:stretch}
+.dg-evidence b{font:600 12px/1.4 system-ui;letter-spacing:.06em;color:#f6d49e}
+body .dg-evidence h4{text-wrap:balance;color:#fffefa;font:600 19px/1.4 Georgia,"Songti TC","PMingLiU",serif;margin:6px 0}
+body .dg-evidence p{text-wrap:pretty;color:#e5eee9;font:14px/1.58 "Segoe UI","Microsoft JhengHei",system-ui,sans-serif;margin:0}
+#fund-file{margin:12px 0 13px}
+#fund-file:empty,#studioFile:empty{display:none}
+#studioFile{margin:13px 0 0}
+#eb-preview .dg-sheet-note{width:min(794px,100%);margin:0 auto 13px}
+.dj-room .dg-note{margin-top:10px}
+body .dg-hint{display:none}
+@media(max-width:760px){
+  body details.dg-note>summary{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;padding:9px 12px}
+  .dg-note .dg-tab,.dg-note .dg-reveal{font-size:12px}
+  .dg-now{grid-column:1/-1;grid-row:2;gap:1px 12px;font-size:14px}
+  .dg-now em{font-size:13px}
+  .dg-inside{grid-template-columns:1fr;gap:10px;padding:6px 12px 12px}
+  .dg-lines>div{font-size:13px;gap:8px}
+  .dg-lines b{min-width:65px}
+  .dg-evidence{padding:12px 14px}
+  body .dg-evidence h4{text-wrap:balance;font-size:18px}
+  #eb-preview .dg-sheet-note{padding:0 8px}
+  body:not(:has(dialog[open],#eb-preview)) .dg-hint:not([hidden]){
+    display:flex;align-items:center;width:100%;margin-top:6px;
+    background:#142f40;color:white;border:1px solid #254858;border-radius:9px;box-shadow:0 4px 12px #0a1d3010;overflow:hidden
+  }
+  body .dg-hint .dg-seek{flex:1}
+  body .dg-hint button,body #steps .dg-hint button{background:transparent;border:0;display:flex;align-items:center;justify-content:center;color:#ffdea2;font:600 14px/1.3 system-ui;min-width:44px;min-height:44px;padding:7px 15px;cursor:pointer;margin:0}
+  body .dg-hint .dg-hide,body #steps .dg-hint .dg-hide{border-left:1px solid #ffffff35;border-radius:0;color:#fff;font-size:18px;padding:0}
+  .dg-hint button:focus-visible{outline:2px solid white;outline-offset:-4px}
+}
+@media print{.dg-note,.dg-hint,#eb-preview .dg-sheet-note{display:none!important}}
+body .dg-evidence .dg-check:not([hidden]){display:inline-flex;align-items:center;min-height:44px;margin:7px 0 -7px;padding:4px 0;background:none;border:0;color:#ffdc9c;font:600 14px/1.4 system-ui;cursor:pointer;text-align:left}
+body .dg-evidence .dg-check:hover{text-decoration:underline}
+body .dg-evidence .dg-check:focus-visible{outline:2px solid #f1c780;outline-offset:2px}
+body .dg-note p,body .dg-note h4{text-wrap:pretty}

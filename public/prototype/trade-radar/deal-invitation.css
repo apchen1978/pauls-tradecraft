@@ -1,3 +1,4 @@
+@import url('./deal-guide.css?v=auto');
 @import url('./deal-progress.css?v=auto');
 @import url('../before-sailing/decision-brief.css?v=auto');
 #dealJourney{grid-column:1/-1;padding:0;border:0;margin:16px auto;width:100%;max-width:1080px;min-width:0}

@@ -57,3 +57,37 @@ dialog.guide::backdrop{background:#10273ecc}
 .guide-products .who{display:block;margin-top:2px;color:var(--ink,inherit);font-size:.82em;line-height:1.45;font-weight:400;text-align:left}
 .guide-next{margin:0;padding-left:20px;display:grid;gap:8px;line-height:1.6}
 .guide-own{min-height:44px;margin:4px 0 0 4px;padding:6px 14px;border:1px solid #0f3a35;border-radius:10px;background:#fff;color:#0f3a35;font-size:14px;font-weight:650;cursor:pointer}
+
+/* Guidebook • one worked example from the selected market */
+dialog.guide{width:min(658px,calc(100vw - 24px));background:#fffefa}
+.guide-body{padding:0 24px 24px}
+.gb-cover{margin:0 -24px;padding:23px 54px 21px 24px;color:#fff;background:repeating-radial-gradient(circle at 108% 105%,transparent 0 25px,#a1d7c516 26px 27px),linear-gradient(110deg,#102637,#144947)}
+.gb-cover .guide-kicker{color:#f1cd90;letter-spacing:.09em}
+.gb-cover h2{color:#fff;font-size:26px;margin:7px 0}
+.gb-cover .guide-answer{color:#f7f5eb;background:none;border:0;padding:0;line-height:1.6;font-size:16px;margin:0 0 8px}
+.gb-cover small{color:#c2dfda;font-size:12px}
+.guide .guide-x{width:44px;height:44px;background:#ffffff16;color:white}
+.guide-x:hover{background:#32635f}
+.gb-first{padding:16px 0;border-bottom:1px solid var(--line)}
+.gb-buttons{display:flex;gap:8px;margin:14px 0 19px}
+.gb-buttons button{flex:1;min-height:46px;border:1px solid #164f48;background:#164f48;color:white;font-size:14px;font-weight:650;padding:7px;border-radius:8px;line-height:1.3}
+.gb-buttons button+button{background:transparent;color:#164f48}
+.gb-buttons button:hover{background:#083832;color:white}
+.gb-case{display:flex;align-items:center;gap:14px;margin:0 0 14px}
+.gb-case img{object-fit:cover;border-radius:8px;flex:none}
+.gb-case small{font-weight:650;color:#875822;font-size:13px}
+.gb-case h3{font-size:19px;line-height:1.4;margin:4px 0;color:#102e3a}
+.guide-steps li::marker{font-weight:700;color:#94672b}
+.gb-proof{margin:14px 0 0;padding:0 14px;border-radius:8px;background:#e8f3ef;color:#164f48;font-size:14px}
+.gb-proof summary{cursor:pointer;padding:13px 0;font-weight:700}
+.gb-proof p{margin:0;padding-bottom:14px;line-height:1.6}
+.gb-own{color:#126658;font-weight:650;text-underline-offset:3px}
+@media(max-width:760px){
+ .guide-body{padding:0 16px 16px}
+ .gb-cover{margin:0 -16px;padding:18px 17px}
+ .gb-cover h2{font-size:21px}
+ .gb-cover .guide-answer{font-size:15px}
+ .gb-case img{width:84px;height:82px}
+ .gb-case h3{font-size:17px}
+ .gb-buttons{margin:10px 0 15px}
+}

@@ -1,3 +1,4 @@
+import {guideFor,fxNote} from './case-guide.js?v=auto'
 import {progress,linkNext} from '../trade-radar/deal-progress.js?v=auto'
 import {createBrief} from './decision-brief.js?v=auto'
 let report,spoken=false
@@ -8,6 +9,13 @@ import {validLot,quote} from './mia-model.js?v=auto'
 const $=id=>document.getElementById(id)
 let en=new URLSearchParams(location.search).get('lang')==='en'
 const t=(z,e)=>en?e:z
+const updateSummary=guideFor(t,()=>report?.review())
+function currentLot(){
+  const q=quote(lot,state)
+  return {id:'au',line:t('套環 ','Sleeves ')+lot.qty+' × US$'+(lot.cents/100).toFixed(2),
+    term:t('預付 ','Deposit ')+state.pct+'%',valid:!!q,sales:q?.sales,gap:q?.trial.shortfall}
+}
+
 const usd=v=>(v<0?'−':'')+'$'+Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:Number.isInteger(v)?0:2})
 const source=window.opener
 const origin=location.origin==='http://127.0.0.1:49741'?'http://127.0.0.1:49742':'https://apchen1978.github.io'
@@ -62,6 +70,7 @@ function language(){
     invalidate()
     $('fund-route').innerHTML=progress(5,!en)
     screen=markets(deal,t,{
+      guide:fxNote(updateSummary,currentLot),
       preview:fx=>report.open({ticket:lot,input:state,reply,fx},spoken),
       invalidate,connected:()=>!!port,
       back(){
@@ -95,6 +104,7 @@ function draw(){
   $('stage').textContent=reply?t('Mia 的還價，夠嗎？','Does Mia’s counter work?'):t('把預付款當成談判條件','Negotiate the deposit')
   $('fxDesk').disabled=$('return').disabled=!q||!port
   linkNext($('fxDesk'),!en)
+  updateSummary('au',4,currentLot())
   $('return').textContent=t('帶條件回去跟 Mia 談','Negotiate with Mia')+' →'
   $('msg').textContent=!port?t('連線已結束，請從復盤重新開啟。','Session ended. Reopen from the review.'):t('回傳試談比例、缺口與最低預付給私人教練。買家只看到你選的提案。','Send the rate, gap and minimum to your private coach. Mia sees only the proposal you choose.')
   $('floor').disabled=q?.min==null
@@ -137,7 +147,11 @@ function start(e){
   port.onmessage=({data:d})=>{
     if(d?.v!==1)return
     if(d.type==='brief:review'){
-      if(report.accept(d))port.postMessage({v:1,type:'brief:ready'})
+      if(report.accept(d)){
+        port.postMessage({v:1,type:'brief:ready'})
+        if(screen)screen.paint()
+        else draw()
+      }
       return
     }
     if(d.type==='brief:open'&&screen&&d.revision===revision&&typeof d.spoken==='boolean'){

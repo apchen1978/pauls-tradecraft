@@ -1,3 +1,4 @@
+import {guideFor,fxNote} from './case-guide.js?v=auto'
 import {progress,linkNext} from '../trade-radar/deal-progress.js?v=auto'
 import {createBrief} from './decision-brief.js?v=auto'
 let report,spoken=false
@@ -13,6 +14,13 @@ const origin=location.origin==='http://127.0.0.1:49741'?'http://127.0.0.1:49742'
 const usd=v=>(v<0?'−':'')+'$'+Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:Number.isInteger(v)?0:2})
 let en=new URLSearchParams(location.search).get('lang')==='en'
 const t=(z,e)=>en?e:z
+const updateSummary=guideFor(t,()=>report?.review())
+function currentLot(){
+  const s=scenario(ticket,t),r=calculate(s,input)?.[stage]
+  const amount=r?(s.fixed?usd(r.value):r.value+'%'):''
+  return {id:ticket.id,line:s.line,term:s.label+' '+amount,valid:!!r,sales:r?.sales,gap:r?.shortfall}
+}
+
 let ticket,port,clock,input,revision=0,stage=1
 function defaults(s){
   return {cash:s.cash,days:s.days,apr:5,price:s.price,cost:s.cost,fees:0,stress:false}
@@ -73,6 +81,7 @@ function render(){
     invalidate()
     $('fund-route').innerHTML=progress(5,!en)
     screen=(ticket.id==='tools-us'?desk:markets)(deal,t,{
+      guide:fxNote(updateSummary,currentLot),
       preview:fx=>report.open({ticket,input,stage,fx},spoken),
       invalidate,connected:()=>!!port,
       back(){
@@ -111,6 +120,7 @@ function draw(){
   Array.from(pick.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===stage)))
   if($('fxDesk'))$('fxDesk').disabled=!port||!r||(ticket.id==='tools-us'&&!exposure(s,r,input,stage))
   linkNext($('fxDesk'),!en)
+  updateSummary(ticket.id,4,currentLot())
   $('return').disabled=!r||!port
   $('msg').textContent=port?t('僅把選項與試算結果帶給私人教練。買家看不到資金底線。','Only your coach sees the funding result. Cash limits stay private.'):t('交接已結束，請從復盤重開。','Connection ended. Reopen from your review.')
   if(ticket.id==='tools-us'&&port&&r&&input.apr>30)$('msg').textContent=t('《一碼之後》支援年息 0–30%。請先核對利率。','After the Rate Decision accepts 0–30% APR. Check the rate first.')
@@ -158,7 +168,11 @@ function start(e){
   port.onmessage=({data:d})=>{
     if(d?.v!==1)return
     if(d.type==='brief:review'){
-      if(report.accept(d))port.postMessage({v:1,type:'brief:ready'})
+      if(report.accept(d)){
+        port.postMessage({v:1,type:'brief:ready'})
+        if(screen)screen.paint()
+        else draw()
+      }
       return
     }
     if(d.type==='brief:open'&&screen&&d.revision===revision&&typeof d.spoken==='boolean'){

@@ -28,7 +28,7 @@ export function waterfall(r,target,t){
   </svg>`
 }
 
-export function desk(deal,t,{back,send,invalidate,connected,preview}){
+export function desk(deal,t,{back,send,invalidate,connected,preview,guide}){
   const initial={fx:deal.order.fx-1,discount:3,target:deal.order.target,self:false}
   let state={...initial},counter=false
   const sequence=()=>[t('原案','Initial'),t('試提','Offer'),t('模擬還價','Counter')][deal.stage]
@@ -118,6 +118,7 @@ export function desk(deal,t,{back,send,invalidate,connected,preview}){
     const c=stressTest(deal,state)
     $('openBrief').disabled=$('oh-send').disabled=!connected()||!c
     linkNext($('openBrief'),document.documentElement.lang!=='en')
+    guide?.(c,state)
     $('oh-send').textContent=t('帶回私人教練','Return to my coach')+' →'
     $('oh-status').textContent=connected()?t('底線、利率和成本不會交給買家。','Your target, rate and costs stay private.'):t('連線已結束。請重新從復盤開啟。','Session ended. Reopen from your review.')
     $('oh-slider').disabled=state.discount===null||state.discount>10

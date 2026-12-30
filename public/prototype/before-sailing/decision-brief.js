@@ -1,3 +1,5 @@
+import {caseNote} from '../trade-radar/deal-guide.js?v=auto'
+import {note} from '../trade-radar/evidence-notes.js?v=auto'
 import {progress} from '../trade-radar/deal-progress.js?v=auto'
 import {acceptContext,decisionData,number,signed,usd,twd} from './decision-data.js?v=auto'
 
@@ -127,6 +129,18 @@ export function createBrief(ticket,active){
       document.title='Tradecraft – '+d.product+' – '+t('主管決策簡報','Executive Decision Brief')
       view.innerHTML=`<div class="eb-nav"><button id="eb-back">← ${t('回試算','Worksheet')}</button><span>TRADE RADAR　/　${t('主管決策簡報','EXECUTIVE BRIEF')}</span>
         <button id="eb-lang">${t('English','中文')}</button><button id="eb-print">${t('列印／存 PDF','Print / save PDF')} ↗</button></div>`+progress(6,!en)+sheet(d,t,date)
+      const holder=document.createElement('div')
+      holder.className='dg-sheet-note'
+      view.querySelector('.eb-sheet').before(holder)
+      caseNote(holder,{id:d.id,stage:6,zh:!en,identity:d.lead.buyer+' · C',headline:d.reason,
+        action:{label:t('回試算調整條件','Revise the scenario'),find:()=>view.querySelector('#eb-back'),open:true},
+        proof:note(d.id,6,!en),rows:[
+          [t('模擬公司','Company'),d.lead.firm+' · '+d.product],
+          [t('交易條件','Terms'),d.term],
+          [t('資金缺口','Cash gap'),usd(d.gap)],
+          [t('情境貢獻','Contribution'),twd(d.pnl)+' · USD/TWD '+d.fx.toFixed(2)],
+          [t('仍待確認','Still open'),d.next]
+        ]})
       view.querySelector('#eb-back').onclick=close
       view.querySelector('#eb-lang').onclick=()=>{en=!en;render();view.querySelector('#eb-lang').focus()}
       const print=view.querySelector('#eb-print')
@@ -140,5 +154,5 @@ export function createBrief(ticket,active){
     render()
     view.querySelector('#eb-back').focus({preventScroll:true})
   }
-  return {accept:d=>Boolean(review??=acceptContext(ticket,d)),close,open}
+  return {review:()=>review,accept:d=>Boolean(review??=acceptContext(ticket,d)),close,open}
 }

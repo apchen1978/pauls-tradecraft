@@ -1,3 +1,4 @@
+import {mobileGuide} from './deal-guide.js?v=auto'
 import { isProduct } from './engine/product-checks.js?v=auto'
 import { renderFollowUp } from './follow-up-ui.js?v=auto'
 import { storageKey as followUpKey } from './follow-up.js?v=auto'
@@ -1289,7 +1290,7 @@ document.addEventListener('click',async e=>{
     window.addEventListener('afterprint',()=>target.remove(),{once:true})
     window.print()
   }
-  if(b.id==='guideOpen') $('guide').showModal()
+  if(b.id==='guideOpen'){ $('guide').showModal();$('guide').scrollTop=0 }
   if(b.id==='apiBlueprintOpen' || b.dataset.openApiBlueprint) {
     apiCustomProduct=undefined
     apiCustomCountry=undefined
@@ -1591,3 +1592,11 @@ if(factoryEntry && !document.querySelector('dialog[open]') && !$('steps').hidden
 function updateResume(){const b=$('rd-resume');if(b)b.hidden=!recentCount()}
 window.addEventListener('radar-history',updateResume)
 window.addEventListener('storage',updateResume)
+
+mobileGuide(()=>{
+  const target=document.querySelector('#dealJourney [data-dj-go]')
+  if(!target||!easyWanted()||!$('steps').querySelector('.ans-who'))return null
+  const pos=$('steps').getBoundingClientRect()
+  if(pos.top>innerHeight*.65||pos.bottom<0)return null
+  return {anchor:$('steps').querySelector('.ez-top'),key:'lead-'+deskMarket(),target,also:[$('deal-open'),$('corridor-open')],text:t('See the deal & brief','看交易與主管簡報')}
+})
