@@ -661,9 +661,9 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   const TV_WALL_WASH = { rain: .34, family: 0, tech: .35, chic: 0, slow: 0, golden: 0, tv: .4 };
   // Preserve the hue of saturated dark paints; the existing strip and room lights still apply.
   const WALLS_WITHOUT_WARM_WASH = new Set(["wine", "dusk", "pine"]);
-  tvWallPiece(new THREE.BoxGeometry(2.95, 2.35, .08), tvPanelMat, 0, 1.36, FRONT - .125, "tv-wall-backing");
-  // narrow trim makes the panel read as built-in millwork, not a freestanding equipment display
-  for (const x of [-1.49, 1.49]) tvWallPiece(new THREE.BoxGeometry(.035, 2.36, .045), tvTrimMat, x, 1.36, FRONT - .17, "tv-wall-trim", false);
+  tvWallPiece(new THREE.BoxGeometry(2.95, 2.564, .08), tvPanelMat, 0, 1.386, FRONT - .125, "tv-wall-backing");
+  // narrow trim makes the panel read as built-in millwork, running floor-to-crown instead of ending mid-wall
+  for (const x of [-1.49, 1.49]) tvWallPiece(new THREE.BoxGeometry(.035, 2.564, .045), tvTrimMat, x, 1.386, FRONT - .17, "tv-wall-trim", false);
   // A continuous wall face with actual niche openings: the backs and returns sit behind
   // this plane, so the shelves remain recessed when seen from the side.
   const builtInFace = new THREE.Shape([
@@ -2032,25 +2032,26 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     movingBoxHolder.group = group; movingBoxHolder.info = BX; // PROPS is declared further down; the holder is not
   }
   // Paul 2026-11-21: the two billboard sprites were cut by the wall (a hard-edged patch, bright on one side only). The light is now two soft pools lying ON the wall (planes parallel to it, 4 mm off, additive): a wide fan up and down + a small core round the shade, symmetric left and right, fading to nothing before any edge.
-  const sconceWallGlow = (tex, w, h, cy) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateY(Math.PI / 2).translate(SCONCE.x + .004, cy, SCONCE.z), new THREE.MeshBasicMaterial({ map: tex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, color: new THREE.Color(2.2, 2.0, 1.8), toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.name = "wall-sconce-pool"; m.renderOrder = 2; scene.add(m); return m; };
-  // Two pools open away from the shade. Painted once and projected onto the wall.
+  const sconceWallGlow = (tex, w, h, cy) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateY(Math.PI / 2).translate(SCONCE.x + .004, cy, SCONCE.z), new THREE.MeshBasicMaterial({ map: tex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, color: new THREE.Color(2.4, 2.05, 1.7), toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.name = "wall-sconce-pool"; m.renderOrder = 2; scene.add(m); return m; };
+  // Two pools open away from the shade, washing down cleanly across the two framed prints underneath.
   const sconceFanTex = canvasTex(128, 256, (ctx, w, h) => {
     const pixels = ctx.createImageData(w, h);
     for (let y = 0; y < h; y++) {
-      const dy = Math.abs((y + .5) / h - .5) * 2;
-      const down = y < h / 2 ? .24 : 1;
-      const falloff = down * Math.exp(-(((dy - .32) / .33) ** 2)) * (1 - THREE.MathUtils.smoothstep(dy, .72, 1));
+      const ny = (y + .5) / h;
+      const dy = Math.abs(ny - .42) * 2;
+      const down = ny < .42 ? .22 : 1;
+      const falloff = down * Math.exp(-(((dy - .34) / .38) ** 2)) * (1 - THREE.MathUtils.smoothstep(dy, .78, 1.05));
       for (let x = 0; x < w; x++) {
         const dx = Math.abs((x + .5) / w - .5) * 2;
-        const a = falloff * Math.exp(-((dx / (.38 + .17 * dy)) ** 2)) * (1 - THREE.MathUtils.smoothstep(dx, .8, 1));
+        const a = falloff * Math.exp(-((dx / (.40 + .22 * dy)) ** 2)) * (1 - THREE.MathUtils.smoothstep(dx, .82, 1));
         const i = 4 * (y * w + x);
-        pixels.data[i] = 255; pixels.data[i + 1] = 169 + 38 * a; pixels.data[i + 2] = 72 + 46 * a; pixels.data[i + 3] = 255 * a;
+        pixels.data[i] = 255; pixels.data[i + 1] = 172 + 38 * a; pixels.data[i + 2] = 74 + 46 * a; pixels.data[i + 3] = 255 * a;
       }
     }
     ctx.putImageData(pixels, 0, 0);
   });
-  const sconceCoreTex = canvasTex(128, 128, (ctx, w, h) => { const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,224,170,.9)"); g.addColorStop(.3, "rgba(255,206,140,.4)"); g.addColorStop(1, "rgba(255,190,120,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); });
-  const sconceHalo = sconceWallGlow(sconceFanTex, 1.28, 1.48, SCONCE.y), sconceHaloLow = sconceWallGlow(sconceCoreTex, .91, .34, SCONCE.y - .055); sconceHalo.material.opacity = 0; sconceHaloLow.material.opacity = 0;
+  const sconceCoreTex = canvasTex(128, 128, (ctx, w, h) => { const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,224,170,.92)"); g.addColorStop(.32, "rgba(255,204,136,.44)"); g.addColorStop(1, "rgba(255,190,120,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); });
+  const sconceHalo = sconceWallGlow(sconceFanTex, 1.42, 1.64, SCONCE.y - .08), sconceHaloLow = sconceWallGlow(sconceCoreTex, .96, .38, SCONCE.y - .055); sconceHalo.material.opacity = 0; sconceHaloLow.material.opacity = 0;
   const downTrim = add(mergeGeometries(DOWNLIGHTS.map(([x, z]) => new THREE.CylinderGeometry(.05, .05, .012, 24).translate(x, H - .006, z))), new THREE.MeshStandardMaterial({ color: "#f2efe8", roughness: .5 }), 0, 0, 0, false);
   downTrim.name = "ceiling-downlight-trims";
   const downLensMat = new THREE.MeshStandardMaterial({ color: "#fff6e6", emissive: "#ffe3bd", emissiveIntensity: 0 });
@@ -2731,10 +2732,9 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   };
   prepare(chairObj, () => chairMat);
   const coffeeTop = new THREE.Box3().setFromObject(coffeeObj).max.y;
-  // the laptop is open on the coffee table with its screen turned toward the orange chair (left), and a little toward the viewer,
-  // so it reads as if someone sat down to work here. Its front (keyboard side) faces +z, so -90deg points it at the chair.
-  laptop.scene.rotation.y = -Math.PI / 2 + .55;
-  const laptopObj = place(laptop, { width: .3, x: SX + .12, z: SZ + 1.2, baseY: coffeeTop });
+  // the laptop is tucked cleanly toward the sofa side of the coffee table so the Alishan tea service and pineapple cakes own the focal centre.
+  laptop.scene.rotation.y = -Math.PI / 2 + .28;
+  const laptopObj = place(laptop, { width: .285, x: SX + .18, z: SZ + 1.03, baseY: coffeeTop });
   laptopObj.name = "coffee-table-laptop";
   prepare(laptopObj, vcol({ roughness: .5 }));
   const mugObj = place(mug, { height: .095, x: SX - .25, z: SZ + 1.25, baseY: coffeeTop });
@@ -3092,7 +3092,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
         if (mirror) { g.scale(-1, 1, 1); const pa = g.attributes.position; for (let i = 0; i < pa.count; i += 3) { const x1 = pa.getX(i + 1), y1 = pa.getY(i + 1), z1 = pa.getZ(i + 1); pa.setXYZ(i + 1, pa.getX(i + 2), pa.getY(i + 2), pa.getZ(i + 2)); pa.setXYZ(i + 2, x1, y1, z1); } } // a mirrored copy turns every triangle inside out: swap two corners of each
         g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, .0118, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), new THREE.Vector3(1, 1, 1))); return [g, hex];
       });
-      const flips = [...placeFlip(-.03, -.09, Math.PI - .3, false), ...placeFlip(.19, -.02, Math.PI + .55, true)]; // kicked off in front of the coffee table, toes towards it, the right one crooked
+      const flips = [...placeFlip(-.03, -.065, Math.PI - .3, false), ...placeFlip(.19, -.005, Math.PI + .55, true)]; // kicked off in front of the coffee table, clear by >= 50 mm while staying inside the rug
       const g = mergeGeometries(flips.map(([geo, hex]) => col(geo, hex)), false); g.computeVertexNormals();
       const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78 })); m.name = "rug-flip-flops"; m.castShadow = true; m.receiveShadow = true; scene.add(m); PROPS.flips = m;
     }
@@ -4221,8 +4221,9 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
       topY: topAt(plaqueAt.x, plaqueAt.z),
       z: plaqueAt.z,
       yaw: plaqueAt.yaw,
-      width: .255,
-      height: .114,
+      width: .264,
+      height: .120,
+      border: .014,
       namePrefix: "room01-shepherd-plaque",
       texBase: "./tex",
       onReady: () => render(),
@@ -4488,7 +4489,10 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     return { focus, eye: focus.clone().addScaledVector(new THREE.Vector3(.93, .36, -.04).normalize(), dist) };
   };
   function moveRecordView(view) {
-    const SPECIAL_VIEWS = { record: recordShot, door: doorShot }, special = !!SPECIAL_VIEWS[view];    if (director) stopDirector(false);
+    const SPECIAL_VIEWS = { record: recordShot, door: doorShot }, special = !!SPECIAL_VIEWS[view]; if (director) stopDirector(false);
+    if (view === "record" && typeof bubbleTarget !== "undefined" && bubbleTarget === guidePivot && robotBubble && !robotBubble.hidden) {
+      clearTimeout(robotBubbleTimer); robotBubble.hidden = true; bubbleTarget = robotObj;
+    }
     if (directorPreparing) cancelPreparation();
     settleIntro();
     const token = ++viewMoveToken, fromEye = camera.position.clone(), fromFocus = controls.target.clone();
@@ -5099,9 +5103,11 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     const noteOffset = !offScreen && bubbleTarget === robotObj && head.x < -0.25 ? 115 : 0;
     const left = offScreen ? rect.width / 2 : THREE.MathUtils.clamp((head.x + 1) * rect.width / 2 + noteOffset, half + 8, rect.width - half - 8);
     let top = offScreen ? rect.height - bubbleHeight - 76 : THREE.MathUtils.clamp((1 - head.y) * rect.height / 2 - bubbleHeight - 10, 8, rect.height - bubbleHeight - 8);
-    // Keep clear of the picture's own controls (Full screen, Tap to restyle): lift the bubble above a control it would cover, or drop it below one at the top.
-    for (const control of stage.querySelectorAll(".immersive-enter, #panelToggle")) {
-      if (control.hidden || !control.offsetParent) continue;
+    // Keep clear of the picture's own controls (Full screen, Tap to restyle) and any visible bottom caption (#plantNote).
+    const avoid = [...stage.querySelectorAll(".immersive-enter, #panelToggle")];
+    if (typeof noteCaption !== "undefined" && noteCaption && noteCaption.style.opacity !== "0" && noteCaption.textContent.trim()) avoid.push(noteCaption);
+    for (const control of avoid) {
+      if (control.hidden || (control !== noteCaption && !control.offsetParent)) continue;
       const c = control.getBoundingClientRect(), cl = c.left - rect.left, cr = c.right - rect.left, ct = c.top - rect.top, cb = c.bottom - rect.top;
       if (left + half <= cl - 4 || left - half >= cr + 4 || top + bubbleHeight <= ct - 4 || top >= cb + 4) continue;
       top = ct > rect.height / 2 ? ct - bubbleHeight - 8 : cb + 8;
@@ -5110,6 +5116,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     robotBubble.style.top = `${THREE.MathUtils.clamp(top, 8, rect.height - bubbleHeight - 8)}px`;
   }
   function showGuideLine() {
+    if (currentView === "record") return;
     bubbleTarget = guidePivot;
     robotBubble.querySelector("[data-bubble-copy]").textContent = GUIDE_LINE[state.lang]; robotCustomLine = null; setBubbleCover(null);
     const action = robotBubble.querySelector("[data-travel-door-action]"); if (action) action.hidden = false;
@@ -5224,7 +5231,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     musicTrack = roomMusic.state().playing ? (musicTrack + 1) % MUSIC_COVERS.length : openingTrack();
     roomMusic.start(musicTrack, playOptions()); announceMusic(musicTrack);
   }
-  const showCaption = (text, ms) => { noteCaption.textContent = text; noteCaption.style.opacity = "1"; clearTimeout(noteTimer); noteTimer = setTimeout(() => { noteCaption.style.opacity = "0"; }, ms); };
+  const showCaption = (text, ms) => { noteCaption.textContent = text; noteCaption.style.opacity = "1"; positionRobotBubble(); clearTimeout(noteTimer); noteTimer = setTimeout(() => { noteCaption.style.opacity = "0"; positionRobotBubble(); }, ms); };
   function toggleMusic(fromRecord = false) {
     musicHinted = true;
     if (roomMusic.state().playing) { roomMusic.stop(); musicStopped = true; /* switched off by hand: it never starts by itself again */ clearTimeout(musicTimer); noteCaption.style.opacity = "0";

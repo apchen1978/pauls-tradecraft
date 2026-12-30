@@ -126,7 +126,7 @@ export function entryBasket(canvasTex) {
     new THREE.MeshStandardMaterial({ map: swatches(canvasTex), vertexColors: true, roughness: .9, side: THREE.DoubleSide }));
   mesh.userData.rollGapsMm = rollGaps;
   mesh.name = "entry-magazine-basket";
-  mesh.position.set(2.18, 0, .647); // on oak, short of the 6 mm raised tile at z = .79
+  mesh.position.set(2.165, 0, .625); // centred on oak between banquette (z <= .46) and 6 mm raised tile (z = .79)
   mesh.castShadow = mesh.receiveShadow = true;
   return mesh;
 }
