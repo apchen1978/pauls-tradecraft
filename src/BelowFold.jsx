@@ -34,7 +34,12 @@ export default function BelowFold({ onReady }) {
           <HomeGarage />
         </div>
       )}
-      <Suspense fallback={<p role="status" className="min-h-screen p-6">{lang === "en" ? "Loading…" : "載入中…"}</p>}>
+      <Suspense fallback={
+        <div className="page-loading" role="status">
+          <span className="page-loading-dot" aria-hidden="true" />
+          {lang === "en" ? "Loading…" : "載入中…"}
+        </div>
+      }>
         <Content lang={lang} onReady={onReady} />
       </Suspense>
     </>
