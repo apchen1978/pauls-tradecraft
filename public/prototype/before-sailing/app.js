@@ -628,7 +628,7 @@ function render(){
   document.documentElement.lang=t('zh-Hant','en');
   document.title=t('離港之前','Before Sailing')+' | Paul’s Tradecraft';
   $('#back').href='/?lang='+lang+'#before-sailing';
-  $('#back').textContent=t('← 回作品集','← Portfolio');
+  $('#back').textContent=t('← 返回作品集','← Back to Portfolio');
   $('[data-do="language"]').textContent=t('English','繁體中文');
   $('.pt-brand').textContent='PAUL’S TRADECRAFT  /  '+t('人機協作','HUMAN × AI');
   $('.pt-title').textContent=t('離港之前','Before Sailing');

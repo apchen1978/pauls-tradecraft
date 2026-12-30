@@ -6,7 +6,10 @@ header,.brand,header>div,.actions,.ask,.picks,.memo,.check,dl div,.marks,.ledger
 header,.actions,.ask,dl div,.marks,.ledger label{justify-content:space-between}
 header{padding:17px 0;border-bottom:1px solid #c5d0c6}
 .brand{font-size:22px;font-weight:740;gap:6px;letter-spacing:-.05em}
-.brand svg{width:35px;margin-right:4px}
+.brand svg{width:35px;margin-right:4px;flex-shrink:0}
+#station-back{color:inherit;text-decoration:none;min-height:44px;font-size:16px;letter-spacing:normal}
+#station-back:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:540px){#station-back{font-size:13px;gap:3px}#station-back svg{width:25px}}
 .brand i{font:italic 22px Georgia,serif;color:#92511e;letter-spacing:0}
 button,input,textarea{font:inherit;accent-color:#23695d}
 button{font-weight:630;min-height:46px;min-width:46px;cursor:pointer;padding:10px 17px;background:var(--paper);border-radius:10px;border:1px solid #a7bab0;color:var(--ink)}

@@ -12,6 +12,7 @@ function draw() {
   el('#lang').textContent = t('English','中文')
   el('#lang').lang = t('en','zh-Hant')
   el('#home').href = el('#back').href = '/' + suffix
+  el('#home-label').textContent = t('← 返回作品集','← Back to Portfolio')
   el('#radar').href = '../trade-radar/' + suffix
   el('#back').textContent = t('回作品集首頁','Portfolio home')
   el('#label').textContent = t('The Decision Room','Paul Chen  /  Business cases')

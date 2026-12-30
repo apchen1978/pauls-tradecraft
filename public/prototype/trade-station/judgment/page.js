@@ -192,6 +192,8 @@ function draw(focus){
   document.documentElement.lang=zh?'zh-Hant':'en'
   document.title=t('換廠之前','Before switching suppliers')+' · TradeRadar Station'
   by('language').textContent=t('EN','中文')
+  by('station-back').href='../?lang='+t('zh','en')
+  by('station-back-label').textContent=t('← 貿易雷達站','← TradeRadar Station')
   by('restart').textContent=t('重來','Restart')
   by('progress').innerHTML=labels().map((s,i)=>`<span ${step===i?'aria-current="step"':''}>0${i+1}　${s}</span>`).join('')
   by('page').innerHTML=[firstPage,conditionCard,closing][step]()

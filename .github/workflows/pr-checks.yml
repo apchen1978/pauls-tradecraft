@@ -62,6 +62,8 @@ jobs:
           tests/home-featured.spec.js
           tests/arts-curation.spec.js
           --workers=1 --retries=0 --trace=retain-on-failure --reporter=line
+      - name: Check primary portfolio labels and deep-page exits
+        run: npx playwright test tests/portfolio-return.spec.js --grep 'primary entries explicitly|standalone Xiuqin' --workers=1 --retries=0 --trace=retain-on-failure --reporter=line
       - name: Save failed navigation traces
         if: failure()
         uses: actions/upload-artifact@v4
