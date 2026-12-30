@@ -11,7 +11,7 @@ const nextWorks = [...featuredWorks.slice(1), deliveryWork];
 // Paul 2026-12-22: the homepage was slimmed too far. Keep the clean first screen, but name the four
 // business tools here so a visitor can find them without opening the collection.
 // Paul 2026-12-25: a small cover beside each one (this replaces "text only, no covers").
-const THUMBS = { "commercial-decision-desk": "decision", "trade-profit-navigator": "profit", "supplier-scorecard": "supplier", "commercial-pack": "handover" };
+const THUMBS = { "commercial-decision-desk": "decision", "trade-profit-navigator": "navigator", "supplier-scorecard": "supplier", "commercial-pack": "handover" };
 
 // What each tool finds with its own sample order, so the answer is in view before anyone clicks. "|" marks where a line may break.
 const RESULTS = {
