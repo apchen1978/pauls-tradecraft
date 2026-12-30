@@ -58,7 +58,7 @@ const COLORS = Object.freeze({
 const MOODS = Object.freeze({
   morning: Object.freeze({ sun: 3.0, sunColor: 0xfff3e6, sunPosition: [-7.0, 3.2, 1.8], hemi: 1.3, hemiSky: 0xf3f5f8, hemiGround: 0xd9d0c4, ambient: 0.34, track: 5.0, trackColor: 0xffd9a8, exposure: 1.0, sky: 0xdfe7ee, street: 0xffffff, lamp: 0, reflect: 1, pendant: 0.12, shaft: 0.1, tv: 0.34, steam: 0.3, neon: 0 , stoolColor: 0xdcc09a, caneSeat: 0xcaa66b, leatherSeat: 0xb5583a}),
   noon: Object.freeze({ lounge: 1.2, sun: 3.6, sunColor: 0xffffff, sunPosition: [-5.0, 6.6, 1.0], hemi: 1.5, hemiSky: 0xf7f9fc, hemiGround: 0xe0d8cc, ambient: 0.38, track: 2.5, trackColor: 0xfff0dc, exposure: 1.0, sky: 0xe6eef5, street: 0xfff8ec, lamp: 0, reflect: 1.1, pendant: 0.05, shaft: 0.05, tv: 0.34, steam: 0.18, neon: 0 , stoolColor: 0xdec4a0, caneSeat: 0xcdab73, leatherSeat: 0xb65b3d}),
-  golden: Object.freeze({ lounge: 0.9, sun: 3.6, sunColor: 0xffc890, sunPosition: [-7.0, 1.5, 1.2], hemi: 1.0, hemiSky: 0xf6eadc, hemiGround: 0xc8b49a, ambient: 0.28, track: 5.2, trackColor: 0xffd4a0, exposure: 1.02, sky: 0xe8d5c0, street: 0xfff0e0, lamp: 0.6, reflect: 0.85, pendant: 0.45, shaft: 0.18, tv: 0.34, steam: 0.36, neon: 0 , stoolColor: 0xd8b886, caneSeat: 0xcaa66b, leatherSeat: 0xb5583a}),
+  golden: Object.freeze({ stone: 0.52, lounge: 0.9, sun: 3.6, sunColor: 0xffc890, sunPosition: [-7.0, 1.5, 1.2], hemi: 1.0, hemiSky: 0xf6eadc, hemiGround: 0xc8b49a, ambient: 0.28, track: 5.2, trackColor: 0xffd4a0, exposure: 1.02, sky: 0xe8d5c0, street: 0xfff0e0, lamp: 0.6, reflect: 0.85, pendant: 0.45, shaft: 0.18, tv: 0.34, steam: 0.36, neon: 0 , stoolColor: 0xd8b886, caneSeat: 0xcaa66b, leatherSeat: 0xb5583a}),
   rain: Object.freeze({ sun: 0, sunColor: 0xdbe6f2, sunPosition: [-6.0, 4.0, 1.5], hemi: 1.05, hemiSky: 0xcfd9e4, hemiGround: 0x9a958d, ambient: 0.3, track: 8.0, trackColor: 0xffd7a0, exposure: 1.0, sky: 0xb9c4ce, street: 0xffffff, lamp: 0.9, reflect: 0.7, pendant: 0.85, shaft: 0, tv: 0.34, steam: 0.4, rain: true, neon: 0.75, glow: 0.5 , stoolColor: 0x9a5a44, caneSeat: 0x9a5a44, leatherSeat: 0x8f3a34}),
   closing: Object.freeze({ sun: 0, sunColor: 0x8fa4d6, sunPosition: [-6.0, 3.0, 1.5], hemi: 0.42, hemiSky: 0x7a8fc4, hemiGround: 0x4b4450, ambient: 0.17, track: 7.0, trackColor: 0xffc27a, exposure: 1.1, sky: 0x2c3550, street: 0x93a3d8, lamp: 3.6, reflect: 0.45, pendant: 2.5, shaft: 0, tv: 0.34, steam: 0.42, neon: 1.0, glow: 1 , stoolColor: 0x8a4a3a, caneSeat: 0x7d4438, leatherSeat: 0x7a2f2b}),
   series: Object.freeze({ sun: 0, sunColor: 0x8fa4d6, sunPosition: [-6.0, 3.0, 1.5], hemi: 0.44, hemiSky: 0x6f80b8, hemiGround: 0x413d4c, ambient: 0.17, track: 2.4, trackColor: 0xffc27a, exposure: 1.1, sky: 0x232b44, street: 0x8696cc, lamp: 2.4, reflect: 0.45, steam: 0.4, tv: 1, pendant: 1.1, shaft: 0, neon: 0.9, glow: 0.6 , stoolColor: 0x2b2422, caneSeat: 0x2a2422, leatherSeat: 0x241d1c}),
@@ -745,6 +745,18 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
   const mobileName = (file) => /-v\d+\.webp$/.test(file) ? file.replace(/-v(\d+)\.webp$/, "-mobile-v$1.webp") : file.replace(/\.webp$/, "-mobile-v1.webp");
   const artUrl = (file) => artBase + (compact && MOBILE_ART.has(file) ? mobileName(file) : file);
   const loadedArt = new Set();
+  // The painted street outside each window. A new picture fades in over the one it replaces (userData.from, userData.fade 0 to 1).
+  function fadingStreet() {
+    const material = new THREE.MeshBasicMaterial({ color: MOODS.morning.sky });
+    material.userData.from = { value: null }; material.userData.fade = { value: 1 };
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.streetFrom = material.userData.from; shader.uniforms.streetFade = material.userData.fade;
+      shader.fragmentShader = "uniform sampler2D streetFrom; uniform float streetFade;\n" + shader.fragmentShader.replace("#include <map_fragment>",
+        "#ifdef USE_MAP\n  vec4 streetNow = texture2D(map, vMapUv);\n  if (streetFade < 1.) streetNow = mix(texture2D(streetFrom, vMapUv), streetNow, streetFade);\n  diffuseColor *= streetNow;\n#endif");
+    };
+    material.customProgramCacheKey = () => "room04-street-fade-v1";
+    return material;
+  }
   const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   function paint(file, { srgb = true, repeat = [1, 1], then } = {}) {
     textureLoader.load(artUrl(file), (texture) => {
@@ -798,8 +810,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     terracotta: new THREE.MeshStandardMaterial({ color: COLORS.terracotta, roughness: 0.7 }),
     glass: new THREE.MeshStandardMaterial({ color: 0xdfeaf0, roughness: 0.08, transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide }),
     pane: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.04, transparent: true, opacity: 0.07, depthWrite: false }),
-    street: new THREE.MeshBasicMaterial({ color: MOODS.morning.sky }),
-    streetFront: new THREE.MeshBasicMaterial({ color: MOODS.morning.sky }),
+    street: fadingStreet(), streetFront: fadingStreet(),
   };
   Object.assign(materials, {
     ceramic: new THREE.MeshStandardMaterial({ color: 0xf5f1ea, roughness: 0.26 }),
@@ -976,12 +987,12 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
   paint("room04-brick-red-height-v1.webp", { srgb: false, repeat: [ROOM.width / 2.2, ROOM.height / 1.1], then: (t) => { redBrick.bump = t; materials.brick.bumpMap = t; materials.brick.bumpScale = 20; materials.brick.needsUpdate = true; } });
   // Paul (2026-11-14): the default floor is the herringbone, which none of Rooms 01 to 03 has. The plain grey-brown boards stay as the tinted wood options and load only when picked.
   paint("room04-floor-herringbone.webp", { repeat: [ROOM.width / 1.2, (ROOM.depth + 1.2) / 1.2], then: (t) => { woodFloor.map = t; materials.floor.map = t; materials.floor.color.set(0xffffff); materials.floor.needsUpdate = true; } });
-  paint("room04-window-xintiandi-golden-v1.webp", { repeat: [1, 1], then: (t) => { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.userData.file = "room04-window-xintiandi-golden-v1.webp"; materials.street.userData.dry = t; materials.street.map = t; materials.street.color.set(0xffffff); materials.street.needsUpdate = true; if (typeof applyLive === "function") { applyStreet(currentMood); applyLive(); } } });
+  paint("room04-window-xintiandi-golden-v1.webp", { repeat: [1, 1], then: (t) => { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.userData.file = "room04-window-xintiandi-golden-v1.webp"; materials.street.userData.dry = t; if (typeof applyLive === "function") { applyStreet(currentMood); applyLive(); } } });
   // The front wall is behind the opening camera. Request its first image after the first scene render.
-  setTimeout(() => paint("room04-street-corner-golden-v1.webp", { repeat: [1, 1], then: (t) => { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.userData.file = "room04-street-corner-golden-v1.webp"; materials.streetFront.userData.dry = t; materials.streetFront.map = t; materials.streetFront.color.set(0xffffff); materials.streetFront.needsUpdate = true; if (typeof applyLive === "function") { applyStreet(currentMood); applyLive(); } } }), 0);
+  setTimeout(() => paint("room04-street-corner-golden-v1.webp", { repeat: [1, 1], then: (t) => { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.userData.file = "room04-street-corner-golden-v1.webp"; materials.streetFront.userData.dry = t; if (typeof applyLive === "function") { applyStreet(currentMood); applyLive(); } } }), 0);
 
   paint("room04-oak-panel-v1.webp", { then: (t) => { materials.oak.map = t; materials.oak.color.set(0xffffff); materials.oak.needsUpdate = true; materials.oakDeep.map = t; materials.oakDeep.color.set(0xe0bd90); materials.oakDeep.needsUpdate = true; } });
-  paint("room04-counter-stone-v1.webp", { then: (t) => { materials.stone.map = t; materials.stone.bumpMap = t; materials.stone.bumpScale = 0.006; materials.stone.color.set(0xffffff); materials.stone.needsUpdate = true; } });
+  paint("room04-counter-stone-v1.webp", { then: (t) => { materials.stone.map = t; materials.stone.bumpMap = t; materials.stone.bumpScale = 0.006; materials.stone.needsUpdate = true; } });
   paint("room04-menu-board-a-v1.webp", { then: (t) => { materials.menuA.map = chalkMenuTexture(t.image, PROVISIONAL_MENUS.coffee); materials.menuA.color.set(0xffffff); materials.menuA.needsUpdate = true; } });
   paint("room04-menu-board-b-v1.webp", { then: (t) => { materials.menuB.map = chalkMenuTexture(t.image, PROVISIONAL_MENUS.other); materials.menuB.color.set(0xffffff); materials.menuB.needsUpdate = true; } });
 
@@ -4054,23 +4065,25 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
       const cx = (i % 4) * 512, cy = Math.floor(i / 4) * 512, pw = aspect >= 1 ? 512 : Math.round(512 * aspect), ph = aspect >= 1 ? Math.round(512 / aspect) : 512;
       return { ox: cx + (512 - pw) / 2, oy: cy + (512 - ph) / 2, pw, ph };
     });
+    const drawPrint = (g, img, i) => {
+      // Shift the 4:3 crop left to keep the stern, crane and dock worker inside the frame.
+      if (i === 10) g.drawImage(img, img.width / 16, 0, img.width * 0.75, img.height, RECTS[i].ox, RECTS[i].oy, RECTS[i].pw, RECTS[i].ph);
+      else g.drawImage(img, RECTS[i].ox, RECTS[i].oy, RECTS[i].pw, RECTS[i].ph);
+    };
     const drawAtlas = (images) => {
       const canvas = document.createElement("canvas"); canvas.width = 2048; canvas.height = 1536; const g = canvas.getContext("2d");
-      images.forEach((img, i) => {
-        // Shift the 4:3 crop left to keep the stern, crane and dock worker inside the frame.
-        if (i === 10) g.drawImage(img, img.width / 16, 0, img.width * 0.75, img.height, RECTS[i].ox, RECTS[i].oy, RECTS[i].pw, RECTS[i].ph);
-        else g.drawImage(img, RECTS[i].ox, RECTS[i].oy, RECTS[i].pw, RECTS[i].ph);
-      });
+      images.forEach((img, i) => drawPrint(g, img, i));
       const atlas = new THREE.CanvasTexture(canvas); atlas.colorSpace = THREE.SRGBColorSpace; atlas.anisotropy = maxAnisotropy; return atlas;
     };
     PRINT_FILES.push(...LOUNGE_FILES); PRINT_FILES_B.push(...LOUNGE_FILES); // both gallery sets carry the same three Lounge prints
     const PRINT_FILES_C = PRINT_FILES_B.map((file, i) => i === 2 ? "room04-print-rain-lane-v2.webp" : file);
     const PRINT_FILES_D = PRINT_FILES.map((file, i) => i === 2 ? "room04-print-river-evening-v1.webp" : file);
+    const HIGH_PRIORITY_PRINTS = new Set([1, 4, 6, 7, 8]); // the left wall and the corner panel: what the opening view faces
     const loadImages = (files, then, onError) => { const images = []; let left = files.length; files.forEach((file, i) => { const img = new Image(); img.onload = () => { images[i] = img; loadedArt.add(file); if (--left === 0) then(images); }; img.onerror = onError ?? null; img.src = artUrl(file); }); };
     const atlases = {}, pendingGalleries = new Set(); let wallMaterial = null;
     function setGallery(key) {
       if (!wallMaterial) return;
-      if (atlases[key]) { wallMaterial.map = atlases[key]; wallMaterial.needsUpdate = true; galleryRef.readyKey = key; render(); return; }
+      if (atlases[key]) { wallMaterial.map = atlases[key]; wallMaterial.needsUpdate = true; if (key !== "d" || PRINT_FILES_D.every((file) => loadedArt.has(file))) galleryRef.readyKey = key; render(); return; }
       const files = key === "a" ? PRINT_FILES : key === "b" ? PRINT_FILES_B : key === "c" ? PRINT_FILES_C : key === "d" ? PRINT_FILES_D : null;
       if (!files || pendingGalleries.has(key)) return;
       pendingGalleries.add(key);
@@ -4081,8 +4094,26 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
       }, () => pendingGalleries.delete(key));
     }
     galleryRef.apply = (key) => setGallery(key);
-    afterFirstFrame.push(() => loadImages(PRINT_FILES_D, (images) => {
-      atlases.d = drawAtlas(images);
+    // The opening gallery hangs at once: every frame starts with a warm wash and each picture is drawn in when it arrives, so a slow
+    // connection fills the wall one picture at a time (before, all twelve frames stayed blank until the last file). A file that fails keeps its wash.
+    const openGallery = () => {
+      const atlas = drawAtlas([]), g = atlas.image.getContext("2d");
+      RECTS.forEach(({ ox, oy, pw, ph }, i) => {
+        const wash = g.createLinearGradient(ox, oy, ox + pw * 0.35, oy + ph);
+        const [top, low] = [["#e3cfae", "#b98f66"], ["#d9c4a4", "#a98a62"], ["#e0c3a0", "#ad7f5c"]][i % 3];
+        wash.addColorStop(0, top); wash.addColorStop(1, low); g.fillStyle = wash; g.fillRect(ox, oy, pw, ph);
+      });
+      atlases.d = atlas;
+      let left = PRINT_FILES_D.length, queued = false;
+      const show = () => { queued = false; atlas.needsUpdate = true; if (!left && currentLook.gallery === "d") galleryRef.readyKey = "d"; render(); };
+      const settle = () => { left -= 1; if (!queued) { queued = true; setTimeout(show, left ? 160 : 0); } }; // pictures that arrive together share one upload
+      PRINT_FILES_D.forEach((file, i) => {
+        const img = new Image(); img.fetchPriority = HIGH_PRIORITY_PRINTS.has(i) ? "high" : "low";
+        img.onload = () => { drawPrint(g, img, i); loadedArt.add(file); settle(); }; img.onerror = settle; img.src = artUrl(file);
+      });
+    };
+    afterFirstFrame.push(() => {
+      openGallery();
       const planes = [];
       for (const pr of PRINTS) {
         const w = pr.h * PRINT_ASPECT[pr.i], r = RECTS[pr.i];
@@ -4103,10 +4134,10 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
         }
         planes.push(plane);
       }
-      wallMaterial = new THREE.MeshStandardMaterial({ map: atlases.a, roughness: 0.85 });
+      wallMaterial = new THREE.MeshStandardMaterial({ map: atlases.d, roughness: 0.85 });
       const art = new THREE.Mesh(mergeGeometries(planes), wallMaterial);
       art.name = "wall-art"; art.receiveShadow = true; scene.add(art); setGallery(currentLook.gallery); render();
-    }));
+    });
     // The door mat (Paul, 2026-11-15: more contemporary and international, it read as a flat tan board): a deep graphite ribbed mat set in a slim brass frame, the way a
     // hotel or a design store lays one at the door. The mat sits 4 mm and the brass 7 mm above the floor (the floor's top is at 0.012).
     {
@@ -7038,18 +7069,55 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     }
     return streetTextures[file];
   }
-  function applyStreet(name) {
-    for (const [side, material] of [["left", materials.street], ["front", materials.streetFront]]) {
-      let t = streetTexture(name, side) ?? material.userData.dry ?? null; // each morning painting stands in until that side's new mood loads
-      if (t && name === "rain" && t !== material.userData.dry) t = rainOver(t, side);
-      if (t && material.map !== t) { material.map = t; material.needsUpdate = true; }
+  // Until a mood's own picture arrives, the window shows the street out of focus in that mood's light (never the golden afternoon on a rainy or a closed evening).
+  const STREET_HAZE = { morning: ["#d5e0ea", 0.35], noon: ["#e2ebf2", 0.35], rain: ["#8f9dab", 0.4], closing: ["#2a3458", 0.45], series: ["#2a3458", 0.45] };
+  const hazyStreets = {};
+  function hazyStreet(name, side) {
+    const dry = (side === "left" ? materials.street : materials.streetFront).userData.dry, haze = STREET_HAZE[name];
+    if (!dry || !haze) return dry ?? null;
+    const key = side + haze[0]; if (hazyStreets[key]) return hazyStreets[key];
+    let from = dry.image;
+    for (const [w, h] of [[28, 18], [84, 54], [252, 162]]) { // shrink, then grow in steps: a soft blur that every browser can draw
+      const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d");
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(from, 0, 0, w, h);
+      if (w === 28) { g.globalCompositeOperation = "multiply"; g.fillStyle = haze[0]; g.fillRect(0, 0, w, h); g.globalCompositeOperation = "source-over"; g.globalAlpha = haze[1]; g.fillRect(0, 0, w, h); }
+      from = c;
     }
+    const t = new THREE.CanvasTexture(from); t.colorSpace = THREE.SRGBColorSpace; t.userData.file = `street-out-of-focus-${name}`;
+    return hazyStreets[key] = t;
+  }
+  let streetFadeRun = 0, moodMoving = false;
+  function fadeStreets(faded) {
+    const run = ++streetFadeRun;
+    if (reducedMotion() || frames === 0) { for (const m of [materials.street, materials.streetFront]) m.userData.fade.value = 1; return; }
+    for (const material of faded) material.userData.fade.value = 0;
+    let last = performance.now();
+    const step = (now) => {
+      if (run !== streetFadeRun) return; // a newer picture took over and carries both windows on
+      const add = Math.max(0, now - last) / 600; last = now; let open = false;
+      for (const material of [materials.street, materials.streetFront]) { const fade = material.userData.fade; fade.value = Math.min(1, fade.value + add); if (fade.value < 1) open = true; }
+      if (!moodMoving) render(); // the mood change already draws every frame
+      if (open) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  function applyStreet(name) {
+    const faded = [];
+    for (const [side, material] of [["left", materials.street], ["front", materials.streetFront]]) {
+      let t = streetTexture(name, side);
+      if (t && name === "rain") t = rainOver(t, side);
+      t ??= hazyStreet(name, side);
+      if (!t || material.map === t) continue;
+      if (material.map) { material.userData.from.value = material.map; faded.push(material); } else material.needsUpdate = true;
+      material.map = t;
+    }
+    if (faded.length) fadeStreets(faded);
   }
 
   let currentMood = "golden", moodTween = 0; // the room opens at golden hour (Paul, 2026-11-15): warm raking light on the brick and the honey oak is the best first impression
   const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const blend = (a, b, k) => a + (b - a) * k;
-  const live = { glow: 0, tv: 0, shaft: 0, neon: 0, pendant: 0, sun: 0, hemi: 0, ambient: 0, track: 0, lamp: 0, exposure: 1, reflect: 1, steam: 0.3, stoolColor: new THREE.Color(0xd8b886), caneSeat: new THREE.Color(0xcaa66b), leatherSeat: new THREE.Color(0xb5583a), sunColor: new THREE.Color(), sunPosition: new THREE.Vector3(), hemiSky: new THREE.Color(), hemiGround: new THREE.Color(), trackColor: new THREE.Color(), street: new THREE.Color() };
+  const live = { stone: 1, glow: 0, tv: 0, shaft: 0, neon: 0, pendant: 0, sun: 0, hemi: 0, ambient: 0, track: 0, lamp: 0, exposure: 1, reflect: 1, steam: 0.3, stoolColor: new THREE.Color(0xd8b886), caneSeat: new THREE.Color(0xcaa66b), leatherSeat: new THREE.Color(0xb5583a), sunColor: new THREE.Color(), sunPosition: new THREE.Vector3(), hemiSky: new THREE.Color(), hemiGround: new THREE.Color(), trackColor: new THREE.Color(), street: new THREE.Color() };
   function applyLive() {
     dirtyShadows();
     sun.intensity = live.sun; sun.color.copy(live.sunColor); sun.position.copy(live.sunPosition);
@@ -7059,6 +7127,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     for (const spot of trackLights) { spot.intensity = live.track; spot.color.copy(live.trackColor); }
     renderer.toneMappingExposure = live.exposure; materials.street.color.copy(live.street); materials.streetFront.color.copy(live.street);
     for (const [key, base] of Object.entries(reflectiveBase)) materials[key].envMapIntensity = base * live.reflect;
+    materials.stone.color.setScalar(live.stone); // the white marble is held back in the low sun, so the cups on it keep their edges
     steam.material.opacity = live.steam;
     cuppingSteam.points.visible = live.steam > 0.02; cuppingSteam.points.material.opacity = live.steam * 0.95;
     if (rainGlass.mesh) { const rg = live.rainGlass || 0; rainGlass.mesh.visible = rg > 0.02; rainGlass.material.opacity = rg; if (rainDrift.drops) { const on = rg > 0.02; rainDrift.drops.visible = rainDrift.trails.visible = on; rainDrift.drops.material.opacity = rainDrift.trails.material.opacity = rg * 0.9; } } // drops on the glass, only in the rain mood
@@ -7093,10 +7162,12 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     const from = { glow: live.glow, tv: live.tv, shaft: live.shaft, neon: live.neon, pendant: live.pendant, sun: live.sun, hemi: live.hemi, ambient: live.ambient, track: live.track, lamp: live.lamp, stoolColor: live.stoolColor.clone(), caneSeat: live.caneSeat.clone(), leatherSeat: live.leatherSeat.clone(), exposure: live.exposure, reflect: live.reflect, steam: live.steam, sunColor: live.sunColor.clone(), sunPosition: live.sunPosition.clone(), hemiSky: live.hemiSky.clone(), hemiGround: live.hemiGround.clone(), trackColor: live.trackColor.clone(), street: live.street.clone() };
     const to = { caneSeat: new THREE.Color(look.caneSeat ?? 0xcaa66b), leatherSeat: new THREE.Color(look.leatherSeat ?? 0xb5583a), stoolColor: new THREE.Color(look.stoolColor ?? 0xd8b886), sunColor: new THREE.Color(look.sunColor), sunPosition: new THREE.Vector3(...look.sunPosition), hemiSky: new THREE.Color(look.hemiSky), hemiGround: new THREE.Color(look.hemiGround), trackColor: new THREE.Color(look.trackColor), street: new THREE.Color(look.street) };
     const rainFrom = live.rainGlass || 0; // the rain layer on the glass fades in and out with the mood
+    const stoneFrom = live.stone;
     const loungeFrom = live.lounge || 0; // so does the lounge sconce light's floor
     const step = (k) => {
       live.rainGlass = blend(rainFrom, look.rain ? 1 : 0, k);
       live.lounge = blend(loungeFrom, look.lounge ?? 0, k);
+      live.stone = blend(stoneFrom, look.stone ?? 1, k);
       for (const key of ["sun", "hemi", "ambient", "track", "lamp", "exposure", "reflect", "steam", "pendant", "shaft", "tv", "neon"]) live[key] = blend(from[key], look[key], k);
       live.glow = blend(from.glow, look.glow ?? 0, k);
       live.sunColor.copy(from.sunColor).lerp(to.sunColor, k); live.sunPosition.copy(from.sunPosition).lerp(to.sunPosition, k);
@@ -7106,11 +7177,11 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     live.caneSeat.copy(from.caneSeat).lerp(to.caneSeat, k); live.leatherSeat.copy(from.leatherSeat).lerp(to.leatherSeat, k);
       applyLive(); render();
     };
-    cancelAnimationFrame(moodTween);
+    cancelAnimationFrame(moodTween); moodMoving = false;
     if (reducedMotion() || frames === 0) { step(1); return true; } // the first call and reduced motion jump straight to the look
     const t0 = performance.now(), T = 600;
-    const run = (now) => { const k = Math.min(1, (now - t0) / T), e = k * k * (3 - 2 * k); step(e); if (k < 1) moodTween = requestAnimationFrame(run); };
-    moodTween = requestAnimationFrame(run);
+    const run = (now) => { const k = Math.min(1, (now - t0) / T), e = k * k * (3 - 2 * k); if (k === 1) moodMoving = false; step(e); if (k < 1) moodTween = requestAnimationFrame(run); };
+    moodMoving = true; moodTween = requestAnimationFrame(run);
     return true;
   }
   // ---------- looks ----------
@@ -7391,7 +7462,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     }
     look.yaw = yaw; look.pitch = Math.min(0.6, Math.max(-0.6, look.pitch + dPitch)); applyLook();
   }
-  function setView(name, instant = false, cinema = false) {
+  function setView(name, instant = false, cinema = false, T = 900) {
     if (!cinema) tvShort.stop();
     const to = cinema ? station([.46, 1.46, .82], [X1, 1.5, .45], Math.max(33, 2 * Math.atan(.32 / camera.aspect) * 180 / Math.PI)) : STATIONS[name]; if (!to) return false;
     const run = ++viewRun, from = { position: look.position.clone(), yaw: look.yaw, pitch: look.pitch, fov: look.fov }; glideRun++;
@@ -7399,7 +7470,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     viewName = name;
     const done = () => { look.position.copy(to.position); look.yaw = from.yaw + turn; look.pitch = to.pitch; look.fov = to.fov; applyLook(true); };
     if (instant || reducedMotion()) { done(); return true; }
-    const t0 = performance.now(), T = 900, ease = (k) => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    const t0 = performance.now(), ease = (k) => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
     const step = (now) => {
       if (run !== viewRun) return;
       const k = Math.min(1, (now - t0) / T), e = ease(k);
@@ -7408,6 +7479,18 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
       if (k < 1) requestAnimationFrame(step); else done();
     };
     requestAnimationFrame(step); return true;
+  }
+  // The opening look round: from the cat's corner, past the street window, to the bar with its two robots. Any touch, key or button hands the view over at once.
+  let openingTimer = 0, openingEnds = 0;
+  function openingLook(onArrive) {
+    if (reducedMotion() || viewName !== DEFAULT_STATION) return false;
+    const run = viewRun; openingEnds = performance.now() + 5700;
+    openingTimer = setTimeout(() => { if (run !== viewRun) return; setView("entry", false, false, 4500); onArrive?.(); }, 1200);
+    return true;
+  }
+  function stopOpening() {
+    if (performance.now() > openingEnds) return false;
+    openingEnds = 0; clearTimeout(openingTimer); viewRun++; return true;
   }
   const setCenterView = (on) => setView(on ? "middle" : DEFAULT_STATION, true); // kept for the tests and older callers
   renderer.domElement.tabIndex = 0;
@@ -7464,7 +7547,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
 
   const instance = {
     firstLookReady: () => galleryRef.readyKey === currentLook.gallery && ["room04-floor-herringbone.webp", "room04-window-xintiandi-golden-v1.webp", "room04-street-corner-golden-v1.webp"].every((file) => loadedArt.has(file)),
-    camera, controls, render, resize, setMood, setShortLanguage: tvShort.setLang,
+    camera, controls, render, resize, setMood, openingLook, stopOpening, setShortLanguage: tvShort.setLang,
     moods: () => Object.keys(MOODS),
     benchmark: (frames = 120) => {
       const t0 = performance.now(), gl = renderer.getContext(), pixel = new Uint8Array(4);
