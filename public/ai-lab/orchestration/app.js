@@ -665,8 +665,8 @@ function renderPage() {
   $("brand-link").href = `/ai-lab/?lang=${lang}`;
   const homeLink = $("orch-home");
   if (homeLink) {
-    homeLink.href = `/?lang=${lang}`;
-    homeLink.textContent = lang === "en" ? "← Home" : "← 回首頁";
+    homeLink.href = `/?lang=${lang}#multi-agent-run`;
+    homeLink.textContent = lang === "en" ? "← Back to Portfolio" : "← 返回作品集";
   }
   document.querySelectorAll("[data-language-link]").forEach((link) => link.setAttribute("aria-current", String(link.dataset.languageLink === lang ? "page" : "false")));
   const hero = h("section", "orch-hero orch-hero--split");

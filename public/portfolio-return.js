@@ -57,7 +57,9 @@
       const code = en ? "en" : "zh";
       const suffix = source === "first-container" ? "?lang=" + code : en ? "#en" : "";
       const href = viaCase ? "/cases/" + source + "/" + suffix : "/?lang=" + code + "#" + anchor;
-      const text = "← " + labels[section][en ? 1 : 0];
+      const text = "← " + (link.hasAttribute("data-portfolio-primary") && !viaCase
+        ? (en ? "Back to Portfolio" : "返回作品集")
+        : labels[section][en ? 1 : 0]);
       if (link.getAttribute("href") !== href) link.setAttribute("href", href);
       const caption = link.querySelector(".brand-sub") || link;
       if (caption.textContent !== text) caption.textContent = text;

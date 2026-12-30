@@ -108,3 +108,45 @@ test("One Send retains its case when changing language and rejects unrelated sou
   await page.goto("/prototype/one-send/?lang=en&from=first-container-case&return=https://example.org");
   await expect(back).toHaveAttribute("href","/?lang=en#garage-one-send");
 });
+
+for (const width of [390, 1440]) for (const lang of ["zh", "en"]) {
+  test(`primary entries explicitly return to portfolio, secondary entries retain their parent · ${width} · ${lang}`, async ({page}) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({width,height:width===390?844:960});
+    const label = lang==="en" ? /Back to Portfolio/i : /返回作品集/;
+    const go=async path=>{await page.goto(path);};
+    for(const view of ["business","lab","english","arts","more"]){
+      await go("/?lang="+lang+"&view="+view);
+      const back=page.locator("[data-collection-header] a");
+      await expect(back).toHaveText(label);
+      await expect(back).toBeInViewport();
+      await expect(back).toHaveAttribute("href",new RegExp("#explore-work$"));
+    }
+    for(const [path,selector,href] of [
+      ["/gallery/","#home","/?lang="+lang+"#showcase-gallery"],
+      ["/music-lounge/","#home","/?lang="+lang+"#showcase-music"],
+      ["/prototype/alishan-tea-concierge/","#back-link","/?lang="+lang+"#practical-tea-concierge"],
+      ["/prototype/decision-room/","#home","/?lang="+lang],
+      ["/ai-lab/orchestration/","#orch-home","/?lang="+lang+"#multi-agent-run"]
+    ]){
+      await go(path+"?lang="+lang);
+      const back=page.locator(selector);
+      await expect(back).toContainText(label);
+      await expect(back).toBeInViewport();
+      await expect(back).toHaveAttribute("href",href);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    }
+    await go("/prototype/trade-station/judgment/?lang="+lang);
+    const back=page.locator("#station-back");
+    await expect(back).toBeInViewport();
+    await expect(back).toHaveAttribute("href","../?lang="+lang);
+    await back.click();
+    await expect(page).toHaveURL(new RegExp("/prototype/trade-station/\\?lang="+lang+"$"));
+  });
+}
+test("standalone Xiuqin story has a direct return to its parent", async ({page})=>{
+  await page.goto("/prototype/ask-xiuqin/");
+  await expect(page.locator(".story-return a")).toBeInViewport();
+  await page.locator(".story-return a").click();
+  await expect(page).toHaveURL(/\/prototype\/trade-radar\/story\/\?lang=zh$/);
+});
