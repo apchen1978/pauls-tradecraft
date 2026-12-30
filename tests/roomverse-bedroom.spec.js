@@ -762,6 +762,7 @@ test("phone: the room opens in the middle facing the window and plaque; the look
   v = await page.evaluate(() => window.__bedroom.inView(["desk-top", "window-glass", "house-plaque"]));
   for (const n of ["desk-top", "window-glass", "house-plaque"]) expect(inFrame(v[n]), "desk look: " + n).toBe(true);
   // the corner looks share one camera spot. The test reads it as soon as the yaw is within .005, which can be a hair before the last frame of the glide, so compare to a millimetre instead of exactly
+  await page.waitForFunction(() => { const [x, y, z] = window.__bedroom.info().camera; return Math.hypot(x - 1.8, y - 2.05, z - 2.38) < .0005; }, null, { timeout: 5000 }); // the bed look now stands elsewhere, so the camera walks back first
   const camera = await page.evaluate(() => window.__bedroom.info().camera);
   [1.8, 2.05, 2.38].forEach((value, i) => expect(camera[i]).toBeCloseTo(value, 3));
 });
