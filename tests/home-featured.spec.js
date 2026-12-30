@@ -39,6 +39,10 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator("#before-sailing")).toContainText("Well Said");
       const fxTitle = lang === "zh" ? "《一碼之後》" : "After the Rate Decision";
       expect(feature).toContain(fxTitle);
+      expect(feature).toContain("TradeRadar 5.0");
+      expect(feature).toContain(lang === "zh" ? "走完六站" : "six stages");
+      expect(feature).toContain(lang === "zh" ? "先看一頁主管簡報範例" : "Preview a one-page executive brief");
+      expect(lesson).toContain(lang === "zh" ? "第三站" : "stage three");
       expect(feature).toContain(lang === "zh" ? "中文、英文任選" : "in English or Chinese");
       expect(lesson).toContain(lang === "zh" ? "私人教練查看主管簡報" : "open the brief with your private coach");
       await expect(page.locator("#before-sailing")).toContainText("PDF");

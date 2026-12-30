@@ -62,6 +62,9 @@ export function renderRealRun(host,{zh,on}){
 export function keepAnswerInView(steps){
   setTimeout(()=>{
     const next=steps.querySelector('[data-step-do]')?.getBoundingClientRect()
-    if(next&&next.bottom>innerHeight) steps.scrollIntoView({block:'start',behavior:glide()})
+    if(!next||next.bottom<=innerHeight)return
+    const choices=steps.querySelector('.ez-pick')
+    const anchor=choices&&steps.querySelector('#dealJourney')&&next.bottom-steps.getBoundingClientRect().top>innerHeight?choices:steps
+    anchor.scrollIntoView({block:'start',behavior:glide()})
   },120)
 }

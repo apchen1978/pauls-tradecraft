@@ -1,3 +1,4 @@
+import {progress,linkNext} from '../trade-radar/deal-progress.js?v=auto'
 import {createBrief} from './decision-brief.js?v=auto'
 let report,spoken=false
 import {sydney} from '../after-rate-decision/receivable.js?v=auto'
@@ -15,6 +16,8 @@ const defaults={cash:1500,days:60,rate:5,extra:0,pct:30,lids:false}
 let state={...defaults}
 function language(){
   document.documentElement.lang=en?'en':'zh-Hant'
+  $('fund-route').hidden=!lot
+  $('fund-route').innerHTML=progress(screen?5:4,!en)
   $('lang').textContent=t('EN','中文')
   $('home').textContent='← '+t('離港之前','Before Sailing')
   $('home').href='./?lang='+t('zh','en')
@@ -57,6 +60,7 @@ function language(){
     const deal=sydney(lot,quote(lot,state),state)
     if(!deal||!port)return
     invalidate()
+    $('fund-route').innerHTML=progress(5,!en)
     screen=markets(deal,t,{
       preview:fx=>report.open({ticket:lot,input:state,reply,fx},spoken),
       invalidate,connected:()=>!!port,
@@ -90,6 +94,7 @@ function draw(){
   const {cash,pct}=state
   $('stage').textContent=reply?t('Mia 的還價，夠嗎？','Does Mia’s counter work?'):t('把預付款當成談判條件','Negotiate the deposit')
   $('fxDesk').disabled=$('return').disabled=!q||!port
+  linkNext($('fxDesk'),!en)
   $('return').textContent=t('帶條件回去跟 Mia 談','Negotiate with Mia')+' →'
   $('msg').textContent=!port?t('連線已結束，請從復盤重新開啟。','Session ended. Reopen from the review.'):t('回傳試談比例、缺口與最低預付給私人教練。買家只看到你選的提案。','Send the rate, gap and minimum to your private coach. Mia sees only the proposal you choose.')
   $('floor').disabled=q?.min==null

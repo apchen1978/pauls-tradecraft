@@ -1,3 +1,5 @@
+import {caseOrigin,nextCard} from './deal-invitation.js?v=auto'
+import {progress} from './deal-progress.js?v=auto'
 import {mills, offers, checks, deadline, inspection, exportCost, initial, position, revise, review} from './corridor-model.js?v=auto'
 
 import {prepare} from './negotiation/prepare.js?v=auto'
@@ -22,11 +24,11 @@ phone.addEventListener('change',()=>{
   const btn=document.querySelector('.dx-open')
   if(btn)placeEntry(btn.closest('#steps'),btn)
 })
-export function corridorEntry(host,zh,id,rows,held){
+export function corridorEntry(host,zh,id,rows,held,lens){
   const study=host.querySelector('#tradeStudy')
   let btn=host.querySelector('.dx-open')
   const active=id==='ae'||markets.includes(id)
-  if(!active||!study){btn?.remove();return}
+  if(!active||!study){btn?.remove();document.getElementById('dealJourney')?.remove();return}
   if(!btn){
     btn=document.createElement('button')
     btn.className='dx-open'
@@ -36,12 +38,63 @@ export function corridorEntry(host,zh,id,rows,held){
   const desk=id==='ae'?null:deskCopy(id,(cn,en)=>zh?cn:en)
   btn.id=desk?'deal-open':'corridor-open'
   const name=desk?desk.name:(zh?'杜拜飯店案':'Dubai hotel deal')
-  btn.innerHTML=`<img alt="" width="26" height="26" src="${desk?desk.face+'-neutral-480.webp':portrait('neutral')}"><span>${name}</span><span>${desk?(zh?'實戰案':'Deal room'):(zh?'飯店案':'Hotel case')}</span>${arrow}`
+  const action=zh?'交易實戰':'Try a deal'
+  btn.title=name
+  btn.setAttribute('aria-label',action+' · '+name)
+  btn.innerHTML=`<img alt="" width="26" height="26" src="${desk?desk.face+'-neutral-480.webp':portrait('neutral')}"><span>${action}</span><span>${action}</span>${arrow}`
   placeEntry(host,btn)
-  btn.onclick=()=>openRoom(zh,rows?.find(r=>r.buyer==='ae1'),held,id)
+  const start=()=>openRoom(zh,rows?.find(r=>r.buyer==='ae1'),held,id,lens)
+  btn.onclick=start
+  const wire=(root,leave=()=>{})=>{
+    root.querySelector('[data-dj-go]').onclick=()=>{leave();start()}
+    const example=root.querySelector('[data-dj-preview]')
+    example.onclick=async()=>{
+      if(example.hasAttribute('aria-busy'))return
+      example.setAttribute('aria-busy','true')
+      try{
+        const {preview}=await import('./brief-sample.js?v=auto')
+        if(!example.isConnected||example.closest('dialog:not([open])'))return
+        example.focus({preventScroll:true})
+        preview(id,zh,()=>{leave();start()})
+      }catch{
+        example.textContent=zh?'重試載入範例':'Retry preview'
+      }finally{example.removeAttribute('aria-busy')}
+    }
+  }
+  return {
+    card(dialog){
+      const block=document.createElement('div')
+      block.innerHTML=nextCard(id,lens,zh,true)
+      block.className='dj-dock'
+      dialog.append(block)
+      wire(block,()=>dialog.close())
+    },
+    place(easy){
+      let block=document.getElementById('dealJourney')
+      const tag=easy?'DIV':'SECTION'
+      if(block&&block.tagName!==tag){block.remove();block=null}
+      if(!block){
+        block=document.createElement(tag)
+        block.id='dealJourney'
+      }
+      const html=nextCard(id,lens,zh)
+      if(block.dataset.current!==html){
+        block.innerHTML=easy?'<dt class="sr">TradeRadar</dt><dd>'+html+'</dd>':html
+        block.dataset.current=html
+      }
+      if(easy){
+        const after=host.querySelector('.ans-why')||host.querySelector('.ans-ask')
+        if(after.nextElementSibling!==block)after.after(block)
+      }else{
+        const card=document.getElementById('cardLaunch')
+        if(card.nextElementSibling!==block)card.after(block)
+      }
+      wire(block)
+    }
+  }
 }
 
-function openRoom(zh,route,held,id) {
+function openRoom(zh,route,held,id,lens) {
   const room=document.createElement('dialog')
   room.className='dx-room'
   room.setAttribute('aria-labelledby','dx-title')
@@ -226,9 +279,11 @@ function openRoom(zh,route,held,id) {
         <p>${t('106 公分壓紋膠面壁布　·　單色 300 卷詢單','106 cm embossed vinyl　·　300 rolls requested in one colour')}</p>`}
       </div>
       <div class="dx-sheet">
+        <div class="dj-room">${progress(step===0?1:step===1?2:3,zh)}
+          ${step===0?caseOrigin(id,lens,zh):''}</div>
         <nav aria-label="${t('本案進度','Deal stages')}">${labels().map((name,i)=>`<button data-dx-step="${i}" ${i===step?'aria-current="step"':''}><span>0${i+1}</span>${name}</button>`).join('')}</nav>
         ${comparePanel()}
-        <div class="deal-relay">${id==='uk'&&!pinned&&s.maker===0&&s.a===1&&!s.b&&!s.event&&!s.proof.length?`<button class="pre-demo" data-compare-uk>${t('試比兩種簽法','Compare approvals')}</button>`:'<span>'+ (pinned?t('主案與備案，只有私人教練看得到。','Both plans stay with your private coach.'):t('可先保留 A，再改一個條件。','Pin A before changing a term.'))+'</span>'}
+        <div class="deal-relay">${id==='uk'&&!pinned&&s.maker===0&&s.a===1&&!s.b&&!s.event&&!s.proof.length?`<button class="pre-demo" data-compare-uk>${t('試比兩種簽法','Compare approvals')}</button>`:'<span>'+ (pinned?step===0?t('下一步：比較供應方案。','Next: compare suppliers.'):t('選主案，帶去談條件。','Choose a lead plan to negotiate.'):t('保留 A，再換工廠比較。','Pin A, then switch suppliers.'))+'</span>'}
           <button data-prepare aria-haspopup="dialog">${t('帶方案去 Well Said','Take plans to Well Said')} ↗</button></div>
         <div class="dx-desk">
           <section class="dx-main">${extra?world.content:[buyer,mill,terms,release][step]()}</section>
@@ -271,7 +326,7 @@ function openRoom(zh,route,held,id) {
     if('compareUk' in d){
       pinned=s;s=change(id,s,'maker',1);go(1);return
     }
-    if('prepare' in d)return prepare(room,id,zh,s,pinned)
+    if('prepare' in d)return prepare(room,id,zh,s,pinned,{source:lens.lead,held,alternate:!!s.contact})
     if('exit' in d)return room.close()
     if('lang' in d){zh=!zh;return draw('[data-lang]')}
     if('pin' in d){pinned=pinned?null:s;return draw('[data-pin]')}

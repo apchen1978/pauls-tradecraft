@@ -1,3 +1,4 @@
+import {linkNext} from '../trade-radar/deal-progress.js?v=auto'
 import {simulate} from './receivable.js?v=auto'
 const $=id=>document.getElementById(id)
 const fmt=v=>Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:2})
@@ -102,6 +103,7 @@ export function markets(d,t,{back,send,connected,invalidate,preview}){
     $('mk-less').disabled=!(state.discount>0)
     $('mk-down').disabled=!(state.fx>10)
     $('openBrief').disabled=$('oh-send').disabled=!connected()||!r
+    linkNext($('openBrief'),document.documentElement.lang!=='en')
     $('oh-status').textContent=connected()?t('買家只看到你提出的條件。','Only your proposal reaches the buyer.'):t('交接已結束。','Session ended.')
     if(!r){
       for(const id of ['oh-fig','oh-chart','oh-limits','oh-advice','mk-impact'])$(id).replaceChildren()
