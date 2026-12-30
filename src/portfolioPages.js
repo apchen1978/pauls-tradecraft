@@ -14,7 +14,7 @@ export const exploreCollections = [
     key: "playground",
     id: "more",
     hash: "#garage-branch-light-tech",
-    zh: ["互動遊樂場", "從桌寵 MG 開始，體驗拼字、節奏與輕互動小遊戲。"],
+    zh: ["互動遊樂場", "先跟我的桌面寵物 MG 打聲招呼，再玩拼字、節奏和其他輕鬆小遊戲。"],
     en: ["Interactive Playground", "Start with MG, my desktop pet, then try word, rhythm, and light-tech games."],
   },
   ...collections.slice(4).map((item) => ({ ...item, key: item.id, hash: "" })),
