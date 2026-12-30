@@ -72,7 +72,7 @@ for (const lang of ["zh", "en"]) {
   test(`home ${lang}: keyboard goes from the interactive case to each decision exactly once`, async ({ page }) => {
     await page.goto(`/?lang=${lang}#before-sailing`);
     for (const [view, selector, count] of [
-      ["home", "#business-stories a", 11],
+      ["home", "#business-stories a", 10],
       ["business", "#one-deal ol a", 4],
     ]) {
       if (view === "business") await page.goto(`/?lang=${lang}&view=business`);
@@ -80,11 +80,11 @@ for (const lang of ["zh", "en"]) {
       await expect(links).toHaveCount(count);
       if (view === "home") {
         const destinations = await links.evaluateAll(nodes => nodes.map(node => node.getAttribute("href")));
-        expect(destinations.slice(1, 9)).toEqual([
+        expect(destinations.slice(1, 8)).toEqual([
           `/prototype/trade-radar/find/?lang=${lang}`,
           `/prototype/trade-radar/?lang=${lang}&product=ae&sourcing=factory`,
           `/prototype/trade-radar/?lang=${lang}&product=uk&case=desk`,
-          "#home-well-said", `/?lang=${lang}&view=arts`,
+          `/?lang=${lang}&view=arts`,
           "#multi-agent-run", "#four-decisions", "#before-sailing",
         ]);
         await expect(page.locator("#business-stories > section a")).toHaveCount(3);

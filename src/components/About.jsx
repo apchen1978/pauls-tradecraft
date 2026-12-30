@@ -45,7 +45,7 @@ export default function About() {
               <FilePdf size={16} weight="bold" aria-hidden="true" />
               {isPhoneViewport() ? (lang === "en" ? "One-page summary" : "一頁簡介（手機好讀版）") : lang === "en" ? "One-page summary (PDF)" : "一頁簡介（PDF）"}
             </a>
-            <details className="mt-4" open={typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches}>
+            <details className="mt-4">
               <summary className="cursor-pointer py-3 font-semibold text-gold focus-visible:outline focus-visible:outline-2">
                 {lang === "zh" ? "做事方法、工作原則與提案" : "How I work, principles, and proposals"}
               </summary>
