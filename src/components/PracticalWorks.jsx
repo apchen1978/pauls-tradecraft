@@ -278,6 +278,7 @@ export function PracticalSpotlight() {
             return (
               <li key={item.id} id={item.id} className="scroll-mt-24 min-w-0" data-practical-spotlight={item.id}>
                 <a
+                  id={item.id === "practical-mori" ? "mori-soft-furnishing-website" : undefined}
                   href={item.external ? item.href : withDemoLang(item.href, lang)}
                   {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                   className="group flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-white/15 bg-white/[0.04] hover:border-gold/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"

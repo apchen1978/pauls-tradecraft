@@ -54,10 +54,6 @@ export default function CollaborationStrip() {
               <Play size={15} weight="fill" aria-hidden="true" />
               <span>{s.ctaStory}</span>
             </a>
-            <a href={`/ai-lab/?lang=${lang}#c4`} className="link-pill gap-1.5 text-sm font-semibold text-cyan">
-              <span>{s.ctaTeam}</span>
-              <ArrowUpRight size={15} weight="bold" aria-hidden="true" />
-            </a>
             <a href={`/ai-lab/how-made/?lang=${lang}`} className="link-pill gap-1.5 text-sm font-semibold text-cyan">
               <span>{s.ctaHowMade}</span>
               <ArrowUpRight size={15} weight="bold" aria-hidden="true" />
