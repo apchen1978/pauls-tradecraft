@@ -10,7 +10,7 @@
     <link rel="canonical" href="https://paulstradecraft.com/404.html" />
 
     <style>
-      :root { --ink: #17271f; --bone: #f4f5f0; --forest: #1f4d3a; --amber: #a05a10; --line: #d9ded4; }
+      :root { --night: #0b101b; --ink: #f1f5f9; --muted: #94a3b8; --gold: #dec08c; --amber: #fbbf24; --line: rgba(222, 192, 140, .28); }
       * { box-sizing: border-box; }
       html, body { margin: 0; padding: 0; }
       body {
@@ -18,38 +18,43 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: var(--bone);
+        background: radial-gradient(ellipse at 50% 0%, #131b2e 0%, var(--night) 62%);
         color: var(--ink);
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
+        font-family: system-ui, -apple-system, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
         line-height: 1.6;
       }
-      .card { max-width: 420px; padding: 40px 32px; text-align: center; }
-      .code { font-size: 64px; font-weight: 700; letter-spacing: -0.05em; color: var(--forest); line-height: 1; }
-      h1 { font-size: 20px; margin: 16px 0 8px; }
-      p { color: var(--ink); opacity: 0.75; font-size: 15px; margin: 0 0 24px; }
+      .card { width: min(440px, 100%); padding: 40px 24px; text-align: center; }
+      .brand { margin: 0 0 28px; font: 700 15px/1.2 Georgia, "Songti TC", "Noto Serif TC", serif; color: var(--gold); letter-spacing: .04em; }
+      .code { font: 700 72px/1 Georgia, "Songti TC", "Noto Serif TC", serif; letter-spacing: -0.02em; color: var(--gold); }
+      .rule { width: 48px; height: 1px; margin: 22px auto; background: var(--line); }
+      h1 { font: 700 22px/1.35 Georgia, "Songti TC", "Noto Serif TC", serif; margin: 0 0 6px; }
+      h1 span, p span { display: block; color: var(--muted); font-size: .78em; font-weight: 500; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin-top: 2px; }
+      p { color: #cbd5e1; font-size: 15px; margin: 0 0 28px; }
       a {
-        display: inline-block;
-        background: var(--forest);
-        color: var(--bone);
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        background: var(--gold);
+        color: var(--night);
         text-decoration: none;
-        font-weight: 600;
+        font-weight: 700;
         font-size: 14px;
-        padding: 11px 22px;
+        padding: 10px 24px;
         border-radius: 999px;
-        transition: opacity 0.15s ease;
+        transition: background 0.15s ease;
       }
-      a:hover { opacity: 0.85; }
-      a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
-      .alt { margin-top: 16px; font-size: 13px; opacity: 0.6; }
-      .alt a { background: none; color: var(--forest); padding: 0; text-decoration: underline; border-radius: 0; font-weight: 600; }
+      a:hover { background: var(--amber); }
+      a:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
     </style>
   </head>
   <body>
-    <div class="card">
-      <div class="code">404</div>
-      <h1>這頁不存在</h1>
-      <p>連結可能已失效，或網址有誤。回到首頁看看吧。</p>
-      <a href="/">Paul's Tradecraft 首頁</a>
-    </div>
+    <main class="card">
+      <p class="brand">Paul's Tradecraft</p>
+      <div class="code" aria-hidden="true">404</div>
+      <div class="rule" aria-hidden="true"></div>
+      <h1>這頁不存在<span lang="en">Page not found</span></h1>
+      <p>連結可能已失效，或網址有誤。<span lang="en">The link may be old or mistyped.</span></p>
+      <a href="/">回到首頁 · Home</a>
+    </main>
   </body>
 </html>
