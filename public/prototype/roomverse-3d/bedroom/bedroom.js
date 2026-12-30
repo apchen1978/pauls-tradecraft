@@ -11,6 +11,7 @@ import { createLightLeftOn } from "/music-lounge/a-light-left-on.js?v=auto";
 import * as THREE from "../vendor/three.module.min.js"; // same self-hosted three.js r160 as the living room
 import { mergeGeometries, mergeVertices } from "../vendor/BufferGeometryUtils.js";
 import { finishListeningCorner, finishMoonCup, moonScreen, glassesShell } from "./listening-corner.js?v=auto";
+import { createSneakers } from "./sneakers.js?v=auto";
 import { buildDeskChair, evaMaterials, soleShadow, fitSoles, linenFinish, bedsideWisp } from "./brooklyn-finishes.js?v=auto";
 import { measureRobotFace, addCompanion, buildRobotDetail } from "../robot-detail.js?v=auto"; // the little robot's finer parts, shared by Rooms 01, 02 and 03
 import { loadModel, loadGlb } from "./models.js?v=10";
@@ -2278,7 +2279,6 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const deskChair = buildDeskChair(chair, compact);
 
   // The sneakers rest on a textured woven coir door mat with a subtle charcoal border just inside the door.
-  const recolour = (g, colours) => g.traverse((o) => { if (o.isMesh && colours[o.material.name]) { o.material.color.set(colours[o.material.name]); o.material.vertexColors = false; o.material.needsUpdate = true; } });
   {
     const doorMatTex = canvasTex(256, 160, (ctx, w, h) => {
       ctx.fillStyle = "#b8a78c"; ctx.fillRect(0, 0, w, h);
@@ -2295,10 +2295,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const mat = new THREE.Mesh(matGeo, new THREE.MeshStandardMaterial({ map: doorMatTex, roughness: .95 }), "door-mat");
     mat.name = "door-mat"; mat.position.set(DOOR.x - .02, .006, HD - .42); mat.receiveShadow = true; root.add(mat);
   }
-  loadGlb(new URL("./models/sneakers-cream-rust-v1.glb", import.meta.url).href, { roughness: .8 }).then((g) => {
-    recolour(g, { upper: "#ece6dc", sole: "#d9cdb8", accent: "#c4622d", laces: "#f1ece3", lining: "#3a3a3e" });
-    g.name = "sneakers"; g.position.set(DOOR.x - .015, .012, HD - .415); g.rotation.y = Math.PI + .42; root.add(g); redraw(); // toes towards the room, the way they come off at the door
-  }).catch(() => {});
+  // Paul 2026-12-31: a new pair drawn in code (sneakers.js): a real opening with a lining and a tongue, crossed laces, a round toe and a gum sole.
+  { const g = createSneakers({ compact }); g.position.set(DOOR.x - .02, .0122, HD - .418); g.rotation.y = Math.PI + .14; root.add(g); } // toes towards the room, the way they come off at the door
   // The olive TradeRadar pack carries the folded bowl on its shoulder webbing.
   const travelBagSpot = { x: -.51, z: -1.2, yaw: 2.52 };
   let travelBag = null;
@@ -4192,7 +4190,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
           new THREE.Vector3(DOOR.x, 1.5, 1.56),
           new THREE.Vector3(DOOR.x, 1.5, 1.68),
         ];
-        // The sneakers arrive from a GLB after the page hook exists, so a missing object must not make info() throw; it is reported instead.
+        // A missing object must not make info() throw; it is reported instead.
         const names = ["wardrobe", "door-mat", "sneakers"];
         const missing = names.filter((name) => !root.getObjectByName(name));
         const obstacles = names.filter((name) => !missing.includes(name)).map((name) => [name, new THREE.Box3().setFromObject(root.getObjectByName(name))]);
