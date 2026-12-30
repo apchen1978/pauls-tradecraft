@@ -1,3 +1,5 @@
+import {note} from './evidence-notes.js?v=auto'
+import {caseNote,metricLabel} from './deal-guide.js?v=auto'
 import {caseOrigin,nextCard} from './deal-invitation.js?v=auto'
 import {progress} from './deal-progress.js?v=auto'
 import {mills, offers, checks, deadline, inspection, exportCost, initial, position, revise, review} from './corridor-model.js?v=auto'
@@ -260,6 +262,7 @@ function openRoom(zh,route,held,id,lens) {
   }
 
   function draw(focus){
+    const wasOpen=$('.dj-room .dg-note')?.open
     const expanded=$('.dx-calc')?.open
     const info=$('.dx-main details')?.open
     if(extra)world=deskView(id,s,t,held,step,arrow,pick)
@@ -292,6 +295,26 @@ function openRoom(zh,route,held,id,lens) {
         <div class="dx-foot">${t('合成示範 · 成效未驗證。條件僅供推演，未報價、未下單或核准出貨。','Simulated enquiry · Outcomes unverified. No quote, order or shipment authorised.')}
         <a class="dg-studio" href="negotiation/?lang=${t('zh','en')}&case=${id}" target="_blank" rel="noopener">${t('到《談判的第二步》另練一輪','Open a separate counteroffer drill')} ↗</a></div>
       </div></div>`
+    const route=step===0?1:step===1?2:3
+    const host=document.createElement('div')
+    $('.dj-room').append(host)
+    const now=world?.summary??summary(s)
+    const figure=plan=>metricLabel(id,plan.amount,t,true)
+    const contactName=extra?world.c.buyer:'Layla Haddad'
+    const firm=extra?world.c.firm:'Dune Meridian'
+    const a=pinned?summary(pinned):null
+    caseNote(host,{id,stage:route,zh,identity:contactName,headline:(a?'B · ':'')+figure(now)+' · '+now.status,
+      action:step===0?{label:t('查看查證方法','See where to check'),find:()=>$('.dx-main details summary')}:
+        step===1?{label:t('比較另一條供應路線','Compare the alternative'),find:()=>$('.dx-mills button[aria-pressed=false]')}:
+        {label:t('核對帶入的方案','Check the handoff'),find:()=>$('[data-prepare]')},
+      proof:note(id,route,zh),rows:[
+        [t('雷達首選','Radar lead'),lens.lead||t('尚無合適對象','No match')],
+        [t('模擬詢單','Practice'),firm+' · '+(extra?world.c.spec:t('106 公分壁布','106 cm wallcovering'))],
+        a&&[t('保留 A','Pinned A'),a.condition+' · '+figure(a)],
+        [a?t('方案 B','Plan B'):t('目前方案','Current'),now.condition+' · '+figure(now)],
+        [t('下一步','Next'),step===0?t('比較兩條供應路線。','Compare both supply routes.'):t('選主案到 Well Said 談。新分頁開啟，請保留此頁。','Choose a plan for Well Said. Keep this tab open.')]
+      ]})
+    if(wasOpen&&focus&&!focus.includes('data-dx-step'))host.firstElementChild.open=true
     if(expanded)$('.dx-calc').open=true
     if(info&&$('.dx-main details'))$('.dx-main details').open=true
     if(focus)$(focus)?.focus({preventScroll:true})

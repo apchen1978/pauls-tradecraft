@@ -32,7 +32,7 @@ function bridge(r,target,t,label){
     <path d="M0 ${y(0)}h510" stroke="#a7b4b8"/>${cols}
     ${target<=hi?'<path d="M0 '+y(target)+'h510" stroke="#c38d43" stroke-dasharray="5 4"/>':''}</svg>`
 }
-export function markets(d,t,{back,send,connected,invalidate,preview}){
+export function markets(d,t,{back,send,connected,invalidate,preview,guide}){
   const [art,zh,en,lz,le,ez,ee,hz,he]=profiles[d.id]
   const included=d.stress&&['uk','jp'].includes(d.id)
   const initial={base:32,fx:31,discount:3,target:Math.round(d.sales*32*.1),event:false}
@@ -104,6 +104,7 @@ export function markets(d,t,{back,send,connected,invalidate,preview}){
     $('mk-down').disabled=!(state.fx>10)
     $('openBrief').disabled=$('oh-send').disabled=!connected()||!r
     linkNext($('openBrief'),document.documentElement.lang!=='en')
+    guide?.(r,state)
     $('oh-status').textContent=connected()?t('買家只看到你提出的條件。','Only your proposal reaches the buyer.'):t('交接已結束。','Session ended.')
     if(!r){
       for(const id of ['oh-fig','oh-chart','oh-limits','oh-advice','mk-impact'])$(id).replaceChildren()

@@ -7,7 +7,7 @@ const copy = {
   zh: {
     eyebrow: "城市英語　 /　 TAIPEI",
     subtitle: "早餐店裡，你會怎麼用英文介紹蛋餅？",
-    intro: "從點餐、問路練到 TradeRadar 第三站。挑戰八位模擬買家之一，卡住就按 Time Out。五回合後，算算匯率下跌時還能讓多少，跟 Eleanor 談空運差額，再從私人教練查看主管簡報。",
+    intro: "從點餐、問路練到 TradeRadar 第三站。看交易摘要，挑戰八位模擬買家之一，卡住就按 Time Out。五回合後，算算匯率下跌時還能讓多少，跟 Eleanor 談空運差額，再從私人教練查看主管簡報。",
     learn: "開始英文學習",
     negotiate: "商務談判實戰室",
     imageAlt: "台北街邊早餐店，兩位女士在櫃檯交談，遠方是台北 101。",
@@ -15,7 +15,7 @@ const copy = {
   en: {
     eyebrow: "CITY ENGLISH　 /　 TAIPEI",
     subtitle: "How would you describe an egg pancake?",
-    intro: "Try a café conversation or meet one of eight buyers at stage three of TradeRadar. Take a Time Out for coaching. After five rounds, see how a weaker dollar affects your discount, negotiate extra air freight with Eleanor and open the brief with your private coach.",
+    intro: "Try a café conversation or meet one of eight buyers at stage three of TradeRadar. Review your deal brief or take a Time Out for coaching. After five rounds, see how a weaker dollar affects your discount, negotiate extra air freight with Eleanor and open the brief with your private coach.",
     learn: "Start learning English",
     negotiate: "Negotiation Studio",
     imageAlt: "Two women chat at a Taipei breakfast stall, with Taipei 101 in the distance.",
