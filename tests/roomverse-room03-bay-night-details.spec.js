@@ -63,7 +63,8 @@ for (const [lang, width, reducedMotion, label] of [
 }
 
 for (const [lang, width] of [["zh", 1440], ["en", 390]]) {
-  test("Room 03 opens directly on a full Thanksgiving table: " + lang, async ({page}, testInfo) => {
+  test("Room 03 opens directly on a full Thanksgiving table in November: " + lang, async ({page}, testInfo) => {
+    await page.clock.setFixedTime(new Date("2026-11-20T12:00:00"));
     test.setTimeout(120000);
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/prototype/roomverse-3d/kitchen/?lang=" + lang + "&from=home");
@@ -86,3 +87,11 @@ for (const [lang, width] of [["zh", 1440], ["en", 390]]) {
     expect(await page.evaluate(() => window.__room03.bayNightDetails().diningVisible)).toBe(true);
   });
 }
+
+test("Room 03 opens on the everyday dinner table outside November", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-30T12:00:00"));
+  await page.goto("/prototype/roomverse-3d/kitchen/?lang=en");
+  await page.waitForFunction(() => window.__room03?.info().mood === "dinner", null, { timeout: 60000 });
+  await expect(page.locator('[data-mood="dinner"]')).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => window.__room03.info().tableware.foodVariant)).toBe("chicken");
+});

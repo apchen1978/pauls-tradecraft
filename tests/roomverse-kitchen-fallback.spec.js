@@ -69,7 +69,7 @@ test("Room 03 keeps the stage hidden until the scene is ready", async ({ page })
   await expect(page.locator("#kitchenRoom")).toHaveClass(/scene-pending/);
   await expect(page.locator("#stage")).toBeHidden();
   release();
-  await page.waitForFunction(() => window.__room03?.info().mood === "thanksgiving", null, { timeout: 120000 });
+  await page.waitForFunction(() => ["dinner", "thanksgiving"].includes(window.__room03?.info().mood), null, { timeout: 120000 });
   await expect(page.locator("#stage canvas")).toBeVisible();
   await expect(page.locator("#scenePreview")).toHaveCount(0);
   expect(fallbackRequests).toEqual([]);
