@@ -19,14 +19,14 @@ export const doors={
       const perUnit=price-(mfg+1.5+3.8+duty), rate=(perUnit/price)*100, lot=perUnit*500
       return {
         bad:rate<15,
-        answer:t(`Contribution ${rate.toFixed(2)}% (${usd(lot,0)} on 500 sets)`,`調整後貢獻率 ${rate.toFixed(2)}%（500 組約 ${usd(lot,0)}）`),
+        answer:t(`Contribution ${rate.toFixed(2)}% (${usd(lot,0)} on 500 sets)`,`調整後邊際貢獻率 ${rate.toFixed(2)}%（500 組約 ${usd(lot,0)}）`),
         why:rate<15
           ?t('Below the 15% floor (example). Lower seller duty share or reprice before quoting DDP; verify actual HTS 8204.12.00 rate for Taiwan origin.','已低於 15% 紅線（示範）。報 DDP 前先調降賣方關稅分攤或改報 FOB，並核實台灣產地 HTS 8204.12.00 稅率。')
           :t('Above the 15% floor at this setting (example). Confirm Importer of Record and TWD/USD validity before locking a DDP quote.','目前設定守住 15% 紅線（示範）。鎖定 DDP 前仍須核對進口商身分與匯率效期。'),
         rows:[
           [t('Effective TWD costs (at FX '+n(fx,1)+')','台幣鎖定成本折美金（匯率 '+n(fx,1)+'）'),usd(mfg,2)],
           [t('Seller duty share (24% demo rate)','賣方分攤關稅（24% 示範稅率）'),usd(duty,2)],
-          [t('Est. order contribution (500 sets)','預估訂單貢獻（500 組示範）'),usd(lot,2),rate<15]
+          [t('Est. order contribution (500 sets)','預估邊際貢獻（500 組示範）'),usd(lot,2),rate<15]
         ]
       }
     },

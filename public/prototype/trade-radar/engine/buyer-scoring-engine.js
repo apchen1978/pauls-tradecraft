@@ -140,7 +140,7 @@ function buildEntryRecommendation(buyer, { tariffPain, whaleWarning, overCapacit
     const splitPitchEn = splitOn ? 'and confirm US post-importation fee separation with a customs broker, ' : ''
     if (belowRedline) {
       return {
-        zh: `高轉單動機（自中進口 ${buyer.chinaImportSharePct}% 且下滑）— 但目前條件低於調整後貢獻率紅線，建議先將關稅分攤調整為買方承擔較高比例，再主打台灣穩定交期。`,
+        zh: `高轉單動機（自中進口 ${buyer.chinaImportSharePct}% 且下滑）— 但目前條件低於調整後邊際貢獻率紅線，建議先將關稅分攤調整為買方承擔較高比例，再主打台灣穩定交期。`,
         en: `High switch motivation (${buyer.chinaImportSharePct}% China share, declining) — current terms breach contribution rate redline; rebalance duty share before pitching Taiwan lead-time stability.`,
       }
     }

@@ -34,7 +34,7 @@ export const questions = {
   ],
   fullDutyHold: [
     'Covering 100% of the demo duty drops our contribution to 5.86%. Can we verify the actual MIT rate and compare FOB terms?',
-    '全額吸收示範關稅會讓貢獻率掉到 5.86%。我們能否先核實台灣產地實際稅率，再對照 FOB 報價？',
+    '全額吸收示範關稅會讓邊際貢獻率掉到 5.86%。我們能否先核實台灣產地實際稅率，再對照 FOB 報價？',
   ],
 }
 
@@ -147,7 +147,7 @@ const script = {
     promise: ['Withdraw the unapproved duty/FX promise.', '先撤回未經核准的關稅與匯率承諾。'],
     date: ['Verify HTS 8204.12.00 with broker and review with decision-maker.', '向報關行核實 HTS 8204.12.00 並交負責人複核。'],
     correct: ['Record the correction and send a two-column FOB/DDP estimate.', '記錄更正並送出 FOB／DDP 雙欄參考表。'],
-    insist: ['Check contribution floor before relying on repeat orders.', '勿以未簽約續單補貼首單，先核貢獻率底線。'],
+    insist: ['Check contribution floor before relying on repeat orders.', '勿以未簽約續單補貼首單，先核邊際貢獻率底線。'],
     vague: ['Gather written IOR, duty basis and quote validity.', '補齊書面進口商、稅費基準與效期。'],
     push: ['Hold production until PO and terms are approved.', '未簽單與核准條款前暫緩排產。'],
   },

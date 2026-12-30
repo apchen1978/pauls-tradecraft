@@ -70,7 +70,7 @@ export const toolsBuyer = createBuyerPanel({
         t('Simulated terms', '試算條件'),
         t(
           `Seller duty share ${re.share}% · FX NT$${Number(re.fx).toFixed(1)}/USD · Adjusted contribution ${re.rate.toFixed(2)}% (demo).`,
-          `賣方分攤關稅 ${re.share}% · 匯率 ${Number(re.fx).toFixed(1)} · 調整後貢獻率 ${re.rate.toFixed(2)}%（示範）。`
+          `賣方分攤關稅 ${re.share}% · 匯率 ${Number(re.fx).toFixed(1)} · 調整後邊際貢獻率 ${re.rate.toFixed(2)}%（示範）。`
         ),
       ],
     ],

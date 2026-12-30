@@ -58,7 +58,7 @@ export const guide = {
       ['Ask the first question on the card, then practise with Eleanor from Alder Quay Gifts.','問卡片上的第一句，再和 Alder Quay Gifts 的 Eleanor 練習。']],
     'tools-us':[
       ['A US regional wholesaler asks for 500 Taiwan-made (MIT) 42-pc CR-V socket wrench sets on a 50/50 duty split.','美國區域五金批發商詢價 500 組台灣製造（MIT）42 件鉻釩鋼套筒扳手組，希望關稅對半分攤。'],
-      ['At 50% duty share and FX 32.0, contribution is 17.21% and Cascadia Fastener & Pro leads; if TWD rises to 29.5, contribution drops to 12.77% below the 15% floor. Big-box chains over your cap stay off the priority list.','分攤 50%、匯率 32.0 時貢獻率 17.21%，先查 Cascadia Fastener & Pro；台幣升到 29.5 降至 12.77% 跌破紅線。超量大型量販不列優先推薦。'],
+      ['At 50% duty share and FX 32.0, contribution is 17.21% and Cascadia Fastener & Pro leads; if TWD rises to 29.5, contribution drops to 12.77% below the 15% floor. Big-box chains over your cap stay off the priority list.','分攤 50%、匯率 32.0 時邊際貢獻率 17.21%，先查 Cascadia Fastener & Pro；台幣升到 29.5 降至 12.77% 跌破紅線。超量大型量販不列優先推薦。'],
       ['Ask who is Importer of Record, practise with Dave Miller, or open the Diagnostic Engine for screws and faucets too.','先問進口商身分、和 Dave Miller 練習，或打開實戰診斷引擎連同螺絲與水龍頭一起試算。']],
   },
   labelsTitle:['What the labels mean','標籤怎麼讀'],

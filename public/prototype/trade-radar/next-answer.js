@@ -13,7 +13,7 @@ export const clearNext=id=>{delete memory[id]}
 export const QUESTIONS={
   tools:{ask:c=>c.ask||['Who acts as US Importer of Record on DDP vs FOB trials, and can your broker confirm the actual Taiwan-origin HTS 8204.12.00 rate?','若走 DDP 或 FOB 試單，美國進口商由哪一方掛名？能否先請報關行核對台灣產地 HTS 8204.12.00 實際稅率？'],replies:()=>[
     {id:'fob',name:['We can review FOB Taiwan','可以改看台灣 FOB'],do:['Separate freight and US import duty so your contribution stays protected from tariff and FX swings.','把海運與美國進口關稅分開列示，可守住報價底線並降低匯率與稅率風險。'],say:['What 500-set target FOB price and delivery window work for your warehouse?','首批 500 組台灣 FOB 的目標單價與到倉時程怎麼安排？']},
-    {id:'ddpOnly',name:['All-in DDP only','只收全包 DDP'],do:['Verify Importer of Record and actual HTS 8204.12.00 duty before quoting; hold if contribution drops below 15%.','報價前先核進口商與 HTS 8204.12.00 實際稅率；貢獻率低於 15% 紅線時先暫緩。'],say:['Could we attach a 30-day FX validity band and split duty after broker confirmation?','能否附上 30 天匯率效期，待報關行核稅後再確認分攤比例？'],off:true},
+    {id:'ddpOnly',name:['All-in DDP only','只收全包 DDP'],do:['Verify Importer of Record and actual HTS 8204.12.00 duty before quoting; hold if contribution drops below 15%.','報價前先核進口商與 HTS 8204.12.00 實際稅率；邊際貢獻率低於 15% 紅線時先暫緩。'],say:['Could we attach a 30-day FX validity band and split duty after broker confirmation?','能否附上 30 天匯率效期，待報關行核稅後再確認分攤比例？'],off:true},
     {id:'unknown',do:['Keep China mainland import clues separate from Taiwan-origin duty rates until a broker confirms HTS 8204.12.00.','在報關行確認 HTS 8204.12.00 稅率前，將自中國大陸進口線索與台灣適用稅率分開評估。']}]},
   flask:{ask:c=>c.ask,replies:()=>[
     {id:'yes',name:['We approve it','由我們核准'],do:['Check the written scope and who signs.','查書面授權範圍與簽署人。'],say:['Can you confirm who pays for the balance if the programme ends?','若專案停止，可否確認餘貨由誰付款？']},
