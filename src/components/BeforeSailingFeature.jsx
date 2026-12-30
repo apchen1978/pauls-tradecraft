@@ -17,7 +17,7 @@ export default function BeforeSailingFeature() {
             <img src={base + "harbor-1600.webp"} loading="lazy" decoding="async" width="1600" height="430" alt="" />
           </picture>
           <div className="sail-story">
-            <p>{en ? "Interactive case" : "互動案例"} <span>KEELUNG　/　17:40</span></p>
+            <p>{en ? "Interactive case" : "互動案例"} <span>{en ? "KEELUNG" : "基隆"}　/　17:40</span></p>
             <h2 id="sail-title">{en ? "Before Sailing" : "離港之前"}{!en && <em lang="en">Before Sailing</em>}</h2>
             <p className="decision-question">{en ? "The order is profitable. Can you fund it?" : "訂單有賺，出貨前的現金夠嗎？"}</p>
             <p className="decision-result">{en

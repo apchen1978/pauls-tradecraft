@@ -46,7 +46,7 @@ export function nextCard(id,lens,zh,compact=false){
   const v=invitation(id,lens,zh)
   const t=(z,e)=>zh?z:e
   return `<div class="dj-invite${compact?' dj-small':''}">
-    <div class="dj-kicker"><span>TRADERADAR　/　5.0</span><span>${t('六站走完一筆生意','THE DEAL JOURNEY')}</span></div>
+    <div class="dj-kicker"><span>${t('TradeRadar　/　5.0','TRADERADAR　/　5.0')}</span><span>${t('六站走完一筆生意','THE DEAL JOURNEY')}</span></div>
     ${progress(1,zh)}
     <div class="dj-letter"><img width="58" height="58" src="${v.face}-neutral-480.webp" alt="">
       <div><small>${compact?v.title:t('模擬詢單','Practice')} · ${v.buyer}　/　${v.firm}</small>
@@ -54,6 +54,6 @@ export function nextCard(id,lens,zh,compact=false){
     <p class="dj-change"><b>${v.title}</b> · ${v.note}</p>
     <div class="dj-actions"><button type="button" data-dj-go aria-haspopup="dialog">${compact?t('接著試談','Try the deal'):t('進入交易實戰','Start the deal')} →</button>
       <button type="button" data-dj-preview aria-haspopup="dialog"><svg aria-hidden="true" width="17" height="19" viewBox="0 0 17 19" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M2 1h9l4 4v13H2zM10 1v5h5M5 9h7M5 12h7M5 15h4"/></svg>${t('先看主管簡報','Preview the brief')}
-        ${compact?'':`<span aria-hidden="true" class="dj-paper"><b>EXECUTIVE BRIEF</b><img loading="lazy" alt="" width="112" height="56" src="${photos[id]}-800.webp"><i>${v.firm}</i></span>`}</button></div>
+        ${compact?'':`<span aria-hidden="true" class="dj-paper"><b>${t('主管簡報','EXECUTIVE BRIEF')}</b><img loading="lazy" alt="" width="112" height="56" src="${photos[id]}-800.webp"><i>${v.firm}</i></span>`}</button></div>
   </div>`
 }
