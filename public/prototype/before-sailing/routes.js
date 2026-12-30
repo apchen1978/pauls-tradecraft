@@ -90,7 +90,7 @@ export function scenario(d,t){
       title:t('換了 FOB，兩邊都划算嗎？','FOB works for whom?'),
       line:'500 × FOB $'+price+' · USD/TWD '+fx,
       detail:t('我方每組 NT$470.40 ÷ '+fx+'。買方另付 $'+extras+'，只計入買方落地成本。','Our unit cost: NT$470.40 ÷ '+fx+'. Buyer adds $'+extras+' to landed cost only.'),
-      guard:t('核對同一交付地點。15% 是示範貢獻門檻，實際稅費待核。','Match delivery points. The 15% contribution floor is illustrative. Verify duties.'),
+      guard:t('核對同一交付地點。15% 是示範邊際貢獻門檻，實際稅費待核。','Match delivery points. The 15% contribution floor is illustrative. Verify duties.'),
       terms:[price,price+1,price+0.5],fixed:true,label:t('FOB 每組報價','FOB per set')}
   }
   }
