@@ -1,3 +1,4 @@
+import {caption} from './deal-ticket.js?v=auto'
 import {brief as lookup} from './briefs.js?v=auto'
 import {describe} from './scene.js?v=auto'
 import {products} from './terms.js?v=auto'
@@ -20,10 +21,10 @@ export function presentMia({row,sample,t,language,save,afterSave}){
   dialog.innerHTML=header+(consistent?`
     <div class="mia-content">
       <p class="mia-overline">${name} · ${t('合成示範','Simulation')}</p>
-      <p class="mia-ask">${other?other.hook:t('Mia 要求首批降價 5%，只答應代存 700 個瓶蓋。','Mia wants 5% off the first lot. She offers storage for 700 lids only.')}</p>
+      <p class="mia-ask">${brief.room?name:other?other.hook:t('Mia 要求首批降價 5%，只答應代存 700 個瓶蓋。','Mia wants 5% off the first lot. She offers storage for 700 lids only.')}</p>
       <div class="mia-local">
         <h3>${t('私下備忘 · 只給你的教練','Private notes · Your coach only')}</h3>
-        <p>${other?describe(brief,t):`${t('試談讓價 ','Discount ')}${brief.cut}%　·　${t('假設補償 ','Assumed recovery ')}${brief.share}%　·　${t('試算剩餘 ','Modelled balance ')}${usd(figures.net)}`}</p>
+        <p>${brief.room?caption(brief.room,t):other?describe(brief,t):`${t('試談讓價 ','Discount ')}${brief.cut}%　·　${t('假設補償 ','Assumed recovery ')}${brief.share}%　·　${t('試算剩餘 ','Modelled balance ')}${usd(figures.net)}`}</p>
         <dl>${[['when',t('遇到','When')],['check',t('先查','Check')],['hold',t('先暫緩','Hold')],['question',t('追問草稿','Draft question')]].map(([key,title])=>`<div><dt>${title}</dt><dd data-mia-field="${key}"></dd></div>`).join('')}</dl>
       </div>
       <p class="mia-disclosure">${t('確認後，這一條準則、追問與試算條件會交給新分頁 Well Said 的本機教練。買方只看到案件來信和你選擇說出口的話。請先移除機密與個資。','Only this rule, draft question and trial settings go to the local coach in a new Well Said tab. The buyer sees the case and what you choose to say. Remove confidential and personal details first.')}</p>

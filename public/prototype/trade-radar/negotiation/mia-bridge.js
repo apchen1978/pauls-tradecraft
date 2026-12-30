@@ -1,3 +1,4 @@
+import {checkedRoom,worksheetTerms} from './deal-ticket.js?v=auto'
 import {validScenario} from './terms.js?v=auto'
 import {validTerms} from './model.js?v=auto'
 
@@ -8,7 +9,9 @@ export function briefForMia(row){
   if(!row||(row.caseId===undefined?!validTerms(row.cut,row.share):!validScenario(row)))return null
   const {when,check,hold,question,cut,share}=row
   if(![when,check,hold].every(s=>textField(s))||!textField(question,false))return null
-  return {when,check,hold,question,...(row.caseId?{caseId:row.caseId,mode:row.mode,value:row.value}:{cut,share})}
+  const room=checkedRoom(row.caseId??'au',row.room)
+  if(row.room!==undefined&&(!room||Object.entries(worksheetTerms(room.id,room[room.primary])).some(([k,v])=>row[k]!==v)))return null
+  return {when,check,hold,question,...(room?{room}:{}),...(row.caseId?{caseId:row.caseId,mode:row.mode,value:row.value}:{cut,share})}
 }
 
 export function reviewForMia(data){
@@ -47,6 +50,7 @@ export function startMia(row,language,onState){
     if(done||port||!popup||e.origin!==origin||e.source!==popup||e.data?.type!=='mia:ready'||e.data.v!==1)return
     window.removeEventListener('message',ready)
     clearTimeout(deadline)
+    if(brief.room&&e.data.deal!==1){finish('invalid');return}
     try{
       const channel=new MessageChannel()
       port=channel.port1

@@ -1,5 +1,6 @@
 import {mills, offers, checks, deadline, inspection, exportCost, initial, position, revise, review} from './corridor-model.js?v=auto'
 
+import {prepare} from './negotiation/prepare.js?v=auto'
 import {markets,deskCopy} from './deal-book.js?v=auto'
 import {deskView} from './deal-view.js?v=auto'
 import {opening,change} from './deal-model.js?v=auto'
@@ -227,6 +228,8 @@ function openRoom(zh,route,held,id) {
       <div class="dx-sheet">
         <nav aria-label="${t('本案進度','Deal stages')}">${labels().map((name,i)=>`<button data-dx-step="${i}" ${i===step?'aria-current="step"':''}><span>0${i+1}</span>${name}</button>`).join('')}</nav>
         ${comparePanel()}
+        <div class="deal-relay">${id==='uk'&&!pinned&&s.maker===0&&s.a===1&&!s.b&&!s.event&&!s.proof.length?`<button class="pre-demo" data-compare-uk>${t('試比兩種簽法','Compare approvals')}</button>`:'<span>'+ (pinned?t('主案與備案，只有私人教練看得到。','Both plans stay with your private coach.'):t('可先保留 A，再改一個條件。','Pin A before changing a term.'))+'</span>'}
+          <button data-prepare aria-haspopup="dialog">${t('帶方案去 Well Said','Take plans to Well Said')} ↗</button></div>
         <div class="dx-desk">
           <section class="dx-main">${extra?world.content:[buyer,mill,terms,release][step]()}</section>
           <aside>${extra?world.ledger:ledger()}</aside>
@@ -265,6 +268,10 @@ function openRoom(zh,route,held,id) {
     const b=e.target.closest('button')
     if(!b)return
     const d=b.dataset
+    if('compareUk' in d){
+      pinned=s;s=change(id,s,'maker',1);go(1);return
+    }
+    if('prepare' in d)return prepare(room,id,zh,s,pinned)
     if('exit' in d)return room.close()
     if('lang' in d){zh=!zh;return draw('[data-lang]')}
     if('pin' in d){pinned=pinned?null:s;return draw('[data-pin]')}

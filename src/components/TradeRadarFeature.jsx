@@ -43,10 +43,10 @@ export default function TradeRadarFeature() {
               {en ? "Who buys your product, and can you meet their terms?" : "先找哪位買家？對方開的條件，你接得下來嗎？"}
             </p>
             <p className="text-pretty text-sm leading-relaxed text-ondark lg:text-base">
-              {en ? "Explore eight deal simulations, from insulated bottles for Australia to Taiwan-made (MIT) hardware tools. Use spec checks to assess buyers and factories. Pin plan A, change one term and compare costs or delivery dates side by side." : "從澳洲白馬保溫瓶到台灣製造（Made in Taiwan，MIT）五金工具，八場交易實戰帶你查買家、選工廠。保留方案 A，改一個條件，看看兩案的成本或交期差多少。"}
+              {en ? "Start with your product and market. Get a buyer search brief for your AI and a first question to ask. Or try eight deal simulations with spec checks, from insulated bottles for Australia to Taiwan-made (MIT) hardware tools." : "輸入你的產品和市場，看看先找哪種買家、第一句問什麼，再把搜尋指令交給自己的 AI。也可以試試八場交易實戰，從澳洲白馬保溫瓶到台灣製造（Made in Taiwan，MIT）五金工具。"}
             </p>
             <p className="text-balance text-sm leading-relaxed text-sky-100/85">
-              {en ? "Export a one-page executive brief, practise The Counteroffer in Well Said and save your rules in My Trade Playbook." : "匯出一頁主管簡報，從《談判的第二步》到 Well Said 練習，把判斷準則存進 My Trade Playbook。"}
+              {en ? "Pin plan A, change a term and take both plans to your private coach in Well Said. Practise The Counteroffer, save a rule in My Trade Playbook or export a one-page executive brief." : "保留方案 A，改一項條件，帶著兩案到 Well Said 練談判。用《談判的第二步》把準則存進 My Trade Playbook，也能匯出一頁主管簡報。"}
             </p>
           </div>
           <ResultStrip

@@ -24,6 +24,9 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator("#trade-radar")).toContainText("Well Said");
       await expect(page.locator("#home-well-said")).toContainText("TradeRadar");
       await expect(page.locator("#home-well-said")).toContainText("Time Out");
+      await expect(page.locator("#home-well-said")).toContainText("Eleanor");
+      await expect(page.locator(".own-entry")).toHaveAttribute("href", "/prototype/trade-radar/find/?lang=" + lang);
+      await expect(page.locator(".deal-entry")).toContainText(lang === "zh" ? "方案 C" : "London");
       await expect(page.locator(".hero-start")).toHaveText(lang === "zh" ? "試用 TradeRadar" : "Try TradeRadar");
       await expect(page.locator(".hero-proof")).toHaveText(lang === "zh" ? "AI 查核實錄：為何 8 家留 6 家？" : "AI review: Why 6 of 8?");
       await expect(page.locator("#trade-radar")).toContainText(lang === "zh" ? "一頁主管簡報" : "one-page executive brief");
