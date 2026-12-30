@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const decisions = [
   ["commercial-decision-desk", "decision", "商務決策工作台", "Commercial Decision Desk"],
-  ["trade-profit-navigator-demo", "profit", "貿易利潤導航", "Trade Profit Navigator"],
+  ["trade-profit-navigator-demo", "navigator", "貿易利潤導航", "Trade Profit Navigator"],
   ["supplier-scorecard", "supplier", "供應商評級台", "Supplier Scorecard"],
   ["commercial-pack", "handover", "商務交付包", "Commercial Pack"],
 ];
