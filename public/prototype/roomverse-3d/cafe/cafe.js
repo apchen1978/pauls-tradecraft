@@ -784,7 +784,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     brassRail: new THREE.MeshStandardMaterial({ color: 0xb8842e, roughness: 0.36, metalness: 0.8, emissive: 0x5a3a0c, emissiveIntensity: 0.75 }), // the foot rail stands in the low sun, where the lamps' pale brass burnt out to cream
     black: new THREE.MeshStandardMaterial({ color: COLORS.black, roughness: 0.42, metalness: 0.18 }),
     frame: new THREE.MeshStandardMaterial({ color: 0x24272a, roughness: 0.5, metalness: 0.2 }),
-    steel: new THREE.MeshStandardMaterial({ color: 0xb3b9bc, map: brushedSteel, roughness: 0.35, roughnessMap: brushedSteel, bumpMap: brushedSteel, bumpScale: 0.008, metalness: 0.85 }),
+    steel: new THREE.MeshStandardMaterial({ color: 0xb3b9bc, map: brushedSteel, roughness: 0.35, roughnessMap: brushedSteel, bumpMap: brushedSteel, bumpScale: 0.008, metalness: 0.85, vertexColors: true }),
     champagne: new THREE.MeshStandardMaterial({ color: 0xbfa77e, map: brushedSteel, roughness: 0.3, roughnessMap: brushedSteel, bumpMap: brushedSteel, bumpScale: 0.006, metalness: 0.92, emissive: 0x2a2010, emissiveIntensity: 0.3 }), // Paul 2026-11-18: the checkout stand, a light brushed champagne metal like a retail tablet stand
     stone: (() => {
       const mat = new THREE.MeshStandardMaterial({ color: COLORS.stone, roughness: 0.32 });
@@ -1237,8 +1237,15 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
   let windowPastryFit = null;
   let loungePlantFit = null;
   let loungeBackpackFit, radarBowlFit, radarFlaskFit;
-  const part = (key, geometry, { tile = 0.9, grain = "y" } = {}) => {
+  // Keep the espresso shell and every other steel part in their existing batches. White preserves all stock steel, including the clock.
+  const steelVertexTint = (g, tone = 1) => {
+    const linear = new THREE.Color().setRGB(tone, tone, tone, THREE.SRGBColorSpace).r;
+    g.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(linear), 3));
+    return g;
+  };
+  const part = (key, geometry, { tile = 0.9, grain = "y", steelTint = 1 } = {}) => {
     const g = indexed(geometry);
+    if (key === "steel") steelVertexTint(g, steelTint);
     if (partShift) g.translate(0, 0, partShift);
     if (key === "loungeSeat") {
       // A continuous hide across the pleats. Dominant-axis projection flips at each steep fold.
@@ -1474,7 +1481,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
   const machineFront = mz + MACHINE.D / 2, machineY0 = barTop + 0.06;
   {
     const { W, D, H } = MACHINE, y0 = machineY0, front = machineFront;
-    part("steel", roundedBox(W - 0.06, H, D - 0.02, 0.03, 0.006).translate(mx, y0 + H / 2, mz), { tile: 1 });
+    part("steel", roundedBox(W - 0.06, H, D - 0.02, 0.03, 0.006).translate(mx, y0 + H / 2, mz), { tile: 1, steelTint: 0.90 });
     slab("black", [mx - 0.35, mx + 0.35], [y0 - 0.018, y0 + 0.006], [mz - 0.255, mz + 0.255], { tile: 1 });
     slab("steel", [mx - 0.34, mx + 0.34], [y0 + H - 0.028, y0 + H - 0.022], [front + 0.006, front + 0.014], { tile: 1 }); // pressed upper edge
     for (const sign of [-1, 1]) part("black", roundedBox(D, H + 0.02, 0.03, 0.035, 0.005).rotateY(Math.PI / 2).translate(mx + sign * (W / 2 - 0.015), y0 + H / 2, mz), { tile: 1 });
@@ -4566,7 +4573,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
       mesh(group, new THREE.CylinderGeometry(0.011, 0.011, 0.012, 16).rotateX(Math.PI / 2), mat, z + 0.004, false);
     };
     // A: futuristic. A brushed steel drum 45 mm deep, a matte black dial with amber hour marks, a hairline amber ring and amber second hand.
-    buildClock.tech = () => { const g = clockSets.tech; mesh(g, disc(CK.R, 0.045), materials.steel, 0.0225);
+    buildClock.tech = () => { const g = clockSets.tech; mesh(g, steelVertexTint(disc(CK.R, 0.045)), materials.steel, 0.0225);
       mesh(g, new THREE.CircleGeometry(CK.R - 0.01, 64), dialTech, 0.0461, false);
       mesh(g, new THREE.TorusGeometry(CK.R - 0.012, 0.0022, 8, 72), amberRing, 0.0463, false);
       hands(g, 0.048, { hour: 0.11, minute: 0.17, second: 0.19, wHour: 0.011, wMin: 0.007, mat: handAmber, secMat: handAmber }); };
@@ -7580,6 +7587,30 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     firstLookReady: () => galleryRef.readyKey === currentLook.gallery && ["room04-floor-herringbone.webp", "room04-window-xintiandi-golden-v1.webp", "room04-street-corner-golden-v1.webp"].every((file) => loadedArt.has(file)),
     camera, controls, render, resize, setMood, openingLook, stopOpening, setShortLanguage: tvShort.setLang,
     moods: () => Object.keys(MOODS),
+    // QA only: audit the merged steel batch and the separate clock; only the espresso outer shell is tinted.
+    espressoShellTintInfo: () => {
+      const wanted = new THREE.Color().setRGB(.90, .90, .90, THREE.SRGBColorSpace).r, batches = [];
+      const min = new THREE.Vector3(mx - (MACHINE.W - .06) / 2, machineY0, mz - (MACHINE.D - .02) / 2).addScalar(-.001);
+      const max = new THREE.Vector3(mx + (MACHINE.W - .06) / 2, machineY0 + MACHINE.H, mz + (MACHINE.D - .02) / 2).addScalar(.001);
+      const point = new THREE.Vector3();
+      scene.updateMatrixWorld(true);
+      scene.traverse((mesh) => {
+        if (!mesh.isMesh || mesh.material !== materials.steel) return;
+        const { position, color } = mesh.geometry.attributes;
+        const row = { name: mesh.name || "(unnamed)", vertices: position.count, colorVertices: color?.count ?? 0, white: 0, shell: 0, invalid: 0, outside: 0, bytes: color?.array.byteLength ?? 0 };
+        if (color) for (let i = 0; i < color.count; i++) {
+          const v = color.getX(i), neutral = Math.abs(v - color.getY(i)) < 1e-6 && Math.abs(v - color.getZ(i)) < 1e-6;
+          if (neutral && Math.abs(v - 1) < 1e-6) row.white++;
+          else if (neutral && Math.abs(v - wanted) < 1e-6) {
+            row.shell++;
+            point.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
+            if (point.x < min.x || point.y < min.y || point.z < min.z || point.x > max.x || point.y > max.y || point.z > max.z) row.outside++;
+          } else row.invalid++;
+        }
+        batches.push(row);
+      });
+      return { batches, tint: wanted, roughness: materials.steel.roughness, bump: materials.steel.bumpScale, metalness: materials.steel.metalness };
+    },
     counterRimWarmth: () => rimWarmth.value, // QA: the warm reflection eases with the existing mood glow.
     benchmark: (frames = 120) => {
       const t0 = performance.now(), gl = renderer.getContext(), pixel = new Uint8Array(4);
