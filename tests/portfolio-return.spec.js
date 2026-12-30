@@ -113,7 +113,7 @@ for (const width of [390, 1440]) for (const lang of ["zh", "en"]) {
   test(`primary entries explicitly return to portfolio, secondary entries retain their parent · ${width} · ${lang}`, async ({page}) => {
     test.setTimeout(120_000);
     await page.setViewportSize({width,height:width===390?844:960});
-    const label = lang==="en" ? /Back to Portfolio/i : /返回作品集/;
+    const label = lang==="en" ? /Back to Portfolio/i : /返\u200b?回\u200b?作\u200b?品\u200b?集/;
     const go=async path=>{await page.goto(path);};
     for(const view of ["business","lab","english","arts","more"]){
       await go("/?lang="+lang+"&view="+view);
@@ -127,6 +127,8 @@ for (const width of [390, 1440]) for (const lang of ["zh", "en"]) {
       ["/music-lounge/","#home","/?lang="+lang+"#showcase-music"],
       ["/prototype/alishan-tea-concierge/","#back-link","/?lang="+lang+"#practical-tea-concierge"],
       ["/prototype/decision-room/","#home","/?lang="+lang],
+      ["/prototype/trade-station/","#home","/?lang="+lang+"&view=business"],
+      ["/prototype/before-sailing/","#back","/?lang="+lang+"#before-sailing"],
       ["/ai-lab/orchestration/","#orch-home","/?lang="+lang+"#multi-agent-run"]
     ]){
       await go(path+"?lang="+lang);
