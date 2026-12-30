@@ -1,3 +1,4 @@
+import {handover} from './triangle.js?v=auto'
 import {esc} from '../lesson/desk.js?v=1'
 import {compare,exercise,readNumber} from './match-model.js?v=auto'
 import {examples} from './dna.js?v=auto'
@@ -7,6 +8,7 @@ export function matchDesk(form,t){
  modal.className='md'
  modal.setAttribute('aria-labelledby','md-title')
  document.body.append(modal)
+ const studio=handover(modal,t)
  const one=s=>modal.querySelector(s)
  const usd=c=>c===null?'—':(c<0?'−':'')+'$'+(Math.abs(c)/100).toLocaleString('en-US',{maximumFractionDigits:2})
  const num=(n,s='')=>n===null?'—':n.toLocaleString('en-US')+s
@@ -53,10 +55,12 @@ export function matchDesk(form,t){
      <p>${t('更改需求規格後，兩廠都要重核。請先確認幣別、單位、交貨點和費用範圍，再勾選已對齊。','Editing the specification clears both spec checks. Align currency, units, destination and included costs before checking the box.')}</p>
     </details>
     <section id="md-next" aria-live="polite"></section>
+    <section id="tri"></section>
     <details class="md-math"><summary>${t('這筆錢怎麼算？','How are the figures calculated?')}</summary><p>${t('若照最低量備貨，整批支出＝承購量與起訂量取大者 × 工廠單價 ＋ 整批另付費用。餘貨占款已含在支出內。收支差額以買方上限 × 承購量減整批支出，不計餘貨日後轉售，也未扣未列稅費與融資成本。到貨天數為備貨加運輸，未計額外延誤。','Spend = larger of firm units and minimum lot × unit cost, plus extras. Excess stock is included once. Balance uses the buyer cap on firm units only, less spend. Excludes resale, unlisted taxes and financing. Arrival adds production and transit, without contingency.')}</p></details>
     <footer>${t('未核准採購、報價或交期。更改產品條件或線索後會重開比較，重新整理即清除。','No approval to buy, quote or promise a date. A changed brief or lead list starts a new comparison. Reload clears it.')}</footer>
    </div>`
    update()
+   studio.mount(d,trial?['hotel','tea','bath'][idx]:'custom',trial?t(...examples[idx][0]):form.product)
  }
  function update(){
    const {order,bids}=state()
@@ -115,6 +119,7 @@ export function matchDesk(form,t){
  modal.addEventListener('input',e=>{
    const el=e.target,{field,col}=el.dataset
    if(!field)return
+   studio.clear();one('#tri-status').textContent='';one('#tri-result').hidden=true
    const d=state()
    const item=col==='-1'?d.order:d.bids[col]
    item[field]=el.type==='checkbox'?el.checked:el.value
@@ -131,6 +136,7 @@ export function matchDesk(form,t){
  modal.addEventListener('change',e=>{
    const i=e.target.dataset.party
    if(i===undefined)return
+   studio.clear()
    if(i==='-1'){real=blank();real.order.party=e.target.value}
    else real.bids[i]={party:e.target.value}
    render(true)
@@ -140,7 +146,9 @@ export function matchDesk(form,t){
    const btn=e.target.closest('button')
    if(!btn)return
    if(btn.hasAttribute('data-close'))return modal.close()
+   if(btn.matches('[data-try],[data-tab],[data-reset]'))studio.clear()
    if(btn.hasAttribute('data-try')){
+     one('#tri-result').hidden=true;one('#tri-status').textContent=''
      if(btn.dataset.report){
        demo.bids[1].proof='pass'
        one('[data-field=proof][data-col="1"]').value='pass'
@@ -170,6 +178,7 @@ export function matchDesk(form,t){
    context=info;source=leads
    const next=JSON.stringify([info,leads])
    if(token!==next){
+     studio.clear()
      token=next
      real=blank()
      idx=info.sample<0?0:info.sample
