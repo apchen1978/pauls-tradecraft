@@ -4,7 +4,7 @@
 import * as THREE from "../vendor/three.module.min.js";
 import { mergeGeometries } from "../vendor/BufferGeometryUtils.js";
 
-const SEG = 72;
+const SEG = 60;
 // The right shoe from above, heel first and round by the outer side: the edge of the sole (x, z) and the matching point of the opening (x, y, z).
 const EDGE = [[0, -.147], [.026, -.136], [.035, -.102], [.036, -.052], [.043, .008], [.050, .060], [.047, .100], [.031, .133], [.004, .147], [-.022, .137], [-.039, .106], [-.042, .066], [-.033, .010], [-.031, -.050], [-.034, -.102], [-.026, -.136]];
 const RIM = [[0, .083, -.130], [.019, .074, -.119], [.0285, .062, -.086], [.0275, .070, -.044], [.0195, .077, -.006], [.0160, .068, .024], [.0130, .060, .047], [.0080, .0565, .059], [0, .0555, .063], [-.0080, .0565, .059], [-.0130, .060, .047], [-.0160, .068, .024], [-.0195, .078, -.006], [-.0275, .072, -.044], [-.0285, .064, -.086], [-.019, .075, -.119]];
@@ -92,9 +92,9 @@ function shoeParts(C) {
   const roll = sheet(6, SEG, (u, v) => { const o = at(rim, u), t = at(rim, u + .004).sub(at(rim, u - .004)).normalize(), n = new THREE.Vector3(t.z, 0, -t.x).normalize(), r = o.z < -.02 ? .0042 : .0018, a = v * Math.PI * 2; return o.addScaledVector(n, Math.cos(a) * r).add(new THREE.Vector3(0, Math.sin(a) * r, 0)); });
   parts.push(paint(closeSeam(roll, 6, SEG), (i) => { const z = roll.attributes.position.getZ(i); return z < -.02 ? C.lining : C.suede; }));
   // Inside: the lining down to the insole, darker the deeper it goes.
-  const inside = closeSeam(sheet(5, SEG, (u, v) => { const o = at(rim, u), s = at(edge, u).multiplyScalar(.84); s.y = .033; const p = o.clone().lerp(s, v * v * .55 + v * .45); p.y = mix(o.y, s.y, v); return p; }), 5, SEG);
+  const inside = closeSeam(sheet(4, SEG, (u, v) => { const o = at(rim, u), s = at(edge, u).multiplyScalar(.84); s.y = .033; const p = o.clone().lerp(s, v * v * .55 + v * .45); p.y = mix(o.y, s.y, v); return p; }), 4, SEG);
   const deep = new THREE.Color(C.lining).multiplyScalar(.34), top = new THREE.Color(C.lining);
-  parts.push(paint(inside, (i) => top.clone().lerp(deep, Math.min(1, Math.floor(i / (SEG + 1)) / 3.2))));
+  parts.push(paint(inside, (i) => top.clone().lerp(deep, Math.min(1, Math.floor(i / (SEG + 1)) / 2.6))));
   const insole = sheet(1, SEG, (u, v) => { const p = at(edge, u).multiplyScalar(.85 * v + .001); p.y = .0335; return p; });
   parts.push(paint(insole, new THREE.Color(C.insole).multiplyScalar(.62)));
   // Tongue: a padded strip that starts under the toe end of the opening and stands up in front of the ankle.
@@ -107,7 +107,7 @@ function shoeParts(C) {
   // Laces: one straight bar at the toe end, then crosses up to the ankle, every end going into an eyelet in the lace stay.
   const ROWS = 6, hole = (side, k) => { const u = side > 0 ? mix(.455, .275, k / (ROWS - 1)) : 1 - mix(.455, .275, k / (ROWS - 1)); return upperPoint(u, .895, .0016); };
   const over = (k) => { const v = mix(.17, .60, k / (ROWS - 1)), p = spine.getPoint(v); p.y += .0062; return p; };
-  const lace = (a, b, middle, up) => parts.push(tube([a.clone().add(new THREE.Vector3(0, -.0022, 0)), a.clone().add(new THREE.Vector3(0, .0016, 0)), a.clone().lerp(middle, .55).add(new THREE.Vector3(0, .0012 + up * .4, 0)), middle.clone().add(new THREE.Vector3(0, up, 0)), b.clone().lerp(middle, .55).add(new THREE.Vector3(0, .0012 + up * .4, 0)), b.clone().add(new THREE.Vector3(0, .0016, 0)), b.clone().add(new THREE.Vector3(0, -.0022, 0))], .0019, 20, C.lace));
+  const lace = (a, b, middle, up) => parts.push(tube([a.clone().add(new THREE.Vector3(0, -.0022, 0)), a.clone().add(new THREE.Vector3(0, .0016, 0)), a.clone().lerp(middle, .55).add(new THREE.Vector3(0, .0012 + up * .4, 0)), middle.clone().add(new THREE.Vector3(0, up, 0)), b.clone().lerp(middle, .55).add(new THREE.Vector3(0, .0012 + up * .4, 0)), b.clone().add(new THREE.Vector3(0, .0016, 0)), b.clone().add(new THREE.Vector3(0, -.0022, 0))], .0019, 13, C.lace, 5));
   lace(hole(1, 0), hole(-1, 0), over(0), 0);
   for (let k = 0; k < ROWS - 1; k++) { const m = over(k + .5); lace(hole(1, k), hole(-1, k + 1), m, 0); lace(hole(-1, k), hole(1, k + 1), m, .0032); }
   for (let k = 0; k < ROWS; k++) for (const s of [-1, 1]) { const p = hole(s, k), q = upperPoint(s > 0 ? mix(.455, .275, k / (ROWS - 1)) : 1 - mix(.455, .275, k / (ROWS - 1)), .85, .0016), n = p.clone().sub(q).cross(new THREE.Vector3(0, 0, 1)).normalize().multiplyScalar(s); if (n.y < 0) n.negate();
@@ -115,8 +115,8 @@ function shoeParts(C) {
   // The bow: a small knot, two loops that fall to the sides and two loose ends with tips.
   const knot = over(ROWS - 1).add(new THREE.Vector3(0, .0035, .002)), K = (x, y, z) => knot.clone().add(new THREE.Vector3(x, y, z));
   parts.push(paint(new THREE.SphereGeometry(.0042, 10, 8).scale(1.25, .8, 1).translate(knot.x, knot.y, knot.z), C.lace));
-  parts.push(tube([K(0, 0, 0), K(.014, .005, .004), K(.030, -.006, .012), K(.034, -.015, .020), K(.026, -.010, .022), K(.012, .001, .010), K(0, 0, 0)], .0018, 26, C.lace));
-  parts.push(tube([K(0, 0, 0), K(-.013, .005, .002), K(-.029, -.005, .006), K(-.035, -.015, .012), K(-.028, -.011, .017), K(-.012, .001, .008), K(0, 0, 0)], .0018, 26, C.lace));
+  parts.push(tube([K(0, 0, 0), K(.014, .005, .004), K(.030, -.006, .012), K(.034, -.015, .020), K(.026, -.010, .022), K(.012, .001, .010), K(0, 0, 0)], .0018, 18, C.lace, 5));
+  parts.push(tube([K(0, 0, 0), K(-.013, .005, .002), K(-.029, -.005, .006), K(-.035, -.015, .012), K(-.028, -.011, .017), K(-.012, .001, .008), K(0, 0, 0)], .0018, 18, C.lace, 5));
   for (const [s, z] of [[1, .040], [-1, .034]]) { const end = [K(0, 0, .001), K(s * .010, .003, .012), K(s * .022, -.008, z * .7), K(s * .031, -.021, z)]; parts.push(tube(end, .0017, 14, C.lace)); const tip = end[3].clone().add(end[3].clone().sub(end[2]).setLength(.007)); parts.push(tube([end[3], tip], .0019, 2, C.eyelet)); }
   return parts;
 }
