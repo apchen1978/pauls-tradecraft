@@ -18,7 +18,7 @@ export default function BeforeSailingFeature() {
           </picture>
           <div className="sail-story">
             <p>{en ? "Interactive case" : "互動案例"} <span>{en ? "KEELUNG" : "基隆"}　/　17:40</span></p>
-            <h2 id="sail-title">{en ? "Before Sailing" : "離港之前"}{!en && <em lang="en">Before Sailing</em>}</h2>
+            <h2 id="sail-title">{en ? "Before Sailing" : "離港之前"}</h2>
             <p className="decision-question">{en ? "The order is profitable. Can you fund it?" : "訂單有賺，出貨前的現金夠嗎？"}</p>
             <p className="decision-result">{en
               ? "Make two calls in Keelung. Compare peak cash needs if payment comes on time or late. Or bring plan C from Well Said. Check funding, test FX in After the Rate Decision and save a one-page PDF at stage six."
