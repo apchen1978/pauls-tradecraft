@@ -64,7 +64,9 @@ const $ = (id) => document.getElementById(id);
 let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
 let room = null;
 const requestedMood = new URLSearchParams(location.search).get("mood");
-let mood = Object.hasOwn(COPY.zh.moods, requestedMood) ? requestedMood : "thanksgiving";
+// The room opens on a laid table all year: the turkey in November, the everyday dinner in the other months.
+const seasonalMood = new Date().getMonth() === 10 ? "thanksgiving" : "dinner";
+let mood = Object.hasOwn(COPY.zh.moods, requestedMood) ? requestedMood : seasonalMood;
 let immersive = false;
 let centerMode = false;
 

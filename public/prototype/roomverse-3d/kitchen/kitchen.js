@@ -1316,7 +1316,7 @@ function buildKitchen(b, m) {
   const basinTopY = counterTop - 0.018, basinBottomY = 0.765;
   const basinTopW = sinkOpening.width - 0.042, basinTopD = sinkOpening.depth - 0.042;
   const basinBotW = basinTopW, basinBotD = basinTopD, basinWallT = 0.012;
-  const basinWall = (length, height, x, y, z, alongX) => addGeometryToBucket(b, "appliances", m.sinkSteel,
+  const basinWall = (length, height, x, y, z, alongX) => addGeometryToBucket(b, "appliances", m.steel, // a darker steel than the floor, so the bowl reads as deep
     roundedBoxGeometry(alongX ? [length, height, basinWallT] : [basinWallT, height, length], 0.008), [x, y, z]);
   const basinMidY = (basinTopY + basinBottomY) / 2;
   basinWall(basinTopW, basinTopY - basinBottomY, sinkCenter.x, basinMidY, sinkZMin + 0.018, true);
@@ -1327,6 +1327,7 @@ function buildKitchen(b, m) {
   // insert that reads as a panel instead of the bottom of a real sink.
   addGeometryToBucket(b, "appliances", m.sinkSteel, new THREE.BoxGeometry(basinBotW, 0.012, basinBotD), [sinkCenter.x, basinBottomY, sinkCenter.z]);
   const drain = new THREE.CylinderGeometry(0.039, 0.039, 0.004, 20);
+  addGeometryToBucket(b, "appliances", m.black, new THREE.CylinderGeometry(0.046, 0.046, 0.003, 20), [sinkCenter.x, basinBottomY + 0.0068, sinkCenter.z]); // the dark seat round the drain
   addGeometryToBucket(b, "appliances", m.sinkSteel, drain, [sinkCenter.x, basinBottomY + 0.009, sinkCenter.z]);
   for (let i = 0; i < 8; i++) {
     const a = i * Math.PI / 4;
@@ -3289,7 +3290,7 @@ function buildRoom03NookDecor(scene) {
   const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.86, side: THREE.DoubleSide }));
   mesh.name = "room03-nook-decor";
   mesh.userData.category = "entry-nook";
-  mesh.castShadow = true; mesh.receiveShadow = true;
+  mesh.castShadow = false; mesh.receiveShadow = true;
   scene.add(mesh);
   mesh.updateMatrixWorld(true);
   const vertices = geometry.attributes.position.count + lensGeometry.attributes.position.count + haloGeometry.attributes.position.count;
@@ -9516,7 +9517,7 @@ export async function start({ stage, arrivalMood = "daylight", onShortView = () 
   const scene = new THREE.Scene();
   const skyMaterials = { golden: makeSkyTexture(false), night: makeSkyTexture(true), day: makeSkyTexture(false, true) };
   scene.background = skyMaterials.day;
-  const DESKTOP_CAMERA = { position: [0.242141, 1.658234, 1.711458], target: [0.05, arrivalMood === "thanksgiving" ? 1.23 : 1.50, 0.05], fov: 62, maxDistance: 1.92 };
+  const DESKTOP_CAMERA = { position: [0.242141, 1.658234, 1.711458], target: [0.05, ["thanksgiving", "dinner"].includes(arrivalMood) ? 1.23 : 1.50, 0.05], fov: 62, maxDistance: 1.92 };
   const PORTRAIT_CAMERA = { position: [0.459544, 1.605912, 1.715041], target: [0, 1.48, 0], fov: 84, maxDistance: 1.92 };
   const compact = window.innerWidth < 500;
   const camera = new THREE.PerspectiveCamera(compact ? 60 : 50, 1, 0.05, 50);
@@ -9691,7 +9692,7 @@ export async function start({ stage, arrivalMood = "daylight", onShortView = () 
   // Paul 2026-11-23: the swing is asymmetric now. Turning right past about 0.12 rad puts the camera against the wall
   // behind the counter, and the frame filled with flat grey (measured: contrast collapses from std 59 to 20). The right
   // side is clamped to 0.14 rad; the left keeps the full 0.52 because it stays on the kitchen.
-  const RECORD_VIEW = { target: [2.72, 0.98, 0.62], position: [1.22, 1.60, 2.30], minDistance: 0.8, maxDistance: 3.4, azimuthLeft: 0.52, azimuthRight: 0.06, halfHfovDeg: 24, minFov: 40, maxFov: 62, rotateSpeed: 0.45, zoomSpeed: 0.65 };
+  const RECORD_VIEW = { target: [2.72, 0.98, 0.62], position: [1.30, 1.58, 1.42], minDistance: 0.8, maxDistance: 3.4, azimuthLeft: 0.52, azimuthRight: 0.06, halfHfovDeg: 24, minFov: 40, maxFov: 62, rotateSpeed: 0.45, zoomSpeed: 0.65 };
   const recordFov = (aspect) => Math.min(RECORD_VIEW.maxFov, Math.max(RECORD_VIEW.minFov, 2 * Math.atan(Math.tan(RECORD_VIEW.halfHfovDeg * Math.PI / 180) / aspect) * 180 / Math.PI));
   let recordSaved = null;
   function setRecordView(on) {
@@ -10512,8 +10513,10 @@ export async function start({ stage, arrivalMood = "daylight", onShortView = () 
     }),
     golden: Object.freeze({
       ...sharedLook,
-      sun: 3.1, hemi: 0.55, ambient: 0.16, pendant: 0.32, under: 0.42, side: 0.48,
-      exposure: 1.26, yard: 0xffd7a1, globe: 0.34, sky: "golden",
+      // The walls and the table take the low sun's warmth (they stayed blue-grey beside the golden garden).
+      hemiSky: 0xffd49a, hemiGround: 0xb08a5c, ambientColor: 0xffc88c,
+      sun: 3.1, hemi: 0.60, ambient: 0.24, pendant: 0.95, under: 0.42, side: 0.48,
+      exposure: 1.22, yard: 0xffd7a1, globe: 0.34, sky: "golden",
       cableCarArtGain: 0.74,
       floor: 0xcdbb9e, jute: 0xd0b47f, ceilingEmissive: 0.3,
       warmGlow: 0.72, wokGlow: 0.72, hoodTask: 0.38, inductionHeat: 0.28,
@@ -11337,7 +11340,9 @@ export async function start({ stage, arrivalMood = "daylight", onShortView = () 
   controls.addEventListener("end", () => { orbitHeld = false; });
   controls.addEventListener("change", () => { if (!orbitLooping) render(); });
   const resizeObserver = new ResizeObserver(resize); resizeObserver.observe(stage);
-  resize(); controls.update(); setMood("daylight");
+  // The hall walls let the sun through, so its small light fittings printed loose dark spots on the kitchen's hood wall.
+  scene.getObjectByName("redwood-picture-light")?.traverse((object) => { object.castShadow = false; });
+  resize(); controls.update(); setMood(arrivalMood); // straight to the arrival mood: drawing daylight first compiled a second set of shaders (124 programs instead of 86)
   await furniture.ready;
   if (furniture.status.table === "glb") {
     // The initial four rug patches follow the narrower procedural fallback.
