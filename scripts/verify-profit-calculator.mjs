@@ -81,7 +81,7 @@ test("margin math, break-even, and the 35% floor use the unrounded ratio", () =>
   assert.equal(oneSliderStep.belowFloor, true);
   assert.match(liveSummary(oneSliderStep, "zh"), /低於本示範設定的 35%/);
   assert.match(liveSummary(oneSliderStep, "en"), /Below the 35% set for this demo/);
-  assert.match(liveSummary(defaults(), "zh"), /毛利仍在本示範設定的 35% 之上/);
+  assert.match(liveSummary(defaults(), "zh"), /邊際貢獻率仍在本示範設定的 35% 之上/);
   assert.equal(liveSummary(defaults(), "zh").includes("低於本示範設定的 35%"), false);
 });
 
@@ -263,7 +263,7 @@ test("the one-line judgment follows the numbers, never asserts a floor, and keep
   assert.equal(pick({ quantity: 0 }), null);
 
   const zh = judgmentText("c1", "zh", defaults());
-  assert.equal(zh, "毛利還撐得住，但出貨前要先墊 17,000。我會先談訂金，再談價格。");
+  assert.equal(zh, "邊際貢獻還撐得住，但出貨前要先墊 17,000。我會先談訂金，再談價格。");
   assert.match(judgmentText("c1", "en", defaults()), /USD 17,000/);
 
   for (const lang of ["zh", "en"]) {

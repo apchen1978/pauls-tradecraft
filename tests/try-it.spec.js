@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const CASES = [
-  { lang: "zh", cta: "30 秒試算毛利", panel: "#profit-calculator" },
+  { lang: "zh", cta: "30 秒試算邊際貢獻", panel: "#profit-calculator" },
   { lang: "zh", cta: "2 分鐘走六道關卡", panel: "#trade-decision-workflow" },
   { lang: "en", cta: "30-second margin check", panel: "#profit-calculator" },
   { lang: "en", cta: "2-minute six-gate walk", panel: "#trade-decision-workflow" },
