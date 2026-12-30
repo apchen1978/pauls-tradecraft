@@ -39,6 +39,9 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator("#before-sailing")).toContainText("Well Said");
       const fxTitle = lang === "zh" ? "《一碼之後》" : "After the Rate Decision";
       expect(feature).toContain(fxTitle);
+      expect(feature).toContain(lang === "zh" ? "中文、英文任選" : "in English or Chinese");
+      expect(lesson).toContain(lang === "zh" ? "私人教練查看主管簡報" : "open the brief with your private coach");
+      await expect(page.locator("#before-sailing")).toContainText("PDF");
       expect(feature).toContain(lang === "zh" ? "八場交易" : "all eight deals");
       expect(lesson).toContain(lang === "zh" ? "匯率下跌" : "weaker dollar");
       expect((await page.locator("#before-sailing").innerText()).replaceAll("\u200b","")).toContain(fxTitle);

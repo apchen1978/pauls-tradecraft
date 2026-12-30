@@ -31,7 +31,7 @@ function bridge(r,target,t,label){
     <path d="M0 ${y(0)}h510" stroke="#a7b4b8"/>${cols}
     ${target<=hi?'<path d="M0 '+y(target)+'h510" stroke="#c38d43" stroke-dasharray="5 4"/>':''}</svg>`
 }
-export function markets(d,t,{back,send,connected,invalidate}){
+export function markets(d,t,{back,send,connected,invalidate,preview}){
   const [art,zh,en,lz,le,ez,ee,hz,he]=profiles[d.id]
   const included=d.stress&&['uk','jp'].includes(d.id)
   const initial={base:32,fx:31,discount:3,target:Math.round(d.sales*32*.1),event:false}
@@ -66,7 +66,7 @@ export function markets(d,t,{back,send,connected,invalidate}){
       <div id="oh-limits"></div><p>${t(hz,he)}</p>
     </div>
     <div class="oh-card oh-ask"><small>WELL SAID　 /　 ${t('私人教練','PRIVATE COACH')}</small>
-      <div id="oh-advice"></div><button id="oh-send">${t('帶回私人教練','Return to my coach')} →</button><p id="oh-status"></p>
+      <div id="oh-advice"></div><button id="oh-send">${t('帶回私人教練','Return to my coach')} →</button><button id="openBrief">${t('主管決策簡報 · 一頁 PDF','Executive brief · One-page PDF')} →</button><p id="oh-status" ></p>
     </div></div>
     <details><summary>${t('訂單核對與試算假設','Check the order and assumptions')}</summary>
     <p>${t('首批支出與原借款利息按基準固定，分別為 ','Initial outlay and original interest fixed at base FX: ')}US$${fmt(d.spent)} + US$${fmt(d.interest)}. ${t('已收訂金視為已結匯。新增美元支出按收款匯率結算，讓價只作用在扣除返利或折讓後的未收貨款。','Advances assumed converted. New USD costs settle at collection FX. Discount applies to the unpaid balance after credits.')}</p>
@@ -81,6 +81,7 @@ export function markets(d,t,{back,send,connected,invalidate}){
     $('mk-down').onclick=()=>apply('fx',Math.max(10,+(state.fx-.5).toFixed(2)))
     $('mk-less').onclick=()=>apply('discount',Math.max(0,+(state.discount-1).toFixed(2)))
     $('oh-reset').onclick=()=>{state={...initial};second=false;invalidate();mount();$('oh-reset').focus()}
+    $('openBrief').onclick=present
     $('oh-send').onclick=()=>{
       const r=simulate(d,state)
       if(!r||!connected())return
@@ -92,11 +93,15 @@ export function markets(d,t,{back,send,connected,invalidate}){
   function apply(k,v){
     state[k]=v;invalidate();$('mk-'+k).value=v;paint()
   }
+  function present(){
+    const result=simulate(d,state)
+    if(result&&connected())preview({result,state:{...state},second})
+  }
   function paint(){
     const r=simulate(d,state)
     $('mk-less').disabled=!(state.discount>0)
     $('mk-down').disabled=!(state.fx>10)
-    $('oh-send').disabled=!connected()||!r
+    $('openBrief').disabled=$('oh-send').disabled=!connected()||!r
     $('oh-status').textContent=connected()?t('買家只看到你提出的條件。','Only your proposal reaches the buyer.'):t('交接已結束。','Session ended.')
     if(!r){
       for(const id of ['oh-fig','oh-chart','oh-limits','oh-advice','mk-impact'])$(id).replaceChildren()
@@ -117,7 +122,7 @@ export function markets(d,t,{back,send,connected,invalidate}){
     $('oh-advice').innerHTML='<h2>'+title+'</h2><p>'+desc+'</p>'
   }
   mount();window.scrollTo(0,0)
-  return {render:mount,paint,review(){
+  return {preview:present,render:mount,paint,review(){
     const r=simulate(d,state)
     if(!r)return
     state.discount=r.offer??0
