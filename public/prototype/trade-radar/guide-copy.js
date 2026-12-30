@@ -1,7 +1,7 @@
 // Wording for the first-visit guide. Pairs follow the page's [English, Traditional Chinese] order.
 export const guide = {
   open:['New here? Read this page in 30 seconds','第一次來？30 秒看懂這頁'],
-  kicker:['TradeRadar 5.0　/　Guidebook','TradeRadar 5.0　/　使用導覽'],
+  kicker:['TradeRadar 6.0　/　Guidebook','TradeRadar 6.0　/　使用導覽'],
   title:['Read this page in 30 seconds','30 秒看懂這頁'],
   answer:['AI can suggest buyers. You decide which lead deserves a call, what evidence would change your mind and whether the order still works after costs.',
     'AI 能幫你找線索。你來判斷先找誰、什麼證據會讓你改判，以及這筆生意算完還值不值得接。'],
@@ -27,7 +27,7 @@ export const guide = {
     ['Practise with the simulated buyer before you quote.','報價前，先和模擬買家練習一次。'],
   ],
   nextTitle:['What to do after that','接著可以做'],
-  afterTalk:['For your own product, build a search brief and verify the original sources. The six-stage simulation uses the eight examples.','換成自己的產品，可以整理搜尋方向、第一問和查證清單。六站談判與試算使用這八款示範商品。'],
+  afterTalk:['Use Product DNA to research buyers and factories against the same specifications. The six-stage simulation uses the eight examples.','換成自己的產品，在 Product DNA 填規格，分頭查買家與工廠。六站談判與試算使用這八款示範商品。'],
   ownList:['Have companies in mind already? Paste up to 20 names and see who to contact first.','手上已經有公司？貼上名稱，最多 20 家，看先聯絡誰。'],
   ownOpen:['Use my list','換成我的名單'],
   caseTitle:['Try this example','用這一案試試看'],
