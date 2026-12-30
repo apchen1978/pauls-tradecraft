@@ -1,19 +1,19 @@
 /* The hotel enquiry is contained in a native modal. */
-#steps .study-entry:has(#corridor-open){flex-wrap:wrap}
-#steps .study-entry:has(#corridor-open) .ez-say{flex:1 1 auto}
-#corridor-open{min-height:44px;background:#ffdea3;color:#163c39;border:1px solid #ffdda3;gap:8px;padding:5px 12px;border-radius:24px;font-size:14px;white-space:nowrap}
-#corridor-open:hover{background:#fff2cf}
-#corridor-open img{border-radius:50%;object-fit:cover}
-#corridor-open svg{width:16px}
-#corridor-open span+span{display:none}
-@media(min-width:761px){.study-entry #corridor-open{margin-block:-7px}}
+#steps .study-entry:has(:is(#corridor-open,#deal-open)){flex-wrap:wrap}
+#steps .study-entry:has(:is(#corridor-open,#deal-open)) .ez-say{flex:1 1 auto}
+:is(#corridor-open,#deal-open){min-height:44px;background:#ffdea3;color:#163c39;border:1px solid #ffdda3;gap:8px;padding:5px 12px;border-radius:24px;font-size:14px;white-space:nowrap}
+:is(#corridor-open,#deal-open):hover{background:#fff2cf}
+:is(#corridor-open,#deal-open) img{border-radius:50%;object-fit:cover}
+:is(#corridor-open,#deal-open) svg{width:16px}
+:is(#corridor-open,#deal-open) span+span{display:none}
+@media(min-width:761px){.study-entry :is(#corridor-open,#deal-open){margin-block:-7px}}
 @media(max-width:760px){
-  #steps .ans-do:has(#corridor-open){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
-  #steps .ans-do:has(#corridor-open)>:not(button){grid-column:1/-1}
-  #steps .ans-do:has(#corridor-open)>button:first-child{font-size:13px;padding:3px 7px}
-  #steps .ans-do #corridor-open{grid-column:2;grid-row:1;flex-direction:row;align-self:start;background:transparent;color:#ffe3b0;border-color:#e6c48d70;padding:4px 8px;font-size:13px;gap:5px}
-  .ans-do #corridor-open :is(span:first-of-type,svg){display:none}
-  .ans-do #corridor-open span+span{display:inline}
+  #steps .ans-do:has(:is(#corridor-open,#deal-open)){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+  #steps .ans-do:has(:is(#corridor-open,#deal-open))>:not(button){grid-column:1/-1}
+  #steps .ans-do:has(:is(#corridor-open,#deal-open))>button:first-child{font-size:13px;padding:3px 7px}
+  #steps .ans-do :is(#corridor-open,#deal-open){grid-column:2;grid-row:1;flex-direction:row;align-self:start;background:transparent;color:#ffe3b0;border-color:#e6c48d70;padding:4px 8px;font-size:13px;gap:5px}
+  .ans-do :is(#corridor-open,#deal-open) :is(span:first-of-type,svg){display:none}
+  .ans-do :is(#corridor-open,#deal-open) span+span{display:inline}
 }
 .dx-room,.dx-memo{--night:#08272e;--ink:#11383b;--quiet:#4b6566;--paper:#fcfaf4;--edge:#dcded4;--brass:#845524;--serif:Georgia,'Noto Serif TC','PMingLiU',serif;color:var(--ink);border:0;border-radius:0;box-shadow:none;overscroll-behavior:contain}
 .dx-room{padding:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:auto;background:#e9ebe5;font-size:15px;line-height:1.55}
@@ -124,9 +124,9 @@
   .dx-terms [data-pick],.dx-time [data-pick]{padding:9px 6px}
 }
 @media(max-width:759px){
-  #steps .study-entry:has(#corridor-open) .ez-say{flex-basis:100%}
-  #steps .study-entry:has(#corridor-open){margin-bottom:3px}
-  #corridor-open{font-size:13px;gap:5px;padding-inline:9px}
+  #steps .study-entry:has(:is(#corridor-open,#deal-open)) .ez-say{flex-basis:100%}
+  #steps .study-entry:has(:is(#corridor-open,#deal-open)){margin-bottom:3px}
+  :is(#corridor-open,#deal-open){font-size:13px;gap:5px;padding-inline:9px}
   .dx-room{scroll-padding-bottom:94px}
   .dx-wrap{padding:0 0 calc(88px + env(safe-area-inset-bottom))}
   .dx-dock{position:fixed;z-index:2;background:#0a3437;color:#fff;box-shadow:0 -3px 18px #17353220;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:9px 15px calc(9px + env(safe-area-inset-bottom));gap:10px}

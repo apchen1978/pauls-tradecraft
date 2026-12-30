@@ -882,7 +882,7 @@ function terms() {
     open:x=>{if(!easy) return $('list').querySelector(`[data-open="${x}"]`)?.click();peek={id:x,order};terms()}}:null)
   updateCardLink(guided&&applied&&leads.get(id)?.complete?id:null,lead,routes?.find(r=>r.buyer===lead?.id),fit)
   showProductStudy($('steps'), guided && applied ? id : null, zh, easy)
-  corridorEntry($('steps'),zh,guided && applied && id==='ae',wallRows,gone)
+  corridorEntry($('steps'),zh,guided && applied ? id : null,wallRows,paused)
   // Keep the standard desk's first screen available for its company list.
   const followUp = $('followUp')
   if (easy) $('cardLaunch').before(followUp)
@@ -1526,9 +1526,9 @@ const factoryEntry=params.get('sourcing')==='factory' && !diagnosticOpen &&
   !['task','research','case','list','handoff','story','trial','guide'].some(k=>params.has(k))
 // The homepage offers a wallpaper example even if a visitor last researched something else.
 if(factoryEntry && params.get('product')==='ae')query=draft=preset(wall)
-const hotelCase=params.get('case')==='corridor' && !diagnosticOpen &&
-  !['task','research','list','handoff','story','trial','guide','sourcing'].some(k=>params.has(k)) &&
-  (!params.has('product')||params.get('product')==='ae')
+const dealEntry=!diagnosticOpen &&
+  !['task','research','list','handoff','story','trial','guide','sourcing'].some(k=>params.has(k))
+const hotelCase=dealEntry && params.get('case')==='corridor' && (!params.has('product')||params.get('product')==='ae')
 if(hotelCase)query=draft=preset(wall)
 if(params.get('product')==='jp'&&!params.has('task'))query=draft=preset(pet)
 // Seed only the matching desk, once. Later edits and resets belong to the workbench.
@@ -1554,6 +1554,7 @@ await refresh()
 if(diagnosticOpen) await setDiagnosticMode(true)
 if(params.get('guide')==='1') $('guide').showModal()
 else if(hotelCase)$('corridor-open')?.click()
+else if(dealEntry && params.get('case')==='desk' && params.get('product')===deskMarket()) $('deal-open')?.click()
 else if(params.get('case')==='freight'){
   example=await resolveLead(scenarioBuyers.sg,preset(backpack))
   scene='freight'

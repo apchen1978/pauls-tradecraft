@@ -13,7 +13,9 @@ for (const lang of ["zh", "en"]) {
     test(`home ${lang} ${width}px: five distinct decisions, readable results and one link per choice`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 });
       await page.goto(`/?lang=${lang}`, { waitUntil: "networkidle" });
-      expect((await page.locator("#trade-radar").innerText()).replaceAll("\u200b", "")).toContain(lang === "zh" ? "手上的產品，下一步賣往哪裡？先找方向，再查證買家。" : "Where could your product sell next? Explore markets, then verify buyers.");
+      const feature = (await page.locator("#trade-radar").innerText()).replaceAll("\u200b", "");
+      expect(feature).toContain(lang === "zh" ? "先找哪位買家？對方開的條件，你接得下來嗎？" : "Who buys your product, and can you meet their terms?");
+      expect(feature).toContain(lang === "zh" ? "保留方案 A" : "Pin plan A");
       await expect(page.locator("#before-sailing")).toContainText(lang === "en" ? "Interactive case" : "互動案例");
       await page.goto(`/?lang=${lang}&view=business`);
       await expect(page.locator('[data-testid="hero-works"]')).toHaveCount(0);
@@ -70,7 +72,7 @@ for (const lang of ["zh", "en"]) {
   test(`home ${lang}: keyboard goes from the interactive case to each decision exactly once`, async ({ page }) => {
     await page.goto(`/?lang=${lang}#before-sailing`);
     for (const [view, selector, count] of [
-      ["home", "#business-stories a", 9],
+      ["home", "#business-stories a", 10],
       ["business", "#one-deal ol a", 4],
     ]) {
       if (view === "business") await page.goto(`/?lang=${lang}&view=business`);
@@ -78,8 +80,9 @@ for (const lang of ["zh", "en"]) {
       await expect(links).toHaveCount(count);
       if (view === "home") {
         const destinations = await links.evaluateAll(nodes => nodes.map(node => node.getAttribute("href")));
-        expect(destinations.slice(1, 7)).toEqual([
+        expect(destinations.slice(1, 8)).toEqual([
           `/prototype/trade-radar/?lang=${lang}&product=ae&sourcing=factory`,
+          `/prototype/trade-radar/?lang=${lang}&product=uk&case=desk`,
           "#home-well-said", `/?lang=${lang}&view=arts`,
           "#multi-agent-run", "#four-decisions", "#before-sailing",
         ]);
