@@ -10,6 +10,7 @@ import { freightCase, sampleTerms } from './freight.js?v=3'
 import { openResearch, recentCount } from './research.js?v=47'
 import { showFieldNotes } from './field-notes.js?v=auto'
 import { showProductStudy } from './product-study.js?v=auto'
+import { corridorEntry } from './corridor.js?v=auto'
 import { attachAssociate, clearBriefs } from './colleague.js?v=9'
 import { renderTerms, bindTerms, termsChanged } from './terms.js?v=7'
 import { forgetDoors } from './doors.js?v=2'
@@ -881,6 +882,7 @@ function terms() {
     open:x=>{if(!easy) return $('list').querySelector(`[data-open="${x}"]`)?.click();peek={id:x,order};terms()}}:null)
   updateCardLink(guided&&applied&&leads.get(id)?.complete?id:null,lead,routes?.find(r=>r.buyer===lead?.id),fit)
   showProductStudy($('steps'), guided && applied ? id : null, zh, easy)
+  corridorEntry($('steps'),zh,guided && applied && id==='ae',wallRows,gone)
   // Keep the standard desk's first screen available for its company list.
   const followUp = $('followUp')
   if (easy) $('cardLaunch').before(followUp)
@@ -1524,6 +1526,10 @@ const factoryEntry=params.get('sourcing')==='factory' && !diagnosticOpen &&
   !['task','research','case','list','handoff','story','trial','guide'].some(k=>params.has(k))
 // The homepage offers a wallpaper example even if a visitor last researched something else.
 if(factoryEntry && params.get('product')==='ae')query=draft=preset(wall)
+const hotelCase=params.get('case')==='corridor' && !diagnosticOpen &&
+  !['task','research','list','handoff','story','trial','guide','sourcing'].some(k=>params.has(k)) &&
+  (!params.has('product')||params.get('product')==='ae')
+if(hotelCase)query=draft=preset(wall)
 if(params.get('product')==='jp'&&!params.has('task'))query=draft=preset(pet)
 // Seed only the matching desk, once. Later edits and resets belong to the workbench.
 if(params.get('product')==='de'&&!params.has('task')){
@@ -1547,6 +1553,7 @@ if(location.hash==='#method' && !$('method').hidden) { $('method').open=true; re
 await refresh()
 if(diagnosticOpen) await setDiagnosticMode(true)
 if(params.get('guide')==='1') $('guide').showModal()
+else if(hotelCase)$('corridor-open')?.click()
 else if(params.get('case')==='freight'){
   example=await resolveLead(scenarioBuyers.sg,preset(backpack))
   scene='freight'
