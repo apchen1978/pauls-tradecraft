@@ -1,3 +1,6 @@
+import {exposure} from '../after-rate-decision/ohio-model.js?v=auto'
+import {desk} from '../after-rate-decision/ohio.js?v=auto'
+let screen
 import {scenario,calculate,valid} from './routes.js?v=auto'
 const $=k=>document.getElementById(k)
 const openerWindow=window.opener
@@ -15,6 +18,11 @@ function render(){
   $('home').href='./?lang='+t('zh','en')
   $('lang').textContent=t('EN','中文')
   document.documentElement.lang=t('zh-Hant','en')
+  if(screen){
+    document.title=t('一碼之後','After the Rate Decision')+' · Dave Miller'
+    screen.render()
+    return
+  }
   if(!s){
     $('desk').innerHTML='<section class="hero"><small>WELL SAID / PLAN C</small><h1>'+t('回到復盤，選一筆方案 C','Choose Plan C in your review')+'</h1><p>'+t('請從原談判分頁開啟。','Open this page from your original negotiation tab.')+'</p></section>'
     return
@@ -39,6 +47,7 @@ function render(){
     <section class="sheet right"><small>PLAN C　 /　${t('談判籌碼','TRADE-OFF')}</small>
     <h2>${s.label}</h2>
     <div class="pick"></div><div id="comparison" aria-live="polite"></div>
+    ${ticket.id==='tools-us'?'<button id="fxDesk">'+t('進入《一碼之後》試匯率與讓價','Test FX & discounts in After the Rate Decision')+' →</button>':''}
     <button class="action" id="return">${t('回到談判桌','Back to the buyer')} →</button>
     <p id="msg" role="status"></p></section></div>
     <footer>${t('合成案例，成效未驗證。金額為美元，年息以 365 天單利計。只計已列費用，未取得訂單或核准。','Simulated case. Outcomes unverified. USD, 365-day simple interest. Listed costs only. No order or approval.')}</footer>`
@@ -51,10 +60,33 @@ function render(){
   }
   $('reset').onclick=()=>{input=defaults(s);stage=1;change();render();$('reset').focus()}
   $('return').onclick=send
+  if($('fxDesk'))$('fxDesk').onclick=()=>{
+    const r=calculate(s,input)?.[stage],deal=exposure(s,r,input,stage)
+    if(!deal||!port)return
+    invalidate()
+    screen=desk(deal,t,{
+      invalidate,connected:()=>!!port,
+      back(){
+        invalidate();screen=null
+        document.body.classList.remove('oh-mode')
+        $('home').onclick=null
+        document.querySelector('header div').textContent='TRADE　 /　 USD'
+        render();$('fxDesk').focus()
+      },
+      send:summary=>{
+        if(!port)return
+        port.postMessage({v:1,type:'ohio',revision,stage,...summary})
+        openerWindow.focus()
+      }
+    })
+  }
   draw()
 }
-function change(){
+function invalidate(){
   port?.postMessage({type:'invalidate',revision:++revision,v:1})
+}
+function change(){
+  invalidate()
   draw()
 }
 function draw(){
@@ -67,8 +99,10 @@ function draw(){
     Array.from(pick.children).forEach((b,i)=>b.onclick=()=>{stage=i;change()})
   }
   Array.from(pick.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===stage)))
+  if($('fxDesk'))$('fxDesk').disabled=!port||!exposure(s,r,input,stage)
   $('return').disabled=!r||!port
   $('msg').textContent=port?t('僅把選項與試算結果帶給私人教練。買家看不到資金底線。','Only your coach sees the funding result. Cash limits stay private.'):t('交接已結束，請從復盤重開。','Connection ended. Reopen from your review.')
+  if(ticket.id==='tools-us'&&port&&r&&input.apr>30)$('msg').textContent=t('《一碼之後》支援年息 0–30%。請先核對利率。','After the Rate Decision accepts 0–30% APR. Check the rate first.')
   if(!r){
     $('numbers').replaceChildren();$('basis').replaceChildren()
     $('comparison').textContent=t('請核對所有數字與單位，預收不可超過收入。天數 1–365。','Check amounts and units. Advance cannot exceed sales. Days: 1–365.')
@@ -99,7 +133,8 @@ function close(){
   clearTimeout(clock)
   window.removeEventListener('message',start)
   port?.close();port=null
-  if(ticket)draw()
+  if(screen)screen.paint()
+  else if(ticket)draw()
 }
 function start(e){
   if(e.origin!==origin||e.source!==openerWindow||!valid(e.data)||e.ports.length!==1)return
@@ -110,6 +145,10 @@ function start(e){
   port.onmessage=({data:d})=>{
     if(d?.v!==1)return
     if(d.type==='end')return close()
+    if(screen){
+      if(d.type==='extend'&&d.revision===revision)screen.review()
+      return
+    }
     if(d.type==='counter'&&d.revision===revision&&stage===1){
       stage=2;revision++;draw();send()
     }

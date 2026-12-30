@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 const routes = [
   ["trade-radar", "先聯絡誰", "看先找哪一家", "contact first", "See who comes first"],
   ["commercial-decision-desk", "現在能答應嗎", "看接單判斷", "say yes", "See the order decision"],
-  ["trade-profit-navigator-demo", "降價", "試算讓價後利潤", "price cut", "Check profit after a discount"],
+  ["trade-profit-navigator-demo", "降價", "試算讓價後的邊際貢獻", "price cut", "Check the margin after a discount"],
   ["supplier-scorecard", "哪家能當主力", "比較供應商", "main supplier", "Compare suppliers"],
   ["before-sailing", "訂單有賺，出貨前的現金夠嗎？", "試談付款條款", "The order is profitable. Can you fund it?", "Try negotiating payment terms"],
 ];

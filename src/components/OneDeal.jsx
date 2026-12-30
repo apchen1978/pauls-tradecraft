@@ -35,7 +35,7 @@ export const oneDealCopy = {
       "trade-profit-navigator": {
         question: "客戶要求降價，這筆還賺多少？",
         see: "用試算核對成本，讓主管決定讓價空間。",
-        cta: "試算讓價後利潤",
+        cta: "試算讓價後的邊際貢獻",
         result: "扣掉資金成本後，這筆示範單的調整後邊際貢獻是 33,144 美元。",
         detail: "示範單邊際貢獻 36,000 美元，扣掉資金成本後的調整後邊際貢獻是 33,144 美元，比示範的底線 28,800 美元多 4,344 美元。照預設條件，售價降約 3% 就會碰到底線。",
       },
@@ -83,7 +83,7 @@ export const oneDealCopy = {
       "trade-profit-navigator": {
         question: "What’s my profit after a price cut?",
         see: "Check the costs before setting a discount limit.",
-        cta: "Check profit after a discount",
+        cta: "Check the margin after a discount",
         result: "After funding cost, this example order has an adjusted contribution margin of USD 33,144.",
         detail: "The example order has a USD 36,000 contribution margin. After funding cost the adjusted contribution margin is USD 33,144, which is USD 4,344 above the example minimum of USD 28,800. Under the default assumptions, a price cut of about 3% brings it down to the minimum.",
       },

@@ -4,7 +4,7 @@ import { withDemoLang } from "../demoLinks.js";
 
 const CONTENT = {
   zh: {
-    eyebrow: "PRACTICAL BUSINESS WORKS · 實用商業作品",
+    eyebrow: "實用商業作品",
     headline: "客人從看到你，到再回來：六個環節都能親手試",
     lead: "六件實作接成一段完整的旅程：客人看到、來問、來談，你把商品發出去、留住約好的時間，最後讓客人再回來。每件都是可試玩的示範，資料不上傳、成效未驗證。",
     items: [
@@ -15,8 +15,8 @@ const CONTENT = {
         title: "MORI 窗簾軟裝品牌官網",
         subtitle: "實景氛圍 → 日照與遮光對比 → 整理成需求單",
         description:
-          "你得到：一個讓客人先信任、再說出需求的品牌官網。客人可親手切換日照與遮光，最後把空間需求整理成一份能直接傳給店家的 Brief。示範頁。",
-        tags: ["品牌官網", "日照遮光對比", "空間詢價 Brief"],
+          "你得到：一個讓客人先信任、再說出需求的品牌官網。客人可親手切換日照與遮光，最後把空間需求整理成一份能直接傳給店家的需求單。示範頁。",
+        tags: ["品牌官網", "日照遮光對比", "空間詢價單"],
         coverSrc: "/images/cover-mori-soft-furnishing.webp?v=4",
         coverSrcSet: undefined,
         coverAlt: "MORI 軟裝品牌官網的窗簾、白紗與單椅實景畫面",

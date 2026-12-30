@@ -219,11 +219,11 @@ export function formatCount(value) {
 export const calculatorEntry = {
   zh: {
     cta: "在這頁試算邊際貢獻",
-    note: "示範／範例數字。移動滑桿，就能看到有沒有低於本示範設定的 35%。",
+    note: "這是另一筆範例單（美國壁紙），數字是示範用。移動滑桿，看邊際貢獻率有沒有低於本示範設定的 35%。",
   },
   en: {
     cta: "Try the margin on this page",
-    note: "Demo with example numbers. Move a slider to see whether it falls below the 35% set for this demo.",
+    note: "A separate example order (US wallpaper) with demo numbers. Move a slider to see whether the margin falls below the 35% set for this demo.",
   },
 };
 

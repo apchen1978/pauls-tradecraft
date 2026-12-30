@@ -74,7 +74,7 @@ for (const width of [390, 1440]) {
       if (await garageMore.count()) await garageMore.locator("summary").click();
       await expect(page.locator("#garage").getByRole("heading", { name: "How I Approach a Problem · 我怎麼拆解問題" })).toBeVisible();
       await expect(page.locator("#garage")).toContainText("這裡放還在進行中的實驗。");
-      for (const name of ["The Project Buyer · 專案型貿易商", "How Far to Bend · 保住客戶，讓到哪裡", "The Handback Sheet · 交接單"]) {
+      for (const name of ["專案型貿易商", "保住客戶，讓到哪裡", "交接單"]) {
         await expect(page.locator("#garage").getByRole("heading", { name })).toBeVisible();
       }
     });

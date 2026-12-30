@@ -1,0 +1,243 @@
+{
+  "capture": {
+    "base": "196fe1393c15b9f863629527a91ee7e8b7c0578c",
+    "gpu": {
+      "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 130V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vendor": "Google Inc. (Intel)"
+    },
+    "records": [
+      {
+        "lang": "zh",
+        "width": 1440,
+        "viewport": [
+          1440,
+          900
+        ],
+        "canvas": [
+          1384,
+          540
+        ],
+        "strength": 0.12000000000000001,
+        "roughness": 0.32,
+        "exposure": 1.1660000000000001,
+        "camera": [
+          0.12,
+          1.54,
+          1.68
+        ],
+        "focus": [
+          0.24,
+          1.59,
+          -1.2
+        ],
+        "fov": 56,
+        "statsBefore": {
+          "frame": 251,
+          "calls": 136,
+          "triangles": 333008,
+          "points": 94,
+          "lines": 0
+        },
+        "statsAfter": {
+          "frame": 252,
+          "calls": 136,
+          "triangles": 333008,
+          "points": 94,
+          "lines": 0
+        },
+        "physicsFailures": []
+      },
+      {
+        "lang": "zh",
+        "width": 390,
+        "viewport": [
+          390,
+          844
+        ],
+        "canvas": [
+          374,
+          354
+        ],
+        "strength": 0.12000000000000001,
+        "roughness": 0.32,
+        "exposure": 1.1660000000000001,
+        "camera": [
+          0.12,
+          1.54,
+          1.68
+        ],
+        "focus": [
+          0.24,
+          1.59,
+          -1.2
+        ],
+        "fov": 56,
+        "statsBefore": {
+          "frame": 254,
+          "calls": 103,
+          "triangles": 272181,
+          "points": 94,
+          "lines": 0
+        },
+        "statsAfter": {
+          "frame": 255,
+          "calls": 103,
+          "triangles": 272181,
+          "points": 94,
+          "lines": 0
+        },
+        "physicsFailures": []
+      },
+      {
+        "lang": "en",
+        "width": 1440,
+        "viewport": [
+          1440,
+          900
+        ],
+        "canvas": [
+          1384,
+          540
+        ],
+        "strength": 0.12000000000000001,
+        "roughness": 0.32,
+        "exposure": 1.1660000000000001,
+        "camera": [
+          0.12,
+          1.54,
+          1.68
+        ],
+        "focus": [
+          0.24,
+          1.59,
+          -1.2
+        ],
+        "fov": 56,
+        "statsBefore": {
+          "frame": 258,
+          "calls": 136,
+          "triangles": 333008,
+          "points": 94,
+          "lines": 0
+        },
+        "statsAfter": {
+          "frame": 259,
+          "calls": 136,
+          "triangles": 333008,
+          "points": 94,
+          "lines": 0
+        },
+        "physicsFailures": []
+      },
+      {
+        "lang": "en",
+        "width": 390,
+        "viewport": [
+          390,
+          844
+        ],
+        "canvas": [
+          374,
+          440
+        ],
+        "strength": 0.12000000000000001,
+        "roughness": 0.32,
+        "exposure": 1.1660000000000001,
+        "camera": [
+          0.12,
+          1.54,
+          1.68
+        ],
+        "focus": [
+          0.24,
+          1.59,
+          -1.2
+        ],
+        "fov": 56,
+        "statsBefore": {
+          "frame": 261,
+          "calls": 101,
+          "triangles": 271809,
+          "points": 94,
+          "lines": 0
+        },
+        "statsAfter": {
+          "frame": 262,
+          "calls": 101,
+          "triangles": 271809,
+          "points": 94,
+          "lines": 0
+        },
+        "physicsFailures": []
+      }
+    ],
+    "errors": [],
+    "missing": []
+  },
+  "pixelDiff": [
+    {
+      "lang": "zh",
+      "width": 1440,
+      "changed_rgb_ge4_pct": 2.46,
+      "bbox": [
+        50,
+        400,
+        1208,
+        456
+      ],
+      "mean_abs_rgb": [
+        0.9762,
+        0.8177,
+        0.5299
+      ]
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "changed_rgb_ge4_pct": 2.933,
+      "bbox": [
+        0,
+        262,
+        374,
+        290
+      ],
+      "mean_abs_rgb": [
+        1.268,
+        0.9988,
+        0.6266
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "changed_rgb_ge4_pct": 2.46,
+      "bbox": [
+        50,
+        400,
+        1208,
+        456
+      ],
+      "mean_abs_rgb": [
+        0.9762,
+        0.8177,
+        0.5299
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "changed_rgb_ge4_pct": 2.884,
+      "bbox": [
+        0,
+        326,
+        374,
+        352
+      ],
+      "mean_abs_rgb": [
+        1.2907,
+        1.001,
+        0.6228
+      ]
+    }
+  ]
+}

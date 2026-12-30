@@ -3,11 +3,11 @@
 // The demos use virtual products and situations; they are not client cases.
 
 export const EVIDENCE = {
-  handback: { zh: "The Handback Sheet · 交接單", en: "The Handback Sheet", path: "/prototype/handback-sheet/" },
-  launch: { zh: "Ninety Days · 90 天，先開哪個管道", en: "Ninety Days", path: "/prototype/launch-plan/" },
+  handback: { zh: "交接單", en: "The Handback Sheet", path: "/prototype/handback-sheet/" },
+  launch: { zh: "90 天，先開哪個管道", en: "Ninety Days", path: "/prototype/launch-plan/" },
   numbers: { zh: "Read the Numbers · 同一份數字，兩種讀法", en: "Read the Numbers", path: "/prototype/read-the-numbers/" },
   pitches: { zh: "Four Pitches · 四種說法", en: "Four Pitches", path: "/prototype/four-pitches/" },
-  buyer: { zh: "The Project Buyer · 專案型貿易商", en: "The Project Buyer", path: "/prototype/project-buyer/" },
+  buyer: { zh: "專案型貿易商", en: "The Project Buyer", path: "/prototype/project-buyer/" },
   wellSaid: { zh: "Well Said · 商務英文", en: "Well Said · business English", path: "https://apchen1978.github.io/well-said/codex/", external: true },
   worth: { zh: "Worth Reading · 哪一封值得讀下去", en: "Worth Reading", path: "/prototype/worth-reading/" },
   gallery: { zh: "想像入框 · 人機協作畫廊", en: "Imagination, Framed · the Gallery", path: "/gallery/" },

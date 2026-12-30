@@ -12,7 +12,7 @@ export const selectedWorksContent = {
       {
         id: "portfolio-roomverse",
         index: "01",
-        category: "3D Web Experience",
+        category: "3D 網頁體驗",
         title: "ROOMVERSE 3D 空間幻境",
         subtitle: "3D 空間習作 · 讓買家在瀏覽器先感受空間與產品氛圍",
         description:

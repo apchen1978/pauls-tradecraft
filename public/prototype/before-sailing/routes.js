@@ -86,7 +86,7 @@ export function scenario(d,t){
   }
   case 'tools-us':{
     const fx=[32,30.5,29.5][p.maker&&!p.event?0:p.a],price=[18,20,22][x],extras=[7,9,11][y]
-    return {...base,qty:500,price,cost:470.4/fx,risk:0,extras,
+    return {...base,qty:500,price,cost:470.4/fx,risk:0,extras,settlement:fx,locked:!!p.maker&&!p.event,
       title:t('換了 FOB，兩邊都划算嗎？','FOB works for whom?'),
       line:'500 × FOB $'+price+' · USD/TWD '+fx,
       detail:t('我方每組 NT$470.40 ÷ '+fx+'。買方另付 $'+extras+'，只計入買方落地成本。','Our unit cost: NT$470.40 ÷ '+fx+'. Buyer adds $'+extras+' to landed cost only.'),

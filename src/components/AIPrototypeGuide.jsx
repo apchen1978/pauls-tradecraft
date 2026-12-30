@@ -76,11 +76,11 @@ export default function AIPrototypeGuide() {
   return (
     <section className="ai-guide" id="ai-collaboration" aria-labelledby="ai-guide-heading">
       <div className="mx-auto max-w-7xl px-4 py-10 md:px-6 md:py-14">
-        <div className="ag-kicker">PROTOTYPE　/　HUMAN × AI</div>
+        <div className="ag-kicker">{en ? "PROTOTYPE　/　HUMAN × AI" : "原型　/　人機協作"}</div>
         <h2 id="ai-guide-heading">{en ? "What changes when you connect AI?" : "接上 AI，原型能多做什麼？"}</h2>
         <p className="ag-lead">{en
           ? "Each prototype shows what to check, which rules apply and who decides. Try the example first. Your API key connects the prototype to Gemini so it can respond to your own case."
-          : "我把工作經驗做成原型，先讓你試一遍：查什麼、怎麼判斷、誰來拍板。API Key 是連線的鑰匙。用它接上 Gemini，AI 就能根據你的情境即時回應。"}</p>
+          : "我把工作經驗做成原型，先讓你試一遍：查什麼、怎麼判斷、誰來拍板。API 金鑰是連線的鑰匙。用它接上 Gemini，AI 就能根據你的情境即時回應。"}</p>
         <div className="ag-choices" role="group" aria-label={en ? "Choose an example" : "選一個工作情境"}>
           {cases.map(({ icon: Icon, path, [lang]: [label] }, i) =>
             <button key={path} type="button" aria-pressed={active === i} aria-controls="ag-example" onClick={() => select(i)}>
@@ -101,8 +101,8 @@ export default function AIPrototypeGuide() {
           </dl>
         </div>
         <div className="ag-notes">
-          {active !== 0 && <p>{en ? "Already use an AI chat? Copy the prompt there and paste the reply back. No API key needed." : "已有慣用的 AI 聊天室？複製作品裡的指令，送出後把回答貼回來，不必申請 API Key。"}</p>}
-          <p>{en ? "Direct connection uses your Gemini API key and sends text to Google. Charges may apply. Remove private details first. These examples are prewritten. Outcomes unverified." : "直接連線需自備 Gemini API Key，文字會傳給 Google，可能計費。請先移除個資與機密。此處為預寫示範，成效未驗證。"}</p>
+          {active !== 0 && <p>{en ? "Already use an AI chat? Copy the prompt there and paste the reply back. No API key needed." : "已有慣用的 AI 聊天室？複製作品裡的指令，送出後把回答貼回來，不必申請 API 金鑰。"}</p>}
+          <p>{en ? "Direct connection uses your Gemini API key and sends text to Google. Charges may apply. Remove private details first. These examples are prewritten. Outcomes unverified." : "直接連線需自備 Gemini API 金鑰，文字會傳給 Google，可能計費。請先移除個資與機密。此處為預寫示範，成效未驗證。"}</p>
         </div>
         <p className="ag-closing">
           {en
