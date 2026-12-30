@@ -7,7 +7,7 @@ export const editorialCoverIds = new Set([
 const artwork = {
   "overseas-lead-discovery": "lead",
   "commercial-decision-desk": "decision",
-  "trade-profit-navigator": "profit",
+  "trade-profit-navigator": "navigator",
 };
 
 export default function EditorialCover({ work, lang }) {

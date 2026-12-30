@@ -7,7 +7,7 @@ import "./OneDeal.css";
 import { scrollToElement } from "../calmScroll.js";
 
 // Each business decision has one cover and one primary action at the top of the collection.
-const COVERS = { "trade-radar": "/images/cover-trade-radar-800.webp", "commercial-decision-desk": "/images/cover-biz-decision-800.webp", "trade-profit-navigator": "/images/cover-biz-profit-800.webp", "supplier-scorecard": "/images/cover-biz-supplier-800.webp" };
+const COVERS = { "trade-radar": "/images/cover-trade-radar-800.webp", "commercial-decision-desk": "/images/cover-biz-decision-800.webp", "trade-profit-navigator": "/images/cover-biz-navigator-800.webp", "supplier-scorecard": "/images/cover-biz-supplier-800.webp" };
 
 // Only the order and margin examples share the same case.
 export const oneDealCopy = {
