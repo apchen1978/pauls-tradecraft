@@ -55,7 +55,7 @@ export const oneDealCopy = {
     quick: "快速練習",
     storyCta: "看一筆生意怎麼判斷",
     quickTools: [
-      { key: "profit", cta: "30 秒試算毛利", trigger: "open-profit-calculator", panel: "profit-calculator" },
+      { key: "profit", cta: "30 秒試算邊際貢獻", trigger: "open-profit-calculator", panel: "profit-calculator" },
       { key: "gates", cta: "2 分鐘走六道關卡", trigger: "open-trade-decision-workflow", panel: "trade-decision-workflow" },
     ],
   },

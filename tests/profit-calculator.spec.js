@@ -31,7 +31,7 @@ test("number input and slider update the margin, then reset restores it", async 
   await page.goto("/?lang=zh#trade-profit-navigator");
   const panel = await openCalculator(page);
 
-  await expect(panel.getByRole("heading", { name: "先試算這張單的毛利" })).toBeVisible();
+  await expect(panel.getByRole("heading", { name: "先試算這張單的邊際貢獻" })).toBeVisible();
   await expect(panel.getByText("示範／範例數字").first()).toBeVisible();
   await expect(panel.locator("[data-gross-profit]")).toHaveAttribute("data-gross-profit", "18000");
   await expect(panel.locator("[data-revenue]")).toHaveAttribute("data-revenue", "50000");
@@ -39,7 +39,7 @@ test("number input and slider update the margin, then reset restores it", async 
   await expect(panel.locator("[data-break-even]")).toHaveAttribute("data-break-even", "8");
   await expect(panel.locator("[data-margin]")).toHaveAttribute("data-margin", "0.36");
   await expect(panel.locator("[data-margin-warning]")).toHaveAttribute("data-margin-warning", "false");
-  await expect(panel.getByText("毛利仍在本示範設定的 35% 之上")).toBeVisible();
+  await expect(panel.getByText("邊際貢獻率仍在本示範設定的 35% 之上")).toBeVisible();
   await expect(panel.getByText("範例美國壁紙第一櫃：FOB 上海每卷 USD 10–15，MOQ 1,000 直米（約 122 卷），20 呎櫃估算 3,000–5,000 卷，訂金 30%，餘款出貨前付清。")).toBeVisible();
   await expect(panel.getByText("售價取這個區間的中間")).toHaveCount(0);
   await expect(panel.getByText("出口前費用（內陸運輸、報關、港雜）")).toBeVisible();
