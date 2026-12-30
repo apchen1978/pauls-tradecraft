@@ -3941,7 +3941,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     weekend: { time: "day",   sky: "#efe5d8", bg: "#d6cbbb", exposure: 1.08, hemi: [.85, "#f3e6d4", "#cdb79a"], sun: [1.1, "#ffe2b8", 2.3], fill: [4.5, "#ffcf96"],
                bedLamp: 3, shade: .9, screen: 0, led: .25, glow: .15, ceiling: .1, monitor: 1, tv: .9, blind: .45, deskSpot: 2.4, ledCol: "#ffb066", screenCol: "#c6cdf0" },
     // Golden hour: the painted day view warmed to late afternoon, a low orange sun that throws the window's long shadows across the floor, the blind open, one lamp just coming on
-    golden:  { time: "day",   sky: "#ffcf9a", bg: "#d5bf9f", exposure: 1.12, hemi: [.66, "#ffdcb4", "#c7a578"], sun: [4.6, "#ffa650", 3.68], sunFrom: [-3.4, -4.28], sunTo: [0, 1.2, 0], /* aimed at the middle of the room, so its shadow map covers every wall */ fill: [2.9, "#ffc487"],
+    golden:  { time: "day",   sky: "#ffcf9a", bg: "#d5bf9f", exposure: 1.12, hemi: [.66, "#ffdcb4", "#c7a578"], sun: [4.6, "#ffa650", 3.68], sunFrom: [-3.4, -4.28], sunTo: [0, 1.2, 0], /* aimed at the middle of the room, so its shadow map covers every wall */ fill: [3.4, "#ffc487"],
                bedLamp: 1.6, shade: .55, screen: 0, led: .45, glow: .2, ceiling: 0, monitor: 1, tv: 0, blind: .08, deskSpot: 2.0, ledCol: "#ffb066", screenCol: "#c6cdf0" },
     night:   { time: "night", sky: "#ffffff", bg: "#1d2230", exposure: 1.05, hemi: [.44, "#7d8fb8", "#3a3442"], sun: [0, "#9db4ff", 2.3], fill: [1.5, "#ffcf9a"],
                bedLamp: .7, shade: 1.45, screen: 1.88, led: .94, glow: .25, ceiling: 0, monitor: 1.3, tv: 0, blind: .18, deskSpot: 4.2, deskPool: 3.65, ledCol: "#8f7bff", screenCol: "#8f9bff" }, // keep the violet wash local to the desk
