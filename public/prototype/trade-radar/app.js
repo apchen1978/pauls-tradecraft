@@ -404,7 +404,7 @@ function shell() {
   $('language').textContent=t('中文','English')
   const market=markets.find(m=>m.product.includes(query.product) && m.country.includes(query.country))
   $('hero').innerHTML=`<div><h1>TradeRadar <span>${t('Lead desk','海外商機雷達')}</span></h1>
-    <div class="radar-signature" lang="en">Your experience. Your rules. Your radar.</div>
+    <div class="radar-signature" lang="${zh?'zh-Hant':'en'}">${t('Your experience. Your rules. Your radar.','你的經驗，你的規則，你的雷達。')}</div>
     <p>${t('Synthetic leads · No live search or verified intent','合成名單 · 非即時搜尋 · 採購意願未核實')}</p></div>
     <div class="radar-actions"><button id="rd-resume" type="button" aria-haspopup="dialog" hidden>${t("Continue research","繼續研究")} ↗</button>
     <a id="diagnosticHero" class="diag-hero-btn" href="?lang=${lang()}&mode=engine" aria-current="${diagnosticOpen ? 'page' : 'false'}">${t('Diagnostic Engine','實戰診斷引擎')}</a>
