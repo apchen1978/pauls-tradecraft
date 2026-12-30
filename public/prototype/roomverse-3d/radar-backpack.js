@@ -245,6 +245,7 @@ export function createRadarBackpack({ height = .46, olive = false } = {}) {
     tube([[133,54,44],[136,134,44],[138,146,44]],.95,binding,8);
   }
   let waterBowl;
+  const bowlColour = olive ? 0xb9583f : 0x20b8ed; // brick red on the olive pack, close to the bed throw
   if(olive){
     // Ø160 mm silicone travel bowl folded against the side panel. The
     // carabiner passes through both the sewn loop and the moulded eyelet.
@@ -253,9 +254,9 @@ export function createRadarBackpack({ height = .46, olive = false } = {}) {
       [68,0],[66,6],[63,7],[60,5],[59,-1],[55,0],[53,6],[50,7],[47,5],[46,-1],
       [42,0],[40,6],[37,7],[34,3],[0,3]];
     const disk=new THREE.LatheGeometry(fold.map(a=>new THREE.Vector2(...a)),36).rotateZ(Math.PI/2);
-    waterBowl=add(disk.translate(side,centre,0),0x20b8ed);
+    waterBowl=add(disk.translate(side,centre,0),bowlColour);
     add(shibaBadge().scale(1000,1000,1000).rotateY(-Math.PI/2).translate(side-3,centre,0));
-    add(new THREE.TorusGeometry(10,4,7,16).rotateY(Math.PI/2).translate(side,centre+87,0),0x20b8ed);
+    add(new THREE.TorusGeometry(10,4,7,16).rotateY(Math.PI/2).translate(side,centre+87,0),bowlColour);
     tube([[-126,311,-11],[-155,305,-11],[-161,299,0],[-154,299,11],[-126,299,11]],5,cloth,10);
     const clasp=new THREE.TorusGeometry(12,2.8,6,20).scale(1,2.48,1).translate(side,275,0);
     add(clasp,gold);

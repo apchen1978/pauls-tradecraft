@@ -754,7 +754,7 @@ test("phone: the room opens in the middle facing the window and plaque; the look
   expect(v["tv-panel"].x).toBeGreaterThan(-.7); expect(v["tv-panel"].x).toBeLessThan(.7); // the TV is near the middle of the frame
   await expect(page.locator('#viewRow button[data-look="tv"]')).toHaveAttribute("aria-pressed", "true");
   await page.locator('#viewRow button[data-look="bed"]').click();
-  await page.waitForFunction(() => Math.abs(window.__bedroom.looks().yaw + .4) < .005, null, { timeout: 5000 });
+  await page.waitForFunction(() => { const [x, y, z] = window.__bedroom.info().camera; return Math.hypot(x - .35, y - 1.5, z - .75) < .005; }, null, { timeout: 5000 }); // the bed look stands at the foot of the rug
   v = await page.evaluate(() => window.__bedroom.inView(["bed-mattress"]));
   expect(v["bed-mattress"].x).toBeGreaterThan(-.7); expect(v["bed-mattress"].x).toBeLessThan(.7);
   await page.locator('#viewRow button[data-look="work"]').click();
@@ -762,6 +762,7 @@ test("phone: the room opens in the middle facing the window and plaque; the look
   v = await page.evaluate(() => window.__bedroom.inView(["desk-top", "window-glass", "house-plaque"]));
   for (const n of ["desk-top", "window-glass", "house-plaque"]) expect(inFrame(v[n]), "desk look: " + n).toBe(true);
   // the corner looks share one camera spot. The test reads it as soon as the yaw is within .005, which can be a hair before the last frame of the glide, so compare to a millimetre instead of exactly
+  await page.waitForFunction(() => { const [x, y, z] = window.__bedroom.info().camera; return Math.hypot(x - 1.8, y - 2.05, z - 2.38) < .0005; }, null, { timeout: 5000 }); // the bed look now stands elsewhere, so the camera walks back first
   const camera = await page.evaluate(() => window.__bedroom.info().camera);
   [1.8, 2.05, 2.38].forEach((value, i) => expect(camera[i]).toBeCloseTo(value, 3));
 });
