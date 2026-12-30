@@ -433,12 +433,12 @@ const dict = {
     },
     contact: {
       headline: "哪件事，還得等你回來才能決定？",
-      cta: "E-mail Paul",
+      cta: "寫信給 Paul",
       onePager: "下載一頁簡介（PDF）",
     },
     footer: {
       line: "15 年國際業務經驗，與 AI 一起整理成團隊能接手的方法。",
-      rights: "All rights reserved.",
+      rights: "版權所有。",
     },
     showcase: {
       eyebrow: "",
