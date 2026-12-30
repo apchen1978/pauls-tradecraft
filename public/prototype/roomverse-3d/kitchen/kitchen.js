@@ -10516,7 +10516,7 @@ export async function start({ stage, arrivalMood = "daylight", onShortView = () 
       // The walls and the table take the low sun's warmth (they stayed blue-grey beside the golden garden).
       hemiSky: 0xffd49a, hemiGround: 0xb08a5c, ambientColor: 0xffc88c,
       sun: 3.1, hemi: 0.60, ambient: 0.24, pendant: 0.95, under: 0.42, side: 0.48,
-      exposure: 1.22, yard: 0xffd7a1, globe: 0.34, sky: "golden",
+      exposure: 1.24, yard: 0xffd7a1, globe: 0.34, sky: "golden",
       cableCarArtGain: 0.74,
       floor: 0xcdbb9e, jute: 0xd0b47f, ceilingEmissive: 0.3,
       warmGlow: 0.72, wokGlow: 0.72, hoodTask: 0.38, inductionHeat: 0.28,
