@@ -34,7 +34,7 @@ export default function TradeRadarFeature() {
           </p>
           <div className="space-y-1">
             <h2 id="trade-radar-title" className="text-2xl font-semibold leading-tight lg:text-3xl">
-              {en ? "TradeRadar 5.0" : "TradeRadar 5.0 海外商機雷達"}
+              {en ? "TradeRadar 6.0" : "TradeRadar 6.0 海外商機雷達"}
             </h2>
             <p className="text-sm text-sky-100/85">{en ? "Eight products · Sample data · No live search" : "八款產品規格實戰 · 示範資料 · 非即時企業搜尋"}</p>
           </div>
@@ -43,10 +43,10 @@ export default function TradeRadarFeature() {
               {en ? "Who buys your product, and can you meet their terms?" : "先找哪位買家？對方開的條件，你接得下來嗎？"}
             </p>
             <p className="text-pretty text-sm leading-relaxed text-ondark lg:text-base">
-              {en ? "Use your own product to draft a buyer search. Or try eight deal simulations with spec checks, from insulated bottles for Australia to Taiwan-made (MIT) hardware tools. Follow one order through six stages." : "換成你的產品，取得找買家的搜尋指令。也可以試試八場交易實戰，從澳洲白馬保溫瓶到台灣製造（Made in Taiwan，MIT）五金工具，挑一款走完六站。"}
+              {en ? "Use Product DNA to turn your specifications into separate searches for buyers and factories. Or try eight deal simulations with spec checks, from insulated bottles for Australia to Taiwan-made (MIT) hardware tools. Follow one order through six stages." : "在 Product DNA 填入你的產品規格，分頭找海外買家、查生產工廠。也可以試試八場交易實戰，從澳洲白馬保溫瓶到台灣製造（Made in Taiwan，MIT）五金工具，挑一款走完六站。"}
             </p>
             <p className="text-balance text-sm leading-relaxed text-sky-100/85">
-              {en ? "Preview a one-page executive brief in English or Chinese for all eight deals. Open the Guidebook, then ask at each stage, “What evidence would change my mind?” The deal brief follows you from Well Said to Before Sailing and After the Rate Decision. See if cash runs short on plan C, test FX and save a rule from The Counteroffer in My Trade Playbook." : "先看一頁主管簡報範例，中文、英文任選。從導覽開始，每站展開交易摘要，問自己「什麼證據會讓我改判？」在 Well Said 談出方案 C，到《離港之前》算資金缺口，再到《一碼之後》試匯率。把《談判的第二步》學到的準則存進 My Trade Playbook。"}
+              {en ? "Preview a one-page executive brief in English or Chinese for all eight deals. Open the Guidebook, then ask at each stage, “What evidence would change my mind?” Pin plan A, compare B and negotiate plan C in Well Said. See if cash runs short in Before Sailing, test FX in After the Rate Decision and save a rule from The Counteroffer in My Trade Playbook." : "先看一頁主管簡報範例，中文、英文任選。從導覽開始，每站展開交易摘要，問自己「什麼證據會讓我改判？」保留方案 A，換工廠做 B，到 Well Said 談出方案 C，到《離港之前》算資金缺口，再到《一碼之後》試匯率。把《談判的第二步》學到的準則存進 My Trade Playbook。"}
             </p>
           </div>
           <ResultStrip

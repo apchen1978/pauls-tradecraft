@@ -1,9 +1,9 @@
 import {direction} from './guide.js?v=auto'
 // The instruction a visitor copies. Written to be read by an owner first and by an AI second.
 const clean=(s,n)=>String(s??'').replace(/[\u0000-\u001f【】]/g,' ').replace(/\s+/g,' ').trim().slice(0,n)
-export function instruction({product,market,special,angle=0},zh){
+export function instruction({product,market,special,angle=0},zh,profile){
   const p=clean(product,80)||(zh?'我的產品':'my product'),m=clean(market,40)||(zh?'海外':'overseas'),s=clean(special,120)
-  const route=direction(p,angle,zh)
+  const route=profile??direction(p,angle,zh)
   return zh?`請打開「連網搜尋」。
 
 我想把【${p}】賣到【${m}】${s?`。我的產品特別在：${s}`:''}。
@@ -31,7 +31,7 @@ ${route.warning} 若這條路不合適，請說明理由，改查另一種買家
 - 有賣類似的東西，不等於會跟我們買，不要寫成已經有興趣。
 - 不要給我個人的電話或信箱，也不要替我聯絡任何人。
 
-最後用三行寫：哪些事你查不到，要我自己問。`:`Please turn on web search.
+用三行寫：哪些事你查不到，要我自己問。`:`Please turn on web search.
 
 I want to sell [${p}] to [${m}].${s?` What is special about my product: ${s}.`:''}
 Find companies that might buy it. Start with ${route.target}. Treat this as a hypothesis.
@@ -58,7 +58,7 @@ Please follow these rules:
 - Selling something similar does not mean they will buy from us. Do not say they are interested.
 - Do not give me anyone's personal phone or email, and do not contact anyone for me.
 
-End with three lines: what you could not find, and I must ask myself.`
+Add three lines about what you could not find, and I must ask myself.`
 }
 
 // What to say next, in the same conversation. The visitor's own AI remembers the search, so nothing comes back to us.
@@ -119,7 +119,7 @@ For each one write:
 - If you found nothing, write "not asked". No score and no guessing.
 - What I should ask them next, one question at a time.
 
-End with three lines: what they may care about most, what they may fear, and when I should let them go.
+Add three lines about what they may care about most, what they may fear, and when I should let them go.
 Company and buying matters only, nothing private.`},
   {id:'first',name:['第一句怎麼開口？','What do I say first?'],ask:'company',
     zh:c=>`我想聯絡【${c||'你剛才說先問的那一家'}】。
