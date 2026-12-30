@@ -1,11 +1,15 @@
+import {direction} from './guide.js?v=auto'
 // The instruction a visitor copies. Written to be read by an owner first and by an AI second.
 const clean=(s,n)=>String(s??'').replace(/[\u0000-\u001f【】]/g,' ').replace(/\s+/g,' ').trim().slice(0,n)
-export function instruction({product,market,special},zh){
+export function instruction({product,market,special,angle=0},zh){
   const p=clean(product,80)||(zh?'我的產品':'my product'),m=clean(market,40)||(zh?'海外':'overseas'),s=clean(special,120)
+  const route=direction(p,angle,zh)
   return zh?`請打開「連網搜尋」。
 
 我想把【${p}】賣到【${m}】${s?`。我的產品特別在：${s}`:''}。
-請幫我找可能會買的公司。
+請幫我找可能會買的公司。先查${route.target}。這是搜尋假設，請用證據檢驗。
+${route.warning} 若這條路不合適，請說明理由，改查另一種買家。
+可先追問「${route.ask}」
 
 先用大白話寫三行，每行不超過 30 個字，這三行不要放網址：
 1. 先問哪一家
@@ -30,7 +34,9 @@ export function instruction({product,market,special},zh){
 最後用三行寫：哪些事你查不到，要我自己問。`:`Please turn on web search.
 
 I want to sell [${p}] to [${m}].${s?` What is special about my product: ${s}.`:''}
-Find companies that might buy it.
+Find companies that might buy it. Start with ${route.target}. Treat this as a hypothesis.
+${route.warning} If this route is a poor fit, explain why and look for another type of buyer.
+A possible first question is “${route.ask}”
 
 Start with three lines in plain words, no more than 15 words each and no web addresses:
 1. Which company to ask first

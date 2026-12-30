@@ -8,13 +8,17 @@ export default function HomePaths() {
   return (
     <div className="paths-home">
       <div className="radar-routes">
+        <a className="own-entry" href={`/prototype/trade-radar/find/?lang=${lang}`}>
+          <span>{en ? "Try your product in a new market. Who should you ask first?" : "換成你賣的產品，第一句該怎麼問？"}</span>
+          <strong>{en ? "Try my product" : "換成我的產品"} <ArrowRight aria-hidden="true" /></strong>
+        </a>
         <a className="reverse-entry" href={`/prototype/trade-radar/?lang=${lang}&product=ae&sourcing=factory`}>
-          <span>{en ? "The mill lists 53 and 106 cm. Can it make your 68.6 cm roll?" : "工廠型錄只有 53 和 106 公分，能替你做 68.6 公分嗎？"}</span>
+          <span>{en ? "The mill lists 53 and 106 cm. Can it cut a 68.6 cm roll?" : "型錄只有 53 和 106 公分，能做 68.6 公分的壁紙嗎？"}</span>
           <strong>{en ? "Find factories" : "我要找工廠"} <ArrowRight aria-hidden="true" /></strong>
         </a>
         <a className="deal-entry" href={`/prototype/trade-radar/?lang=${lang}&product=uk&case=desk`}>
-          <span>{en ? "50 days to ship a London gift set. Which sample comes first, the bag or the umbrella?" : "倫敦禮盒要在 50 天內出貨。背包和雨傘，先簽哪份樣？"}</span>
-          <strong>{en ? "Compare A/B" : "試比方案 A／B"} <ArrowRight aria-hidden="true" /></strong>
+          <span>{en ? "50 days to ship the London gift sets. What if artwork is late?" : "倫敦禮盒限 50 天出貨。圖稿晚了，還有方案 C 嗎？"}</span>
+          <strong>{en ? "Compare A/B and negotiate" : "比較 A／B，和 Eleanor 談"} <ArrowRight aria-hidden="true" /></strong>
         </a>
       </div>
       <div className="paths-collection">

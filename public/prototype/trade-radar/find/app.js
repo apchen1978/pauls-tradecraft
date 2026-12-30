@@ -1,16 +1,18 @@
 import { openProductPage, takeProduct } from '../product-link.js?v=auto'
+import { direction } from './guide.js?v=auto'
 import { FOLLOW, instruction } from './prompt.js?v=auto'
 import { $, esc, lessonDesk } from '../lesson/desk.js?v=1'
 import { RUN, TALLY } from './tea-run.js?v=auto'
 import { load, save, isCurrent, changesDeal, replaceDeal } from '../lesson/deal.js?v=1'
 
 const params=new URLSearchParams(location.search)
+let angle=0
 let zh=(params.get('lang')||navigator.language).startsWith('zh'),copied=false
 const t=(a,b)=>zh?a:b
 const PRODUCTS=[['旅行背包','travel backpacks'],['茶葉','tea'],['毛巾','towels'],['陶瓷杯','ceramic mugs']],MARKETS=[['新加坡','Singapore'],['日本','Japan'],['中國大陸','mainland China'],['德國','Germany'],['美國','the United States']]
 // After each question: one work where the same thing is done from start to finish.
 const SHOW={
-  trust:l=>['../?lang='+l,['一家公司要查哪些事，看七個市場怎麼做','What to check about a company, in seven markets'],['海外商機雷達','TradeRadar']],
+  trust:l=>['../?lang='+l,['一家公司要查哪些事，看八款產品怎麼做','What to check about a company, across eight products'],['海外商機雷達','TradeRadar']],
   profile:l=>['../walk/?lang='+l,['走八步，看一位客戶的六個角怎麼長出來','Eight steps: watch the six corners of one client take shape'],['這位客戶，值得積極聯絡嗎？','Is this client worth going after?']],
   first:l=>['../../trade-show-samples/?lang='+l,['手上三張名片，先聯絡誰','Three business cards. Who comes first?'],['展後送樣決策','The Sample Decision']],
   reply:l=>['../../the-unanswered-email/?lang='+l,['客戶問了一句，沒人回，後來怎麼了','A client asked, nobody answered. What happened next?'],['那封沒有回的信','The Email Nobody Answered']],
@@ -28,24 +30,74 @@ const SIFT=[
 
 const chips=(k,l)=>`<div class="chips" role="group" aria-label="${t('換一個試試','Try another')}">${l.map(x=>`<button type="button" data-${k}="${x[zh?0:1]}" aria-pressed="${form[k]===x[zh?0:1]}">${x[zh?0:1]}</button>`).join('')}</div>`
 // The visitor's own words are marked, so the change is seen inside the text.
-const marked=()=>{let s=esc(instruction(form,zh));for(const v of [form.product,form.market,form.special]){const x=esc(v.trim());if(x) s=s.replace(x,`<mark>${x}</mark>`)}return s}
-const desk=lessonDesk({zh:()=>zh,prompt:()=>instruction(form,zh),title:()=>form.product+' → '+form.market,follow:FOLLOW,show:SHOW,mustSearch:true,first:params.get('ask'),
+const task=()=>instruction({...form,angle},zh)
+function marked(){
+  let rest=task(),text=''
+  for(const raw of [form.product,form.market,form.special]){
+    const v=raw.trim(),at=rest.indexOf(v)
+    if(!v||at<0)continue
+    text+=esc(rest.slice(0,at))+'<mark>'+esc(v)+'</mark>'
+    rest=rest.slice(at+v.length)
+  }
+  return text+esc(rest)
+}
+function refreshGuide(){
+  const path=direction(form.product,angle,zh)
+  $('#guide-title').textContent=path.target
+  $('#guide-route').textContent=going()
+  $('#jump-advice').textContent=t('看建議 ↓','See why ↓')
+  $('#guide-warning').textContent=path.warning
+  $('#guide-ask').textContent=path.ask
+  $('#guide-type').textContent=angle?t('自選方向','Your choice'):path.generic?t('通用起點','General route'):t('依品項建議','Category suggestion')
+  $('#route-name').textContent=going()
+  const ready=!!(form.product.trim()&&form.market.trim())
+  $('#copy').disabled=!ready
+  $('#start-hint').hidden=ready
+  for(const b of document.querySelectorAll('[data-angle]'))b.setAttribute('aria-pressed',String(+b.dataset.angle===angle))
+}
+// Keep the title attached to the completed run, even if inputs change while it is running.
+let requested=null,reported=null
+const scope=()=>JSON.stringify([form.product.trim(),form.market.trim(),form.special.trim(),angle])
+function currentReport(){
+  if(requested){reported=requested;requested=null}
+  return reported?.label??going()
+}
+const desk=lessonDesk({zh:()=>zh,prompt:task,title:currentReport,follow:FOLLOW,show:SHOW,mustSearch:true,first:params.get('ask'),
   start:['開始查','Search now'],unchecked:['上網查的。還沒有人核對，每一條都要自己點開看。','looked this up online. Nobody has checked it yet, so open every link yourself.'],
   last:['有賣類似的東西，不等於會跟你買。付款和更改帳號，永遠由人來做。','Selling something similar does not mean they will buy from you. Payments and account changes are always done by people.'],
   fields:{company:['哪一家？（可以不填）','Which company? (optional)','input'],reply:['他怎麼說？先刪掉姓名、電話和帳號','What did they say? Remove names, phone numbers and account details first','textarea']}})
 function draw(){
   document.documentElement.lang=zh?'zh-Hant':'en';document.title=t('換一個詞，就能找你的客戶','Change one word, find your buyers')+' | Paul’s Tradecraft'
   $('#app').innerHTML=`<nav class="top"><a href="../?lang=${zh?'zh':'en'}">← ${t('海外商機雷達','TradeRadar')}</a><span>${t('示範 · 成效未驗證','Demo · Results not proven')}</span><button type="button" id="lang">${t('English','中文')}</button></nav>
-  <header><div class="product-path"><span>${t('找買家','Find buyers')}</span>
-    <button type="button" id="to-quote">${t('試算訂單','Check an order')} ↗</button>
-    <small>${t('另開分頁，只帶產品和市場。','Opens a tab with just the product and market.')}</small></div><h1>${t('換一個詞，<br>就能找你的客戶','Change one word,<br>find your buyers')}</h1><p>${t('用你平常的 AI 就可以。不用金鑰，不用裝軟體。','Use the AI you already have. No key, nothing to install.')}</p></header>
+  <header class="finder-cover">
+    <picture><source media="(max-width:800px)" srcset="/gallery/assets/starry-departure-mobile.webp"><img src="/gallery/assets/starry-departure.webp" alt=""></picture>
+    <div class="voyage" aria-hidden="true"></div>
+    <div class="cover-note"><small>TRADE RADAR　 /　 ${t('海外買家開發','BUYER RESEARCH')}</small>
+    <h1>${t('換一個詞，<br>就能找你的客戶','Change one word,<br>find your buyers')}</h1>
+    <p>${t('先填產品與市場，再把找買家的指令交給你平常用的 AI。','Enter a product and a market. Take the search brief to your usual AI.')}</p></div>
+    <div class="passage" aria-hidden="true"><i></i><span id="route-name"></span></div>
+  </header>
   <section class="work"><form autocomplete="off">
-      <label><b>1</b><span>${t('你賣什麼？','What do you sell?')}</span><input id="product" maxlength="80" value="${esc(form.product)}"></label>${chips('product',PRODUCTS)}
+    <div class="phase"><small>01　/　${t('你的產品','YOUR PRODUCT')}</small><button type="button" id="edit-own">${t('換成我的產品','Use my product')} ↘</button></div>
+      <label><span>${t('你賣什麼？','What do you sell?')}</span><input id="product" maxlength="80" value="${esc(form.product)}"></label>${chips('product',PRODUCTS)}
       <label><span>${t('想賣去哪裡？','Where to?')}</span><input id="market" maxlength="40" value="${esc(form.market)}"></label>${chips('market',MARKETS)}
-      <label><span>${t('你的產品有什麼特別？（可以不填）','What is special about it? (optional)')}</span><input id="special" maxlength="120" value="${esc(form.special)}" placeholder="${t('例如：台灣高山烏龍，自有茶園','Such as: high-mountain oolong from our own farm in Taiwan')}"></label>
-      <div class="go"><b>2</b><button type="button" id="copy">${t('複製這段話','Copy this')}</button></div>
-      <p class="paste"><b>3</b><span>${t('打開 ChatGPT、Gemini、DeepSeek、豆包，或你平常用的 AI，貼上，送出。','Open ChatGPT, Gemini, DeepSeek or the AI you use. Paste it and send.')}</span></p>
-    </form><pre id="text" tabindex="0" aria-label="${t('要貼給 AI 的話','The text for your AI')}">${marked()}</pre></section>
+      <label><span>${t('產品特色（選填）','Details (optional)')}</span><input id="special" maxlength="120" value="${esc(form.special)}" placeholder="${t('例如：可少量貼牌、有現貨','For example, small batches or ready stock')}"></label>
+      <div class="angle"><b>${t('想先找哪種買家？','Which buyer first?')}</b><div class="chips">
+      ${[t('依產品','Auto'),t('經銷商','Distributor'),t('品牌商','Brand'),t('專案商','Projects')].map((v,i)=>`<button type="button" data-angle="${i}">${v}</button>`).join('')}</div></div>
+    </form>
+    <div class="brief-panel">
+      <div class="phase"><small>02　/　${t('找客戶的思路','BUYER STRATEGY')}</small><span id="guide-type"></span></div>
+      <div class="guide-card" tabindex="-1" aria-live="polite"><div id="guide-route"></div>
+        <p>${t('建議先查','Start with')}</p><h2 id="guide-title"></h2>
+        <p id="guide-warning"></p><div><strong>${t('第一句怎麼問','First question')}</strong><p id="guide-ask"></p></div>
+      </div>
+      <div class="go"><button type="button" id="jump-advice"></button><button type="button" id="copy">${t('複製找買家指令','Copy search brief')}</button></div>
+      <p id="start-hint">${t('請先填產品與市場。','Enter a product and market first.')}</p>
+      <p class="paste">${t('貼到你平常用的 AI，開啟連網搜尋。這裡只準備指令，不用金鑰。','Paste into your AI with web search on. This prepares a brief only. No key needed.')}</p>
+      <details class="brief-details"><summary>${t('預覽完整指令','Preview the full brief')}</summary><pre id="text" tabindex="0" aria-label="${t('要貼給 AI 的話','The text for your AI')}">${marked()}</pre></details>
+    </div></section>
+    <div class="product-path"><span>${t('找買家','Find buyers')}</span> → <button type="button" id="to-quote">${t('試算訂單','Check an order')} ↗</button>
+    <small>${t('另開分頁，只帶產品和市場。','Opens a tab with just the product and market.')}</small></div>
   ${desk.own()}
   <section class="run" id="tea-run"><h2>${t('真的試過：茶葉，賣到新加坡','A real try: tea to Singapore')}</h2>
     <p>${t('2026 年 12 月 24 日，我們選了「茶葉、新加坡」，複製這段話，貼給 DeepSeek。這是其中三家：','On 24 December 2026 we chose tea and Singapore, copied the text and pasted it into DeepSeek. Three of the companies it found:')}</p>
@@ -67,15 +119,40 @@ function draw(){
     <div class="carry"><p><b>${t('有想先問的那一家了？','Have one company to ask first?')}</b> ${t('放進「這筆生意」小卡，回答六題，看現在先做哪一件事。','Put it on your deal card, answer six questions and see the one thing to do now.')}</p><button type="button" id="carry"><span id="going">${esc(going())}</span> ${t('放進小卡','Put it on the card')} →</button></div>
     <p><a href="../fob-or-cif/?lang=${zh?'zh':'en'}">${t('客人有興趣，要報價了？看「FOB 還是 CIF？」','They are interested and want a price? See “FOB or CIF?”')} →</a></p>
     <p><a href="../story/${zh?'':'en/'}">${t('找到客戶以後呢？看《秀琴姐的雷達》','And after you find a client? Read Xiuqin’s Radar')} →</a></p></section>`
+  refreshGuide()
 }
-const fresh=()=>{$('#text').innerHTML=marked();$('#going').textContent=going();if(copied){copied=false;$('#copy').textContent=t('複製這段話','Copy this')}
+const fresh=()=>{refreshGuide();$('#text').innerHTML=marked();$('#going').textContent=going();if(copied){copied=false;$('#copy').textContent=t('複製找買家指令','Copy search brief')}
   for(const k of ['product','market']) for(const b of document.querySelectorAll(`[data-${k}]`)) b.setAttribute('aria-pressed',String(b.dataset[k]===form[k]))}
 document.addEventListener('input',e=>{if(desk.input(e)) return
-  if(e.target.id in form){form[e.target.id]=e.target.value;fresh()}})
+  if(Object.hasOwn(form,e.target.id)){form[e.target.id]=e.target.value;fresh()}})
 document.addEventListener('submit',e=>e.preventDefault())
 document.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b||desk.click(b)) return
+  const b=e.target.closest('button')
+  if(!b)return
+  if((b.id==='run'||b.id==='copy')&&(!form.product.trim()||!form.market.trim())){
+    $(form.product.trim()?'#market':'#product').focus()
+    return
+  }
+  if(b.id==='runFollow'&&reported&&scope()!==reported.key){
+    alert(t('產品、市場或搜尋方向已變更。請先重查，避免把上次的名單當成本案。','The brief has changed. Run a new search before following up on these results.'))
+    return
+  }
+  if(b.id==='run'&&!b.disabled&&$('#key').value.trim())requested={key:scope(),label:going()}
+  if((b.id==='lang'||b.id==='runFollow')&&!$('#run').disabled)requested=null
+  if(desk.click(b))return
   for(const k of ['product','market']) if(b.dataset[k]!==undefined){form[k]=b.dataset[k];$('#'+k).value=form[k];return fresh()}
+  if(b.id==='jump-advice'){
+    const card=$('.guide-card')
+    card.focus({preventScroll:true})
+    card.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+    return
+  }
+  if(b.id==='edit-own'){
+    $('#product').focus()
+    $('#product').select()
+    return
+  }
+  if(b.dataset.angle!==undefined){angle=+b.dataset.angle;return fresh()}
   if (b.id === 'to-quote') return openProductPage('../../trade-station/', zh, form)
   if(b.id==='carry'){
     if (form.product.trim().length > 60) {
@@ -91,7 +168,7 @@ document.addEventListener('click',e=>{
     if(!(changed?replaceDeal({...part,special:part.special===deal.special?'':part.special},deal):save(part,deal))) return alert(t('無法儲存，請重新核對小卡。','Could not save. Check your card again.'))
     location.href=`../deal/?lang=${zh?'zh':'en'}`;return
   }
-  if(b.id==='copy'){copied=true;return desk.copy(b,instruction(form,zh),'#text')}
+  if(b.id==='copy'){copied=true;return desk.copy(b,task(),'#text').then(()=>{if(b.textContent.includes('手動')||b.textContent.includes('by hand')){$('.brief-details').open=true;getSelection().selectAllChildren($('#text'));$('#text').scrollIntoView({block:'nearest'})}})}
   if(b.id==='lang') desk.switching(()=>{const swap=(l,v)=>{const x=l.find(y=>y.includes(v));return x?x[zh?1:0]:v};if(!incoming && form.product!==deal.product) form.product=swap(PRODUCTS,form.product);if(!incoming && form.market!==deal.market) form.market=swap(MARKETS,form.market);zh=!zh;copied=false;const u=new URL(location);u.searchParams.set('lang',zh?'zh':'en');history.replaceState(null,'',u);draw()})
 })
 draw()

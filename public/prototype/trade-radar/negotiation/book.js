@@ -2,10 +2,15 @@ import {validTerms,usd} from './model.js?v=auto'
 import {products,validScenario} from './terms.js?v=auto'
 import {describe} from './scene.js?v=auto'
 
+import {checkedRoom,caption,worksheetTerms} from './deal-ticket.js?v=auto'
 const key='trade-radar.playbook.v1'
 const fields=['when','check','hold','question']
 export const limit=30
 export function validRule(row){
+  if(row?.room!==undefined){
+    const room=checkedRoom(row.caseId??'au',row.room)
+    if(!room||Object.entries(worksheetTerms(room.id,room[room.primary])).some(([k,v])=>row[k]!==v))return false
+  }
   return row && typeof row.id==='string' && /^[a-z0-9-]{1,64}$/i.test(row.id) &&
     ['zh','en'].includes(row.lang) &&
     fields.every(k=>typeof row[k]==='string' && row[k].length<=360 && (k==='question'||row[k].trim())) &&
@@ -48,7 +53,8 @@ export function markdown(rows,zh,agent=false){
     }
     if(!agent){
       if(r.question.trim())lines.push('**'+t('我的追問草稿','My draft question')+'**',literal(r.question))
-      if(r.caseId)lines.push(t('儲存時試算 · ','Saved scenario · ')+describe(r,t))
+      if(r.room)lines.push(t('交易室 · ','Deal room · ')+caption(r.room,t))
+      else if(r.caseId)lines.push(t('儲存時試算 · ','Saved scenario · ')+describe(r,t))
       else lines.push(t(...products.au),t(
         `儲存時試算 · 首批 300 支，假設 700 個備蓋全報廢，成本 ${usd(r.exposureCents)}。讓價 ${r.cut}%，假設收回 ${r.share}% 備蓋成本。原價自行負擔剩 ${usd(r.holdCents)}，選定方案剩 ${usd(r.netCents)}。補償金額、付款方、到期日與核准人仍待查。`,
         `Saved scenario · 300 bottles. Full write-off of 700 lids costing ${usd(r.exposureCents)}. Discount ${r.cut}%, assumed recovery ${r.share}%. List price with no recovery leaves ${usd(r.holdCents)}. Selected terms leave ${usd(r.netCents)}. Amount, payer, due date and sign-off still need checking.`))

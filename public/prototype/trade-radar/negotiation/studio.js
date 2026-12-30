@@ -6,6 +6,7 @@ import {products,ranges} from './terms.js?v=auto'
 import {sceneHtml,showFigures,match,respond,promptFor,describe} from './scene.js?v=auto'
 import {presentMia} from './mia-desk.js?v=auto'
 
+import {caption} from './deal-ticket.js?v=auto'
 const $=id=>document.getElementById(id)
 const query=new URLSearchParams(location.search)
 let zh=query.get('lang')!=='en'
@@ -320,7 +321,7 @@ function previewDraft(){
   return area
 }
 function appendRule(r){
-  if(book.rows.some(x=>fields.every(k=>x[k]===r[k])&&x.question===r.question&&x.caseId===r.caseId&&
+  if(book.rows.some(x=>fields.every(k=>x[k]===r[k])&&x.question===r.question&&x.caseId===r.caseId&&JSON.stringify(x.room)===JSON.stringify(r.room)&&
     (r.caseId?x.mode===r.mode&&x.value===r.value:x.share===r.share&&x.cut===r.cut))){
     return 'duplicate'
   }
@@ -393,7 +394,7 @@ function renderShelf(){
     const entry=document.createElement('article')
     entry.dataset.id=r.id
     const summary=document.createElement('small')
-    summary.textContent=String(i+1).padStart(2,'0')+'　/　'+(r.caseId?describe(r,t):
+    summary.textContent=String(i+1).padStart(2,'0')+'　/　'+(r.room?caption(r.room,t):r.caseId?describe(r,t):
       t(...products.au)+' · '+r.cut+'% '+t('讓價','discount')+' · '+r.share+'% '+t('補償','recovery')+' · '+t('剩餘','left')+' '+usd(r.netCents))
     entry.append(summary)
     if(editing===r.id){
@@ -455,6 +456,8 @@ $('shelf').addEventListener('click',e=>{
     return
   }
   if(b.hasAttribute('data-replay')){
+    const ticket=book.rows.find(x=>x.id===id)
+    if(ticket?.room){openMia(ticket);return}
     const saved=book.rows.find(x=>x.id===id)
     switchCase(saved.caseId||'au')
     if(saved.caseId){mode=saved.mode;value=saved.value}
@@ -572,5 +575,6 @@ async function init(){
   }
   draw()
   if(location.hash==='#playbook')$('playbook').scrollIntoView()
+  if(location.hash==='#library')openShelf()
 }
 await init()
