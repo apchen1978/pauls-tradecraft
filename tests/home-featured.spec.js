@@ -41,6 +41,7 @@ for (const lang of ["zh", "en"]) {
       expect(feature).toContain(fxTitle);
       expect(feature).toContain("TradeRadar 6.0");
       expect(feature).toContain("Product DNA");
+      expect(feature).toContain(lang === "zh" ? "同一筆訂單比兩份報價" : "Compare two quotes against one order");
       expect(feature).toContain(lang === "zh" ? "什麼證據會讓我改判？" : "What evidence would change my mind?");
       expect(lesson).toContain(lang === "zh" ? "交易摘要" : "deal brief");
       expect(feature).toContain(lang === "zh" ? "走完六站" : "six stages");
