@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { motion, useInView } from "motion/react";
 import { useLang } from "../i18n.jsx";
 import CoverImage from "./CoverImage.jsx";
-import { FilePdf } from "@phosphor-icons/react";
+import { CaretDown, FilePdf } from "@phosphor-icons/react";
 import { onePagerLinkFor, isPhoneViewport } from "../data/onePager.js";
 
 export default function About() {
@@ -45,9 +45,10 @@ export default function About() {
               <FilePdf size={16} weight="bold" aria-hidden="true" />
               {isPhoneViewport() ? (lang === "en" ? "One-page summary" : "一頁簡介（手機好讀版）") : lang === "en" ? "One-page summary (PDF)" : "一頁簡介（PDF）"}
             </a>
-            <details className="mt-4">
-              <summary className="cursor-pointer py-3 font-semibold text-gold focus-visible:outline focus-visible:outline-2">
+            <details className="group/disc mt-4">
+              <summary className="inline-flex cursor-pointer items-center gap-2 py-3 font-semibold text-gold focus-visible:outline focus-visible:outline-2 list-none [&::-webkit-details-marker]:hidden">
                 {lang === "zh" ? "做事方法、工作原則與提案" : "How I work, principles, and proposals"}
+                <CaretDown size={16} weight="bold" aria-hidden="true" className="shrink-0 transition-transform group-open/disc:rotate-180" />
               </summary>
               <div className="about-copy mt-4 max-w-[56ch] space-y-3.5 text-[.9375rem] leading-[1.8] text-ondark/90 md:text-base lg:mt-2 lg:max-w-none lg:space-y-3 lg:leading-relaxed">
                 {t.about.narrative.map((paragraph) => (
