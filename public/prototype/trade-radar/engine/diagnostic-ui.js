@@ -519,7 +519,7 @@ export function createDiagnosticDesk(container, host) {
 
   function companyControls(thresholds, full = false) {
     const prefix = full ? 'full' : 'company'
-    return `<div class="floor-edit" role="group" aria-label="${t('Adjusted contribution rate', '調整後貢獻率')}">
+    return `<div class="floor-edit" role="group" aria-label="${t('Adjusted contribution rate', '調整後邊際貢獻率')}">
       <label>${t('Target (%)', '經營目標 (%)')}
         <input id="${prefix}Target" data-rate-target type="number" inputmode="decimal" required min="0.01" max="100" step="0.01" value="${targetRate(thresholds)}">
       </label>
@@ -614,7 +614,7 @@ export function createDiagnosticDesk(container, host) {
             <button type="button" data-fx-help aria-label="${t('Why FX matters', '匯率為什麼會影響報價')}" aria-controls="fxHelp" aria-expanded="false">?</button>
             <button type="button" data-diag-reset-all>${t('Reset', '還原預設')}</button>
           </div>
-          <p id="fxHelp" hidden>${t('With a USD quote and costs in TWD, a lower rate means fewer Taiwan dollars per US dollar and less contribution, all else equal.', '美元報價、台幣成本。其他條件相同時，匯率越低，每美元換回的台幣越少，訂單貢獻也越低。')}</p>
+          <p id="fxHelp" hidden>${t('With a USD quote and costs in TWD, a lower rate means fewer Taiwan dollars per US dollar and less contribution, all else equal.', '美元報價、台幣成本。其他條件相同時，匯率越低，每美元換回的台幣越少，邊際貢獻也越低。')}</p>
           <div class="fx-options">
             <button type="button" class="diag-chip" data-diag-quick-fx="32" aria-pressed="${fxRate === 32}">${t('Base 32.0', '基準 32.0')}</button>
             <button type="button" class="diag-chip" data-diag-quick-fx="29.5" aria-pressed="${fxRate === 29.5}">${t('Stress 29.5', '升值 29.5')}</button>
@@ -635,13 +635,13 @@ export function createDiagnosticDesk(container, host) {
         </div>
         <div class="diag-quick-diff">
           <div>
-            <small>${t('Sample → now · adjusted contribution rate', '原範例 → 目前（調整後貢獻率）')}</small>
+            <small>${t('Sample → now · adjusted contribution rate', '原範例 → 目前（調整後邊際貢獻率）')}</small>
             <strong>${fmtNum(baseRes.active.adjustedContributionRatePct, 2)}% → ${fmtNum(res.active.adjustedContributionRatePct, 2)}% <em class="diag-diff-tag">${diffPts >= 0 ? '+' : ''}${fmtNum(diffPts, 2)} ${t('pts','個百分點')}</em></strong>
             <span class="floor-result" role="status">${floorResult}</span>
             <div class="fx-factors">${factors.map(factor=>`<span>${esc(factor)}</span>`).join('')}</div>
           </div>
           <div>
-            <small>${t('Estimated order contribution', '這筆預計留下多少（預估訂單貢獻）')}</small>
+            <small>${t('Estimated order contribution', '這筆預計留下多少（預估邊際貢獻）')}</small>
             <strong data-diag-order-value>${money(res.active.orderContributionUsd, fxRate)}</strong>
             <small>${t('Largest cost pressure', '主要成本壓力')} · ${esc(t(driverPair[0], driverPair[1]))}</small>
           </div>
@@ -837,7 +837,7 @@ export function createDiagnosticDesk(container, host) {
         const isPrimary = item.factor === res.primaryErosionDriver && res.status === 'red'
         return `<div class="diag-erosion-row${isPrimary ? ' is-primary' : ''}">
           <div class="diag-erosion-head">
-            <span>${esc(zh() ? item.label.zh : item.label.en)}${isPrimary ? ` <b>${t('Primary erosion driver', '最大貢獻侵蝕因子')}</b>` : ''}</span>
+            <span>${esc(zh() ? item.label.zh : item.label.en)}${isPrimary ? ` <b>${t('Primary erosion driver', '最大邊際貢獻侵蝕因子')}</b>` : ''}</span>
             <strong class="diag-num">-${fmtNum(item.contributionImpactPct, 2)}%</strong>
           </div>
           <progress class="diag-progress" max="35" value="${val.toFixed(2)}" aria-label="${esc(zh() ? item.label.zh : item.label.en)}"></progress>
@@ -949,7 +949,7 @@ export function createDiagnosticDesk(container, host) {
 
         <section class="diag-card">
           <div class="diag-card-head">
-            <h3>${t('Tariff & Order Contribution Verdict', '關稅與訂單貢獻風控診斷')}</h3>
+            <h3>${t('Tariff & Order Contribution Verdict', '關稅與邊際貢獻風控診斷')}</h3>
             ${contributionBadge(res.status)}
           </div>
 
@@ -989,12 +989,12 @@ export function createDiagnosticDesk(container, host) {
                   <td class="diag-num" data-diag-cell="split-seller-duty">${money(spl.sellerDutyUsd, fxRate)} <em class="diag-save diag-save--seller" data-diag-cell="seller-benefit">${t('Est. seller saving', '賣方預估節省')} ${signedSaving(spl.sellerActualBenefitUsd, fxRate)}</em></td>
                 </tr>
                 <tr>
-                  <td>${t('Estimated Order Contribution', '預估訂單貢獻')}</td>
+                  <td>${t('Estimated Order Contribution', '預估邊際貢獻')}</td>
                   <td class="diag-num">${money(std.orderContributionUsd, fxRate)}</td>
                   <td class="diag-num">${money(spl.orderContributionUsd, fxRate)}</td>
                 </tr>
                 <tr class="diag-row-em">
-                  <td>${t('Adjusted Contribution Rate (%)', '調整後貢獻率（%）')}</td>
+                  <td>${t('Adjusted Contribution Rate (%)', '調整後邊際貢獻率（%）')}</td>
                   <td class="diag-num">${fmtNum(std.adjustedContributionRatePct, 2)}%</td>
                   <td class="diag-num">${fmtNum(spl.adjustedContributionRatePct, 2)}%${spl.contributionLiftPct > 0 ? ` <em class="diag-save">+${fmtNum(spl.contributionLiftPct, 2)}%</em>` : ''}</td>
                 </tr>
@@ -1005,12 +1005,12 @@ export function createDiagnosticDesk(container, host) {
           <p class="diag-micro">
             ${t(
               'Accounting scope: Estimated Order Contribution deducts manufacturing, pre-export expenses, freight/insurance, US fulfillment, and seller duty share only; fixed company SG&A overhead and income taxes are excluded.',
-              '財務口徑說明：「預估訂單貢獻」與「調整後貢獻率」僅扣除製造、出口前費用、國際運保、美段服務及賣方分攤關稅，尚未計入公司固定管銷費用與所得稅。'
+              '財務口徑說明：「預估邊際貢獻」與「調整後邊際貢獻率」僅扣除製造、出口前費用、國際運保、美段服務及賣方分攤關稅，尚未計入公司固定管銷費用與所得稅。'
             )}
           </p>
 
           <div class="diag-erosion-box">
-            <h4>${t('Contribution Erosion Attribution (Active Mode)', '訂單貢獻侵蝕因子歸因（目前模式）')}</h4>
+            <h4>${t('Contribution Erosion Attribution (Active Mode)', '邊際貢獻侵蝕因子歸因（目前模式）')}</h4>
             ${erosionRows}
           </div>
 
@@ -1171,7 +1171,7 @@ export function createDiagnosticDesk(container, host) {
                   <td class="diag-num" data-diag-wp-cell="sh-revenue">${money(sh.recognizedRevenueUsd)}${res.revenueGapUsd > 0 ? ` <em class="diag-warn-pill" data-diag-wp-cell="rev-gap">${t('Gap', '差額')} -${money(res.revenueGapUsd)}</em>` : ''}</td>
                 </tr>
                 <tr>
-                  <td>${t('Estimated Order Contribution (on sold rolls)', '已售部分預估訂單貢獻（調整後貢獻率）')}</td>
+                  <td>${t('Estimated Order Contribution (on sold rolls)', '已售部分預估邊際貢獻（調整後邊際貢獻率）')}</td>
                   <td class="diag-num" data-diag-wp-cell="bc-contrib">${money(bc.orderContributionUsd)} <small>(${fmtNum(bc.adjustedContributionRatePct, 2)}%)</small></td>
                   <td class="diag-num" data-diag-wp-cell="sh-contrib">${money(sh.orderContributionUsd)} <small>(${fmtNum(sh.adjustedContributionRatePct, 2)}%)</small></td>
                 </tr>
@@ -1192,7 +1192,7 @@ export function createDiagnosticDesk(container, host) {
           <p class="diag-micro" data-diag-wp-accounting-note>
             ${t(
               `Accounting boundary: Under Option B, the ${money(sh.inventoryTieUpUsd)} reserve manufacturing cost is tracked separately as inventory working-capital tie-up—it is NOT deducted a second time from the ${money(sh.orderContributionUsd)} sold contribution and is NOT booked immediately as a realized loss. It turns into a loss only if the reserve rolls remain unsold or scrapped.`,
-              `會計口徑提醒：方案 B 的 ${money(sh.inventoryTieUpUsd)} 屬「存貨資金占用」，不從已售貢獻 ${money(sh.orderContributionUsd)} 重複扣除，也不直接認列為已實現損失；唯有逾期滯銷或報廢時才轉為損失。`
+              `會計口徑提醒：方案 B 的 ${money(sh.inventoryTieUpUsd)} 屬「存貨資金占用」，不從已售邊際貢獻 ${money(sh.orderContributionUsd)} 重複扣除，也不直接認列為已實現損失；唯有逾期滯銷或報廢時才轉為損失。`
             )}
           </p>
 
@@ -1243,7 +1243,7 @@ export function createDiagnosticDesk(container, host) {
         )
       : t(
           `Source: ${sourceBadgeText(sourceMeta.buyers)} · Extra tariff ${input.extraDutyPct}% · Share ${Math.round(input.sellerDutySharePct)}/${100 - Math.round(input.sellerDutySharePct)} · Contribution ${fmtNum(tariffRes.active.adjustedContributionRatePct, 2)}% (Redline ${thresholds.minContributionRatePct}%)`,
-          `資料來源：${sourceBadgeText(sourceMeta.buyers)} · 加徵關稅 ${input.extraDutyPct}% · 分攤 ${Math.round(input.sellerDutySharePct)}/${100 - Math.round(input.sellerDutySharePct)} · 調整後貢獻率 ${fmtNum(tariffRes.active.adjustedContributionRatePct, 2)}%（紅線 ${thresholds.minContributionRatePct}%）`
+          `資料來源：${sourceBadgeText(sourceMeta.buyers)} · 加徵關稅 ${input.extraDutyPct}% · 分攤 ${Math.round(input.sellerDutySharePct)}/${100 - Math.round(input.sellerDutySharePct)} · 調整後邊際貢獻率 ${fmtNum(tariffRes.active.adjustedContributionRatePct, 2)}%（紅線 ${thresholds.minContributionRatePct}%）`
         )
 
     const scopeBtns = `
@@ -1722,8 +1722,8 @@ export function createDiagnosticDesk(container, host) {
       [
         'tariff',
         wp
-          ? t('1. Dye-Lot Reserve & Margin', '1. 同染批預留與訂單貢獻')
-          : t('1. Tariff & Contribution Risk', '1. 關稅與訂單貢獻風控'),
+          ? t('1. Dye-Lot Reserve & Margin', '1. 同染批預留與邊際貢獻')
+          : t('1. Tariff & Contribution Risk', '1. 關稅與邊際貢獻風控'),
       ],
       ['buyers', wp ? t('2. Buyer Scoring (Rolls)', '2. 買家評分（卷數）') : t('2. Buyer Scoring', '2. 買家轉單評分')],
       [
@@ -1789,11 +1789,11 @@ export function createDiagnosticDesk(container, host) {
       const act = reserveResult.active
       firstTwoKpis = `
         <article class="diag-kpi diag-kpi--${esc(reserveResult.status)}">
-          <small>${t('Recognized Revenue / Contrib.', '可計收入／調整後貢獻率')}</small>
+          <small>${t('Recognized Revenue / Contrib.', '可計收入／調整後邊際貢獻率')}</small>
           <strong class="diag-kpi-val" data-diag-kpi="margin">${money(act.recognizedRevenueUsd)}</strong>
           <div class="diag-kpi-foot">
             ${statusBadge(reserveResult.status, act.arrangement === 'buyer_commits' ? t('Buyer Commits', '買方承購') : t('Supplier Holds', '我方先備'))}
-            <span>${t('Sold contrib.:', '已售貢獻率：')} ${fmtNum(act.adjustedContributionRatePct, 2)}%</span>
+            <span>${t('Sold contrib.:', '已售邊際貢獻率：')} ${fmtNum(act.adjustedContributionRatePct, 2)}%</span>
           </div>
         </article>
 
@@ -1809,7 +1809,7 @@ export function createDiagnosticDesk(container, host) {
       const driverPair = DRIVER_LABELS[tariffResult.primaryErosionDriver] || DRIVER_LABELS.none
       firstTwoKpis = `
         <article class="diag-kpi diag-kpi--${esc(tariffResult.status)}">
-          <small>${t('Adjusted Contribution Rate', '調整後貢獻率')}</small>
+          <small>${t('Adjusted Contribution Rate', '調整後邊際貢獻率')}</small>
           <strong class="diag-kpi-val" data-diag-kpi="margin">${fmtNum(tariffResult.active.adjustedContributionRatePct, 2)}%</strong>
           <div class="diag-kpi-foot">
             ${contributionBadge(tariffResult.status)}
@@ -1882,7 +1882,7 @@ export function createDiagnosticDesk(container, host) {
       <section class="diag-thresholds" aria-label="${t('Decision-maker thresholds', '負責人核心門檻設定')}">
         <span class="diag-thresholds-title">${t('Decision-Maker Thresholds', '負責人核心門檻')}</span>
         ${wp ? `<label>
-          <span>${t('Contribution Redline (%)', '調整後貢獻率紅線（%）')}</span>
+          <span>${t('Contribution Redline (%)', '調整後邊際貢獻率紅線（%）')}</span>
           <input type="number" min="0" max="80" step="0.01" required data-diag-threshold="minContributionRatePct" value="${esc(thresholds.minContributionRatePct)}">
         </label>` : companyControls(thresholds, true)}
         <label>

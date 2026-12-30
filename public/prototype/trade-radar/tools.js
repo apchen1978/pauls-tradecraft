@@ -26,7 +26,7 @@ export function toolsAssumption(t) {
   const fx = Number(offer.fxRateTwdPerUsd).toFixed(1)
   return t(
     `500-set DDP demo · Seller duty share ${offer.sellerDutySharePct}% · FX NT$${fx} · Contribution ${rate}% (sample)`,
-    `500 組 DDP 示範 · 賣方分攤關稅 ${offer.sellerDutySharePct}% · 匯率 ${fx} · 調整後貢獻率 ${rate}%（試算）`
+    `500 組 DDP 示範 · 賣方分攤關稅 ${offer.sellerDutySharePct}% · 匯率 ${fx} · 調整後邊際貢獻率 ${rate}%（試算）`
   )
 }
 
@@ -43,12 +43,12 @@ export function toolsRisk(t) {
   if (rate < floor) {
     return t(
       `Adjusted contribution ${rate.toFixed(2)}% (US$${contribUsd} on 500 demo sets at FX ${fx}) falls below the ${floor}% floor. Hold DDP quote and negotiate FOB or lower duty share.`,
-      `調整後貢獻率 ${rate.toFixed(2)}%（500 組試算預估訂單貢獻 US$${contribUsd}，匯率 ${fx}）已低於 ${floor}% 紅線。暫緩報 DDP，先改談 FOB 或調降關稅分攤。`
+      `調整後邊際貢獻率 ${rate.toFixed(2)}%（500 組試算預估邊際貢獻 US$${contribUsd}，匯率 ${fx}）已低於 ${floor}% 紅線。暫緩報 DDP，先改談 FOB 或調降關稅分攤。`
     )
   }
   return t(
     `Adjusted contribution ${rate.toFixed(2)}% (US$${contribUsd} on 500 demo sets at FX ${fx}) stays above the ${floor}% floor. Verify actual HTS duty for Made in Taiwan (MIT) origin and Importer of Record.`,
-    `調整後貢獻率 ${rate.toFixed(2)}%（500 組試算預估訂單貢獻 US$${contribUsd}，匯率 ${fx}）守住 ${floor}% 紅線。仍須核對台灣製造（Made in Taiwan，MIT）實際稅率與美國進口商身分。`
+    `調整後邊際貢獻率 ${rate.toFixed(2)}%（500 組試算預估邊際貢獻 US$${contribUsd}，匯率 ${fx}）守住 ${floor}% 紅線。仍須核對台灣製造（Made in Taiwan，MIT）實際稅率與美國進口商身分。`
   )
 }
 
@@ -67,7 +67,7 @@ export function toolsDesk(el, zh, onCompare, excluded = [], onOpenEngine = null)
     )}</h2></div>
     <p>${t(
       '42-pc CR-V socket wrench set (500-set sample MOQ, DDP US$28/set, 24% synthetic demo duty). Made in Taiwan (MIT) is the origin setting for this synthetic case — no official mark or certificate is claimed. Adjust duty share or FX to see order contribution, why it shifts and who to ask first.',
-      '主打 42 件鉻釩鋼套筒扳手組（500 組試算起訂量、示範 DDP US$28／組、示範總關稅率 24%）。台灣製造（Made in Taiwan，MIT）為此合成案例的產地設定，未使用官方標章亦未宣稱已取得產地證明。只改關稅分攤或匯率，立即看訂單貢獻、原因與下一步。'
+      '主打 42 件鉻釩鋼套筒扳手組（500 組試算起訂量、示範 DDP US$28／組、示範總關稅率 24%）。台灣製造（Made in Taiwan，MIT）為此合成案例的產地設定，未使用官方標章亦未宣稱已取得產地證明。只改關稅分攤或匯率，立即看邊際貢獻、原因與下一步。'
     )}</p>
     <img class="luggage-art" src="tools-1200.webp" srcset="tools-800.webp 800w, tools-1200.webp 1200w" sizes="(max-width:800px) 100vw, 530px" width="1200" height="1200" alt="${t(
       'Unbranded 42-piece chrome-vanadium socket wrench set neatly arranged in a dark charcoal tool case',
@@ -128,10 +128,10 @@ export function toolsDesk(el, zh, onCompare, excluded = [], onOpenEngine = null)
 
     outcome.innerHTML = `<div class="winner" data-pick="${best?.id ?? 'hold'}">
       <small>${belowFloor ? t('HOLD BEFORE QUOTING', '低於紅線 · 暫緩報價') : t('FIRST CHECK', '優先查證')}　/　${toolsAssumption(t)}</small>
-      <h2>${best ? `${label(best.title)} · ${best.company}` : t('Contribution below 15% floor — renegotiate before quoting', '貢獻率跌破 15% 底線 — 先重談條件再報價')}</h2>
+      <h2>${best ? `${label(best.title)} · ${best.company}` : t('Contribution below 15% floor — renegotiate before quoting', '邊際貢獻率跌破 15% 底線 — 先重談條件再報價')}</h2>
       <p>${t(
         `Sample 500-set lot (US$14,000): Adjusted contribution ${rateStr} (Est. order contribution US$${contribUsd}; seller duty share US$${sellerDutyUsd}; FX cost impact US$${fxErosionUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}).`,
-        `示範 500 組試算（總額 US$14,000）：調整後貢獻率 ${rateStr}（預估訂單貢獻 US$${contribUsd}；賣方分攤關稅 US$${sellerDutyUsd}；台幣匯率成本變動 US$${fxErosionUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}）。`
+        `示範 500 組試算（總額 US$14,000）：調整後邊際貢獻率 ${rateStr}（預估邊際貢獻 US$${contribUsd}；賣方分攤關稅 US$${sellerDutyUsd}；台幣匯率成本變動 US$${fxErosionUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}）。`
       )}</p>
       <p>${best ? label(best.use) : t('Lower seller duty share (for example FOB / 0% duty share) or adjust unit price with management approval before quoting.', '請降低賣方關稅分攤（例如改報 FOB 由買方自理關稅）或調整報價並經負責人核准，再對外報價。')}</p>
     </div>${nextHtml('tools', ctx, zh)}
@@ -153,7 +153,7 @@ export function toolsDesk(el, zh, onCompare, excluded = [], onOpenEngine = null)
             : r.gaps.includes('margin')
               ? t(
                   `Below ${floor}% contribution floor (${rateStr}) · Renegotiate terms`,
-                  `低於 ${floor}% 貢獻率紅線（${rateStr}）· 先重談條件`
+                  `低於 ${floor}% 邊際貢獻率紅線（${rateStr}）· 先重談條件`
                 )
               : r.gaps.includes('dutyShare')
                 ? t(

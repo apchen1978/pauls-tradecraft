@@ -99,10 +99,10 @@ export function evaluate(id,m,v,t){
       const floor=thresholds.minContributionRatePct
       const moq=input.moq
       return {
-        metric:rate.toFixed(2)+'%',label:t(`調整後貢獻率（${moq} 組示範）`,`Adjusted contribution (${moq}-set demo)`),
+        metric:rate.toFixed(2)+'%',label:t(`調整後邊際貢獻率（${moq} 組示範）`,`Adjusted contribution (${moq}-set demo)`),
         delta:rate<floor?t(`低於 ${floor}% 紅線 `,`Below ${floor}% floor by `)+(floor-rate).toFixed(2)+'%':t(`高於 ${floor}% 紅線 `,`Above ${floor}% floor by `)+(rate-floor).toFixed(2)+'%',
         math:'FX '+fx.toFixed(1)+' · '+v+'% duty share → US$'+lot.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),
-        rows:[[t('台幣鎖定成本折美金','Effective TWD cost in USD'),'US$'+mfg.toFixed(2)],[t('賣方分攤關稅／組','Seller duty share / set'),'US$'+duty.toFixed(2)],[t(`預估訂單貢獻（${moq} 組）`,`Est. order contribution (${moq} sets)`),'US$'+lot.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})]],
+        rows:[[t('台幣鎖定成本折美金','Effective TWD cost in USD'),'US$'+mfg.toFixed(2)],[t('賣方分攤關稅／組','Seller duty share / set'),'US$'+duty.toFixed(2)],[t(`預估邊際貢獻（${moq} 組）`,`Est. order contribution (${moq} sets)`),'US$'+lot.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})]],
         lesson:rate<floor?t(`台幣升值或分攤過高已跌破 ${floor}% 底線。先確認美國報關行核實的台灣產地實際稅率，並改提台灣 FOB 或調整分攤比例。`,`FX appreciation or excess duty share pushes contribution below the ${floor}% floor. Verify actual Taiwan-origin HTS duty with a broker and propose FOB or a lower split.`):t(`目前守住 ${floor}% 底線，仍須核對進口商身分、台灣產地實際稅率及 30 天匯率效期，未確認前不鎖死 DDP。`,`Above the ${floor}% floor in this scenario, but verify Importer of Record, actual Taiwan-origin duty and FX validity before locking DDP.`)}
     }
   }

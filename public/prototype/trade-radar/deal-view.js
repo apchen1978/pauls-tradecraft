@@ -17,7 +17,7 @@ function graphic(id,values,t){
     case 'us':return line(t('直寄含輪','Direct'),x+y,Math.max(x+y,x+z),'US$'+(x+y),'gold')+line(t('到倉含輪','To hub'),x+z,Math.max(x+y,x+z),'US$'+(x+z))
     case 'uk':return [x,y,z].map((v,i)=>line([t('傘','Umbrella'),t('包','Bag'),t('合包完成','Packed')][i],v,64,t(v+' 天',v+' days'),v>end?'gold':'teal',end)).join('')
     case 'au':return line(t('已裝瓶','Fitted'),x,1000,x)+line(t('餘蓋','Surplus'),y,1000,y,'gold')+line(t('補償','Recovery'),z,560,'US$'+z)
-    case 'tools-us':return line(t('貢獻率','Contribution'),x,32,n(x)+'%',x<y?'gold':'teal',y)+line(t('示範底線','Floor'),y,32,y+'%','gold')
+    case 'tools-us':return line(t('邊際貢獻率','Contribution'),x,32,n(x)+'%',x<y?'gold':'teal',y)+line(t('示範底線','Floor'),y,32,y+'%','gold')
     case 'de':return `<div class="dg-ruler"><svg viewBox="0 0 300 25" preserveAspectRatio="none" aria-hidden="true">
       <rect x="0" y="8" width="300" height="9" fill="#dddcd0"/><rect x="180" width="40" y="8" height="9" fill="#338172"/>
       ${Array.from({length:31},(_,i)=>`<path d="M${10*i} 17v${i%5?3:7}" stroke="#b1ac99" stroke-width="1"/>`).join('')}

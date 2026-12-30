@@ -40,7 +40,7 @@ export function fieldCases(id,t){
           pages:[t('Directory lists nationwide store count and vendor chargeback compliance portal.','名錄顯示全美門市規模與供應商合規扣款條款。')],
           ask:t('Before pitching direct, verify whether a regional consolidator handles Taiwan factory sourcing for this chain.','直接開發前，先核查是否由區域整合商統籌台灣工廠供貨，並交負責人覆核風險。'),
           pivot:t('Keep big-box accounts off the priority outreach list until capacity and cash-flow limits are approved.','在產能與現金流上限獲負責人核准前，不將超量通路列為優先開發對象。'),
-          idea:t('Use the Diagnostic Engine to compare 10-container regional margin against 68-container concentration risk.','用實戰診斷引擎對照 10 櫃區域批發的訂單貢獻與 68 櫃過度集中的風險。')
+          idea:t('Use the Diagnostic Engine to compare 10-container regional margin against 68-container concentration risk.','用實戰診斷引擎對照 10 櫃區域批發的邊際貢獻與 68 櫃過度集中的風險。')
         }
       ]
     }

@@ -18,8 +18,8 @@ test.describe('TradeRadar Parameter-Driven Diagnostic Engine', () => {
     const initialText = await desk.innerText()
     expect(initialText).not.toMatch(/老闆|虛構|淨貢獻|紙上毛利|淨毛利率|預估淨利|免計入關稅基數/)
     expect(initialText).toContain('負責人')
-    expect(initialText).toContain('預估訂單貢獻')
-    expect(initialText).toContain('調整後貢獻率')
+    expect(initialText).toContain('預估邊際貢獻')
+    expect(initialText).toContain('調整後邊際貢獻率')
     expect(initialText).toContain('待專業確認')
     expect(initialText).toContain('19 U.S.C. §1401a')
 

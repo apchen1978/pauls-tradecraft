@@ -19,7 +19,7 @@ const pairs={
   audit:()=>[['needs a factory audit','要驗廠報告'],['yours is not confirmed','還沒確認有報告']],
   capacity:r=>[[`orders roughly ${r.containers} containers/yr (above your ${r.maxContainers}-container SME cap)`,`年採購約 ${r.containers} 櫃（超過中小廠 ${r.maxContainers} 櫃承接上限）`],['volume and terms require manual review first','量體與條件須先交負責人覆核']],
   dutyShare:()=>[['has medium price tolerance and fits FOB / 0% seller duty share best','價格容忍度偏中，較適合 FOB 或買方自理關稅'],['your trial absorbs half or more of the duty','現在的試算由賣方分攤一半以上關稅']],
-  margin:r=>[[`needs terms above your ${r.minFloorPct}% contribution floor`,`需要維持在 ${r.minFloorPct}% 貢獻率底線以上`],[`your current duty/FX setting leaves ${Number(r.contributionPct).toFixed(2)}%`,`目前的關稅或匯率設定只剩 ${Number(r.contributionPct).toFixed(2)}%`]]
+  margin:r=>[[`needs terms above your ${r.minFloorPct}% contribution floor`,`需要維持在 ${r.minFloorPct}% 邊際貢獻率底線以上`],[`your current duty/FX setting leaves ${Number(r.contributionPct).toFixed(2)}%`,`目前的關稅或匯率設定只剩 ${Number(r.contributionPct).toFixed(2)}%`]]
 }
 // What would have to change on your side for this route to fit again. Read from the same row and gaps.
 const back={

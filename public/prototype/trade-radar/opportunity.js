@@ -27,7 +27,7 @@ function pauseAt({id,spares,supply,gift},L){
   case 'sg':return L('若首批低於起訂量，先取得低量核准。','Get an exception before accepting a trial below the minimum.')
   case 'uk':return gift==='stock'?L('若現貨不符指定配件，先不承諾加印。','Hold printing if the stock item lacks the requested trim.'):
     L('兩件樣品的確認日未定，先不承諾整套到貨日。','Do not promise joint delivery before both approvals are scheduled.')
-  case 'tools-us':return L('若調整後貢獻率低於 15% 底線，或進口商與實際稅率未核清，先不報 DDP。','Hold any DDP quote if contribution falls below the 15% floor or Importer of Record and actual HTS duty remain unverified.')
+  case 'tools-us':return L('若調整後邊際貢獻率低於 15% 底線，或進口商與實際稅率未核清，先不報 DDP。','Hold any DDP quote if contribution falls below the 15% floor or Importer of Record and actual HTS duty remain unverified.')
  }
 }
 

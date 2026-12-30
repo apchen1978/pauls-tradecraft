@@ -94,6 +94,6 @@ export function deskCopy(id,t){
     trade:t('各出一半，還留得住 15% 嗎？','Split the duty. Keep 15%?'),
     groups:[['USD / TWD','32','30.5','29.5'],[t('我方吸收','Our share'),'0%','50%','100%']],
     risk:t('鎖價到期，改按即期折算','Lock expires. Reprice at spot.'),fault:t('暫停原報價，重核進口人、有效期與實際稅率。','Hold the quote. Reconfirm importer, validity and actual duty.'),
-    docs:[t('原產地、成套明細和實測檔案相符','Origin, set contents and test records match'),t('報關行已核對進口人、稅則及適用稅率','Broker verified importer, classification and rate'),t('分攤、鎖匯期限及貢獻條件已簽認','Allocation, FX window and contribution signed off')]}
+    docs:[t('原產地、成套明細和實測檔案相符','Origin, set contents and test records match'),t('報關行已核對進口人、稅則及適用稅率','Broker verified importer, classification and rate'),t('分攤、鎖匯期限及邊際貢獻條件已簽認','Allocation, FX window and contribution signed off')]}
   }
 }
