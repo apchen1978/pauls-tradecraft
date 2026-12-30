@@ -30,7 +30,7 @@ export default function HomeDecisions() {
       <div className="mx-auto max-w-[1232px]">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 id="four-decisions-heading">
-            {en ? "You found a buyer. Four calls come next" : "找到買家之後，還有四個判斷"}
+            {en ? "You found a buyer. What to check next" : "找到買家之後，接著要判斷的事"}
           </h2>
           <p className="text-sm text-ondark">{en ? "Sample data" : "示範資料"}</p>
         </div>
