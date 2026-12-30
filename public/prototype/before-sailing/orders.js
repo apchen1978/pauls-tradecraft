@@ -1,3 +1,5 @@
+import {createBrief} from './decision-brief.js?v=auto'
+let report,spoken=false
 import {firstLot} from '../after-rate-decision/receivable.js?v=auto'
 import {markets} from '../after-rate-decision/markets.js?v=auto'
 import {exposure} from '../after-rate-decision/ohio-model.js?v=auto'
@@ -67,6 +69,7 @@ function render(){
     if(!deal||!port)return
     invalidate()
     screen=(ticket.id==='tools-us'?desk:markets)(deal,t,{
+      preview:fx=>report.open({ticket,input,stage,fx},spoken),
       invalidate,connected:()=>!!port,
       back(){
         invalidate();screen=null
@@ -85,6 +88,7 @@ function render(){
   draw()
 }
 function invalidate(){
+  spoken=false;report?.close()
   port?.postMessage({type:'invalidate',revision:++revision,v:1})
 }
 function change(){
@@ -132,6 +136,7 @@ function send(){
   openerWindow.focus()
 }
 function close(){
+  report?.close()
   clearTimeout(clock)
   window.removeEventListener('message',start)
   port?.close();port=null
@@ -144,8 +149,16 @@ function start(e){
   clearTimeout(clock)
   window.opener=null
   ticket=e.data;port=e.ports[0]
+  report=createBrief(ticket,()=>!!port)
   port.onmessage=({data:d})=>{
     if(d?.v!==1)return
+    if(d.type==='brief:review'){
+      if(report.accept(d))port.postMessage({v:1,type:'brief:ready'})
+      return
+    }
+    if(d.type==='brief:open'&&screen&&d.revision===revision&&typeof d.spoken==='boolean'){
+      spoken=d.spoken;screen.preview();return
+    }
     if(d.type==='end')return close()
     if(screen){
       if(d.type==='extend'&&d.revision===revision)screen.review()

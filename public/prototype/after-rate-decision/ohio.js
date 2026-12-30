@@ -27,7 +27,7 @@ export function waterfall(r,target,t){
   </svg>`
 }
 
-export function desk(deal,t,{back,send,invalidate,connected}){
+export function desk(deal,t,{back,send,invalidate,connected,preview}){
   const initial={fx:deal.order.fx-1,discount:3,target:deal.order.target,self:false}
   let state={...initial},counter=false
   const sequence=()=>[t('原案','Initial'),t('試提','Offer'),t('模擬還價','Counter')][deal.stage]
@@ -72,7 +72,7 @@ export function desk(deal,t,{back,send,invalidate,connected}){
       </div>
       <div class="oh-card oh-ask"><small>WELL SAID　 /　${t('私人教練','PRIVATE COACH')}</small>
         <div id="oh-advice"></div>
-        <button id="oh-send"></button><p id="oh-status" role="status"></p>
+        <button id="oh-send"></button><button id="openBrief">${t('主管決策簡報 · 一頁 PDF','Executive brief · One-page PDF')} →</button><p id="oh-status"  role="status"></p>
       </div></div>
       <details><summary>${t('核對帶入條件與計算方式','Review inputs and assumptions')}</summary>
         <p>${t('以《離港之前》選定的 FOB 為起點。買方另付每組 US$','Starting from the selected FOB price. Buyer extras of US$')+deal.extras+t(' 不計入賣方成本。製造及出口前費用 500 × NT$470.40，其他費用 US$',' per set are excluded. Production and export: 500 × NT$470.40. Other costs: US$')+n(deal.fees)+t('。成本視為已按基準匯率支付，只有未收的美元貨款隨匯率變動。',' paid at base FX. Only the unpaid USD invoice moves with FX.')}</p>
@@ -95,6 +95,7 @@ export function desk(deal,t,{back,send,invalidate,connected}){
     $('oh-less').onclick=()=>apply('discount',Math.max(0,+(state.discount-1).toFixed(2)))
     $('oh-slider').oninput=e=>apply('discount',e.target.valueAsNumber)
     $('oh-reset').onclick=()=>{invalidate();counter=false;state={...initial};mount();$('oh-reset').focus()}
+    $('openBrief').onclick=present
     $('oh-send').onclick=()=>{
       const c=stressTest(deal,state)
       if(!connected()||!c)return
@@ -108,9 +109,13 @@ export function desk(deal,t,{back,send,invalidate,connected}){
     invalidate()
     paint()
   }
+  function present(){
+    const result=stressTest(deal,state)
+    if(result&&connected())preview({result,state:{...state},second:counter})
+  }
   function paint(){
     const c=stressTest(deal,state)
-    $('oh-send').disabled=!connected()||!c
+    $('openBrief').disabled=$('oh-send').disabled=!connected()||!c
     $('oh-send').textContent=t('帶回私人教練','Return to my coach')+' →'
     $('oh-status').textContent=connected()?t('底線、利率和成本不會交給買家。','Your target, rate and costs stay private.'):t('連線已結束。請重新從復盤開啟。','Session ended. Reopen from your review.')
     $('oh-slider').disabled=state.discount===null||state.discount>10
@@ -144,7 +149,7 @@ export function desk(deal,t,{back,send,invalidate,connected}){
   }
   mount()
   window.scrollTo(0,0)
-  return {render:mount,paint,review:()=>{
+  return {preview:present,render:mount,paint,review:()=>{
     const c=stressTest(deal,state)
     if(c?.offer==null)return
     counter=true;state.discount=c.offer

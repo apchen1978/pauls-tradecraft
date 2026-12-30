@@ -1,3 +1,5 @@
+import {createBrief} from './decision-brief.js?v=auto'
+let report,spoken=false
 import {sydney} from '../after-rate-decision/receivable.js?v=auto'
 import {markets} from '../after-rate-decision/markets.js?v=auto'
 let screen
@@ -56,6 +58,7 @@ function language(){
     if(!deal||!port)return
     invalidate()
     screen=markets(deal,t,{
+      preview:fx=>report.open({ticket:lot,input:state,reply,fx},spoken),
       invalidate,connected:()=>!!port,
       back(){
         invalidate();screen=null
@@ -74,6 +77,7 @@ function language(){
   draw()
 }
 function invalidate(){
+  spoken=false;report?.close()
   port?.postMessage({v:1,type:'invalidate',revision:++revision})
 }
 function change(){
@@ -112,6 +116,7 @@ function send(){
   if(!reply)source.focus()
 }
 function end(){
+  report?.close()
   port?.close();port=null
   window.removeEventListener('message',start)
   if(screen)screen.paint()
@@ -123,8 +128,16 @@ function start(e){
   clearTimeout(until)
   lot=e.data;port=e.ports[0]
   window.opener=null
+  report=createBrief(lot,()=>!!port)
   port.onmessage=({data:d})=>{
     if(d?.v!==1)return
+    if(d.type==='brief:review'){
+      if(report.accept(d))port.postMessage({v:1,type:'brief:ready'})
+      return
+    }
+    if(d.type==='brief:open'&&screen&&d.revision===revision&&typeof d.spoken==='boolean'){
+      spoken=d.spoken;screen.preview();return
+    }
     if(d.type==='end')return end()
     if(screen){
       if(d.type==='extend'&&d.revision===revision)screen.review()
