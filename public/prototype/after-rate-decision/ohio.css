@@ -1,0 +1,64 @@
+.oh-mode{background:#e9eeed;color:#102f41;font-variant-numeric:tabular-nums}
+.oh-mode header{height:60px}
+#ohio .oh-lead{position:relative;isolation:isolate;overflow:hidden;border-radius:17px 17px 0 0;background:#071e30;color:#fcf8ee;padding:24px 34px}
+.oh-lead img{position:absolute;inset:0 0 0 auto;width:41%;height:100%;object-fit:cover;object-position:center 52%;z-index:-2}
+.oh-lead:after{position:absolute;content:"";inset:0;background:linear-gradient(90deg,#071e30 59%,#071e3066 82%,#071e300a);z-index:-1}
+#ohio .oh-lead small,#ohio .oh-ask small{color:#ebcc92}
+#ohio h1{font-size:clamp(30px,3vw,42px);margin:6px 0}
+#ohio .oh-lead p{color:#d3e2e7;font-size:15px}
+.oh-layout{display:grid;grid-template-columns:1.44fr 1fr;gap:1px;background:#d4dedf;box-shadow:0 15px 34px #0a2c3910;border-radius:0 0 16px 16px;overflow:hidden}
+.oh-card{min-width:0;background:#fffefa;padding:22px 32px}
+.oh-card small{color:#796039}
+.oh-line,#oh-fig,.oh-chips,.oh-check,.oh-track{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.oh-line>span{color:#668088;font-size:13px}
+#oh-fig{margin:13px 0 3px;align-items:end}
+#oh-fig div{display:grid;gap:3px;font-size:14px}
+#oh-fig div+div{text-align:right}
+#oh-fig b,#oh-limits b{font:normal 40px/1.1 Georgia,serif;letter-spacing:-.035em}
+#oh-fig div+div b{font-size:29px}
+#oh-chart svg{display:block;width:100%;max-height:233px;overflow:visible}
+.oh-down{color:#a3442a}.oh-up{color:#096659}
+.oh-key:before{content:"";border-top:2px dashed #ad7a32;width:23px;vertical-align:middle;display:inline-block;margin-right:8px}
+.oh-key{text-align:center;font-size:13px}
+#oh-reason{font-size:15px;margin-top:14px;padding:11px 14px;background:#f0f4f1;border-left:3px solid #337b73}
+.oh-control{background:#f7f9f8}
+.oh-control .oh-line{margin:-8px 0 6px}
+#oh-reset{border:none;color:#536b75;font-size:14px;padding-inline:5px}
+.oh-inputs,#oh-limits,.oh-chips{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.oh-control label{display:block;color:#274956}
+.oh-control input[type=number]{min-width:0;background:white;border-color:#ccd8d6;color:#113844;font-size:21px}
+.oh-chips button{padding:6px 3px;font-size:14px;color:#12615a;background:#e4f0ed;border:0;margin:8px 0}
+.oh-control .oh-track,.oh-control .oh-check{display:flex;min-height:44px;align-items:center;font-size:14px}
+.oh-track{margin-bottom:8px}.oh-track input{width:40%;flex:1;accent-color:#076c65;min-width:0;padding:0}
+.oh-control .oh-check{justify-content:start;margin:7px 0}
+.oh-check input{width:20px;accent-color:#0d5955;margin:0}
+#oh-loan{font-size:13px}
+#oh-limits{margin:14px 0}
+#oh-limits button{text-align:left;display:grid;align-content:start;gap:5px;color:#154453;border-color:#cadad6;background:#f4f8f5;padding:13px 16px}
+#oh-limits b{color:#12675e;font-size:31px}
+#oh-limits span:last-child{font-size:13px;color:#416469}
+.oh-ask{background:linear-gradient(130deg,#0c2b3c,#103d46);color:#fff}
+.oh-ask h2{font-size:25px;margin-bottom:5px}
+#ohio .oh-ask p{color:#e3efed}
+#oh-send{width:100%;color:#172d37;background:#f0d39a;border:0;padding:11px;margin:14px 0 7px}
+#ohio #oh-status{font-size:13px;color:#b8d0d2}
+#ohio details{margin:16px 0;border:0}#ohio details p{margin-bottom:9px}
+#ohio button:disabled{opacity:.65;cursor:default}
+#fxDesk{color:#fff;background:#132f42;width:100%;margin:0 0 9px;min-height:50px}
+@media(max-width:800px){
+ .oh-layout{grid-template-columns:1fr}
+ #ohio .oh-lead{padding:17px 16px}
+ .oh-lead img{width:47%}.oh-lead:after{background:linear-gradient(90deg,#071e30 44%,#071e30b0 68%,#071e3070)}
+ #ohio .oh-lead p{font-size:13px}#ohio h1{font-size:26px;max-width:84%}
+ .oh-card{padding:17px 16px}
+ #oh-fig b{font-size:32px}#oh-fig div+div b{font-size:24px}
+ #oh-fig div{font-size:13px;overflow-wrap:anywhere}
+ #oh-fig{gap:4px}#oh-chart svg{margin-top:6px}
+ #oh-limits button{padding:10px;font-size:14px}
+ #oh-limits b{font-size:26px}
+ .oh-key{font-size:12px}
+ .oh-control .oh-line{margin-bottom:1px}
+ #ohio small{font-size:11px}
+ .oh-control label{min-width:0}
+ .oh-control .oh-chips button{margin-bottom:0}
+}
