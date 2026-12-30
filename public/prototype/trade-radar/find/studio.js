@@ -8,7 +8,7 @@ const icons=[
  '<path d="M3 20h26M5 20V9l7 4V8l7 5V8l8 5v7M6 9V3h4v8M11 17h2m4 0h2m4 0h1"/>'
 ]
 export function demoBar(t){
- return `<div class="dna-examples"><b>${t('試一筆交易','Try a case')}</b>${examples.map(([product,market],i)=>`<button type="button" data-dna="${i}"><small>${t(...market)} ↗</small>${t(...product)}</button>`).join('')}</div>`
+ return `<div class="dna-examples"><b>${t('試一筆交易','Try a case')}</b>${examples.map(([product,market],i)=>`<button type="button" data-dna="${i}"><small>${t(...market)} ↗</small>${t(...product)}</button>`).join('')}<button id="quick-match">${t('比較兩家工廠 →','Compare factories →')}</button></div>`
 }
 export function rail(t){
  return `<div class="dna-side" role="group" aria-label="${t('搜尋方向','Search direction')}">${[t('找海外買家','Find buyers'),t('找生產工廠','Find factories')].map((label,i)=>`<button type="button" data-side="${i}"><svg aria-hidden="true" viewBox="0 0 32 24">${icons[i]}</svg>${label}</button>`).join('')}</div>`
@@ -34,13 +34,17 @@ export function studio(t,form){
      (bad?`<p class="dna-bad">${t('請修正第 ','Check lines ')}${raw.split('\n').flatMap((r,i)=>reviewRows(r).bad?[i+1]:[]).join(', ')}${t(' 行。每行五欄，缺資料填「待查」，網址與日期須有效。',' · Five fields per line. Use “unknown” for gaps and include a valid URL and date.')}</p>`:'')+
      rows.map(([company,role,url,gap,date])=>`<article><b>${esc(company)}</b><p>${esc(role)}</p><small>${esc(url)} · ${date}</small><p>${esc(gap)}</p></article>`).join('')
  }
- return {refresh(maker,choice,angle,zh){
+ const draftKey=(maker,choice,angle)=>JSON.stringify([maker,form.product,form.market,form.special,form.origin,choice,maker?0:angle])
+ return {leads(choice,angle){
+   const read=maker=>reviewRows(drafts.get(draftKey(maker,choice,angle))||'').rows
+   return {buy:read(false),sell:read(true)}
+ },refresh(maker,choice,angle,zh){
    const data=profile(form,maker,choice,angle,zh)
    const sample=examples.findIndex(([p,m])=>p.includes(form.product)&&m.includes(form.market))
    document.querySelectorAll('[data-dna]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===sample)))
    $('#field-note').hidden=sample<0
    $('#field-note p').textContent=sample<0?'':t(...fieldNotes[sample][+maker])
-   key=JSON.stringify([maker,form.product,form.market,form.special,form.origin,choice,maker?0:angle])
+   key=draftKey(maker,choice,angle)
    const raw=drafts.get(key)||''
    $('#leads').value=raw
    show(raw)

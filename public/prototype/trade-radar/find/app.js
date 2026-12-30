@@ -1,5 +1,6 @@
 import { openProductPage, takeProduct } from '../product-link.js?v=auto'
-import { brief,examples } from './dna.js?v=auto'
+import { matchDesk } from './match.js?v=auto'
+import { brief,examples,profile } from './dna.js?v=auto'
 import { studio,demoBar,rail,gates,receipt } from './studio.js?v=auto'
 import { FOLLOW } from './prompt.js?v=auto'
 import { $, esc, lessonDesk } from '../lesson/desk.js?v=1'
@@ -33,6 +34,7 @@ const SIFT=[
 const chips=(k,l)=>`<div class="chips" role="group" aria-label="${t('換一個試試','Try another')}">${l.map(x=>`<button type="button" data-${k}="${x[zh?0:1]}" aria-pressed="${form[k]===x[zh?0:1]}">${x[zh?0:1]}</button>`).join('')}</div>`
 // The visitor's own words are marked, so the change is seen inside the text.
 const panel=studio(t,form)
+const match=matchDesk(form,t)
 const task=()=>brief(form,maker,choice,angle,zh)
 const action=()=>maker?t('複製找工廠指令','Copy factory brief'):t('複製找買家指令','Copy search brief')
 function marked(){
@@ -60,6 +62,7 @@ function refreshGuide(){
   $('#route-name').textContent=going()
   const ready=!!(form.product.trim()&&form.market.trim())
   $('#copy').disabled=!ready
+  $('#quick-match').disabled=$('#match-open').disabled=!ready
   $('#copy-query').disabled=!ready
   $('#copy-query').textContent=t('複製關鍵字，自行搜尋','Copy terms to search yourself')
   $('#start-hint').hidden=ready
@@ -117,6 +120,7 @@ function draw(){
       <details class="brief-details"><summary>${t('預覽完整指令','Preview the full brief')}</summary><pre id="text" tabindex="0" aria-label="${t('要貼給 AI 的話','The text for your AI')}">${marked()}</pre></details>
     </div></section>
     <section class="dna-in"><div class="phase"><small>03　/　${t("查核線索","VERIFY LEADS")} · <span id="row-role"></span></small></div>${receipt(t)}</section>
+    <button id="match-open"><span><small>04　/　${t('供需匹配','DEAL MATCH')}</small>${t('把買方條件放在兩份報價旁邊','Compare two quotes against one order')}</span><i>→</i></button>
     <div class="product-path"><span>${t('找買家','Find buyers')}</span> → <button type="button" id="to-quote">${t('試算訂單','Check an order')} ↗</button>
     <small>${t('另開分頁，只帶產品和市場。','Opens a tab with just the product and market.')}</small></div>
   ${desk.own()}
@@ -169,6 +173,12 @@ document.addEventListener('click',e=>{
   }
   if(b.id==='run'&&!b.disabled&&$('#key').value.trim())requested={key:scope(),label:$('#row-role').textContent+' · '+going()}
   if((b.id==='lang'||b.id==='runFollow')&&!$('#run').disabled)requested=null
+  if(b.id==='match-open'||b.id==='quick-match'){
+    const data=profile(form,maker,choice,angle,zh)
+    const sample=examples.findIndex(item=>['product','market','special','origin'].every((k,i)=>(item[i]?t(...item[i]):'')===form[k]))
+    const spec=[form.special,form.origin,data.spec].filter(Boolean).join(' · ')
+    return match({sample,spec,angle,choice,product:form.product,market:form.market,zh},panel.leads(choice,angle))
+  }
   if(b.dataset.dna!==undefined){
     const item=examples[+b.dataset.dna]
     for(const [i,k] of ['product','market','special'].entries())$('#'+k).value=form[k]=t(...item[i])
