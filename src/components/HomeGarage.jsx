@@ -28,6 +28,26 @@ const GAMES = [
   },
 ];
 
+// Paul 2026-12-30: the first two are in Chinese only, so English visitors get two bilingual experiments in their place.
+// The 90-second read stays in both. Results come from each page's own English text and sample data.
+const EN_GAMES = [
+  {
+    href: "/prototype/concession-map/", thumb: "bend",
+    title: ["保住客戶，讓到哪裡", "How Far to Bend"],
+    question: ["客人要折扣、補做、賒帳，該讓到哪裡？", "A customer asks for a discount, a remake or longer credit. How far do you give?"],
+    result: ["大客戶 →| 各種讓都會；小客戶 →| 幾乎不讓", "Key accounts →| all kinds of giving; small customers →| almost never"],
+    note: [null, null],
+  },
+  {
+    href: "/prototype/read-the-numbers/", thumb: "numbers",
+    title: ["同一份數字，兩種讀法", "Read the Numbers"],
+    question: ["曝光漲了 4 倍，就是往前走嗎？", "Reach is up fourfold. Are you moving forward?"],
+    result: ["第 4 週曝光 4 倍 →| 訂單掉到 0", "Week 4: reach ×4 →| orders fall to 0"],
+    note: [null, null],
+  },
+  GAMES[2],
+];
+
 // One quiet line under the hero, before the first work: a way into a 3-minute game for the visitor who would rather play than read.
 export function HomePlayLine() {
   const { lang } = useLang();
@@ -60,7 +80,7 @@ export default function HomeGarage() {
           {en ? "Small experiments grown from the floor of export sales. Play one, and see how you would decide." : "從出口業務現場長出來的小實驗。玩一個，看看你會怎麼決定。"}
         </p>
         <ol className="mt-4 grid gap-x-12 md:grid-cols-3">
-          {GAMES.map((game) => (
+          {(en ? EN_GAMES : GAMES).map((game) => (
             <li key={game.href} className="border-t border-gold/25">
               <a
                 href={`${game.href}?lang=${lang}`}
