@@ -7,7 +7,7 @@ const copy = {
   zh: {
     eyebrow: "英文學習 · 給老朋友",
     subtitle: "好久沒說英文，就從早餐店開始。",
-    intro: "從點咖啡、問路開始，練一句今天就用得上的英文。想練商務英文？TradeRadar 有八位模擬買家，能跟 Eleanor 談交期、跟 Ray 談保固。按 Time Out 和私人雙教練試方案 C，五回合後回看哪句話可能說得太滿。",
+    intro: "從點咖啡、問路開始，練一句今天就用得上的英文。跟 TradeRadar 的八位模擬買家練談判。按 Time Out 請英文與商務教練幫忙。五回合後，試算 Eleanor 要求的交期會多花多少錢，再用英文問她誰付空運差額。",
     learn: "開始英文學習",
     negotiate: "商務談判實戰室",
     imageAlt: "台北街邊早餐店，兩位女士在櫃檯交談，遠方是台北 101。",
@@ -15,7 +15,7 @@ const copy = {
   en: {
     eyebrow: "EVERYDAY ENGLISH · FOR OLD FRIENDS",
     subtitle: "A little rusty? Start over breakfast.",
-    intro: "Order a coffee or ask for directions. For business English, pick one of eight buyers in TradeRadar. Negotiate timing with Eleanor or warranty terms with Ray. Take a Time Out to test plan C with both coaches, then review your wording after five rounds.",
+    intro: "Order a coffee or ask for directions. Practise with eight buyers in TradeRadar. Take a Time Out with your English and business coaches. After five rounds with Eleanor, check the cost of a rush order and ask who covers the extra air freight.",
     learn: "Start learning English",
     negotiate: "Negotiation Studio",
     imageAlt: "Two women chat at a Taipei breakfast stall, with Taipei 101 in the distance.",

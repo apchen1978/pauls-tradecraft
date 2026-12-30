@@ -1,0 +1,21 @@
+.hero{background-position:center 60%}.hero h1{font-size:clamp(27px,3vw,42px)}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pick button{padding:7px 3px;font-weight:500;font-size:14px;border-color:#c7d1ce}
+.pick b{display:block;font:23px/1.3 Georgia,serif}
+.pick [aria-pressed=true]{background:#113d42;color:#fff6e7;border-color:#113d42}
+.pick [aria-pressed=true] b{color:#ffda98}
+.assumed{margin:12px 0;font-size:13px}.fields{margin:15px 0;gap:10px}.sheet{padding-block:20px}
+aside b{color:#79531f}
+@media(max-width:760px){.sheet{padding:15px}.numbers{flex-wrap:wrap;gap:9px}.hero p{font-size:13px}.pick b{font-size:21px}.pick button{font-size:13px}}.case{position:relative;isolation:isolate;overflow:hidden;background:#0a2030}
+.case img{position:absolute;inset:0 0 0 auto;height:100%;width:45%;object-fit:cover;z-index:-2}
+.case:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0a2030 0%,#0a2030 55%,transparent 73%)}
+.case h1,.case p{max-width:63%}
+#basis{margin-top:12px;font-size:14px;color:#325255}
+#basis div{display:flex;justify-content:space-between;padding-block:6px;border-block-start:1px solid var(--line);gap:10px}
+.floor{color:#165a55;font-weight:600;padding-top:5px}
+@media(max-width:760px){
+.case img{width:49%;height:72%;object-fit:cover}
+.case:after{background:linear-gradient(0deg,#0a2030 29%,transparent 54%),linear-gradient(90deg,#0a2030 51%,#0a203000 76%)}
+.case h1{font-size:23px;max-width:61%}.case small{font-size:10px;letter-spacing:.06em}.case p{font-size:12px;max-width:61%}
+.numbers{gap:4px}.numbers div{font-size:11px}.numbers b{font-size:19px}
+}
