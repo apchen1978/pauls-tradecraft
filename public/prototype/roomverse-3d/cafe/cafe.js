@@ -7116,11 +7116,40 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     if (faded.length) fadeStreets(faded);
   }
 
+  // A soft reflected warmth just below the existing stone counter lip, restricted to the front oak rail.
+  // The 7 cm falloff follows the S_BAR front and the radius of the existing half-round end. No added geometry or light.
+  const rimWarmth = { value: 0.035 };
+  const rimMaterial = materials.oak;
+  rimMaterial.onBeforeCompile = (shader) => {
+    shader.uniforms.rimWarmth = rimWarmth;
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vRimWorld;\nvarying vec3 vRimNormal;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRimWorld=(modelMatrix*vec4(position,1.0)).xyz;\nvRimNormal=normalize(mat3(modelMatrix)*normal);");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform float rimWarmth;\nvarying vec3 vRimWorld;\nvarying vec3 vRimNormal;")
+      .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+        float u=clamp((vRimWorld.x-(${S_BAR.x0}))/${S_BAR.length},0.0,1.0);
+        float wave=sin(3.14159265*u); float shift=${S_BAR.amplitude}*sin(6.2831853*u)*wave*wave;
+        float runFront=1.0-smoothstep(.027,.055,abs(vRimWorld.z-(${c.z1})-shift));
+        runFront*=smoothstep(-2.23,-2.1,vRimWorld.x)*(1.0-smoothstep(2.17,2.23,vRimWorld.x));
+        runFront*=smoothstep(.20,.75,vRimNormal.z);
+        vec2 vecArc=vec2(vRimWorld.x-(${arcX}),vRimWorld.z-(${zc}));
+        float arc=(1.0-smoothstep(.015,.045,abs(length(vecArc)-(${endRadius + proud}))));
+        arc*=smoothstep(2.17,2.23,vRimWorld.x)*smoothstep(-.06,.03,vecArc.y);
+        arc*=smoothstep(.25,.75,dot(normalize(vecArc+vec2(.0001)),normalize(vRimNormal.xz+vec2(.0001))));
+        float mask=max(runFront,arc);
+        float height=smoothstep(.94,.998,vRimWorld.y)*(1.0-smoothstep(1.006,1.012,vRimWorld.y));
+        totalEmissiveRadiance += vec3(1.0,.51,.20)*rimWarmth*mask*height;
+      `);
+  };
+  rimMaterial.customProgramCacheKey = () => "room04-front-rail-warmth-v1";
+  rimMaterial.needsUpdate = true;
   let currentMood = "golden", moodTween = 0; // the room opens at golden hour (Paul, 2026-11-15): warm raking light on the brick and the honey oak is the best first impression
   const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const blend = (a, b, k) => a + (b - a) * k;
   const live = { stone: 1, glow: 0, tv: 0, shaft: 0, neon: 0, pendant: 0, sun: 0, hemi: 0, ambient: 0, track: 0, lamp: 0, exposure: 1, reflect: 1, steam: 0.3, stoolColor: new THREE.Color(0xd8b886), caneSeat: new THREE.Color(0xcaa66b), leatherSeat: new THREE.Color(0xb5583a), sunColor: new THREE.Color(), sunPosition: new THREE.Vector3(), hemiSky: new THREE.Color(), hemiGround: new THREE.Color(), trackColor: new THREE.Color(), street: new THREE.Color() };
   function applyLive() {
+    rimWarmth.value = 0.035 + 0.085 * live.glow;
     dirtyShadows();
     sun.intensity = live.sun; sun.color.copy(live.sunColor); sun.position.copy(live.sunPosition);
     hemi.intensity = live.hemi; hemi.color.copy(live.hemiSky); hemi.groundColor.copy(live.hemiGround);
@@ -7551,6 +7580,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     firstLookReady: () => galleryRef.readyKey === currentLook.gallery && ["room04-floor-herringbone.webp", "room04-window-xintiandi-golden-v1.webp", "room04-street-corner-golden-v1.webp"].every((file) => loadedArt.has(file)),
     camera, controls, render, resize, setMood, openingLook, stopOpening, setShortLanguage: tvShort.setLang,
     moods: () => Object.keys(MOODS),
+    counterRimWarmth: () => rimWarmth.value, // QA: the warm reflection eases with the existing mood glow.
     benchmark: (frames = 120) => {
       const t0 = performance.now(), gl = renderer.getContext(), pixel = new Uint8Array(4);
       for (let i = 0; i < frames; i++) { render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel); }

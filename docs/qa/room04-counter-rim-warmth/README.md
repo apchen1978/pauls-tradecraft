@@ -1,0 +1,8 @@
+# Room 04 | soft reflected warmth below the counter lip
+
+- Base: `196fe139` includes the later Room 04 armchair changes from #2228.
+- This approved visual refinement uses the existing oak surface shader, masked by world position and outward surface normal along the S-shaped front and rounded end. The falloff is 7 cm immediately below the stone. The existing mood-glow interpolation controls intensity (.035 day/golden, .0775 rain, .12 closing, .086 series). No new geometry, lights or assets; stone roughness remains .32.
+- Evidence: `comparison-zh.webp` / `comparison-en.webp` are matched local Chrome/D3D11 WebGL captures of the current built scene (closing, original production shot 36 camera, fixed FOV 56 and exposure 1.166). The only A/B variable is the shader intensity (0/.12). Desktop/mobile widths 1440/390; mobile is simulation, not a physical phone. Each A/B has identical draw calls/triangles; the image change is localized to the existing front rail, no JS errors, missing assets, or physics-audit findings. Exact capture information and pixel difference are in `qa.json`.
+- On the default scene, geometry ledger unchanged (299,948 vertices, 159 meshes); no geometry budget adjustment.
+- Tests: npm test 250/250, npm run build, export check 58/58, journey language 197, OnePager sync (19 reviewed), document parity PASS. Seven focused Playwright tests passed: new six mood / four counter material cases at 1440 zh and 390 en, six existing mood/robot/note controls, lighting atmosphere, native media/hide, physical audit and content-hash version chain. Full suite not run: no shared code, model, assets or controls changed. Other room/portfolio features unmodified.
+- Before/after comparisons are from the local candidate, not the public site.
