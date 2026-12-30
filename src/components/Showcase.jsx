@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUpRight, PaintBrush } from "@phosphor-icons/react";
+import { ArrowDown, ArrowUpRight, CaretDown, PaintBrush } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { withDemoLang } from "../demoLinks.js";
 
@@ -320,9 +320,10 @@ export default function Showcase() {
             {/* Its own list item, so the ROOMVERSE card keeps exactly the covers, headings and articles it had. */}
             {item.collection && (
               <li className={`flex ${wide.li}`}>
-                <details open className="w-full border-y border-line">
-                  <summary className="cursor-pointer py-5 text-lg font-semibold text-gold">
+                <details open className="group/disc w-full border-y border-line">
+                  <summary className="flex cursor-pointer items-center justify-between gap-4 py-5 text-lg font-semibold text-gold list-none [&::-webkit-details-marker]:hidden">
                     {lang === "en" ? "Explore the gallery and music lounge" : "看畫廊與音樂廳"}
+                    <CaretDown size={16} weight="bold" aria-hidden="true" className="shrink-0 transition-transform group-open/disc:rotate-180" />
                   </summary>
                   <Collection data={item.collection} lang={lang} />
                 </details>
@@ -332,9 +333,10 @@ export default function Showcase() {
             );
           })}
           <li className="min-w-0 sm:col-span-2 xl:col-span-6">
-            <details>
-              <summary className="cursor-pointer border-b border-line py-5 text-lg font-semibold text-gold">
-                {lang === "en" ? "More interactive works" : "更多互動作品"} · {items.filter(item => !item.rooms).length}
+            <details className="group/disc">
+              <summary className="flex cursor-pointer items-center justify-between gap-4 border-b border-line py-5 text-lg font-semibold text-gold list-none [&::-webkit-details-marker]:hidden">
+                <span>{lang === "en" ? "More interactive works" : "更多互動作品"} · {items.filter(item => !item.rooms).length}</span>
+                <CaretDown size={16} weight="bold" aria-hidden="true" className="shrink-0 transition-transform group-open/disc:rotate-180" />
               </summary>
               <ol className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-6 max-sm:relative max-sm:scroll-px-4 max-sm:-mx-4 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:gap-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:pb-2 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
           {items.map((item, index) => {

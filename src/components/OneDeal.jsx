@@ -1,5 +1,5 @@
 import { featuredWorks } from "../data/workGroups.js";
-import { ArrowDown, ArrowRight } from "@phosphor-icons/react";
+import { ArrowDown, ArrowRight, CaretDown } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { withDemoLang } from "../demoLinks.js";
 import WorkAction from "./WorkAction.jsx";
@@ -167,8 +167,8 @@ export default function OneDeal() {
             <DealStep key={work.id} work={work} step={c.steps[work.id]} index={index} lang={lang} />
           ))}
         </ol>
-        <details className="mt-2 text-sm leading-relaxed text-ondark">
-          <summary className="min-h-11 w-fit cursor-pointer py-3 font-medium">{c.more}</summary>
+        <details className="group/disc mt-2 text-sm leading-relaxed text-ondark">
+          <summary className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 py-3 font-medium list-none [&::-webkit-details-marker]:hidden">{c.more}<CaretDown size={16} weight="bold" aria-hidden="true" className="shrink-0 transition-transform group-open/disc:rotate-180" /></summary>
           <p id="one-deal-note" className="max-w-[72ch]">{c.note}</p>
           <dl className="mt-4 grid gap-4 md:grid-cols-2">
             {featuredWorks.map((work) => {
