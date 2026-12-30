@@ -397,6 +397,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // turns east to the sofa from about 1.8 m, about 30 degrees down, so the sofa, the table with its mug and books, and the rug with the slippers are all in the picture. Any other look button walks back out.
   { const from = compact ? new THREE.Vector3(-.4, 1.35, .55) : new THREE.Vector3(-.75, 1.4, .5), to = compact ? new THREE.Vector3(1.0, .3, .95) : new THREE.Vector3(1.0, .42, .95), d = to.clone().sub(from);
     LOOKS.sofa = { pos: from, yaw: Math.atan2(-d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)), zoom: compact ? .9 : .86 }; }
+  // The bed look walks in from the foot of the rug: from the corner the harbour print on the near wall filled a third of the picture and squeezed the bed to one side.
+  { const from = compact ? new THREE.Vector3(.35, 1.5, .75) : new THREE.Vector3(-.15, 1.5, .55), to = compact ? new THREE.Vector3(1.0, .92, -2.2) : new THREE.Vector3(.98, .86, -2.0), d = to.clone().sub(from);
+    LOOKS.bed = { pos: from, yaw: Math.atan2(-d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)), zoom: compact ? .95 : 1.1 }; }
   let lookRun = 0, lookName = "center";
   const setZoom = (z) => { camera.zoom = z; camera.updateProjectionMatrix(); };
   // The opening look is the centre (Paul, 2026-10-23): standing in the middle of the room facing the window wall, free to turn all the way round.
@@ -1025,7 +1028,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
 
   // ---------- shell ----------
   add(new THREE.PlaneGeometry(ROOM.w, ROOM.d), floorMat, "floor", 0, 0, 0, { shadow: false }).rotation.x = -Math.PI / 2;
-  add(new THREE.PlaneGeometry(ROOM.w, ROOM.d), ceilMat, "ceiling", 0, ROOM.h, 0, { shadow: false }).rotation.x = Math.PI / 2;
+  // A slab, not a plane, and its outer faces cast too: the sunset stands above the ceiling line, and a thin shell let it draw bright lines along the corners.
+  ceilMat.shadowSide = wallMat.shadowSide = THREE.DoubleSide;
+  add(box(ROOM.w + .2, .1, ROOM.d + .2), ceilMat, "ceiling", 0, ROOM.h + .05, 0);
   const T = .1; // wall thickness, built outward so the inside faces stay at the room size
   // north wall: four blocks around the window opening, so daylight really passes through it
   const wx0 = WINDOW.x - WINDOW.w / 2, wx1 = WINDOW.x + WINDOW.w / 2, wTop = WINDOW.sill + WINDOW.h;
@@ -1064,7 +1069,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   add(box(ft, WINDOW.h, .07), frameMat, "window-frame-left", wx0 - ft / 2, WINDOW.sill + WINDOW.h / 2, fz, { shadow: false });
   add(box(ft, WINDOW.h, .07), frameMat, "window-frame-right", wx1 + ft / 2, WINDOW.sill + WINDOW.h / 2, fz, { shadow: false });
   add(box(.04, WINDOW.h, .05), frameMat, "window-mullion", WINDOW.x, WINDOW.sill + WINDOW.h / 2, fz, { shadow: false });
-  add(box(WINDOW.w + .16, .03, .095), trimMat, "window-sill", WINDOW.x, WINDOW.sill - ft - .005, -HD + .0275, { shadow: false }); // 9.5 cm deep: the linen curtains hang 8.6 cm out, so a deeper sill cut through them
+  const sillMat = new THREE.MeshStandardMaterial({ color: "#b98a5a", roughness: .62 }); // light oak, like the desk and the record console: in the wall's own cream the ledge vanished and the small finds on it seemed to float
+  add(box(WINDOW.w + .16, .03, .095), sillMat, "window-sill", WINDOW.x, WINDOW.sill - ft - .005, -HD + .0275, { shadow: false }); // 9.5 cm deep: the linen curtains hang 8.6 cm out, so a deeper sill cut through them
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(WINDOW.w, WINDOW.h), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: .06, depthWrite: false }));
   glass.name = "window-glass"; glass.position.set(WINDOW.x, WINDOW.sill + WINDOW.h / 2, -HD + .01); root.add(glass);
   const clearGlass = glass.material, rainTime = { value: -1 };
@@ -3283,7 +3289,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // one bigger print on the window wall above the headboard (it faces the visitor): the basketball poster (A1). When the TV wall shows the sport set, this one
   // switches to the planet print so the same picture never hangs twice.
   const BEDPOSTER = { w: .5, h: .5 * 1020 / 720, y: 1.58 };
-  const bedPoster = new THREE.Group(); bedPoster.name = "bed-poster"; bedPoster.position.set(BED.x + .02, 0, -HD); root.add(bedPoster);
+  const bedPoster = new THREE.Group(); bedPoster.name = "bed-poster"; bedPoster.position.set(BED.x + .10, 0, -HD); // midway between the curtain and the sconce, so the whole print shows
+  root.add(bedPoster);
   { const f = new THREE.Mesh(box(BEDPOSTER.w + .04, BEDPOSTER.h + .04, .022), frameBlack); f.name = "bed-poster-frame"; f.position.set(0, BEDPOSTER.y, .011); f.castShadow = true; bedPoster.add(f); }
   const bedPrintMat = new THREE.MeshStandardMaterial({ color: "#e9e4da", roughness: .6 });
   { const a = new THREE.Mesh(new THREE.PlaneGeometry(BEDPOSTER.w, BEDPOSTER.h), bedPrintMat); a.name = "bed-poster-print"; a.position.set(0, BEDPOSTER.y, .0225); bedPoster.add(a); }
@@ -3934,7 +3941,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     weekend: { time: "day",   sky: "#efe5d8", bg: "#d6cbbb", exposure: 1.08, hemi: [.85, "#f3e6d4", "#cdb79a"], sun: [1.1, "#ffe2b8", 2.3], fill: [4.5, "#ffcf96"],
                bedLamp: 3, shade: .9, screen: 0, led: .25, glow: .15, ceiling: .1, monitor: 1, tv: .9, blind: .45, deskSpot: 2.4, ledCol: "#ffb066", screenCol: "#c6cdf0" },
     // Golden hour: the painted day view warmed to late afternoon, a low orange sun that throws the window's long shadows across the floor, the blind open, one lamp just coming on
-    golden:  { time: "day",   sky: "#ffcf9a", bg: "#d5bf9f", exposure: 1.14, hemi: [.78, "#ffe0bd", "#c7a578"], sun: [2.8, "#ffb263", 1.15], fill: [3.4, "#ffc487"],
+    golden:  { time: "day",   sky: "#ffcf9a", bg: "#d5bf9f", exposure: 1.12, hemi: [.66, "#ffdcb4", "#c7a578"], sun: [4.6, "#ffa650", 3.68], sunFrom: [-3.4, -4.28], sunTo: [0, 1.2, 0], /* aimed at the middle of the room, so its shadow map covers every wall */ fill: [2.9, "#ffc487"],
                bedLamp: 1.6, shade: .55, screen: 0, led: .45, glow: .2, ceiling: 0, monitor: 1, tv: 0, blind: .08, deskSpot: 2.0, ledCol: "#ffb066", screenCol: "#c6cdf0" },
     night:   { time: "night", sky: "#ffffff", bg: "#1d2230", exposure: 1.05, hemi: [.44, "#7d8fb8", "#3a3442"], sun: [0, "#9db4ff", 2.3], fill: [1.5, "#ffcf9a"],
                bedLamp: .7, shade: 1.45, screen: 1.88, led: .94, glow: .25, ceiling: 0, monitor: 1.3, tv: 0, blind: .18, deskSpot: 4.2, deskPool: 3.65, ledCol: "#8f7bff", screenCol: "#8f9bff" }, // keep the violet wash local to the desk
@@ -4033,7 +4040,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     scene.background.set(m.bg);
     renderer.toneMappingExposure = m.exposure;
     hemi.intensity = m.hemi[0]; hemi.color.set(m.hemi[1]); hemi.groundColor.set(m.hemi[2]);
-    sun.intensity = m.sun[0]; sun.color.set(m.sun[1]); sun.position.y = m.sun[2]; // a lower sun in the early morning reaches further in
+    sun.intensity = m.sun[0]; sun.color.set(m.sun[1]); sun.position.set(m.sunFrom?.[0] ?? 1.1, m.sun[2], m.sunFrom?.[1] ?? -HD - 2.2); sun.target.position.set(...(m.sunTo ?? [-.1, .4, 1.0])); // golden hour comes from the left, across the bed; a lower sun in the early morning reaches further in
     fill.intensity = m.fill[0]; fill.color.set(m.fill[1]);
     bedLamp.intensity = m.bedLamp; deskSpot.intensity = m.deskPool ?? m.deskSpot; downlightLens.material.emissiveIntensity = m.deskSpot * .4; for (const sp of roomSpots) sp.intensity = m.deskSpot * .7; bedDownSpot.intensity = m.deskSpot * .7; lensMat.emissiveIntensity = m.deskSpot * .4; shade.material.emissiveIntensity = m.shade;
     bedSconceShadeMat.emissiveIntensity = m.shade;
