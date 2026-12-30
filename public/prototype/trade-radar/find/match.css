@@ -71,10 +71,26 @@ body:has(.md[open]){overflow:hidden}
  .md .md-unit{font-size:12px}
  .md th:first-child{width:25%}
 }
-}@media screen{
+}
+@media screen{
 .md-spec{align-self:end;min-width:0}
 .md-spec>select{margin-bottom:5px}
 .dna-examples #quick-match{margin-left:auto;background:#123641;color:white;border-color:#123641}
 @media(max-width:820px){.dna-examples #quick-match{grid-column:1/-1;width:100%}}
 @media(max-width:680px){.md-spec{grid-column:1/-1}}
+}
+
+@media screen{
+.md #tri{margin-top:12px;padding:15px 17px;border:1px solid #cbb789;border-radius:10px;background:#faf1dc;color:#123541}
+.md #tri small,.handover small{color:#835820;font-weight:700;letter-spacing:.1em}
+.md #tri h3{font-size:20px;margin:6px 0}
+.md #tri p,.handover p{font-size:14px;line-height:1.6;margin:6px 0}
+.md #tri button,.handover button{font-size:14px;min-height:44px;background:#123f43;color:white;border-radius:8px;margin:4px 6px 0 0;padding:9px 14px;border:0;cursor:pointer}
+.md #tri button[hidden]{display:none}
+.handover{margin:auto;width:min(490px,94vw);max-height:90dvh;border:0;border-radius:16px;background:#fffaf1;color:#132f3d;padding:24px}
+.handover::backdrop{background:#051829da}
+.handover h2{margin:8px 0;font-size:23px;overflow-wrap:anywhere}
+.handover label{font-size:14px;display:block;margin-top:8px}
+.handover input{font:16px system-ui;padding:10px;width:100%;border:1px solid #9cafa7;border-radius:5px}
+#tri-back{background:#eee6d6;color:#173440}
 }
