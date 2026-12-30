@@ -68,13 +68,13 @@ export function buildShepherdPlaque({
   addBox(ridge, ridgeH - ridge * 2, 0.0028, -ridgeW / 2 + ridge / 2, 0, ridgeZ, BEVEL);
   addBox(ridge, ridgeH - ridge * 2, 0.0028, ridgeW / 2 - ridge / 2, 0, ridgeZ, BEVEL);
 
-  // 3. Inner recessed lip framing the carved wood panel
-  const lip = 0.0045;
-  const lipZ = depth / 2 - 0.003;
-  addBox(innerW + lip * 2, lip, 0.005, 0, innerH / 2 + lip / 2 - 0.001, lipZ, INNER);
-  addBox(innerW + lip * 2, lip, 0.005, 0, -innerH / 2 - lip / 2 + 0.001, lipZ, INNER);
-  addBox(lip, innerH, 0.005, -innerW / 2 - lip / 2 + 0.001, 0, lipZ, INNER);
-  addBox(lip, innerH, 0.005, innerW / 2 + lip / 2 - 0.001, 0, lipZ, INNER);
+  // 3. Inner recessed lip framing the carved wood panel (minimal edge inset so full lettering reads cleanly)
+  const lip = 0.0036;
+  const lipZ = depth / 2 - 0.0028;
+  addBox(innerW + lip * 2, lip, 0.0045, 0, innerH / 2 + lip / 2 - 0.0004, lipZ, INNER);
+  addBox(innerW + lip * 2, lip, 0.0045, 0, -innerH / 2 - lip / 2 + 0.0004, lipZ, INNER);
+  addBox(lip, innerH, 0.0045, -innerW / 2 - lip / 2 + 0.0004, 0, lipZ, INNER);
+  addBox(lip, innerH, 0.0045, innerW / 2 + lip / 2 - 0.0004, 0, lipZ, INNER);
 
   // 4. Solid back panel
   addBox(width - 0.006, height - 0.006, 0.004, 0, 0, -depth / 2 + 0.002, BACK);
@@ -130,8 +130,8 @@ export function buildShepherdPlaque({
 
   // 6. Recessed carved face plane with rectified photo texture + matching relief bump map
   // Recipe from roomverse-3d-prop-fidelity: no polygonOffset, receiveShadow=false to prevent acne, high anisotropy.
-  const faceGeo = new THREE.PlaneGeometry(innerW + 0.002, innerH + 0.002);
-  faceGeo.translate(0, 0, depth / 2 - 0.0052);
+  const faceGeo = new THREE.PlaneGeometry(innerW + 0.0024, innerH + 0.0024);
+  faceGeo.translate(0, 0, depth / 2 - 0.0042);
   faceGeo.rotateX(-tilt);
   faceGeo.translate(0, yLift + seatShift, 0);
 
@@ -149,10 +149,10 @@ export function buildShepherdPlaque({
   const faceMaterial = new THREE.MeshStandardMaterial({
     map,
     bumpMap,
-    bumpScale: 0.0042,
+    bumpScale: 0.0028,
     color: "#ffffff",
-    roughness: 0.68,
-    metalness: 0.02,
+    roughness: 0.48,
+    metalness: 0.04,
   });
   const faceMesh = new THREE.Mesh(faceGeo, faceMaterial);
   faceMesh.name = `${namePrefix}-face`;
