@@ -74,7 +74,7 @@ export default function HomeGarage() {
       <div className="mx-auto max-w-[1232px]">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 id="home-garage-heading">{en ? "Three minutes. Try one business call" : "三分鐘，試一個商業判斷"}</h2>
-          <p className="text-sm text-ondark">{en ? "Digital Garage · example cases" : "Digital Garage · 示範情境"}</p>
+          <p className="text-sm text-ondark">{en ? "Digital Garage · example cases" : "創意孵化 · 示範情境"}</p>
         </div>
         <p className="mt-2 max-w-[40em] text-sm leading-relaxed text-ondark md:text-base">
           {en ? "Small experiments grown from the floor of export sales. Play one, and see how you would decide." : "從出口業務現場長出來的小實驗。玩一個，看看你會怎麼決定。"}

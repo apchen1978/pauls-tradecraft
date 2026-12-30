@@ -12,12 +12,12 @@ export const selectedWorksContent = {
       {
         id: "portfolio-mori",
         index: "01",
-        category: "Brand Landing Page",
+        category: "品牌官網",
         title: "MORI 軟裝品牌官網",
         subtitle: "軟裝品牌官網 · 從第一眼到詢價",
         description:
-          "窗簾與軟裝的品牌示範頁：低飽和的窗邊畫面、日照與遮光對比，以及只留在瀏覽器的空間需求 Brief。示範／成效未驗證。",
-        tags: ["品牌官網", "窗簾軟裝", "空間 Brief"],
+          "窗簾與軟裝的品牌示範頁：低飽和的窗邊畫面、日照與遮光對比，以及只留在瀏覽器的空間需求單。示範／成效未驗證。",
+        tags: ["品牌官網", "窗簾軟裝", "空間需求單"],
         coverSrc: "/images/cover-mori-soft-furnishing.webp?v=4",
         coverAlt: "MORI v2 客廳裡的深綠窗簾、白紗與單椅",
         visualTheme: "mori",
@@ -28,7 +28,7 @@ export const selectedWorksContent = {
       {
         id: "portfolio-roomverse",
         index: "02",
-        category: "3D Web Experience",
+        category: "3D 網頁體驗",
         title: "ROOMVERSE 3D 空間幻境",
         subtitle: "3D 空間習作 · 讓買家在瀏覽器先感受空間與產品氛圍",
         description:

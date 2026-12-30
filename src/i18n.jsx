@@ -179,7 +179,7 @@ const dict = {
       deliverableLabel: "你會帶走",
       linkPending: "無公開 demo",
       decisionQuestionLabel: "這件作品幫你先回答",
-      demoLabel: "公開 Demo",
+      demoLabel: "公開示範",
       statusLive: "連結實測",
       liveExplain: "「連結實測」只表示這個公開連結曾經線上打開檢查。不是品質結論、技術驗證、真人驗證或商業成果。",
       caseStudy: {
@@ -385,11 +385,10 @@ const dict = {
       signature: {
         lead: ["立界 · 賦能 · 證行"],
         support: ["不妄斷，不盲動。", "每一策，皆可追。"],
-        secondary: ["HUMAN JUDGMENT.", "EVIDENCE-LED EXECUTION."],
       },
       stats: [
         { value: "15 年", label: "跨國業務與團隊管理" },
-        { value: "NCCU", label: "政大會計與財務風控底子" },
+        { value: "政大", label: "會計與財務風控底子" },
         { value: "AI 協作", label: "商業系統 × 3D 全端實作" },
       ],
       flowCta: "自動化，長什麼樣子？",
@@ -725,7 +724,7 @@ const dict = {
       adoptAlt: "一盞光慢慢連成一條由六個節點串起的鏈，右邊是一圈人，底下一層層累積的是公司的記憶。",
     },
     collabStrip: {
-      eyebrow: "HUMAN × AI · 人機協作",
+      eyebrow: "人機協作",
       headline: "我怎麼和一組 AI agents 一起做這個網站",
       lead: "CC 和 ChatGPT 是我腦力激盪的核心夥伴。做《離港之前》時，我在手機上和 ChatGPT 討論，讓訪客親手改一行付款條款，看看哪一天會缺現金。從發想到發布，每次由我決定誰參與、怎麼驗收、何時上線。",
       members: [
@@ -796,13 +795,13 @@ const dict = {
       boundary: "AI 協作原型 · 預寫示範免金鑰 · 可貼回改寫或連接 Gemini · 成效未驗證",
     },
     garage: {
-      eyebrow: "Digital Garage · My creative-thinking garden",
+      eyebrow: "創意孵化 · 我的點子實驗室",
       headline: "讓商業點子先在這裡慢慢成形。",
       headlineMark: "慢慢成形",
       intro: "這裡放還在進行中的實驗。先從小實驗開始，看看新的做法行不行，再決定哪些值得繼續。",
-      bridgeEyebrow: "Digital Garage",
+      bridgeEyebrow: "創意孵化",
       bridgeHeadline: "用小實驗，親自看看商業判斷還能怎麼用。",
-      bridgeLine: "主力工作台幫你看清承諾前的條件；Digital Garage 則把商業判斷做成小實驗，讓你試試還能帶出什麼新做法。",
+      bridgeLine: "主力工作台幫你看清承諾前的條件；創意孵化區則把商業判斷做成小實驗，讓你試試還能帶出什麼新做法。",
       seeAll: "看所有實驗",
       featuredMark: "精選",
       latestMark: "最新",
@@ -859,7 +858,7 @@ const dict = {
           href: "https://apchen1978.github.io/signal-rift-typing-demo/jumpverse.html",
         },
         {
-          title: "四個決定 · Four Decisions",
+          title: "四個決定",
           tag: "互動小遊戲 · 虛構情境 · 中文",
           spark: "樣本寄給誰、讓到哪裡、話怎麼傳、大單接不接？",
           note: "四個貿易現場的小遊戲，每件 2 到 4 分鐘。做完決定，就看到一週後、半年後發生了什麼。",
@@ -879,7 +878,7 @@ const dict = {
           href: "/prototype/rfq-90-seconds/",
         },
         {
-          title: "Ninety Days · 90 天，先開哪個管道",
+          title: "90 天，先開哪個管道",
           lens: "通路：管道不是越多越好，先有落地、再有人流、最後有人接住。",
           tag: "示意情境 · 虛擬商品 · 雙語原型",
           spark: "三個月、一個人：管道的順序，比數量重要。",
@@ -997,7 +996,7 @@ const dict = {
           href: "/prototype/three-days-of-quiet/",
         },
         {
-          title: "The Project Buyer · 專案型貿易商",
+          title: "專案型貿易商",
           lens: "客群畫像：先懂這種買家怎麼做決定，再決定怎麼說。",
           tag: "示意畫像 · 雙語原型",
           spark: "他不怕樣品不好，怕的是大貨和樣品不一樣。",
@@ -1008,7 +1007,7 @@ const dict = {
           story: true,
         },
         {
-          title: "The Sample Decision · 展後送樣決策",
+          title: "展後送樣決策",
           tag: "示意情境 · 雙語原型",
           spark: "名片都跟。差別在，寄哪幾本樣本。",
           note: "展會之後五步，看寄什麼樣本、誰來決定、運費誰出。",
@@ -1018,7 +1017,7 @@ const dict = {
           story: true,
         },
         {
-          title: "How Far to Bend · 保住客戶，讓到哪裡",
+          title: "保住客戶，讓到哪裡",
           tag: "示意情境 · 雙語原型",
           spark: "讓不讓，先看對方是誰，再看你站在哪裡。",
           note: "折扣、補做、運費、賒帳：看對方、看市場、看自己的位置，以及誰能決定到哪裡。",
@@ -1028,7 +1027,7 @@ const dict = {
           story: true,
         },
         {
-          title: "The Handback Sheet · 交接單",
+          title: "交接單",
           lens: "定位：每一種買家，各有一個切入點與理由。",
           tag: "示範樣本 · 雙語原型",
           spark: "不是一份名單，是一張知道該先找誰、為什麼的單子。",

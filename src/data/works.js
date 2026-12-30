@@ -133,7 +133,7 @@ export const works = [
       en: "An insight for decision-makers that helps an SME understand spending, prepare evidence, and bring better questions to a CPA or professional.",
     },
     demoNote: {
-      zh: "公開 Demo 為獨立的示意資料原型（尚未經真人 SME／CPA 驗證）：不是記帳、報稅或節稅工具，不替代 CPA 判斷。",
+      zh: "公開示範為獨立的示意資料原型（尚未經真人 SME／CPA 驗證）：不是記帳、報稅或節稅工具，不替代 CPA 判斷。",
       en: "Public demo is an independent demo prototype (not yet validated by real SME decision-makers or CPAs): not bookkeeping, filing, or tax-saving software, and not a replacement for CPA judgment.",
     },
     zh: {
@@ -258,7 +258,7 @@ export const works = [
         en: "A working local prototype and public static demo: a decision-maker describes spending in one sentence, sees the business meaning first, then opens the evidence and CPA questions and can copy a one-page brief.",
       },
       evidence: {
-        zh: "公開 Demo：https://apchen1978.github.io/sme-business-spending-insight-demo/；已驗證（技術）：14 個支出面向的鏡頭對應、多面向同時呈現、金額可由描述推得、390px 無水平溢位、0 console errors、複製摘要可用、深色底按鈕對比修正（10.75:1）。未驗證：真人 SME 理解度、CPA 省工、節稅效果、ROI 或正式稅務適用性。",
+        zh: "公開示範：https://apchen1978.github.io/sme-business-spending-insight-demo/；已驗證（技術）：14 個支出面向的鏡頭對應、多面向同時呈現、金額可由描述推得、390px 無水平溢位、0 console errors、複製摘要可用、深色底按鈕對比修正（10.75:1）。未驗證：真人 SME 理解度、CPA 省工、節稅效果、ROI 或正式稅務適用性。",
         en: "Public demo: https://apchen1978.github.io/sme-business-spending-insight-demo/; technically verified: routing across 14 spending lenses, multiple lenses shown together, amount derivable from the description, no 390px overflow, 0 console errors, working copy-summary, and a fixed dark-panel button contrast (10.75:1). Unvalidated: real SME comprehension, CPA time savings, tax effects, ROI, and formal tax applicability.",
       },
     },
@@ -1262,7 +1262,7 @@ export const works = [
       en: "Break down costs and payment terms to see the contribution margin left after funding cost.",
     },
     demoNote: {
-      zh: "公開 Demo 為獨立的示意資料原型：情境為示範 USD 案例，不含真實客戶資料。",
+      zh: "公開示範為獨立的示意資料原型：情境為示範 USD 案例，不含真實客戶資料。",
       en: "Public demo is an independent demo prototype: the scenario is a demo USD case with no real customer data.",
     },
     deliverable: {
@@ -1273,7 +1273,7 @@ export const works = [
     zh: {
       title: "貿易利潤導航",
       desc: "報價看起來有 25% 邊際貢獻率，真的撐得住嗎？賺錢的單，也要看現金夠不夠先墊。",
-      tag: "價值捕捉 · Economics · Trade",
+      tag: "價值捕捉 · 經濟效益 · 貿易",
       caseSummary: "不是問誰賺走最多，而是問下一步在哪裡可以多捕捉價值，以及為此要承擔、證明或改變什麼。",
     },
     en: {
@@ -1286,11 +1286,11 @@ export const works = [
       stage: { zh: "技術原型", en: "Technical Prototype" },
       stageTag: { zh: "計算可以重跑檢查", en: "The calculation can be rerun and checked" },
       problem: {
-        zh: "貿易團隊常看見單價或毛利，卻看不見為了取得這個 upside 要增加多少現金暴露、庫存與執行風險。",
+        zh: "貿易團隊常看見單價或毛利，卻看不見為了多賺這一筆，要增加多少現金暴露、庫存與執行風險。",
         en: "Trade teams may see price or margin, but not the cash exposure, inventory, and execution risk required to capture the upside.",
       },
       approach: {
-        zh: "建立一個獨立、證據優先的互動原型，把已知 economics 與未知拆開，並比較成本、MOQ、供應方案等三個具體槓桿。",
+        zh: "建立一個獨立、證據優先的互動原型，把已知的成本與收益和未知拆開，並比較成本、MOQ、供應方案等三個具體槓桿。",
         en: "Built an isolated, evidence-aware interactive prototype that separates known economics from what is still unknown and compares three concrete levers across cost, MOQ, and supply-solution moves.",
       },
       tools: {
