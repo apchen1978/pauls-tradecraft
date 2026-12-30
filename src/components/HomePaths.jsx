@@ -13,12 +13,12 @@ export default function HomePaths() {
           <strong>{en ? "Try my product" : "換成我的產品"} <ArrowRight aria-hidden="true" /></strong>
         </a>
         <a className="reverse-entry" href={`/prototype/trade-radar/?lang=${lang}&product=ae&sourcing=factory`}>
-          <span>{en ? "The mill lists 53 and 106 cm. Can it cut a 68.6 cm roll?" : "型錄只有 53 和 106 公分，能做 68.6 公分的壁紙嗎？"}</span>
+          <span>{en ? "The buyer wants a size your catalogue does not list. Which factory can make it?" : "買家要的尺寸，型錄上沒有。哪家工廠做得出來？"}</span>
           <strong>{en ? "Find factories" : "我要找工廠"} <ArrowRight aria-hidden="true" /></strong>
         </a>
         <a className="deal-entry" href={`/prototype/trade-radar/?lang=${lang}&product=uk&case=desk`}>
-          <span>{en ? "50 days to ship the London gift sets. What if artwork is late?" : "倫敦禮盒限 50 天出貨。圖稿晚了，還有方案 C 嗎？"}</span>
-          <strong>{en ? "Compare A/B and negotiate" : "比較 A／B，和 Eleanor 談"} <ArrowRight aria-hidden="true" /></strong>
+          <span>{en ? "The buyer needs it in 50 days and the artwork is late. What can you offer?" : "買家要 50 天交貨，圖稿卻晚了，還能怎麼談？"}</span>
+          <strong>{en ? "Practise the talk" : "練習跟買家談"} <ArrowRight aria-hidden="true" /></strong>
         </a>
       </div>
       <div className="paths-collection">
@@ -42,7 +42,7 @@ export default function HomePaths() {
         </a>
       </div>
       <div className="paths-next">
-        <div><small>TRADERADAR　/　{en?"NEXT STEPS":"商務延伸"}</small>
+        <div><small>{en?"TRADERADAR　/　NEXT STEPS":"TradeRadar 的下一步"}</small>
           <h2>{en ? "What comes after the shortlist?" : "雷達選出對象，接下來呢？"}</h2>
         </div>
         <nav aria-label={en?"Business decisions":"接續商務判斷"}>

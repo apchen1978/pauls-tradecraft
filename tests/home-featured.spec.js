@@ -29,7 +29,7 @@ for (const lang of ["zh", "en"]) {
       expect(lesson).toContain(lang === "zh" ? "八位模擬買家" : "eight buyers");
       expect(lesson).toContain(lang === "zh" ? "五回合" : "five rounds");
       const example = (await page.locator(".deal-entry").innerText()).replaceAll("\u200b", "");
-      expect(example).toContain(lang === "zh" ? "方案 C" : "London");
+      expect(example).toMatch(lang === "zh" ? /50\s天/ : /50 days/);
       await expect(page.locator(".own-entry")).toHaveAttribute("href", "/prototype/trade-radar/find/?lang=" + lang);
       const feature = (await page.locator("#trade-radar").innerText()).replaceAll("\u200b", "");
       expect(feature).toContain(lang === "zh" ? "方案 C" : "plan C");
