@@ -46,7 +46,7 @@ export default function TradeRadarFeature() {
               {en ? "Start with your product and market. Get a buyer search brief for your AI and a first question to ask. Or try eight deal simulations with spec checks, from insulated bottles for Australia to Taiwan-made (MIT) hardware tools." : "輸入你的產品和市場，看看先找哪種買家、第一句問什麼，再把搜尋指令交給自己的 AI。也可以試試八場交易實戰，從澳洲白馬保溫瓶到台灣製造（Made in Taiwan，MIT）五金工具。"}
             </p>
             <p className="text-balance text-sm leading-relaxed text-sky-100/85">
-              {en ? "Take plans A and B to Well Said. Test plan C in Before Sailing, then renegotiate if cash runs short. Revisit The Counteroffer, save a rule in My Trade Playbook or export a one-page executive brief." : "帶方案 A、B 到 Well Said 談，再把方案 C 帶進《離港之前》算資金缺口。錢不夠，就回去談條件。回看《談判的第二步》，把準則存入 My Trade Playbook，或匯出一頁主管簡報。"}
+              {en ? "Pin plan A, change one term for B and negotiate both in Well Said. In all eight deals, check if cash runs short on plan C in Before Sailing. Test FX and discounts in After the Rate Decision. Revisit The Counteroffer, save a rule in My Trade Playbook or export a one-page executive brief." : "八場交易都能這樣練。保留方案 A，改一項條件做成 B，帶兩案到 Well Said 談。用方案 C 在《離港之前》算資金缺口，再到《一碼之後》看匯率一變，還能讓多少。回看《談判的第二步》，把準則存入 My Trade Playbook，或匯出一頁主管簡報。"}
             </p>
           </div>
           <ResultStrip
