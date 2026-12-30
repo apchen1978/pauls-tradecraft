@@ -231,8 +231,9 @@ function makeBrushedSteelTexture() {
   const canvas = document.createElement("canvas"); canvas.width = canvas.height = 256;
   const ctx = canvas.getContext("2d");
   for (let y = 0; y < 256; y++) {
-    const fine = Math.sin(y * 2.81) * 25 + Math.sin(y * 0.79) * 18 + Math.sin(y * 0.19) * 10;
-    const shade = Math.max(120, Math.min(240, Math.round(180 + fine)));
+    // Hairlines only: one or two pixels wide and close in tone. Wider, darker waves read as wood grain in the barista close-up.
+    const fine = Math.sin(y * 2.81) * 9 + Math.sin(y * 1.93) * 6;
+    const shade = Math.round(184 + fine);
     ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
     ctx.fillRect(0, y, 256, 1);
   }
@@ -703,7 +704,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
   // keeps a flat colour of the same family.
   // The three Lounge prints (Room 03's leaf poster, Room 01's dusk harbour cropped to 4:3, Room 03's sun poster) are cells 9 to 11 of the wall-print atlas, so they
   // cost no mesh and no draw call of their own (Paul, 2026-11-15, to free mesh slots). Frames are built with the Lounge, the pictures join the atlas mesh.
-  const LOUNGE_PRINTS = [{ i: 9, z: 1.33 }, { i: 10, z: 1.7 }, { i: 11, z: 2.07 }], LOUNGE_PRINT_GEOM = Object.freeze({ PW: 0.30, PH: 0.225, PY: 1.37, WALL_X: 3.2 });
+  const LOUNGE_PRINTS = [{ i: 9, z: 1.52 }, { i: 10, z: 1.89 }, { i: 11, z: 2.26 }], LOUNGE_PRINT_GEOM = Object.freeze({ PW: 0.30, PH: 0.225, PY: 1.37, WALL_X: 3.2 });
   const LOUNGE_FILES = ["../../kitchen/art/room03-print-poster-leaf-v1.webp", "../../tex/left-wall-harbor-dusk-mobile-v2.webp", "../../kitchen/art/room03-print-poster-sun-v1.webp"]; // relative to art/
   // The "I love SH" poster, the Employee of the Month notice and the magazine covers are drawn on one shared 1024 x 1024 canvas and drawn as one mesh (the mesh diet, 2026-11-16: two
   // meshes and two draw calls fewer, about the same texture memory as three separate canvases). Each is drawn on its own canvas as before, then copied into its own rectangle with a gap
@@ -2531,7 +2532,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     colorize(new THREE.BoxGeometry(0.009, 0.003, 0.004).translate(0.134, 0.001, 0.018), 0xb98543),
   ];
   const armMesh = new THREE.Mesh(mergeGeometries(armGeometry), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.78 }));
-  armMesh.name = "slowly-tonearm"; armMesh.castShadow = true; armMesh.receiveShadow = true; armPivot.add(armMesh); armPivot.rotation.y = 0.28; scene.add(armPivot);
+  armMesh.name = "slowly-tonearm"; armMesh.castShadow = true; armMesh.receiveShadow = true; armPivot.add(armMesh); armPivot.rotation.y = 4.93; scene.add(armPivot);
   // Controls are kept low and to the front, in the same timber footprint.
   part("black", new THREE.CylinderGeometry(0.012, 0.012, 0.008, 16).translate(RECORD.x - 0.145, recordDeckY + 0.006, RECORD.z + 0.091), { tile: 1 });
   part("gold", new THREE.CylinderGeometry(0.006, 0.006, 0.006, 12).translate(RECORD.x - 0.145, recordDeckY + 0.013, RECORD.z + 0.091), { tile: 1 });
@@ -2569,7 +2570,8 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
   // Paul 2026-11-17: while the record played the stylus came down BEHIND the record, 0.195 m from its centre (the record is 0.113 m in radius), so the arm never touched it
   // (Rooms 02 and 03 rest on the record). The pivot is 0.160 m from the platter centre and the arm is about 0.134 m long, so the stylus lands where the arm points toward the
   // centre and a little short of it: 3.25 rad puts it on the record's playing band, between the label and the rim.
-  const ARM_REST = 0.28, ARM_PLAY = 3.45;
+  // At rest the arm lies beside the platter, along the right edge of the case. (0.28 rad pointed it away from the record, 8 cm past the case.)
+  const ARM_REST = 4.93, ARM_PLAY = 3.45;
   const setArm = (value) => { armPivot.rotation.y = value; };
   const recordTrackListeners = [], recordStateListeners = [];
   const roomSound = createRoomSound(), rainBed = createRoomSound(), epicNight = createNightMusic(), morningPour = createMorningMusic(), waltz = createSundayWaltz(), goldenTide = createGoldenTideMusic();
@@ -4511,7 +4513,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; return t;
   })();
   materials.tvScreen = new THREE.MeshStandardMaterial({ color: 0xffffff, map: tvGlass, roughness: 0.34, metalness: 0.1, emissive: 0xffffff, emissiveMap: tvTexture, emissiveIntensity: 0 });
-  { const TV = { z0: -0.15, z1: 1.05, y0: 1.16, y1: 1.84 }, TX = X1 - 0.05;
+  { const TV = { z0: -0.24, z1: 1.14, y0: 1.16, y1: 1.936 } /* 62 inch, centred under the clock, clear of both sconces */, TX = X1 - 0.05;
     const tvBox = ([x0, x1], [y0, y1], [z0, z1]) => new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
     add("tv-frame", mergeGeometries([tvBox([TX, X1 - 0.005], [TV.y0 - 0.012, TV.y1 + 0.012], [TV.z0 - 0.012, TV.z1 + 0.012]), tvBox([TX + 0.005, X1 - 0.005], [TV.y0 - 0.075, TV.y0 - 0.04], [0.05, 0.85])]), materials.black, 0, 0, 0, { cast: false }); // the frame and the slim soundbar under it
     const screen = add("tv-screen", new THREE.PlaneGeometry(TV.z1 - TV.z0, TV.y1 - TV.y0), materials.tvScreen, TX - 0.002, (TV.y0 + TV.y1) / 2, (TV.z0 + TV.z1) / 2, { cast: false, receive: false });
@@ -5195,7 +5197,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     scatter(-1, .366, .36, .076, 2.854, .600, -.585, .082);
     scatter(1, .425, .245, .069, 2.858, .548, .553, -.053);
 
-    const ax = 1.68, az = 2.32, aYaw = Math.PI + 0.32;
+    const ax = 1.70, az = 2.50, aYaw = Math.PI + 0.32;
     const chairPart = (key, g) => part(key, place(g, ax, az, aYaw, 0.012));
     const armchairLegTips = [];
     const rotArmchair = (px, py, pz) => ({
@@ -5341,13 +5343,12 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
         detail(new THREE.TorusGeometry(0.026, 0.0028, 6, 20).rotateX(Math.PI / 2).translate(px, 0.362 * sy, pz), new THREE.Color(color).multiplyScalar(0.72).getHex()); }
       addContactShadow(px, pz, 0.52, 0.52, 0.0135);
     }
-    // The commuter sits on the floor beside the rug. The two poufs
-    // otherwise mask the patch and umbrella from the Lounge station.
+    // The commuter stands between the last two bar stools, as if its owner sat down at the counter: off the rug and out of the middle of the Lounge view.
     {
       const bag = createRadarBackpack({ height: .46 });
       bag.name = "lounge-backpack";
       bag.rotation.y = -1.21;
-      bag.position.set(1.16, floorY, 1.29);
+      bag.position.set(0.853, floorY, 0.25);
       const nylon = bag.getObjectByName("radar-commuter").material;
       nylon.envMap = reflectionEnv; nylon.envMapIntensity = .36;
       scene.add(bag);
@@ -5355,7 +5356,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
       const gapTo = (z, radius) => (bounds.distanceToPoint(new THREE.Vector3(1.61, bounds.min.y, z)) - radius) * 1000;
       const rugGap = (loungeRug.x - loungeRug.width / 2) - bounds.max.x;
       loungeBackpackFit = { floorGapMm: (bounds.min.y - floorY) * 1000, gapToPoufMm: gapTo(1.52, .234),
-        gapToPouf2Mm: gapTo(.80, .225), onRug: rugGap <= 0, rugGapMm: rugGap * 1000, colour: bag.userData.colour };
+        gapToPouf2Mm: gapTo(.80, .225), gapToDockMm: (bounds.distanceToPoint(new THREE.Vector3(1.15, bounds.min.y, .72)) - .165) * 1000, gapToStoolMm: Math.min(...[[0.44, 0.19], [1.26, 0.20]].map(([x, z]) => bounds.distanceToPoint(new THREE.Vector3(x, bounds.min.y, z)) - 0.215)) * 1000, onRug: rugGap <= 0, rugGapMm: rugGap * 1000, colour: bag.userData.colour };
       addContactShadow(bag.position.x, bag.position.z, .46, .58, floorY + .001);
       addContactShadow(bag.position.x - .018, bag.position.z, .32, .54, floorY + .0015);
       registerSupport("radar-commuter-on-floor", "ground", { bottomY: bounds.min.y, floorY });

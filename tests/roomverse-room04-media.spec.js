@@ -75,11 +75,11 @@ test("Room 04 native media survives a page hide and follows the media controls",
     document.dispatchEvent(new Event("visibilitychange"));
   });
   await expect(page.locator("#bubble [data-cover]")).toHaveAttribute("src", /room04-record-cover-3-v1\.webp/);
-  expect(await page.evaluate(() => window.__room04.recordState().armAngle)).toBeGreaterThan(0.28);
+  expect(await page.evaluate(() => window.__room04.recordState().armAngle)).toBeLessThan(4.93);
   await page.evaluate(() => window.mediaActions.pause());
   expect((await state()).playing).toBe(false);
   expect(await page.evaluate(() => navigator.mediaSession.playbackState)).toBe("paused");
-  expect(await page.evaluate(() => window.__room04.recordState().armAngle)).toBeCloseTo(0.28);
+  expect(await page.evaluate(() => window.__room04.recordState().armAngle)).toBeCloseTo(4.93);
   await page.evaluate(() => window.mediaActions.play());
   await expect.poll(async () => (await state()).playing, { timeout: 15000 }).toBe(true);
   await page.evaluate(() => window.mediaActions.previoustrack());
