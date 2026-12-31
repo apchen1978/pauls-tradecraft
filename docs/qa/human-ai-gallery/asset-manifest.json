@@ -5344,5 +5344,173 @@
         "sha256": "ab7cedc1818fb96bd717597cb4f2e09c7b65cbb9b252bc8f8a164c25f6c94e9a"
       }
     ]
+  },
+  {
+    "id": "ws-salute-dawn",
+    "source": "well-said/codex/images/salute-dawn.webp",
+    "sourceSha256": "ce57df8303d70e2c7163a97f778b45da2733b027ff509d4a11edb83fa25d6991",
+    "derivatives": [
+      {
+        "file": "ws-salute-dawn.webp",
+        "width": 960,
+        "height": 320,
+        "bytes": 65664,
+        "sha256": "ce57df8303d70e2c7163a97f778b45da2733b027ff509d4a11edb83fa25d6991"
+      },
+      {
+        "file": "ws-salute-dawn-mobile.webp",
+        "width": 800,
+        "height": 267,
+        "bytes": 33434,
+        "sha256": "b20e8e53ea2325899b46b7bc11303ee1053719f67c2090c8d26c00b555e99497"
+      },
+      {
+        "file": "ws-salute-dawn-thumb.webp",
+        "width": 480,
+        "height": 160,
+        "bytes": 10740,
+        "sha256": "5e5751a7c68e1ec9bad8b79b3d1826091b707867241249156a00a5c60e3ed198"
+      }
+    ]
+  },
+  {
+    "id": "ws-venice",
+    "source": "well-said/codex/images/life-venice.webp",
+    "sourceSha256": "babd7368246a64904689e8bd539cf3b0725aece8a08f30cc49bdd9d3d884d153",
+    "derivatives": [
+      {
+        "file": "ws-venice.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 109790,
+        "sha256": "babd7368246a64904689e8bd539cf3b0725aece8a08f30cc49bdd9d3d884d153"
+      },
+      {
+        "file": "ws-venice-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 61324,
+        "sha256": "2ec61ce6f99af4f076265eab704037f8697781eafb472e102ab8c2531c17c719"
+      },
+      {
+        "file": "ws-venice-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 35180,
+        "sha256": "fe807a8c6e22bebd4e1e79364e94570b1092fbc053a7fa9a47eb891b8cde6202"
+      }
+    ]
+  },
+  {
+    "id": "ws-cicchetti",
+    "source": "well-said/codex/images/city-cicchetti.webp",
+    "sourceSha256": "2e55e049796849b077427d8a5f186995e26f9032aadad7bb498934bde071843b",
+    "derivatives": [
+      {
+        "file": "ws-cicchetti.webp",
+        "width": 900,
+        "height": 600,
+        "bytes": 96836,
+        "sha256": "2e55e049796849b077427d8a5f186995e26f9032aadad7bb498934bde071843b"
+      },
+      {
+        "file": "ws-cicchetti-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 76874,
+        "sha256": "985ca2ffb813474afb99e3b4d8fd1484ef5fcd974a131340c063eb0dc9cc1092"
+      },
+      {
+        "file": "ws-cicchetti-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 29512,
+        "sha256": "5af1b40b24bfd0dd9292a40fbbb8e88bc57025ab142a1704d40725d5d2c1ef1b"
+      }
+    ]
+  },
+  {
+    "id": "ws-squero",
+    "source": "well-said/codex/images/city-squero.webp",
+    "sourceSha256": "cb681a10c36ddd74ba47826b4fe69e584fcd01512b6751afc29b780493de2402",
+    "derivatives": [
+      {
+        "file": "ws-squero.webp",
+        "width": 900,
+        "height": 600,
+        "bytes": 94166,
+        "sha256": "cb681a10c36ddd74ba47826b4fe69e584fcd01512b6751afc29b780493de2402"
+      },
+      {
+        "file": "ws-squero-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 80026,
+        "sha256": "8a089b6f2ba73cca68b2b4ad0add4c2614ca003c739df25ee6b07baa23a2f07f"
+      },
+      {
+        "file": "ws-squero-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 30424,
+        "sha256": "dc63c6094da3e070ebe1b11c733a8d090a40eab20096c6bd2bad60acfb567d92"
+      }
+    ]
+  },
+  {
+    "id": "ws-soundrights",
+    "source": "well-said/codex/images/city-soundrights.webp",
+    "sourceSha256": "39cc456ab65a9d946843eebb2964909642ea8be0835fff7201f5ffe68a157c82",
+    "derivatives": [
+      {
+        "file": "ws-soundrights.webp",
+        "width": 900,
+        "height": 600,
+        "bytes": 94270,
+        "sha256": "39cc456ab65a9d946843eebb2964909642ea8be0835fff7201f5ffe68a157c82"
+      },
+      {
+        "file": "ws-soundrights-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 72958,
+        "sha256": "9d8d1d3e6b55f9c6ad7ab3de4f562841cb0dc7454f6d1f6744bd37de15b7b425"
+      },
+      {
+        "file": "ws-soundrights-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 28646,
+        "sha256": "75164443f8a200fe53e2f71daac3c89b065c79205b09643bfdc14e95f9a7f821"
+      }
+    ]
+  },
+  {
+    "id": "ws-last-landing",
+    "source": "well-said/codex/images/last-landing.webp",
+    "sourceSha256": "28eac9882cde71d714d5f3ca87f31586928df141d80e5cfa9d7245a70c8e0146",
+    "derivatives": [
+      {
+        "file": "ws-last-landing.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 110828,
+        "sha256": "28eac9882cde71d714d5f3ca87f31586928df141d80e5cfa9d7245a70c8e0146"
+      },
+      {
+        "file": "ws-last-landing-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 72418,
+        "sha256": "5bb0604f790d0134e825152b4b86a8200af0b3b5e9e63a2100365339e1a815b3"
+      },
+      {
+        "file": "ws-last-landing-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 25160,
+        "sha256": "bea93685b2f83168b6d1bf7c1cfeed78fdfc6072de0ea1a0da59b523955197b8"
+      }
+    ]
   }
 ]

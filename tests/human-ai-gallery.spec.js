@@ -65,10 +65,12 @@ for (const lang of ["zh", "en"]) {
 
 test("collection: bilingual records, local images, provenance and required-field rejection", () => {
   expect(() => validatePieces(PIECES)).not.toThrow();
-  expect(PIECES).toHaveLength(220);
+  expect(PIECES).toHaveLength(226);
   const walks = PIECES.filter(p => p.city);
-  expect(walks).toHaveLength(127);
-  expect(new Set(walks.map(p => p.city.en)).size).toBe(24);
+  expect(walks).toHaveLength(133);
+  expect(new Set(walks.map(p => p.city.en)).size).toBe(25);
+  expect(walks.filter(p => p.city.en === "Venice").map(p => p.lesson))
+    .toEqual(["city-venice", "venice", "cicchetti", "squero", "soundrights", "city-venice"]);
   expect(walks.filter(p => p.city.en === "New Orleans").map(p => p.lesson))
     .toEqual(["city-new-orleans", "nola", "beignets", "linocut", "rainplan", "city-new-orleans"]);
   expect(walks.filter(p => p.city.en === "Mexico City").map(p => p.lesson))

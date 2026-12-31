@@ -411,21 +411,23 @@ dialog button:hover { background: #463b30; }
 
 /* Well Said: one city at a time. The frames keep each illustration uncropped. */
 #city-picker {display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
-#city-picker button {flex:1 0 calc(100% / 8 - 8px);background:transparent;border:1px solid var(--line);border-radius:5px;min-height:44px;padding:6px;font:500 16px/1.35 var(--serif)}
+#city-picker button {flex:1 0 calc(100% / 9 - 8px);background:transparent;border:1px solid var(--line);border-radius:5px;min-height:44px;padding:6px;font:500 16px/1.35 var(--serif)}
 #city-picker button:hover {border-color:var(--gold)}
 #city-picker [aria-pressed=true] {background:var(--gold);color:var(--wall);border-color:var(--gold)}
 #city-status {color:var(--gold);margin:24px 0 14px;font-size:15px}
 #city-wall > div:not([hidden]) {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 18px}
+@media(min-width:951px){#city-wall > #walk-ws-salute-dawn:not([hidden]) {grid-template-columns:repeat(3,minmax(0,1fr))}}
 #city-wall .painting {min-width:0}
 #city-wall .art-button {--frame-w:8px}
 #city-wall h3 {margin:12px 0 5px;font:500 20px/1.35 var(--serif)}
 #city-wall p {font-size:15px;line-height:1.6;color:var(--muted);margin:0}
 @media(max-width:950px){
-  #city-picker button {flex-basis:calc(25% - 8px)}
+  #city-picker button {flex-basis:calc(20% - 8px)}
   #city-wall > div:not([hidden]) {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:550px){
   #city-picker {gap:6px}
+  #city-picker button:nth-child(3n + 1):nth-last-child(4) {flex-basis:calc(50% - 4px)}
   #city-picker button {flex-basis:calc(33.33% - 6px);font-size:15px;padding-inline:1px}
   #city-wall > div:not([hidden]) {grid-template-columns:1fr;gap:28px}
 }

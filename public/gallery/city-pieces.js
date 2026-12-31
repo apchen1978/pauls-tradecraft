@@ -128,6 +128,12 @@ const scenes = [
   ["ws-fresco","墨西哥城","Mexico City",600,400,"畫裡的那朵花","A Flower in the Crowd","美術宮的階梯旁，兩人仰頭望著壁畫裡的市集。阿維在畫面邊緣找到了 Luz 提袋上的那朵花。","On the stairs inside the palace, the two look up at a painted market. At its edge, Wei spots the flower from Luz’s bag.","fresco"],
   ["ws-dahlia","墨西哥城","Mexico City",600,400,"快門之前","Before the Shutter","在 La Ciudadela 手工藝市集，阿維把相機留在胸前。拍下紅色大理花的針腳前，他先問 Luz 能不能拍。","At La Ciudadela, Wei leaves his camera hanging from its strap. Before taking a close-up of the stitches of the red dahlia, he asks Luz for permission.","dahlia"],
   ["ws-pilotorder","墨西哥城","Mexico City",600,400,"花的背面","The Other Side of the Flower","夕陽照進工作室。Luz 攤開一只繡花抱枕套，阿維在筆記本上記下十二件試單還要確認的細節。","As the sun sets, Luz spreads a hand-stitched cushion cover across the table. Wei notes what still needs checking before a trial order of twelve.","pilotorder"],
+  ["ws-salute-dawn","威尼斯","Venice",960,320,"在城市醒來以前","Before the City Wakes","安康聖母教堂的圓頂浮在晨霧裡。一艘空船繫在岸邊，第一道暖光已經游到河心。","The domes of Santa Maria della Salute rise through the mist. An empty gondola rocks at its mooring as the first light reaches midstream.","city-venice"],
+  ["ws-venice","威尼斯","Venice",960,640,"晚了十分鐘","Ten Minutes Too Late","映秋想錄一分鐘的寂靜。她回過頭，修船師傅 Matteo 正好走進了收音範圍。","Evelyn wants to record a minute of silence. She turns to find Matteo, a boat restorer, within earshot of her microphone.","venice"],
+  ["ws-cicchetti","威尼斯","Venice",900,600,"這口不錄","Off the Record","魚醬抹在烤麵包上，兩杯濃縮咖啡冒著熱氣。映秋剛說完吃這一口的條件，Matteo 已經笑了。","A curl of salt cod sits on a slice of toast. Over two tiny cups of espresso, Evelyn names her one condition for tasting it. Matteo laughs.","cicchetti"],
+  ["ws-squero","威尼斯","Venice",900,600,"先聽，再下刀","Listen Before You Cut","祖父的照片掛在牆上。Matteo 把木槌落在船身，映秋隔著耳機，等著分辨下一聲。","His grandfather watches from a photograph. Matteo taps the hull with a wooden mallet. Through her headphones, Evelyn listens for the next knock.","squero"],
+  ["ws-soundrights","威尼斯","Venice",900,600,"試聽之後","After the Preview","露台的燈亮了。Isabella 想把工坊的聲音放進旅館廣告，映秋先轉頭看了一眼 Matteo。","Lights come on along the canal. Isabella wants the sound of the workshop for a hotel campaign. Evelyn turns to Matteo before answering.","soundrights"],
+  ["ws-last-landing","威尼斯","Venice",960,640,"早到十分鐘","Ten Minutes Early","隔天清晨五點三十七分，映秋在碼頭坐下。錄音機裡傳來昨天的那句玩笑，這一次，她沒有按下錄音鍵。","At 5:37 the next morning, Evelyn takes a seat by the water. Yesterday’s joke comes back through her headphones. This time she lets the record button rest.","city-venice"],
 ];
 
 export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titleEn, sceneZh, sceneEn, lesson]) => {
@@ -135,7 +141,7 @@ export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titl
   const image = base + ".webp";
   const study = id.startsWith("ws-room-");
   return {
-    id, city: {zh, en}, lesson, date: ["New Orleans", "Mexico City"].includes(en) ? "2026-12-31" : ["Rovaniemi", "Kuala Lumpur", "Buenos Aires", "Lisbon", "Istanbul"].includes(en) ? "2026-12-30" : "2026-12-27", width, height,
+    id, city: {zh, en}, lesson, date: ["New Orleans", "Mexico City", "Venice"].includes(en) ? "2026-12-31" : ["Rovaniemi", "Kuala Lumpur", "Buenos Aires", "Lisbon", "Istanbul"].includes(en) ? "2026-12-30" : "2026-12-27", width, height,
     frame: study ? "walnut-gold" : "pale-oak",
     image,
     imageSmall: width > 800 ? base + "-mobile.webp" : image,
