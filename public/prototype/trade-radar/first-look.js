@@ -53,7 +53,7 @@ export function renderRealRun(host,{zh,on}){
     <ul class="rr-tally">${TALLY.map(([n,x])=>`<li><b>${n}</b><span>${esc(x[zh?0:1])}</span></li>`).join('')}</ul>
     <div class="rr-turn"><p><b>${t('If your tea is from Taiwan, put this one on hold.','如果你供的是台灣茶，這家先暫緩。')}</b>
       ${t('Only one of the eight, a Japanese tea shop, openly welcomes suppliers, and its page says the tea must come from Japan. Send no samples or quotes. Move to the next company, and look again if that rule changes or you add tea from Japan.','八家裡只有一家日本茶專賣店公開歡迎供應商，但它寫明茶要日本產。先別寄樣、別報價，把時間留給下一家。哪天它放寬產地，或你也供日本茶，再回來談。')}</p>
-      <p class="rr-src">${t('Three of the companies whose pages we opened: ','打開看過網頁的其中三家：')}${RUN.map(r=>esc(r.name[zh?0:1])).join(zh?'、':', ')}${t('. Names and links are left out.','。名稱和網址不放上來。')}</p>
+      <p class="rr-src">${t('Three of the companies whose pages we opened: ','打開看過網頁的其中三家：')}${RUN.map(r=>esc(zh?r.name[0]:r.name[1].replace(/^A /,'a '))).join(zh?'、':', ')}${t('. Names and links are left out.','。名稱和網址不放上來。')}</p>
       <div class="fl-ways"><a class="rr-go" href="find/?lang=${l}">${t('Use my own product','換成我的產品')} →</a><a href="find/?lang=${l}#tea-run">${t('Read the full record','看完整紀錄')}</a></div>
       <small>${t('Run with DeepSeek on 24 December 2026. The tea shop’s supplier page read again on 27 December. This rests on public pages only, and terms can change, so check the page before you act. No ties with these companies, and nobody has contacted them. Not proof of sales.','2026 年 12 月 24 日用 DeepSeek 查，12 月 27 日再看過那家日本茶專賣店的供應商頁。只依公開網頁判斷，條件可能會變，行動前請再看一次。和這些公司沒有合作，也沒有人聯絡過他們。成效未驗證。')}</small></div>`)
 }
