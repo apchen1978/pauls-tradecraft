@@ -134,14 +134,23 @@ const scenes = [
   ["ws-squero","威尼斯","Venice",900,600,"先聽，再下刀","Listen Before You Cut","祖父的照片掛在牆上。Matteo 把木槌落在船身，映秋隔著耳機，等著分辨下一聲。","His grandfather watches from a photograph. Matteo taps the hull with a wooden mallet. Through her headphones, Evelyn listens for the next knock.","squero"],
   ["ws-soundrights","威尼斯","Venice",900,600,"試聽之後","After the Preview","露台的燈亮了。Isabella 想把工坊的聲音放進旅館廣告，映秋先轉頭看了一眼 Matteo。","Lights come on along the canal. Isabella wants the sound of the workshop for a hotel campaign. Evelyn turns to Matteo before answering.","soundrights"],
   ["ws-last-landing","威尼斯","Venice",960,640,"早到十分鐘","Ten Minutes Early","隔天清晨五點三十七分，映秋在碼頭坐下。錄音機裡傳來昨天的那句玩笑，這一次，她沒有按下錄音鍵。","At 5:37 the next morning, Evelyn takes a seat by the water. Yesterday’s joke comes back through her headphones. This time she lets the record button rest.","city-venice"],
+  ["ws-atlas-dawn","馬拉喀什","Marrakech",960,320,"紅城初醒","First Light over the Medina","晨光越過舊城屋頂。遠處是庫圖比亞清真寺的宣禮塔，近處有一扇亮著紅色的窗。","The Koutoubia minaret rises above the rooftops. One red curtain catches the morning light.","city-marrakech"],
+  ["ws-marrakech","馬拉喀什","Marrakech",960,640,"茶壺下的地圖","The Map under the Teapot","以晴提議今天去迷路。雅雯看了看薄荷茶壺底下那張折好的地圖，那是她三週的心血。","Zoe suggests getting lost. Vivian glances at the map beneath the mint tea. Three weeks of planning, folded into a square.","marrakech"],
+  ["ws-madder","馬拉喀什","Marrakech",900,600,"不完全是紅色","Not Quite Red","銅燈下，以晴把相機放低。媽媽的手捏住一角透光的紅布，說起外婆家的一對窗簾。","Zoe lowers her camera. Her mother holds a corner of red cloth up to the light and starts talking about Grandma’s curtains.","madder"],
+  ["ws-woollight","馬拉喀什","Marrakech",900,600,"鏡頭裡的媽媽","What Zoe Saw","Youssef 托起毯角，雅雯用指尖梳過羊毛。以晴的鏡頭，對著媽媽。","Youssef lifts a corner as Vivian runs her fingers through the wool. Zoe has her lens trained on her mother.","woollight"],
+  ["ws-rug-morning","馬拉喀什","Marrakech",900,600,"晨光裡的玫瑰","Rose in the Morning","第一道柔光從左邊進來，米白菱紋旁的紅，淡得有點像玫瑰。","In soft daylight from the left, the red beside the ivory diamond takes on a dusty rose hue.","woollight"],
+  ["ws-rug-sun","馬拉喀什","Marrakech",900,600,"午後斜光","A Shaft of Sun","窗格的影子穿過毯面。曬到太陽的地方，紅色添了一點橘。","A window casts its shadow across the wool. Where sunlight reaches the red, a trace of orange appears.","woollight"],
+  ["ws-rug-night","馬拉喀什","Marrakech",900,600,"點燈以後","After the Lamp Is Lit","窗外的天色藍了。銅燈把一地的光點送上牆，毯子的紅沉進酒紅。","The sky outside turns blue. A brass lantern scatters flecks of gold up the wall, and the rug deepens to burgundy.","woollight"],
+  ["ws-rugorder","馬拉喀什","Marrakech",900,600,"三十張織毯之前","Before the Order","晚風翻動露台的花影。雅雯舉起色樣，三個人商量怎樣才算旅館能接受的色差。","On the terrace, Vivian raises a swatch. The three discuss how much variation the hotel might accept across thirty rugs.","rugorder"],
+  ["ws-curtain-light","馬拉喀什","Marrakech",960,640,"光在妳肩上","The Light on Your Shoulder","以晴翻出外婆家的舊照片。窗邊那個小女孩已經長大了，此刻，她的手正搭在以晴肩上。","Zoe holds up an old photograph. The little girl by the window is all grown up, her hand resting on Zoe’s shoulder.","city-marrakech"],
 ];
 
 export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titleEn, sceneZh, sceneEn, lesson]) => {
   const base = "assets/" + id;
   const image = base + ".webp";
-  const study = id.startsWith("ws-room-");
+  const study = id.startsWith("ws-room-") || id.startsWith("ws-rug-");
   return {
-    id, city: {zh, en}, lesson, date: ["New Orleans", "Mexico City", "Venice"].includes(en) ? "2026-12-31" : ["Rovaniemi", "Kuala Lumpur", "Buenos Aires", "Lisbon", "Istanbul"].includes(en) ? "2026-12-30" : "2026-12-27", width, height,
+    id, city: {zh, en}, lesson, date: ["New Orleans", "Mexico City", "Venice", "Marrakech"].includes(en) ? "2026-12-31" : ["Rovaniemi", "Kuala Lumpur", "Buenos Aires", "Lisbon", "Istanbul"].includes(en) ? "2026-12-30" : "2026-12-27", width, height,
     frame: study ? "walnut-gold" : "pale-oak",
     image,
     imageSmall: width > 800 ? base + "-mobile.webp" : image,

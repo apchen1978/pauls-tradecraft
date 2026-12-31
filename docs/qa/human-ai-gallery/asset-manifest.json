@@ -5512,5 +5512,257 @@
         "sha256": "bea93685b2f83168b6d1bf7c1cfeed78fdfc6072de0ea1a0da59b523955197b8"
       }
     ]
+  },
+  {
+    "id": "ws-atlas-dawn",
+    "source": "well-said/codex/images/atlas-dawn.webp",
+    "sourceSha256": "a074e9546285da015e28ce4fe6ddebc62f688c70d44986ce3e22e509c254c2ce",
+    "derivatives": [
+      {
+        "file": "ws-atlas-dawn.webp",
+        "width": 960,
+        "height": 320,
+        "bytes": 74158,
+        "sha256": "a074e9546285da015e28ce4fe6ddebc62f688c70d44986ce3e22e509c254c2ce"
+      },
+      {
+        "file": "ws-atlas-dawn-mobile.webp",
+        "width": 800,
+        "height": 267,
+        "bytes": 37456,
+        "sha256": "c00a623388efb102a15a53730862c408a42fbcb2c4e23b1b65a695c576f9bf47"
+      },
+      {
+        "file": "ws-atlas-dawn-thumb.webp",
+        "width": 480,
+        "height": 160,
+        "bytes": 11834,
+        "sha256": "83b793fbf5347bc051a0e85e03b7b111187bb613e20b4e4bba1efe620de0bd23"
+      }
+    ]
+  },
+  {
+    "id": "ws-marrakech",
+    "source": "well-said/codex/images/life-marrakech.webp",
+    "sourceSha256": "e00457285c8d641cc053900647c17136f26264c14778cbb8bcd1946fc6fe845f",
+    "derivatives": [
+      {
+        "file": "ws-marrakech.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 114922,
+        "sha256": "e00457285c8d641cc053900647c17136f26264c14778cbb8bcd1946fc6fe845f"
+      },
+      {
+        "file": "ws-marrakech-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 92572,
+        "sha256": "aa669e5181d1134a53766a0273123aae367a70c78d2ed4ef518c11b4e2fc5851"
+      },
+      {
+        "file": "ws-marrakech-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 39338,
+        "sha256": "e3be3dcdc32eaf840481c316f336bd7e8c3130d6b1ff28939aa6b003733794fa"
+      }
+    ]
+  },
+  {
+    "id": "ws-madder",
+    "source": "well-said/codex/images/city-madder.webp",
+    "sourceSha256": "41f95f55d64a142f723b269a38476868b94ba3c592129b5047de05bc8097c0b8",
+    "derivatives": [
+      {
+        "file": "ws-madder.webp",
+        "width": 900,
+        "height": 600,
+        "bytes": 96414,
+        "sha256": "41f95f55d64a142f723b269a38476868b94ba3c592129b5047de05bc8097c0b8"
+      },
+      {
+        "file": "ws-madder-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 83932,
+        "sha256": "914a4af7cfa7e1df047779c4684b4cf365d5ec4f99d8438de49f9cb86e85e8df"
+      },
+      {
+        "file": "ws-madder-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 29492,
+        "sha256": "290dfa0b8bc7588f7d643d740aa6dfbccabc1422e289f9e98222f43231890550"
+      }
+    ]
+  },
+  {
+    "id": "ws-woollight",
+    "source": "well-said/codex/images/city-woollight.webp",
+    "sourceSha256": "cd4ffb8944e3bdd82c051538a5e9bf8332848b5ae355aace4525d92c24d046b6",
+    "derivatives": [
+      {
+        "file": "ws-woollight.webp",
+        "width": 900,
+        "height": 600,
+        "bytes": 96256,
+        "sha256": "cd4ffb8944e3bdd82c051538a5e9bf8332848b5ae355aace4525d92c24d046b6"
+      },
+      {
+        "file": "ws-woollight-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 87934,
+        "sha256": "af1d8a9077da98f8cb36015df02ddf12d5f0970d2989903b3398b8293f350953"
+      },
+      {
+        "file": "ws-woollight-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 32056,
+        "sha256": "b43b844c541eef574a8621e6e6deba79e54d05793c90524b09db2843cebbf3ba"
+      }
+    ]
+  },
+  {
+    "id": "ws-rug-morning",
+    "source": "well-said/codex/images/rug-morning.webp",
+    "sourceSha256": "6fc120c0d17b5209148af123ab74d57b97e9d0d38c1c74cedf6e2c80a7703391",
+    "derivatives": [
+      {
+        "file": "ws-rug-morning.webp",
+        "width": 900,
+        "height": 600,
+        "bytes": 93330,
+        "sha256": "6fc120c0d17b5209148af123ab74d57b97e9d0d38c1c74cedf6e2c80a7703391"
+      },
+      {
+        "file": "ws-rug-morning-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 70240,
+        "sha256": "f0d602ef62197a9dcc7865c8bceefa09248bccc4e14686355a3e60c2fb6b9710"
+      },
+      {
+        "file": "ws-rug-morning-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 21914,
+        "sha256": "3c8efde512c85968d06637388215d1b7fbbf1a891dec7233cc22c2a965ea943d"
+      }
+    ]
+  },
+  {
+    "id": "ws-rug-sun",
+    "source": "well-said/codex/images/rug-sun.webp",
+    "sourceSha256": "b4469983c715e72e395e225eb94de00e2fa50d004caaf6ef4e86453b81837fa7",
+    "derivatives": [
+      {
+        "file": "ws-rug-sun.webp",
+        "width": 900,
+        "height": 600,
+        "bytes": 89176,
+        "sha256": "b4469983c715e72e395e225eb94de00e2fa50d004caaf6ef4e86453b81837fa7"
+      },
+      {
+        "file": "ws-rug-sun-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 61242,
+        "sha256": "81ad6b3d8d742c05e38a09abb456828bc1330a6e5d33b5db07230a1edb65b17a"
+      },
+      {
+        "file": "ws-rug-sun-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 19350,
+        "sha256": "509fe856b8321617c5b1f4616ce86c70540a8d201dd5c6e7a403ac79edf39a21"
+      }
+    ]
+  },
+  {
+    "id": "ws-rug-night",
+    "source": "well-said/codex/images/rug-night.webp",
+    "sourceSha256": "eb3e0fd464d96533eba1b94ed3c5444d2344acac0684e225b542964f14696a83",
+    "derivatives": [
+      {
+        "file": "ws-rug-night.webp",
+        "width": 900,
+        "height": 600,
+        "bytes": 82642,
+        "sha256": "eb3e0fd464d96533eba1b94ed3c5444d2344acac0684e225b542964f14696a83"
+      },
+      {
+        "file": "ws-rug-night-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 54728,
+        "sha256": "fa5fc49ff9f90ac670cd4af80261042bb1cb7e26e1627151249343b3a2e8bf29"
+      },
+      {
+        "file": "ws-rug-night-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 17014,
+        "sha256": "2681aaf8bf39fb026ff2b841d9bce6cfdf2f343284eea75c2cd884a1ca87477f"
+      }
+    ]
+  },
+  {
+    "id": "ws-rugorder",
+    "source": "well-said/codex/images/city-rugorder.webp",
+    "sourceSha256": "0d777ad146dc1fd7d7433308c0146ce4d1e69a7848b1f309961febacc5dca3d4",
+    "derivatives": [
+      {
+        "file": "ws-rugorder.webp",
+        "width": 900,
+        "height": 600,
+        "bytes": 97542,
+        "sha256": "0d777ad146dc1fd7d7433308c0146ce4d1e69a7848b1f309961febacc5dca3d4"
+      },
+      {
+        "file": "ws-rugorder-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 80894,
+        "sha256": "62c493d4b3a047617c28973f3502213512357d1240b41757632167b6930e2ddb"
+      },
+      {
+        "file": "ws-rugorder-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 29834,
+        "sha256": "5eaceefbf4772c58ae497eb7ef3944a9c8a9ba5af0f8fcd50ea3b6c838300ba9"
+      }
+    ]
+  },
+  {
+    "id": "ws-curtain-light",
+    "source": "well-said/codex/images/curtain-light.webp",
+    "sourceSha256": "abde0af4216ebcdadeb5575544ea068ee1d720f9cc3518c1d6452641a5b73e5c",
+    "derivatives": [
+      {
+        "file": "ws-curtain-light.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 109110,
+        "sha256": "abde0af4216ebcdadeb5575544ea068ee1d720f9cc3518c1d6452641a5b73e5c"
+      },
+      {
+        "file": "ws-curtain-light-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 57626,
+        "sha256": "e52a32922bbb0c5158706d7a176fdde23a2f054157d849ea373fe53e88a1bde8"
+      },
+      {
+        "file": "ws-curtain-light-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 21892,
+        "sha256": "4fa3fb2e321025513d1d2533874a34c263dd25f28051d3e4e1a3bc389faa6acb"
+      }
+    ]
   }
 ]
