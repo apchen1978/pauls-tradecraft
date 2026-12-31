@@ -1,14 +1,29 @@
 import {amounts,calc,decimal,fields,fieldNames,parse,readTicket,risks,usd} from './triangle-model.js?v=auto'
 import {esc} from '../lesson/desk.js?v=1'
 
-const local=location.origin==='http://127.0.0.1:48771'
-const origin=local?'http://127.0.0.1:48772':'https://apchen1978.github.io'
+const local=location.origin==='http://127.0.0.1:48821'
+const origin=local?'http://127.0.0.1:48822':'https://apchen1978.github.io'
 export function handover(dialog,t){
  const el=document.createElement('dialog')
  el.className='handover'
  document.body.append(el)
  const get=s=>el.querySelector(s)
- let stop=()=>{},pending,saved
+ let stop=()=>{},pending,saved,desk,market
+ function resetFinance(){
+   desk?.dispose();desk=null
+   const next=dialog.querySelector('#tri-finance')
+   if(next)next.hidden=true
+ }
+ async function finance(){
+   const current=saved
+   if(!current)return
+   try{
+     const {workspace}=await import('../../before-sailing/finance-desk.js?v=auto')
+     if(current!==saved||!dialog.open)return
+     if(!desk)desk=workspace(current,t(true,false),origin)
+     desk.open()
+   }catch{dialog.querySelector('#tri-status').textContent=t('載入失敗，請再試一次。','Could not load. Please retry.')}
+ }
  function cancel(){stop();pending=null}
  window.addEventListener('pagehide',cancel)
  dialog.addEventListener('close',cancel)
@@ -55,7 +70,7 @@ export function handover(dialog,t){
      popup.postMessage({type:'triangle:start',v:1,ticket},origin,[channel.port2])
      port.onmessage=({data})=>{
        if(data?.type!=='proposal'||data.v!==1||!amounts(data.terms))return
-       pending={ticket,terms:amounts(data.terms)}
+       pending={ticket,terms:amounts(data.terms),market}
        port.postMessage({type:'received'});stop()
        notify(t('方案 C 已送回，請核對。','Plan C returned for review.'))
        showResult()
@@ -74,26 +89,39 @@ export function handover(dialog,t){
     ${fields.filter(k=>terms[k]!==ticket.base[k]).map(k=>`<p>${t(...fieldNames[k])}　${decimal(k,ticket.base[k])} → ${decimal(k,terms[k])}</p>`).join('')}
     <p>${risks(ticket,terms,t)}</p><p>${t('僅在本次比較保留一份 C，重設、換案或重新整理會清除。原報價不變，未獲任何一方批准。','One C per comparison. Reset, new case or reload clears it. Original offers unchanged. No approval.')}</p>
     ${pending?`<button id="tri-save">${saved?t('取代本次 C','Replace this C'):t('保留方案 C','Keep plan C')}</button>`:''}
+    ${pending?`<button id="tri-continue">${t('保留並算資金 →','Keep & check funding →')}</button>`:`<button id="tri-next">${t('算資金缺口','Check funding')} →</button>`}
     <button id="tri-back">${t('返回比較','Back')}</button>`
    if(pending)get('#tri-save').onclick=()=>{
+     resetFinance()
      saved=pending;pending=null;el.close()
+     const next=dialog.querySelector('#tri-finance')
+     next.hidden=false;next.focus()
      dialog.querySelector('#tri-status').textContent=t('方案 C 已暫存','Plan C kept for this session')
    }
+   if(pending)get('#tri-continue').onclick=()=>{
+     get('#tri-save').click()
+     finance()
+   }
+   if(!pending)get('#tri-next').onclick=()=>{el.close();finance()}
    get('#tri-back').onclick=()=>el.close()
    if(!el.open)el.showModal()
  }
  return {
-  clear(){cancel();saved=null;if(el.open)el.close()},
-  mount({order,bids},kind,label){
+  clear(){cancel();resetFinance();saved=null;if(el.open)el.close()},
+  mount({order,bids},kind,label,destination){
+   market=destination
    const host=dialog.querySelector('#tri')
    host.innerHTML=`<small>WELL SAID · ${t('雙桌談判','TWO TABLES')}</small>
     <h3>${t('好條件，怎麼談出來？','What could you trade for better terms?')}</h3>
     <p>${t('好的貿易商找到商機，優秀的貿易商創造讓交易成立的條件。','Good traders find opportunities. Great traders create the conditions that make a deal possible.')}</p>
     ${['A','B'].map(k=>`<button data-studio="${k}">${t('帶工廠 ','Negotiate with ')}${k}${t(' 試談','')} ↗</button>`).join('')}
     <button id="tri-result" hidden>${t('查看方案 C','View plan C')}</button>
+    <button id="tri-finance" hidden>${t('04　離港之前 · 算資金缺口','04　Before Sailing · Check funding')} →</button>
     <p id="tri-status" role="status"></p>`
    const notify=s=>{host.querySelector('#tri-status').textContent=s;host.querySelector('#tri-result').hidden=!pending&&!saved}
    host.querySelector('#tri-result').onclick=showResult
+   host.querySelector('#tri-finance').onclick=finance
+   host.querySelector('#tri-finance').hidden=!saved
    notify('')
    host.querySelectorAll('[data-studio]').forEach((btn,i)=>btn.onclick=()=>{
      const bid=bids[i]
