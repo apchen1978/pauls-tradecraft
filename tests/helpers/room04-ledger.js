@@ -8,7 +8,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 299948, meshes: 159 }),
+  scene: Object.freeze({ vertices: 299996, meshes: 159 }),
   // Draw calls in the opening view (entry, golden hour), with the deferred gallery loaded.
   openingDrawCalls: Object.freeze({ desktop: 81, phone: 67 }),
   // Card 54 opening draw-call caps; keep a separate regression guard for scene size.
@@ -180,5 +180,6 @@ export const LEDGER = Object.freeze({
   { date: "2026-12-27", change: "Room 04 open barista milk pitcher: replace closed top cap with hollow double-walled stainless-steel rim (24 radial segments) and lower milk disc slightly below lip so steam wand dips cleanly into milk (+144 vertices, 0 meshes, 0 opening draw calls).", vertices: 299097, meshes: 158, desktopCalls: 80, phoneCalls: 66 },
   { date: "2026-12-28", change: "Room 04 storytelling & polish pass (one shared 2x2 canvas atlas mesh + existing buckets): twin framed vintage editorial posters on the blank Lounge upper right wall (SH. SLOWLY & XINTIANDI), walnut-and-brass coaster under the record-bar red mug + NOW PLAYING vinyl sleeve stand, cat-corner ON DUTY walnut plaque on the green wainscot, and leaning Xintiandi postcard on the sunny window sill (+731 vertices, +1 mesh, +1 opening draw call; stays inside original 300k/160 caps).", vertices: 299828, meshes: 159, desktopCalls: 81, phoneCalls: 67 },
   { date: "2026-12-29", change: "Bound volumes on the sill and upper shelf, nested plates and glazed canisters. Same batches and caps.", vertices: 299948, meshes: 159, desktopCalls: 81, phoneCalls: 67 },
+  { date: "2027-01-01", change: "A more real look: film-like tone response, older brick, waxed floor, straight lamp cords, one steam wisp per cup and printed newsprint in the rack. Same meshes and caps.", vertices: 299996, meshes: 159, desktopCalls: 81, phoneCalls: 67 },
 ]),
 });
