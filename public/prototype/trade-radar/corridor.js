@@ -1,3 +1,5 @@
+import {supported,signature,example} from './turn-model.js?v=auto'
+import {turnView,modes} from './turn-view.js?v=auto'
 import {note} from './evidence-notes.js?v=auto'
 import {caseNote,metricLabel} from './deal-guide.js?v=auto'
 import {caseOrigin,nextCard} from './deal-invitation.js?v=auto'
@@ -45,10 +47,19 @@ export function corridorEntry(host,zh,id,rows,held,lens){
   btn.setAttribute('aria-label',action+' · '+name)
   btn.innerHTML=`<img alt="" width="26" height="26" src="${desk?desk.face+'-neutral-480.webp':portrait('neutral')}"><span>${action}</span><span>${action}</span>${arrow}`
   placeEntry(host,btn)
-  const start=()=>openRoom(zh,rows?.find(r=>r.buyer==='ae1'),held,id,lens)
+  const start=(mode)=>openRoom(zh,rows?.find(r=>r.buyer==='ae1'),held,id,lens,mode)
   btn.onclick=start
   const wire=(root,leave=()=>{})=>{
     root.querySelector('[data-dj-go]').onclick=()=>{leave();start()}
+    if(supported(id)){
+      const box=root.querySelector('.dj-invite')
+      if(!box.querySelector('.tp-modes')){
+        box.insertAdjacentHTML('beforeend',modes((a,b)=>zh?a:b,''))
+        const kicker=box.querySelector('.dj-kicker span')
+        if(kicker)kicker.textContent='THE GUIDED DEAL'
+      }
+      for(const btn of box.querySelectorAll('[data-tp]'))btn.onclick=()=>{leave();start(btn.dataset.tp)}
+    }
     const example=root.querySelector('[data-dj-preview]')
     example.onclick=async()=>{
       if(example.hasAttribute('aria-busy'))return
@@ -96,7 +107,7 @@ export function corridorEntry(host,zh,id,rows,held,lens){
   }
 }
 
-function openRoom(zh,route,held,id,lens) {
+function openRoom(zh,route,held,id,lens,mode) {
   const room=document.createElement('dialog')
   room.className='dx-room'
   room.setAttribute('aria-labelledby','dx-title')
@@ -261,7 +272,47 @@ function openRoom(zh,route,held,id,lens) {
       `<div><strong>${line(i)}</strong><div><b>${p.amount}</b> <em>${p.status}</em><p>${p.condition}</p></div></div>`).join('')}</div>`
   }
 
+  let history=[s]
+  const enabled=supported(id)
+  const player=document.createElement('dialog')
+  player.className='tp-player'
+  player.setAttribute('aria-label','TradeRadar · The Guided Deal')
+  function play(which){
+    let index=0,current=which,what=false
+    const paint=()=>{
+      player.lang=zh?'zh-Hant':'en'
+      turnView(player,{id,zh,t,lens,history:current==='recap'?[start()]:history,mode:current,index,what})
+      player.scrollTop=0
+      player.querySelector('h2').focus({preventScroll:true})
+    }
+    player.onclick=e=>{
+      const k=e.target.closest('[data-tp]')?.dataset.tp
+      if(k==='practice'){
+        const path=example(id)
+        player.close()
+        return prepare(room,id,zh,path.at(-1),path[0],{source:lens.lead,held,alternate:false})
+      }
+      if(k==='print')return window.print()
+      if(k==='back'||k==='own'||k==='talk'){
+        player.close()
+        if(k==='talk')$('[data-prepare]').click()
+        if(k==='own')go(1)
+        return
+      }
+      if(k==='language'){zh=!zh;draw()}
+      else if(k==='next')index++
+      else if(k==='what')what=!what
+      else if(k==='prev')index--
+      else if(k==='recap')current=k
+      else return
+      paint()
+    }
+    document.body.append(player)
+    player.showModal()
+    paint()
+  }
   function draw(focus){
+    if(enabled&&signature(s)!==signature(history.at(-1)))history.push(s)
     const wasOpen=$('.dj-room .dg-note')?.open
     const expanded=$('.dx-calc')?.open
     const info=$('.dx-main details')?.open
@@ -282,6 +333,7 @@ function openRoom(zh,route,held,id,lens) {
         <p>${t('106 公分壓紋膠面壁布　·　單色 300 卷詢單','106 cm embossed vinyl　·　300 rolls requested in one colour')}</p>`}
       </div>
       <div class="dx-sheet">
+        ${enabled?modes(t,'own'):''}
         <div class="dj-room">${progress(step===0?1:step===1?2:3,zh)}
           ${step===0?caseOrigin(id,lens,zh):''}</div>
         <nav aria-label="${t('本案進度','Deal stages')}">${labels().map((name,i)=>`<button data-dx-step="${i}" ${i===step?'aria-current="step"':''}><span>0${i+1}</span>${name}</button>`).join('')}</nav>
@@ -346,6 +398,8 @@ function openRoom(zh,route,held,id,lens) {
     const b=e.target.closest('button')
     if(!b)return
     const d=b.dataset
+    if(d.tp==='own')return go(1)
+    if(d.tp)return play(d.tp)
     if('compareUk' in d){
       pinned=s;s=change(id,s,'maker',1);go(1);return
     }
@@ -353,7 +407,7 @@ function openRoom(zh,route,held,id,lens) {
     if('exit' in d)return room.close()
     if('lang' in d){zh=!zh;return draw('[data-lang]')}
     if('pin' in d){pinned=pinned?null:s;return draw('[data-pin]')}
-    if('reset' in d){s=start();pinned=null;return go(0)}
+    if('reset' in d){s=start();history=[s];player.lesson=undefined;pinned=null;return go(0)}
     if('next' in d)return step===3?handover():go(step+1)
     if('dxStep' in d)return go(+d.dxStep)
     if(d.pick){
@@ -366,8 +420,9 @@ function openRoom(zh,route,held,id,lens) {
     if(extra&&['0','1','2'].includes(k)){s=change(id,s,'proof',+k);draw('input[value="'+k+'"]');return}
     if(checks.includes(k)){s=revise(s,'proof',k);draw('input[value="'+k+'"]')}
   }
-  room.onclose=()=>room.remove()
+  room.onclose=()=>{player.remove();room.remove()}
   document.body.append(room)
   draw()
   room.showModal()
+  if(enabled&&['story','guide'].includes(mode))play(mode)
 }
