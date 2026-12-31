@@ -1,3 +1,4 @@
+import {finalDecision} from '../../before-sailing/final-decision.js?v=auto'
 import {esc} from '../lesson/desk.js?v=1'
 import {baseRow,propose,combine,evaluate,redlines,tag,maxVersions,bookFor,matchesRoot,delta} from './counter-model.js?v=auto'
 import {factory,buyer,fields64,readTerm,printTerm} from './counter-wire.js?v=auto'
@@ -16,7 +17,7 @@ export function counterLab({packet,values:f,t,selected,store}){
  modal.setAttribute('aria-labelledby','lab-title')
  document.body.append(modal)
  const $=q=>modal.querySelector(q)
- const labels={base:t('原案','Baseline'),ask:t('我方提案','Our ask'),reply:t('模擬還價','Counter'),both:t('組合案','Combined')}
+ const labels={revision:t('再談一步','One more move'),base:t('原案','Baseline'),ask:t('我方提案','Our ask'),reply:t('模擬還價','Counter'),both:t('組合案','Combined')}
  const guards={bank:t('最高缺口 USD','Max gap USD'),net:t('最低扣息差額 USD','Min balance USD'),slack:t('最少緩衝天數','Min buffer days'),tied:t('最高餘貨 USD','Max stock USD'),proof:t('規格證據','Specification'),invalid:t('請修正底線欄位','Check your limits')}
  const title=i=>tag(i)+' · '+labels[rows[i].type]+(rows[i].side==='buyer'?t('／買家',' · Buyer'):rows[i].side?t('／工廠',' · Factory'):'')
  const select=(name,i)=>`<select aria-label="${name}" id="${name}">${rows.map((_,j)=>`<option value="${j}" ${i===j?'selected':''}>${title(j)}</option>`).join('')}</select>`
@@ -70,7 +71,8 @@ export function counterLab({packet,values:f,t,selected,store}){
    <p>${t('只在本頁，留白不評。未傳給對手，也不列入檔案。','Memory only. Blanks not rated. Not shared or exported.')}</p>
    <div class="cl-fields">${['bank','net','slack','tied'].map(k=>`<label>${guards[k]}<input inputmode="decimal" maxlength="12" data-guard="${k}" value="${esc(limits[k]||'')}" placeholder="—"></label>`).join('')}</div>
    <label><input type="checkbox" data-guard="quality" ${limits.quality?'checked':''}> ${t('同款證據未核，暫緩','Hold until evidence is verified')}</label></div>
-   ${button('report',t('預覽主管簡報','Preview executive brief')+'　'+tag(l)+' → '+tag(r),true)}
+   ${button('assess',t('帶入完整財務評估','Evaluate this deal')+' · '+tag(r)+' →',true)}
+   ${button('report',t('僅比較條件（未含匯率與折讓）','Terms only · before FX and discounts')+'　'+tag(l)+' → '+tag(r),true)}
    </section></main>
    <div class="cl-bottom"><p>${t('看懂讓步的代價，才知道這場談判究竟贏了什麼。','A concession is only valuable when you understand what it costs.')}</p>
    <p class="cl-muted">${t('從右側版本繼續談。每案最多 24 版。','Continue from the right version. Up to 24 versions.')} ${packet.market?t('回上一頁儲存草稿可保留版本。','Save a draft on the previous screen to retain versions.'):t('快速比較版本可隨交易草稿儲存。','Quick versions can be saved with your deal draft.')}</p></div>
@@ -79,6 +81,10 @@ export function counterLab({packet,values:f,t,selected,store}){
    $('#to64').onchange=e=>{book.right=+e.target.value;persist();render()}
    for(const btn of modal.querySelectorAll('[data-pick]'))btn.onclick=()=>{book.right=+btn.dataset.pick;persist();render()}
    $('#cl-close').onclick=()=>modal.close()
+   $('#cl-assess').onclick=()=>{
+     persist()
+     finalDecision({packet,values:f,book,limits,zh:t(true,false),back:render,defaults:store.fx})
+   }
    $('#cl-report').disabled=l===r
    $('#cl-mill').onclick=()=>compose('factory')
    $('#cl-buyer').onclick=()=>compose('buyer')
@@ -192,7 +198,7 @@ export function counterLab({packet,values:f,t,selected,store}){
      },reset)
    }
  }
- modal.addEventListener('close',()=>{released();modal.remove()},{once:true})
+ modal.addEventListener('close',()=>{released();modal.remove();store.refresh?.()},{once:true})
  render();modal.showModal()
  if(selected){
    book.right=0;book.left=0;render()

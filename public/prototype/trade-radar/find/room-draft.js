@@ -1,3 +1,4 @@
+import {cleanReview} from '../../before-sailing/final-model.js?v=auto'
 import {restoreBook} from './counter-model.js?v=auto'
 import {readTicket,amounts,parse,fields} from './triangle-model.js?v=auto'
 import {reviewRows} from '../factory.js?v=auto'
@@ -34,6 +35,12 @@ function table(d,leads,external){
  if(bids[0].party&&bids[0].party===bids[1].party)fail()
  return {order,bids}
 }
+function checkedBook(value){
+ const book=restoreBook(value)
+ if(!book)fail()
+ if(value.review)book.review=cleanReview(value.review,book.rows.length)||fail()
+ return book
+}
 function plan(d,current,external){
  if(!d)return null
  const ticket=readTicket(d.ticket),c=amounts(d.terms)
@@ -44,7 +51,7 @@ function plan(d,current,external){
  let finance=null
  if(d.finance){
    const {v,stage,demo,edited,challenge,last}=d.finance
-   finance={book:d.finance.book?(restoreBook(d.finance.book)||fail()):null,last:last&&['deposit','credit','cut'].includes(last.key)?{key:last.key,from:str(last.from,15),fx:bool(last.fx)}:null,challenge:challenge&&['advance','credit','lot','premium'].includes(challenge.code)?{code:challenge.code,price:str(challenge.price,14)}:null,v:terms(v,['cash','quote','deposit','supplier','credit','collection','apr','base','rate','cut','floating','target']),
+   finance={book:d.finance.book?(checkedBook(d.finance.book)):null,last:last&&['deposit','credit','cut'].includes(last.key)?{key:last.key,from:str(last.from,15),fx:bool(last.fx)}:null,challenge:challenge&&['advance','credit','lot','premium'].includes(challenge.code)?{code:challenge.code,price:str(challenge.price,14)}:null,v:terms(v,['cash','quote','deposit','supplier','credit','collection','apr','base','rate','cut','floating','target']),
      stage:[4,5,6].includes(stage)?stage:fail(),demo:bool(demo),edited:bool(edited)}
  }
  return {ticket,terms:c,finance}
@@ -63,7 +70,7 @@ export function checkedDraft(d,external=true){
    const quick={}
    for(const k of ['A','B']){
      const q=m.quick?.[k]
-     if(q)quick[k]={book:restoreBook(q.book)||fail(),inputs:terms(q.inputs,['quote','cash','deposit','apr'])}
+     if(q)quick[k]={book:checkedBook(q.book),inputs:terms(q.inputs,['quote','cash','deposit','apr'])}
    }
    out.match={real,demo,trial,idx:ordinal(m.idx,2),plan:plan(m.plan,trial?demo:real,external),quick}
  }

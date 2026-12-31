@@ -211,7 +211,7 @@ export function matchDesk(form,t){
      const terms=Object.fromEntries(['unit','moq','extra','make','transit','price','days'].map(k=>[k,readNumber((k==='price'||k==='days'?order:bid)[k],['price','unit','extra'].includes(k),['extra','make','transit'].includes(k))]))
      const lane=cols[+btn.dataset.compare]
      const kind=trial?['hotel','tea','bath'][idx]:'custom'
-     openChallenge({packet:{ticket:{kind,proof:bid.proof||'unknown',qty:Number(order.qty),lane,label:one('#md-title').textContent},market:'',terms},t,store:quick[lane]??={}})
+     openChallenge({packet:{ticket:{kind,proof:bid.proof||'unknown',qty:Number(order.qty),lane,spec:order.spec,offer:bid.offer,label:one('#md-title').textContent},market:'',terms},t,store:quick[lane]??={}})
      return
    }
    if(btn.dataset.tab&&trial===(btn.dataset.tab==='demo'))return
