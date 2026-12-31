@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { PIECES } from "../public/gallery/pieces.js";
 
 const stops = [
   ["alishan-tea-table", "window-afternoon", "", "01"],
@@ -73,8 +74,10 @@ test("the index keeps the section across languages and a rail can be browsed wit
   await expect(page.locator("#index-links")).toBeHidden();
   await expect(page.locator("#sound-title")).toBeInViewport();
   const rail = page.locator("#sleeves + .rail-controls");
+  const sleeves = PIECES.filter(piece => piece.id.startsWith("sleeve-")).length;
+  await expect(page.locator("#sleeves article")).toHaveCount(sleeves);
   await rail.locator("button").last().click();
-  await expect(rail.locator("span")).toHaveText("2 / 10");
+  await expect(rail.locator("span")).toHaveText(`2 / ${sleeves}`);
   await page.locator("#sleeves article").nth(1).locator("button").click();
   const position = page.locator("#catalog-position");
   await expect(position).toHaveText(/全館 \d+ \/ \d+/);
@@ -82,7 +85,7 @@ test("the index keeps the section across languages and a rail can be browsed wit
   await page.locator("#next").click();
   await expect(position).not.toHaveText(current);
   await page.keyboard.press("Escape");
-  await expect(rail.locator("span")).toHaveText("2 / 10");
+  await expect(rail.locator("span")).toHaveText(`2 / ${sleeves}`);
   await menu.click();
   await page.locator('#index-links a[href="#lyrics-covers"]').click();
   await page.locator('.languages a[lang="en"]').click();

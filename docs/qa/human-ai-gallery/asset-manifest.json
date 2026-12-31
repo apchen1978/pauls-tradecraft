@@ -5120,5 +5120,229 @@
         "sha256": "c6db69c11843e7170ae71d381f0664df15d1b7a752eec8f99cd4c89e46cd0b07"
       }
     ]
+  },
+  {
+    "id": "ws-quarter-rain",
+    "source": "well-said/codex/images/quarter-rain.webp",
+    "sourceSha256": "eebde5412dd1202f6e352a017ad72112694e9c444e459f783cd89f4bfbe178a0",
+    "derivatives": [
+      {
+        "file": "ws-quarter-rain.webp",
+        "width": 960,
+        "height": 384,
+        "bytes": 82040,
+        "sha256": "eebde5412dd1202f6e352a017ad72112694e9c444e459f783cd89f4bfbe178a0"
+      },
+      {
+        "file": "ws-quarter-rain-mobile.webp",
+        "width": 800,
+        "height": 320,
+        "bytes": 64634,
+        "sha256": "5e350b6c4ffb17b7961bd84956709d8ab39573ac588f9f9be704afd940d2532f"
+      },
+      {
+        "file": "ws-quarter-rain-thumb.webp",
+        "width": 480,
+        "height": 192,
+        "bytes": 22086,
+        "sha256": "9ef6f8123452cb9f1bf7a6656c4d9660746442c7d4d9dec8029a59ebad63a362"
+      }
+    ]
+  },
+  {
+    "id": "ws-nola",
+    "source": "well-said/codex/images/life-nola.webp",
+    "sourceSha256": "bbbcb7d89dd2d5dda3c4308b75013e5dfd3553a7d00f0da9c4d40f3b2faa4dc5",
+    "derivatives": [
+      {
+        "file": "ws-nola.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 97644,
+        "sha256": "bbbcb7d89dd2d5dda3c4308b75013e5dfd3553a7d00f0da9c4d40f3b2faa4dc5"
+      },
+      {
+        "file": "ws-nola-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 84238,
+        "sha256": "fde76e12a3e675466c0507f380bbd6f26567b47bb112bce453f2097d45ab6025"
+      },
+      {
+        "file": "ws-nola-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 30982,
+        "sha256": "d0b443d8e995d5584faebe9107bed3f195e0d4f8c1faf4008ab900b1e9d20b6a"
+      }
+    ]
+  },
+  {
+    "id": "ws-beignets",
+    "source": "well-said/codex/images/city-beignets.webp",
+    "sourceSha256": "a29e01d88ec3c588d438d54a4357677e78e41be98e4842c1c94091b0c4c83baa",
+    "derivatives": [
+      {
+        "file": "ws-beignets.webp",
+        "width": 600,
+        "height": 400,
+        "bytes": 62030,
+        "sha256": "a29e01d88ec3c588d438d54a4357677e78e41be98e4842c1c94091b0c4c83baa"
+      }
+    ]
+  },
+  {
+    "id": "ws-linocut",
+    "source": "well-said/codex/images/city-linocut.webp",
+    "sourceSha256": "a099e9696fdba33928e78da4c1d325b87d717f972830e6bbca8b627d9a4f6d7e",
+    "derivatives": [
+      {
+        "file": "ws-linocut.webp",
+        "width": 600,
+        "height": 400,
+        "bytes": 54628,
+        "sha256": "a099e9696fdba33928e78da4c1d325b87d717f972830e6bbca8b627d9a4f6d7e"
+      }
+    ]
+  },
+  {
+    "id": "ws-rainplan",
+    "source": "well-said/codex/images/city-rainplan.webp",
+    "sourceSha256": "99299c16d7e3733a46e74bcb13f732e027443fe2c006a6c6ccba42eed0db86b1",
+    "derivatives": [
+      {
+        "file": "ws-rainplan.webp",
+        "width": 600,
+        "height": 400,
+        "bytes": 66166,
+        "sha256": "99299c16d7e3733a46e74bcb13f732e027443fe2c006a6c6ccba42eed0db86b1"
+      }
+    ]
+  },
+  {
+    "id": "ws-yellow-umbrella",
+    "source": "well-said/codex/images/yellow-umbrella.webp",
+    "sourceSha256": "fd959a4b47896a9d272987e42eb0b283c8834aabccd97115ed3ebe230fc15301",
+    "derivatives": [
+      {
+        "file": "ws-yellow-umbrella.webp",
+        "width": 840,
+        "height": 560,
+        "bytes": 119308,
+        "sha256": "fd959a4b47896a9d272987e42eb0b283c8834aabccd97115ed3ebe230fc15301"
+      },
+      {
+        "file": "ws-yellow-umbrella-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 117740,
+        "sha256": "f99af0fa56ba0eb91494e3811bff3ef174c64ee6d64201835bebce960865eaac"
+      },
+      {
+        "file": "ws-yellow-umbrella-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 44234,
+        "sha256": "47b83a895915d7b4411dfc3aea6a8d3dcf4d7f12b76dbba8f884fd87e32a55fc"
+      }
+    ]
+  },
+  {
+    "id": "ws-alameda",
+    "source": "well-said/codex/images/alameda.webp",
+    "sourceSha256": "9be6bde1ef5a84d9f3e73fd3e2875bb06d102b5112a9987176b7b113650ea70c",
+    "derivatives": [
+      {
+        "file": "ws-alameda.webp",
+        "width": 960,
+        "height": 540,
+        "bytes": 117498,
+        "sha256": "9be6bde1ef5a84d9f3e73fd3e2875bb06d102b5112a9987176b7b113650ea70c"
+      },
+      {
+        "file": "ws-alameda-mobile.webp",
+        "width": 800,
+        "height": 450,
+        "bytes": 95552,
+        "sha256": "b0ae6eeb428a7922e0cef10e72aeaf73ddeeca41b3443637b6a20508d40748b1"
+      },
+      {
+        "file": "ws-alameda-thumb.webp",
+        "width": 480,
+        "height": 270,
+        "bytes": 38044,
+        "sha256": "d47495ff310333e9bdb3031f68f4295185e43b5fa796950de0bb5102dd775237"
+      }
+    ]
+  },
+  {
+    "id": "ws-cdmx",
+    "source": "well-said/codex/images/life-cdmx.webp",
+    "sourceSha256": "ee56bf48fbf822bbfa202afd95353014cc8aaaf3c5d7c567a7348ed45ff8139f",
+    "derivatives": [
+      {
+        "file": "ws-cdmx.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 103244,
+        "sha256": "ee56bf48fbf822bbfa202afd95353014cc8aaaf3c5d7c567a7348ed45ff8139f"
+      },
+      {
+        "file": "ws-cdmx-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 96656,
+        "sha256": "44860d7b2aaf40874589bcf5f77455c04ef235b7e7713fabefe12a4ebb48ad12"
+      },
+      {
+        "file": "ws-cdmx-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 47852,
+        "sha256": "3134caafc15dfb50b23f9dff96f7cec50f620c5b7465351f575c7fa2a2e6bd46"
+      }
+    ]
+  },
+  {
+    "id": "ws-fresco",
+    "source": "well-said/codex/images/city-fresco.webp",
+    "sourceSha256": "330415e1e38832a22c83ae259d4abb2389365271eb5447f06ddebcd56b0c4991",
+    "derivatives": [
+      {
+        "file": "ws-fresco.webp",
+        "width": 600,
+        "height": 400,
+        "bytes": 61052,
+        "sha256": "330415e1e38832a22c83ae259d4abb2389365271eb5447f06ddebcd56b0c4991"
+      }
+    ]
+  },
+  {
+    "id": "ws-dahlia",
+    "source": "well-said/codex/images/city-dahlia.webp",
+    "sourceSha256": "26c407f0aeb60ccc35a15365c031aee44c76445e48e84ae3f31c421b43ec9414",
+    "derivatives": [
+      {
+        "file": "ws-dahlia.webp",
+        "width": 600,
+        "height": 400,
+        "bytes": 63628,
+        "sha256": "26c407f0aeb60ccc35a15365c031aee44c76445e48e84ae3f31c421b43ec9414"
+      }
+    ]
+  },
+  {
+    "id": "ws-pilotorder",
+    "source": "well-said/codex/images/city-pilotorder.webp",
+    "sourceSha256": "ab7cedc1818fb96bd717597cb4f2e09c7b65cbb9b252bc8f8a164c25f6c94e9a",
+    "derivatives": [
+      {
+        "file": "ws-pilotorder.webp",
+        "width": 600,
+        "height": 400,
+        "bytes": 59908,
+        "sha256": "ab7cedc1818fb96bd717597cb4f2e09c7b65cbb9b252bc8f8a164c25f6c94e9a"
+      }
+    ]
   }
 ]
