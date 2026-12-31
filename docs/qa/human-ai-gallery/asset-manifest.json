@@ -5764,5 +5764,229 @@
         "sha256": "4fa3fb2e321025513d1d2533874a34c263dd25f28051d3e4e1a3bc389faa6acb"
       }
     ]
+  },
+  {
+    "id": "ws-prague-dawn",
+    "source": "well-said/codex/images/prague-dawn.webp",
+    "sourceSha256": "6df7ea5090bfbdd9d9bf0ae223ed7fe9c891841c909b3baa4e23a49736da8216",
+    "derivatives": [
+      {
+        "file": "ws-prague-dawn.webp",
+        "width": 762,
+        "height": 506,
+        "bytes": 115512,
+        "sha256": "6df7ea5090bfbdd9d9bf0ae223ed7fe9c891841c909b3baa4e23a49736da8216"
+      },
+      {
+        "file": "ws-prague-dawn-thumb.webp",
+        "width": 480,
+        "height": 319,
+        "bytes": 38400,
+        "sha256": "e293374c9489688234336d7f0ce5ed5df9c383eff7656de72ae5f311db4a623e"
+      }
+    ]
+  },
+  {
+    "id": "ws-prague",
+    "source": "well-said/codex/images/life-prague.webp",
+    "sourceSha256": "4291e908085b329ee40d4a8c45c723df6dbcf485be286d89a537cc693eff9bb3",
+    "derivatives": [
+      {
+        "file": "ws-prague.webp",
+        "width": 622,
+        "height": 622,
+        "bytes": 97486,
+        "sha256": "4291e908085b329ee40d4a8c45c723df6dbcf485be286d89a537cc693eff9bb3"
+      },
+      {
+        "file": "ws-prague-thumb.webp",
+        "width": 480,
+        "height": 480,
+        "bytes": 48058,
+        "sha256": "e1c6356c1a01c8b1bcc43df95d2c42642bddff29243bc767b0ef3076e48ab668"
+      }
+    ]
+  },
+  {
+    "id": "ws-twocoffees",
+    "source": "well-said/codex/images/city-twocoffees.webp",
+    "sourceSha256": "1ccd640b6da5e30cb2496dd3fbe3a19c3d0ba43cdaadfd285b28615ffeda76be",
+    "derivatives": [
+      {
+        "file": "ws-twocoffees.webp",
+        "width": 622,
+        "height": 622,
+        "bytes": 88788,
+        "sha256": "1ccd640b6da5e30cb2496dd3fbe3a19c3d0ba43cdaadfd285b28615ffeda76be"
+      },
+      {
+        "file": "ws-twocoffees-thumb.webp",
+        "width": 480,
+        "height": 480,
+        "bytes": 53950,
+        "sha256": "139413656fdf7fe965fb28450ed85e4f7219d3ad8e4b1a0f22c57284d4f1056c"
+      }
+    ]
+  },
+  {
+    "id": "ws-stonebird",
+    "source": "well-said/codex/images/city-stonebird.webp",
+    "sourceSha256": "25f218512d2fd1a2282d335273d3338bf899488f74e23f362a8154d338d75e83",
+    "derivatives": [
+      {
+        "file": "ws-stonebird.webp",
+        "width": 622,
+        "height": 622,
+        "bytes": 84598,
+        "sha256": "25f218512d2fd1a2282d335273d3338bf899488f74e23f362a8154d338d75e83"
+      },
+      {
+        "file": "ws-stonebird-thumb.webp",
+        "width": 480,
+        "height": 480,
+        "bytes": 40684,
+        "sha256": "20faf9899d5c372e637a0da6c7ea999b4d93a05a2badc48f99ba55708ccac3d6"
+      }
+    ]
+  },
+  {
+    "id": "ws-prague-then",
+    "source": "well-said/codex/images/prague-then.webp",
+    "sourceSha256": "9a2fbd0d044ff31eb9f8d0852e6facc1b8241658caa5a90e31f1e6bcd62613fc",
+    "derivatives": [
+      {
+        "file": "ws-prague-then.webp",
+        "width": 1440,
+        "height": 506,
+        "bytes": 208874,
+        "sha256": "9a2fbd0d044ff31eb9f8d0852e6facc1b8241658caa5a90e31f1e6bcd62613fc"
+      },
+      {
+        "file": "ws-prague-then-mobile.webp",
+        "width": 800,
+        "height": 281,
+        "bytes": 50316,
+        "sha256": "20fae051845adea02a0ef05a53ebb3af3c3fe18096c68dda0dfc1746661ed608"
+      },
+      {
+        "file": "ws-prague-then-thumb.webp",
+        "width": 480,
+        "height": 169,
+        "bytes": 18586,
+        "sha256": "8dbf77b6e8a4801f147b0e56c617af46504fed18bde0ac9f5735d50f1170c66a"
+      }
+    ]
+  },
+  {
+    "id": "ws-prague-now",
+    "source": "well-said/codex/images/prague-now.webp",
+    "sourceSha256": "83d5f2338ea2ef1067233a7e703c9a03ba9db48c710867f7e4e1af71f1ac6567",
+    "derivatives": [
+      {
+        "file": "ws-prague-now.webp",
+        "width": 1440,
+        "height": 506,
+        "bytes": 255766,
+        "sha256": "83d5f2338ea2ef1067233a7e703c9a03ba9db48c710867f7e4e1af71f1ac6567"
+      },
+      {
+        "file": "ws-prague-now-mobile.webp",
+        "width": 800,
+        "height": 281,
+        "bytes": 66636,
+        "sha256": "aceaf3e6f6b5ae094994549276e3c6004d2fa488d5b85a399c5876ac37961f95"
+      },
+      {
+        "file": "ws-prague-now-thumb.webp",
+        "width": 480,
+        "height": 169,
+        "bytes": 25074,
+        "sha256": "e8a27e6aecb3511096f955f3ad64f5354d7dd4a4a745c3f26083d6ab432adfff"
+      }
+    ]
+  },
+  {
+    "id": "ws-lastframe",
+    "source": "well-said/codex/images/city-lastframe.webp",
+    "sourceSha256": "128d96af09fd3bad618ee34b9a478c19911a1efaa8d0b8eb837f8c8e053ec28c",
+    "derivatives": [
+      {
+        "file": "ws-lastframe.webp",
+        "width": 622,
+        "height": 622,
+        "bytes": 87766,
+        "sha256": "128d96af09fd3bad618ee34b9a478c19911a1efaa8d0b8eb837f8c8e053ec28c"
+      },
+      {
+        "file": "ws-lastframe-thumb.webp",
+        "width": 480,
+        "height": 480,
+        "bytes": 41902,
+        "sha256": "c7e978f9234d920af0b3783d1f8ae935fae6ef0e5a1bed0a88ce9a653cd59396"
+      }
+    ]
+  },
+  {
+    "id": "ws-frame-river",
+    "source": "well-said/codex/images/frame-river.webp",
+    "sourceSha256": "286db35bddadbfeeaaf792414b8b2bec64a0d97f9399e9a7d6e978cef0ed1aa8",
+    "derivatives": [
+      {
+        "file": "ws-frame-river.webp",
+        "width": 762,
+        "height": 506,
+        "bytes": 102220,
+        "sha256": "286db35bddadbfeeaaf792414b8b2bec64a0d97f9399e9a7d6e978cef0ed1aa8"
+      },
+      {
+        "file": "ws-frame-river-thumb.webp",
+        "width": 480,
+        "height": 319,
+        "bytes": 33112,
+        "sha256": "bb654d64a7b73f114734f214eaa8224c20719d58a60f00cde415382b471fb68c"
+      }
+    ]
+  },
+  {
+    "id": "ws-frame-portrait",
+    "source": "well-said/codex/images/frame-portrait.webp",
+    "sourceSha256": "3f370c638d4683f5cfecdaa8b2b842ecdfa1e2bde63a9a7a12186cc9910dc525",
+    "derivatives": [
+      {
+        "file": "ws-frame-portrait.webp",
+        "width": 762,
+        "height": 506,
+        "bytes": 91728,
+        "sha256": "3f370c638d4683f5cfecdaa8b2b842ecdfa1e2bde63a9a7a12186cc9910dc525"
+      },
+      {
+        "file": "ws-frame-portrait-thumb.webp",
+        "width": 480,
+        "height": 319,
+        "bytes": 29870,
+        "sha256": "374d8d9de383e3a3a37443e03cee403abf585bbc4c173afd0b97fb3382f97f07"
+      }
+    ]
+  },
+  {
+    "id": "ws-frame-together",
+    "source": "well-said/codex/images/frame-together.webp",
+    "sourceSha256": "47ac2674bdb264fddf69931135737f98c32ee9ff164bc7af0432ee1ad1c69f87",
+    "derivatives": [
+      {
+        "file": "ws-frame-together.webp",
+        "width": 762,
+        "height": 506,
+        "bytes": 92096,
+        "sha256": "47ac2674bdb264fddf69931135737f98c32ee9ff164bc7af0432ee1ad1c69f87"
+      },
+      {
+        "file": "ws-frame-together-thumb.webp",
+        "width": 480,
+        "height": 319,
+        "bytes": 29712,
+        "sha256": "e30fa253e7a7607115869765dd0c479ef7b513bfce59040340f65ac1eb9cfe49"
+      }
+    ]
   }
 ]
