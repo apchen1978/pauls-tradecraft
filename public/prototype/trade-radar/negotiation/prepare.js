@@ -38,10 +38,16 @@ export function prepare(root,id,zh,current,pinned,origin){
     <p role="status"></p>
     <div class="pre-acts"><button data-stop>${t('取消','Cancel')}</button><button data-go></button></div></div>`
   const $=s=>d.querySelector(s),status=$('[role=status]'),form=$('form'),go=$('[data-go]'),menu=$('select')
+  if(origin?.proposal){
+    menu.options[0].textContent=t('選定替代案 · 試談第一問','Selected alternative · opening question')
+    const note=document.createElement('p')
+    note.textContent=t('A 是比較基準，B 只帶可表示的條件。新構想透過英文追問交接，不代填未報費用。','A is the base. B contains supported terms only. The question frames the new proposal without guessing costs.')
+    menu.parentElement.after(note)
+  }
   for(const [i,r] of rules.entries())menu.add(new Option((i+1)+' · '+r.when.slice(0,70)))
   let data,stop,stage='setup'
   function edit(){
-    const {when,check,hold,question}=rules[menu.selectedIndex-1]||{when:own[0],check:own[1],hold:own[2],question:''}
+    const {when,check,hold,question}=rules[menu.selectedIndex-1]||(room.primary==='B'&&origin?.proposal)||{when:own[0],check:own[1],hold:own[2],question:''}
     data={room,when,check,hold,question,...worksheetTerms(id,room[room.primary])}
     if(id==='au'){
       const share=data.share,cut=Number(data.cut)
@@ -66,6 +72,7 @@ export function prepare(root,id,zh,current,pinned,origin){
       invalid:t('版本或條件不符，請重載兩頁。','Check the terms and refresh both pages.'),cancel:t('連線已結束，未儲存。','Disconnected. Nothing saved.')
     })[state]||''
     if(state!=='review')return
+    if(room.primary==='B'&&menu.selectedIndex===0)origin?.onReview?.(review)
     stage='review'
     $('[data-setup]').hidden=true
     form.hidden=false

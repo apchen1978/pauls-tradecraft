@@ -47,6 +47,8 @@ for (const lang of ["zh", "en"]) {
       expect(feature).toContain("The Deal Story");
       expect(feature).toContain("The Turning Point");
       expect(feature).toContain("Industry Intelligence");
+      expect(feature).toContain("Beyond the Obvious");
+      expect(feature).toContain(lang === "zh" ? "決策會議" : "Decision Room");
       expect(feature).toContain(lang === "zh" ? "隱藏成本" : "hidden cost");
       expect(feature).toContain(lang === "zh" ? "八場交易都有" : "any of eight deals");
       expect(lesson).toContain(lang === "zh" ? "分頭回談" : "buyer and factory talks");

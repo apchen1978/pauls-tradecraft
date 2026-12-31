@@ -7,7 +7,7 @@ import {saveLesson,showLessons} from './find/counter-notes.js?v=auto'
 
 const action=(key,label)=>`<button data-tp="${key}">${label}</button>`
 export function modes(t,mode){
- return `<div class="tp-modes">${[['guide',t('帶我走一次','Guide me')],['own',t('自己判斷','My decision')],['story',t('交易復盤','The Deal Story')]].map(([k,label])=>`<button data-tp="${k}" aria-pressed="${k===mode}">${label}</button>`).join('')}</div>`
+ return `<div class="tp-modes">${[['guide',t('帶我走一次','Guide me')],['own',t('自己判斷','My decision')],['story',t('交易復盤','The Deal Story')],['beyond',t('決策會議 ↗','Decision Room ↗')]].map(([k,label])=>`<button data-tp="${k}" aria-pressed="${k===mode}">${label}</button>`).join('')}</div>`
 }
 function visual(id,s,r,t){
  if(Object.hasOwn(paths,id))return scene(id,s,r,t)
@@ -57,7 +57,7 @@ export function turnView(host,{id,zh,t,lens,history,mode,index,what}){
  <ol class="${rows.length>6?'tp-long':''}">${rows.map((row,n)=>`<li class="${n===i?'turn':''} ${n===0||n===i-1||n===i||n===end||n===rows.length-1?'key-frame':''}"><span>${String(n+1).padStart(2,'0')}</span><div><b>${row.title}</b><p>${row.note}</p></div><strong>${row.metric}</strong></li>`).join('')}</ol>
  ${guided&&end<path.length-1?`<div class="tp-actions">${end?action('prev',t('上一步','Back')):''}${action('next',t('看下一步 →','Next decision →'))}</div>`:`<div class="tp-insight"><small>THE TURNING POINT　${i>0?' / '+String(i+1).padStart(2,'0'):''}</small><p>${why}</p></div>`}
  </section></div>
- <div class="tp-actions">${!guided&&!what&&demo?action('practice',t('帶示範 A／B 試談 ↗','Rehearse demo A/B ↗')):''}${!guided?action('what',what?t('還原假設','Restore'):experiment(id,s,t)?.[2]??(id==='jp'?t('換餘貨歸屬','Change ownership'):id==='uk'?t('換簽樣順序','Swap sign-offs'):t('切換色差情境','Toggle shade issue'))):''}${guided?action('recap',t('看完整復盤','Full story')):action('print',t('列印主管摘要','Print decision note'))}${action('own',t('自己判斷 →','My decision →'))}${!demo&&!what?action('talk',t('帶目前方案去 Well Said ↗','Take my plan to Well Said ↗')):''}</div>
+ <div class="tp-actions">${!guided&&!what?action('beyond',t('帶這一案開會','Discuss this case')):''}${!guided&&!what&&demo?action('practice',t('帶示範 A／B 試談 ↗','Rehearse demo A/B ↗')):''}${!guided?action('what',what?t('還原假設','Restore'):experiment(id,s,t)?.[2]??(id==='jp'?t('換餘貨歸屬','Change ownership'):id==='uk'?t('換簽樣順序','Swap sign-offs'):t('切換色差情境','Toggle shade issue'))):''}${guided?action('recap',t('看完整復盤','Full story')):action('print',t('列印主管摘要','Print decision note'))}${action('own',t('自己判斷 →','My decision →'))}${!demo&&!what?action('talk',t('帶目前方案去 Well Said ↗','Take my plan to Well Said ↗')):''}</div>
  ${!guided?`<div class="tp-reflect"><label>My Trade Playbook　·　${t('下次先談什麼？只記通用準則。','What comes first next time? Keep a general rule only.')}<textarea maxlength="360"></textarea></label>${action('save',t('只存準則到本機','Save rule on device'))}<span role="status"></span><details><summary>${t('查看已存準則','Saved rules')}</summary><div></div></details></div>`:''}
  <footer>${t('八種產品，八場抉擇，八堂國際貿易實戰課。','Eight products. Eight decisions. Eight lessons in international trade.')}<br>${t('合成示範 · 未核准、未承諾交貨。財務壓測與正式送審另行核對。','Simulation · No approval or delivery promise. Verify financial exposure separately.')}</footer></article>`
  if(!guided){
