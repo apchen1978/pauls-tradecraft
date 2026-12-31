@@ -60,7 +60,7 @@ export function matchDesk(form,t){
     <footer>${t('未核准採購、報價或交期。更改產品條件或線索後會重開比較，重新整理即清除。','No approval to buy, quote or promise a date. A changed brief or lead list starts a new comparison. Reload clears it.')}</footer>
    </div>`
    update()
-   studio.mount(d,trial?['hotel','tea','bath'][idx]:'custom',trial?t(...examples[idx][0]):form.product)
+   studio.mount(d,trial?['hotel','tea','bath'][idx]:'custom',trial?t(...examples[idx][0]):form.product,trial?t(...examples[idx][1]):form.market)
  }
  function update(){
    const {order,bids}=state()
