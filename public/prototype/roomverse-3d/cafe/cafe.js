@@ -58,7 +58,7 @@ const COLORS = Object.freeze({
 const MOODS = Object.freeze({
   morning: Object.freeze({ sun: 3.0, sunColor: 0xfff3e6, sunPosition: [-7.0, 3.2, 1.8], hemi: 1.3, hemiSky: 0xf3f5f8, hemiGround: 0xd9d0c4, ambient: 0.34, track: 5.0, trackColor: 0xffd9a8, exposure: 1.0, sky: 0xdfe7ee, street: 0xffffff, lamp: 0, reflect: 1, pendant: 0.12, shaft: 0.1, tv: 0.34, steam: 0.3, neon: 0 , stoolColor: 0xdcc09a, caneSeat: 0xcaa66b, leatherSeat: 0xb5583a}),
   noon: Object.freeze({ lounge: 1.2, sun: 3.6, sunColor: 0xffffff, sunPosition: [-5.0, 6.6, 1.0], hemi: 1.5, hemiSky: 0xf7f9fc, hemiGround: 0xe0d8cc, ambient: 0.38, track: 2.5, trackColor: 0xfff0dc, exposure: 1.0, sky: 0xe6eef5, street: 0xfff8ec, lamp: 0, reflect: 1.1, pendant: 0.05, shaft: 0.05, tv: 0.34, steam: 0.18, neon: 0 , stoolColor: 0xdec4a0, caneSeat: 0xcdab73, leatherSeat: 0xb65b3d}),
-  golden: Object.freeze({ stone: 0.52, lounge: 0.9, sun: 3.6, sunColor: 0xffc890, sunPosition: [-7.0, 1.5, 1.2], hemi: 1.0, hemiSky: 0xf6eadc, hemiGround: 0xc8b49a, ambient: 0.28, track: 5.2, trackColor: 0xffd4a0, exposure: 1.02, sky: 0xe8d5c0, street: 0xfff0e0, lamp: 0.6, reflect: 0.85, pendant: 0.45, shaft: 0.18, tv: 0.34, steam: 0.36, neon: 0 , stoolColor: 0xd8b886, caneSeat: 0xcaa66b, leatherSeat: 0xb5583a}),
+  golden: Object.freeze({ stone: 0.46, lounge: 0.9, sun: 3.6, sunColor: 0xffc890, sunPosition: [-7.0, 1.5, 1.2], hemi: 1.0, hemiSky: 0xf6eadc, hemiGround: 0xc8b49a, ambient: 0.28, track: 5.2, trackColor: 0xffd4a0, exposure: 0.93, sky: 0xe8d5c0, street: 0xfff0e0, lamp: 0.6, reflect: 0.85, pendant: 0.45, shaft: 0.18, tv: 0.34, steam: 0.36, neon: 0 , stoolColor: 0xd8b886, caneSeat: 0xcaa66b, leatherSeat: 0xb5583a}),
   rain: Object.freeze({ sun: 0, sunColor: 0xdbe6f2, sunPosition: [-6.0, 4.0, 1.5], hemi: 1.05, hemiSky: 0xcfd9e4, hemiGround: 0x9a958d, ambient: 0.3, track: 8.0, trackColor: 0xffd7a0, exposure: 1.0, sky: 0xb9c4ce, street: 0xffffff, lamp: 0.9, reflect: 0.7, pendant: 0.85, shaft: 0, tv: 0.34, steam: 0.4, rain: true, neon: 0.75, glow: 0.5 , stoolColor: 0x9a5a44, caneSeat: 0x9a5a44, leatherSeat: 0x8f3a34}),
   closing: Object.freeze({ sun: 0, sunColor: 0x8fa4d6, sunPosition: [-6.0, 3.0, 1.5], hemi: 0.42, hemiSky: 0x7a8fc4, hemiGround: 0x4b4450, ambient: 0.17, track: 7.0, trackColor: 0xffc27a, exposure: 1.1, sky: 0x2c3550, street: 0x93a3d8, lamp: 3.6, reflect: 0.45, pendant: 2.5, shaft: 0, tv: 0.34, steam: 0.42, neon: 1.0, glow: 1 , stoolColor: 0x8a4a3a, caneSeat: 0x7d4438, leatherSeat: 0x7a2f2b}),
   series: Object.freeze({ sun: 0, sunColor: 0x8fa4d6, sunPosition: [-6.0, 3.0, 1.5], hemi: 0.44, hemiSky: 0x6f80b8, hemiGround: 0x413d4c, ambient: 0.17, track: 2.4, trackColor: 0xffc27a, exposure: 1.1, sky: 0x232b44, street: 0x8696cc, lamp: 2.4, reflect: 0.45, steam: 0.4, tv: 1, pendant: 1.1, shaft: 0, neon: 0.9, glow: 0.6 , stoolColor: 0x2b2422, caneSeat: 0x2a2422, leatherSeat: 0x241d1c}),
@@ -126,8 +126,8 @@ function chalkMenuTexture(image, copy) {
 // The looks (Paul, 2026-11-13: a "random cafe" like the random look of Rooms 01 to 03). Each group swaps colours or tints on existing materials, so a swap costs no
 // geometry and no draw call. A tint is a multiplier on the painted texture (values above 1 lift a channel), a colour replaces the flat colour.
 export const LOOK_GROUPS = Object.freeze({
-  brick: Object.freeze({ red: [1, 1, 1], umber: [0.9, 0.78, 0.64], grey: [0.78, 1.75, 2.6], dusty: [1.2, 2.7, 3.9], white: "white", dark: "dark" }), // a string is a painted texture pair from Codex card 51 B (a colour and a height map); an array is a tint of the red brick
-  counter: Object.freeze({ honey: [1, 1, 1], walnut: [0.55, 0.43, 0.35], pale: [1.1, 1.3, 1.65], grey: [0.95, 1.2, 1.5] }),
+  brick: Object.freeze({ red: [0.84, 0.91, 0.97], /* an older, browner red */ umber: [0.9, 0.78, 0.64], grey: [0.78, 1.75, 2.6], dusty: [1.2, 2.7, 3.9], white: "white", dark: "dark" }), // a string is a painted texture pair from Codex card 51 B (a colour and a height map); an array is a tint of the red brick
+  counter: Object.freeze({ honey: [0.89, 0.94, 1.0], walnut: [0.55, 0.43, 0.35], pale: [1.1, 1.3, 1.65], grey: [0.95, 1.2, 1.5] }),
   back: Object.freeze({ olive: COLORS.olive, navy: 0x2f4560, terracotta: 0xa5563b, charcoal: 0x3a3d3f, sage: 0x88977a }),
   wainscot: Object.freeze({ same: null, olive: COLORS.olive, navy: 0x2f4560, terracotta: 0xa5563b, charcoal: 0x3a3d3f, sage: 0x88977a, cream: 0xe4d8c0, walnut: 0x5a3d2b, oat: 0xc9b896 }),
   // The plank ceiling's tint: [colour multiplied over the white boards, the glow that stands in for light bounced up from the floor]. White stays the default: it is the lightest surface, it
@@ -686,7 +686,11 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, compact ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  // A film-like response (Paul 2027-01-01: more real): ACES alone pushed the brick, the oak and the sofa to poster colours. Part of the picture goes through AgX,
+  // which lets bright colours fade towards white the way a photograph does; ACES keeps the contrast.
+  THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace("vec3 CustomToneMapping( vec3 color ) { return color; }",
+    "vec3 CustomToneMapping( vec3 color ) { return mix( ACESFilmicToneMapping( color ), AgXToneMapping( color * 1.15 ), 0.42 ); }");
+  renderer.toneMapping = THREE.CustomToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -773,7 +777,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
   const materials = {
     wall: new THREE.MeshStandardMaterial({ color: COLORS.wall, map: plaster.map, roughness: 0.94, bumpMap: plaster.bump, bumpScale: 0.62 }),
     ceiling: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, map: makePlankTexture(), bumpScale: 1.4, emissive: COLORS.ceiling, emissiveIntensity: 0.16 }), // a ceiling faces away from every light; a little glow stands in for light bounced up off the floor
-    floor: new THREE.MeshStandardMaterial({ color: COLORS.floor, roughness: 0.62 }),
+    floor: new THREE.MeshStandardMaterial({ color: COLORS.floor, roughness: 0.46 }),
     brick: new THREE.MeshStandardMaterial({ color: 0x9a4f33, roughness: 0.93 }),
     oak: new THREE.MeshStandardMaterial({ color: COLORS.oak, roughness: 0.68 }),
     oakDeep: new THREE.MeshStandardMaterial({ color: 0xa5773f, roughness: 0.78 }), // the recessed panel fields: a shade darker than the frames around them
@@ -1129,7 +1133,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
       diffuseColor.a = .075 + .34 * grazing * grazing + .09 * strip;
       #include <opaque_fragment>`);
   };
-  const reflectiveBase = { caseGlass: 1.45, robotBody: 0.7, robotDark: 0.9, gold: 1.9, ceramic: 0.5, pot: 0.42, visor: 1.2, robotVisor: 1.2, steel: 1.65, champagne: 1.7, glass: 1.6, pane: 1.6, stone: 0.62, frame: 0.5, black: 0.32, iron: 0.55 };
+  const reflectiveBase = { floor: 0.42, oak: 0.16, /* a waxed floor and oiled oak catch a little of the room */ caseGlass: 1.45, robotBody: 0.7, robotDark: 0.9, gold: 1.9, ceramic: 0.5, pot: 0.42, visor: 1.2, robotVisor: 1.2, steel: 1.65, champagne: 1.7, glass: 1.6, pane: 1.6, stone: 0.62, frame: 0.5, black: 0.32, iron: 0.55 };
   for (const [key, intensity] of Object.entries(reflectiveBase)) { materials[key].envMap = reflectionEnv; materials[key].envMapIntensity = intensity; }
   // The Lounge wall as a feature wall (Paul, 2026-11-16: a designer's hand): the same plaster and the same look as the other walls, one step deeper and warmer (multiplied by a clay tint), so the
   // olive wainscot, the oak rail and the pictures sit against a colour instead of a flat grey-white. A wallpaper look shows as it is on every wall.
@@ -4173,12 +4177,9 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     const lp = (key, geometry) => { const g = indexed(geometry); if (!lists.has(key)) lists.set(key, []); lists.get(key).push(g); };
     return { lp, build: (group) => { for (const [key, list] of lists) { const mesh = new THREE.Mesh(mergeGeometries(list), materials[key]); mesh.name = `lamp-${key}`; mesh.castShadow = key !== "lampGlow" && key !== "floorShade" && key !== "bamboo"; group.add(mesh); } } };
   };
-  // GrokBot 2026-12-14 (Paul: can the pendant lamps look more three-dimensional?): cords hang with a slight natural sag instead of a ruled line,
-  // and each cord meets its canopy through a small cord grip.
+  // Each cord hangs straight under the weight of its lamp and meets its canopy through a small cord grip.
   const cord = (lp, x, z, y0, y1, x1 = x, z1 = z) => {
-    const pts = [];
-    for (let s = 0; s <= 3; s++) { const t = s / 3; pts.push(new THREE.Vector3(x + (x1 - x) * t + 0.006 * Math.sin(Math.PI * t), y0 + (y1 - y0) * t, z + (z1 - z) * t)); }
-    lp("black", new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 3, 0.0025, 4, false));
+    lp("black", new THREE.TubeGeometry(new THREE.LineCurve3(new THREE.Vector3(x, y0, z), new THREE.Vector3(x1, y1, z1)), 1, 0.0025, 4, false));
     lp("black", new THREE.CylinderGeometry(0.005, 0.006, 0.014, 8).translate(x1, y1 - 0.012, z1));
   };
   const canopy = (lp, x, z, r = 0.04) => lp("black", new THREE.LatheGeometry([[0.0005, 0.0], [r * 0.3, 0.0], [r * 0.72, -0.004], [r * 0.96, -0.014], [r, -0.02], [0.0005, -0.02]].map(([a, b]) => new THREE.Vector2(a, b)), 16).translate(x, ROOM.height, z));
@@ -4744,7 +4745,13 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     // newspaper rack: a black wire frame with a folded newspaper, 200 x 90 x 130 mm
     for (const x of [-2.0, -1.8]) for (const dz of [-0.04, 0.04]) part("black", rodGeometry([x, T, zc + dz], [x, T + 0.12, zc + dz], 0.0028, 6), { tile: 1 });
     for (const dz of [-0.04, 0.04]) { part("black", rodGeometry([-2.0, T + 0.12, zc + dz], [-1.8, T + 0.12, zc + dz], 0.0028, 6), { tile: 1 }); part("black", rodGeometry([-2.0, T + 0.005, zc + dz], [-1.8, T + 0.005, zc + dz], 0.0028, 6), { tile: 1 }); }
-    slab("paper", [-1.985, -1.815], [T + 0.01, T + 0.115], [zc - 0.012, zc + 0.012], { tile: 1 });
+    // Newsprint, not a white card: two folded sections, a masthead, a picture and columns of type (a blank pale sheet vanished against the marble).
+    for (const [x0, x1, y1, z0, z1, tone] of [[-1.985, -1.815, 0.115, -0.012, 0.001, 0xb9ae96], [-1.982, -1.818, 0.108, 0.002, 0.012, 0xcfc4aa]])
+      part("loungeDetail", colorize(new THREE.BoxGeometry(x1 - x0, y1 - 0.007, z1 - z0).translate((x0 + x1) / 2, T + 0.007 + (y1 - 0.007) / 2, zc + (z0 + z1) / 2), tone), { tile: 1 });
+    const type = (x, y, w, h, tone = 0x5b554b) => part("loungeDetail", colorize(new THREE.PlaneGeometry(w, h).translate(x, T + y, zc + 0.0126), tone), { tile: 1 });
+    type(-1.9, 0.0965, 0.112, 0.0085, 0x2f2c28); type(-1.9, 0.0885, 0.148, 0.0012); type(-1.938, 0.064, 0.066, 0.036, 0x7d7466);
+    for (let i = 0; i < 6; i++) type(-1.862, 0.0805 - i * 0.0062, 0.066 - (i % 3) * 0.006, 0.0022);
+    for (let i = 0; i < 2; i++) type(-1.9, 0.0385 - i * 0.0062, 0.144 - (i % 2) * 0.012, 0.0022);
     partShift = counterShift(-1.21);
     // Paul 2026-11-22: the little succulent stood inside the oak board (its pot was 3.7 cm wide at x -1.12, the board starts at -1.14). It moves 9 cm out to x -1.21, clear of the board and of the menu
     // folder, and is livelier: a glazed terracotta pot with a cream band, an echeveria rosette of three rings of pointed leaves (green going to teal, with rose tips and a pale bloom on the back of each) and a
@@ -6866,67 +6873,36 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
   const steamGeometry = new THREE.BufferGeometry(); steamGeometry.setAttribute("position", new THREE.Float32BufferAttribute(steamPositions, 3));
   const steam = new THREE.Points(steamGeometry, new THREE.PointsMaterial({ map: steamTexture, size: 0.11, sizeAttenuation: true, transparent: true, opacity: 0.3, depthWrite: false, color: 0xffffff }));
   steam.name = "steam"; scene.add(steam);
-  // Room 03's rising steam over the red mug (kitchen.js mugSteamRig): 22 soft additive points that curl up 16 cm and fade. A still curl is always there; it drifts
-  // while the record plays (stepped from the record's own animation frame, so it costs no loop of its own).
-  mugSteam = (() => {
-    const COUNT = 22, data = { pos: new Float32Array(COUNT * 3), col: new Float32Array(COUNT * 3), seed: new Float32Array(COUNT) };
-    for (let i = 0; i < COUNT; i++) data.seed[i] = (i * 0.618034 + 0.07 * Math.sin(i * 5.3)) % 1;
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(data.pos, 3)); geometry.setAttribute("color", new THREE.BufferAttribute(data.col, 3));
-    const material = new THREE.PointsMaterial({ map: steamTexture, size: 0.058, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false });
-    const points = new THREE.Points(geometry, material); points.name = "record-mug-steam"; points.frustumCulled = false; points.raycast = () => {};
+  // Steam as one thin, curling veil per cup (Paul 2027-01-01, the wisp of Room 02): each is a single point drawn by a shader, so it adds no mesh. The old rows of bright
+  // additive puffs read as cotton wool. It stands still until something moves it: the record for the red mug, the ambient tick for the three cupping cups.
+  const wispRig = (name, rims, strength) => {
+    const geometry = new THREE.BufferGeometry(), H = 0.2;
+    geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(rims.flatMap((rim) => [rim.x, rim.y + H / 2 - 0.006, rim.z])), 3));
+    geometry.setAttribute("seed", new THREE.BufferAttribute(new Float32Array(rims.map((_, i) => i * 0.37)), 1));
+    const uniforms = { time: { value: 0 }, veil: { value: 0 }, scale: { value: 1 } };
+    const material = new THREE.ShaderMaterial({ uniforms, transparent: true, depthWrite: false, toneMapped: false,
+      vertexShader: `attribute float seed; uniform float scale; varying float vSeed;
+        void main() { vSeed = seed; vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv; gl_PointSize = scale * ${H.toFixed(3)} * projectionMatrix[1][1] / -mv.z; }`,
+      fragmentShader: `uniform float time, veil; varying float vSeed;
+        float strand(float x, float w) { return exp(-x * x / (w * w)); }
+        void main() {
+          float h = 1. - gl_PointCoord.y, x = gl_PointCoord.x - .5, a = time * .5 + vSeed * 17.;
+          float bend = (.075 * sin(6.1 * h - a) + .06 * sin(10. * h - 1.5 * a + 2.7) + .016 * sin(16. * h - 2.5 * a)) * (.3 + 1.1 * h);
+          float width = .024 + .034 * h, wave = .74 + .19 * sin(13. * h - 2. * a) + .07 * sin(24. * h - 3.5 * a);
+          float core = strand(x - bend, width) * wave, curl = strand(x - bend - .07 * sin(7. * h - a + 1.) * (.3 + h), width * 1.3), mist = strand(x - bend, width * 2.8);
+          float fade = smoothstep(0., .1, h) * (1. - smoothstep(.3, .97, h));
+          gl_FragColor = vec4(.99, .965, .91, veil * fade * (.44 * core + .22 * curl + .11 * mist));
+        }` });
+    const points = new THREE.Points(geometry, material); points.name = name; points.raycast = () => {}; points.frustumCulled = rims.length > 1; points.renderOrder = 5; geometry.computeBoundingSphere(); geometry.boundingSphere.radius += H; // the counter cups are skipped while out of view
+    material.opacity = strength;
+    points.onBeforeRender = (gl) => { uniforms.scale.value = gl.getDrawingBufferSize(new THREE.Vector2()).y / 2; uniforms.veil.value = Math.min(1.15, material.opacity * 2.6); };
     scene.add(points);
-    const RIM = { x: RECORD_CUP.x, y: RECORD_CUP.y + 0.098, z: RECORD_CUP.z };
-    const update = (t) => {
-      for (let i = 0; i < COUNT; i++) {
-        const life = (t * 0.26 + data.seed[i]) % 1, widen = 0.25 + life * 1.6;
-        const sway = Math.sin(t * 0.9 + life * 5.2 + data.seed[i] * 6) * 0.012 * widen, spread = Math.sin(data.seed[i] * 40) * 0.008 * widen;
-        data.pos[i * 3] = RIM.x + sway + spread + life * 0.014; data.pos[i * 3 + 1] = RIM.y + life * 0.16; data.pos[i * 3 + 2] = RIM.z + Math.cos(t * 0.7 + life * 4.1 + data.seed[i] * 7) * 0.009 * widen + Math.cos(data.seed[i] * 31) * 0.006 * widen;
-        const fade = Math.sin(Math.PI * Math.min(1, life * 1.05)) * (1 - life * 0.5); data.col[i * 3] = fade; data.col[i * 3 + 1] = fade; data.col[i * 3 + 2] = fade * 0.97;
-      }
-      geometry.attributes.position.needsUpdate = true; geometry.attributes.color.needsUpdate = true;
-    };
+    const update = (t) => { uniforms.time.value = t; };
     update(7.3);
     return { points, update };
-  })();
-  // Gentle rising steam curls over the three white cupping cups on the counter oak board: 18 soft additive points per cup in one Points draw.
-  // A still curl renders on frame 0; it rises and sways smoothly via the existing ambient tick (10 fps, paused when hidden, idle or reduced motion).
-  const cuppingSteam = (() => {
-    const PER_CUP = 18, COUNT = cuppingRims.length * PER_CUP;
-    const data = { pos: new Float32Array(COUNT * 3), col: new Float32Array(COUNT * 3), seed: new Float32Array(COUNT), cup: new Uint8Array(COUNT) };
-    for (let c = 0; c < cuppingRims.length; c++) {
-      for (let j = 0; j < PER_CUP; j++) {
-        const i = c * PER_CUP + j;
-        data.cup[i] = c;
-        data.seed[i] = (j * 0.618034 + c * 0.37 + 0.06 * Math.sin(i * 4.7)) % 1;
-      }
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(data.pos, 3));
-    geometry.setAttribute("color", new THREE.BufferAttribute(data.col, 3));
-    const material = new THREE.PointsMaterial({ map: steamTexture, size: 0.068, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false });
-    const points = new THREE.Points(geometry, material); points.name = "cupping-cups-steam"; points.raycast = () => {};
-    scene.add(points);
-    const update = (t) => {
-      for (let i = 0; i < COUNT; i++) {
-        const rim = cuppingRims[data.cup[i]], s = data.seed[i];
-        const life = (t * 0.24 + s) % 1, widen = 0.22 + life * 1.45;
-        const sway = Math.sin(t * 0.85 + life * 5.0 + s * 6.2) * 0.011 * widen + Math.sin(s * 37) * 0.007 * widen;
-        const drift = Math.cos(t * 0.68 + life * 4.2 + s * 7.1) * 0.008 * widen + Math.cos(s * 29) * 0.005 * widen;
-        data.pos[i * 3] = rim.x + sway + life * 0.012;
-        data.pos[i * 3 + 1] = rim.y + life * 0.18;
-        data.pos[i * 3 + 2] = rim.z + drift;
-        const fade = Math.sin(Math.PI * Math.min(1, life * 1.04)) * (1 - life * 0.45);
-        data.col[i * 3] = fade; data.col[i * 3 + 1] = fade * 0.98; data.col[i * 3 + 2] = fade * 0.93;
-      }
-      geometry.attributes.position.needsUpdate = true;
-      geometry.attributes.color.needsUpdate = true;
-    };
-    update(4.2);
-    geometry.computeBoundingSphere();
-    if (geometry.boundingSphere) geometry.boundingSphere.radius += 0.08;
-    return { points, update };
-  })();
+  };
+  mugSteam = wispRig("record-mug-steam", [{ x: RECORD_CUP.x, y: RECORD_CUP.y + 0.09, z: RECORD_CUP.z }], 0.34);
+  const cuppingSteam = wispRig("cupping-cups-steam", cuppingRims, 0.34);
 
   // ---------- lights ----------
   // Track light over the counter: one black rail and four heads. The warmest light in the room is the one on the menus.
