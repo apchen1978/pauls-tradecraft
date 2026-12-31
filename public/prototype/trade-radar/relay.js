@@ -109,8 +109,8 @@ export function showRelay(host,{id,zh,scope}){
     const left=offer.left
     get('.re-ledger').innerHTML=`<div class="re-grid">
       ${cell(t('首批 × 試談單價','Lot × offer'),quantity+' × '+amount(unit))}
-      ${cell(t('原價剩餘','At list price'),amount(original.left))}
-      ${cell(t('試談後剩餘','At offer price'),amount(left))}
+      ${cell(t('原價邊際貢獻','Contribution at list price'),amount(original.left))}
+      ${cell(t('讓價後邊際貢獻','Contribution after discount'),amount(left))}
     </div><p>${tippingPoint(left,offer.qty,unit,zh)} ${t('僅按已列成本估算，非核准底價。','Listed costs only. No price authorised.')}</p>`
     get('.re-go').href=relayUrl(id,zh,state.cut,scene)
     if(cap)get('.re-negotiate').href='negotiation/?lang='+sampleLang+'&offer='+state.cut

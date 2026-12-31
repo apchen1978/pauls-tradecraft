@@ -48,11 +48,16 @@ test("supplying 53 cm only puts the two hotel routes on hold, and names the way 
 test("the real search keeps its numbers, date and disclosure, and stays out of the standard version", async ({ page }) => {
   await page.goto(url("ae", "zh"));
   const run = page.locator("#realRun");
+  // The simple version keeps the real search behind one line until the visitor opens it.
+  await expect(run).toBeHidden();
+  await page.locator("#easyExtras > summary").click();
   await expect(run.locator(".rr-tally b")).toHaveText(["8", "8", "1", "0"]);
   await expect(run).toContainText("2026 年 12 月 24 日");
   await expect(run).toContainText("成效未驗證");
   await expect(run).toContainText("如果你供的是台灣茶，這家先暫緩");
-  await expect(run.locator(".rr-src a").first()).toHaveAttribute("href", "https://japanesetea.sg/to-suppliers/");
+  // Real company names and their addresses stay off the page.
+  await expect(run.locator(".rr-src a")).toHaveCount(0);
+  await expect(run.locator(".rr-src")).toContainText("一家日本茶專賣店");
   await run.locator(".fl-ways a").nth(1).click();
   await expect(page.locator("#tea-run .hold")).toHaveCount(1);
   await expect(page.locator("#tea-run .hold")).toContainText("先暫緩");

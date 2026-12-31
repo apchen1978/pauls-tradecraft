@@ -88,7 +88,6 @@ export function renderEasyMore(host,{zh,on,tried,total,names}){
       <p>${left?t(`From sample data. ${left} more ${left===1?'product':'products'} to try, one line each.`,`來自示範資料。還有 ${left} 款可以試，每款留一句。`)
         :`${t(`From sample data. All ${total} tried. `,`來自示範資料。${total} 款都試過了。`)}<a href="find/?lang=${zh?'zh':'en'}">${t('Use my own product','換成我的產品')} →</a>`}</p></section>`:'')
     +`<button type="button" class="ez-full ez-engine" data-open-diagnostic><b>${t('Open Diagnostic Engine','打開實戰診斷引擎')}</b><span>${t('Tariff & order contribution risk, buyer scoring, reorder radar & CSV import','關稅與邊際貢獻風控、買家轉單評分、返單預警與 CSV 匯入')}</span></button>`
-    +`<button type="button" class="ez-full" data-view="full"><b>${t('Open the standard version','打開標準版')}</b><span>${t('The whole list, every supply term, checks and exports','完整名單、所有供貨條件、查核和匯出')}</span></button>`
   if(host.dataset.html!==html){host.dataset.html=html;host.innerHTML=html}
 }
 export function bindEasy(root,set){

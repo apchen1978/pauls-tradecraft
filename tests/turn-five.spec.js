@@ -33,6 +33,7 @@ for(const l of ['zh','en'])test('Five new stories, live graphics and reversible 
  await page.goto('/prototype/trade-radar/?lang='+l)
  for(const [n,id] of [[1,'de'],[2,'us'],[3,'sg'],[6,'au'],[7,'tools-us']]){
   await page.click('#markets [data-market="'+n+'"]')
+  await page.evaluate(()=>document.querySelectorAll('#dealJourney .tp-more').forEach(d=>d.open=true)) // the other ways in sit behind one line
   await page.click('#dealJourney [data-tp=story]')
   const d=page.locator('.tp-player[open]')
   await expect(d.locator('.tp-art')).toBeVisible()

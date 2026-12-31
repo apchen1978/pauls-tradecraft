@@ -19,6 +19,7 @@ for(const [lang,width] of [['zh',390],['en',1440]])test('Story isolates examples
  const hit=s=>page.locator(s).first().click()
  for(const [n,id] of [[4,'jp'],[5,'uk'],[0,'ae']]){
   await hit('#markets [data-market="'+n+'"]')
+  await page.evaluate(()=>document.querySelectorAll('#dealJourney .tp-more').forEach(d=>d.open=true)) // the other ways in sit behind one line
   await hit('#dealJourney [data-tp=story]')
   const panel=page.locator('.tp-player[open]')
   await expect(panel.locator('.turn')).toHaveCount(1)

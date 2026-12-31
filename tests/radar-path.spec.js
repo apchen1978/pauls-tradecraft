@@ -43,7 +43,9 @@ for (const [width, lang] of [[1440, "zh"], [1440, "en"], [390, "zh"], [390, "en"
     await page.goto(`${RADAR}?guide=0&lang=${lang}&product=jp`);
     const path = page.locator("#dealPath");
     await expect(path.locator("dl > div")).toHaveCount(3);
-    await expect(path.locator("[aria-current=page]")).toContainText("TradeRadar");
+    // On the radar the strip only offers the two other pages, so it does not compete with the six-stop card.
+    await expect(path.locator("[aria-current=page]")).toHaveCount(0);
+    await expect(path.locator("ol > li")).toHaveCount(2);
     await path.locator('a[href*="trade-station"]').click();
     await expect(page).toHaveURL(new RegExp(`trade-station/\\?lang=${lang}&case=jp-pet-bowl`));
     await expect(page.locator('[data-case="jp-pet-bowl"]')).toHaveAttribute("aria-pressed", "true");

@@ -184,10 +184,10 @@ function draw(){
   <p id="prior" hidden>${t('條件已改，上一份報告已收起。請重新查詢。','The brief changed. The earlier report is hidden. Run a new search.')}</p>
   <section class="run" id="tea-run"><h2>${t('真的試過：茶葉，賣到新加坡','A real try: tea to Singapore')}</h2>
     <p>${t('2026 年 12 月 24 日，我們選了「茶葉、新加坡」，複製這段話，貼給 DeepSeek。這是其中三家：','On 24 December 2026 we chose tea and Singapore, copied the text and pasted it into DeepSeek. Three of the companies it found:')}</p>
-    <ol>${RUN.map(r=>`<li><h3>${r.name}</h3><p>${r.what[zh?0:1]} <a href="${r.href}" target="_blank" rel="noopener noreferrer">${t('看原網頁','See the page')} ↗</a></p><p class="q">${t('先問：','Ask first: ')}<strong>${r.ask[zh?0:1]}</strong></p>${r.hold?`<p class="hold">${r.hold[zh?0:1]}</p>`:''}</li>`).join('')}</ol>
+    <ol>${RUN.map(r=>`<li><h3>${r.name[zh?0:1]}</h3><p>${r.what[zh?0:1]}</p><p class="q">${t('先問：','Ask first: ')}<strong>${r.ask[zh?0:1]}</strong></p>${r.hold?`<p class="hold">${r.hold[zh?0:1]}</p>`:''}</li>`).join('')}</ol>
     <h3 class="checkh">${t('AI 說的，我們也打開網頁查過','We opened the pages it cited')}</h3>
     <ul class="tally">${TALLY.map(([n,x],i)=>`<li class="n${i}"><b>${n}</b><span>${x[zh?0:1]}</span></li>`).join('')}</ul>
-    <p class="note">${t('有賣茶，不代表會跟你買。這些公司和我們沒有合作，也沒有人聯絡過他們。「先問」那一句是我們改寫的。另有一個備用的名錄網頁打不開，沒有查到。試完以後，上面那段話又改過幾句。','Selling tea does not mean they will buy from you. We have no ties with these companies and nobody has contacted them. The “ask first” lines are in our words. One extra directory page would not open, so we could not check it. The text above has been improved since this run.')}</p></section>
+    <p class="note">${t('有賣茶，不代表會跟你買。這些公司和我們沒有合作，也沒有人聯絡過他們，所以名稱和網址不放上來。「先問」那一句是我們改寫的。另有一個備用的名錄網頁打不開，沒有查到。試完以後，上面那段話又改過幾句。','Selling tea does not mean they will buy from you. We have no ties with these companies and nobody has contacted them, so their names and links are left out. The “ask first” lines are in our words. One extra directory page would not open, so we could not check it. The text above has been improved since this run.')}</p></section>
   <section class="pickout"><h2>${t('再試一次：旅行背包。它找到 8 家，我們只先問 1 家','A second try: travel backpacks. It found 8. We would ask 1 first')}</h2>
     <p>${t('同一天用金鑰直接跑的。它搜尋了 12 次，但一個網頁都沒有打開。我們自己打開來看，才發現差很多：','Run the same day with a key. It searched 12 times but opened no pages. We opened them ourselves, and it made a big difference:')}</p>
     <ul class="sift">${SIFT.map(([n,a,b])=>`<li><b>${n}</b><span><strong>${a[zh?0:1]}</strong>${b[zh?0:1]}</span></li>`).join('')}</ul>

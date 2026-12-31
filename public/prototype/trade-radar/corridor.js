@@ -55,8 +55,15 @@ export function corridorEntry(host,zh,id,rows,held,lens){
       const box=root.querySelector('.dj-invite')
       if(!box.querySelector('.tp-modes')){
         box.insertAdjacentHTML('beforeend',modes((a,b)=>zh?a:b,''))
+        const row=box.querySelector('.tp-modes'),more=document.createElement('details'),rest=document.createElement('div')
+        more.className='tp-more'
+        more.innerHTML=`<summary>${zh?'其他走法':'Other ways in'}</summary>`
+        rest.className='tp-more-list'
+        for(const key of ['own','story','beyond'])rest.append(row.querySelector(`[data-tp=${key}]`))
+        more.append(rest)
+        row.append(more)
         const kicker=box.querySelector('.dj-kicker span')
-        if(kicker)kicker.textContent='THE GUIDED DEAL'
+        if(kicker)kicker.textContent=zh?'交易實戰':'THE GUIDED DEAL'
       }
       for(const btn of box.querySelectorAll('[data-tp]'))btn.onclick=()=>{leave();start(btn.dataset.tp)}
     }
@@ -96,7 +103,7 @@ export function corridorEntry(host,zh,id,rows,held,lens){
         block.dataset.current=html
       }
       if(easy){
-        const after=host.querySelector('.ans-why')||host.querySelector('.ans-ask')
+        const after=host.querySelector('.ans-peek')||host.querySelector('.ans-verdict')||host.querySelector('.ans-why')||host.querySelector('.ans-ask')
         if(after.nextElementSibling!==block)after.after(block)
       }else{
         const card=document.getElementById('cardLaunch')
