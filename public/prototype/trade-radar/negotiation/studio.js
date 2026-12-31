@@ -1,3 +1,4 @@
+import {showLessons} from '../find/counter-notes.js?v=auto'
 import { compare, cuts, rehearsal, usd } from './model.js?v=auto'
 import { readBook, writeBook, markdown, limit } from './book.js?v=auto'
 import { relayUrl } from '../relay.js?v=auto'
@@ -373,7 +374,7 @@ let format='notes'
 function renderShelf(){
   const rows=book.rows
   $('shelf').innerHTML=`<div class="shelf-top"><small>TRADE RADAR　/　${rows.length} · ${limit}</small><button id="closeBook" autofocus>${t('關閉','Close')} ×</button></div>
-    <h2 id="shelf-title">My Trade Playbook</h2>
+    <h2 id="shelf-title">My Trade Playbook</h2><div id="counter-lessons"></div>
     <p class="fine">${t('私人筆記，只存於目前瀏覽器。修改文字會保留原試算快照。','Private notes in this browser. Editing a rule preserves its original figures.')}</p>
     <p role="status" id="bookStatus"></p>
     <div id="entries"></div>
@@ -388,6 +389,7 @@ function renderShelf(){
       <p id="exportStatus" role="status"></p>
     </div>
     <button id="newRule">${t('回到準則編輯區','Back to the rule editor')} →</button>`
+  showLessons($('counter-lessons'),t)
   $('bookStatus').textContent=message(book.error)
   if(!rows.length)$('entries').textContent=t('還沒有收藏。從下方挑一條準則開始。','No saved rules yet. Start with a rule below.')
   rows.forEach((r,i)=>{

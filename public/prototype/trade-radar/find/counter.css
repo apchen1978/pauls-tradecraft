@@ -1,0 +1,100 @@
+@media screen{
+body:has(.lab64[open]){overflow:hidden}
+.lab64{width:min(1090px,97vw);max-width:none;max-height:96dvh;margin:auto;padding:0;background:#edf0ee;color:#112f41;border:0;overscroll-behavior:contain;border-radius:17px;font:15px/1.5 "Segoe UI","Microsoft JhengHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.lab64::backdrop{background:#041827d9}
+.lab64 header{background:repeating-radial-gradient(circle at 91% -65%,transparent 0 40px,#a3d9d914 41px 42px),linear-gradient(111deg,#081e35,#154b4c);padding:12px 28px 20px;color:white}
+.lab64 header small,.lab64 .cl-analysis small{letter-spacing:.15em;color:#f5ce8f;font-size:12px;font-weight:600}
+.lab64 .cl-line,.cl-nav,.cl-select{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.lab64 h2,.lab64 h3{font:500 32px/1.24 Georgia,"PMingLiU",serif;color:inherit;margin:0}
+.lab64 h3{font-size:23px;margin-block:7px}
+.lab64 p{font-size:15px;line-height:1.55;margin:6px 0;color:inherit;overflow-wrap:anywhere}
+.lab64 button,.lab64 input,.lab64 select,.lab64 textarea{border:1px solid #bdd1c9;border-radius:7px;min-height:44px;font:600 14px system-ui;color:#124e45;padding:7px 11px;background:#fffefa;cursor:pointer}
+.lab64 button:hover{border-color:#c79139}
+.lab64 button:disabled{opacity:.5}
+.lab64 header button{color:white;border-color:#84a6a680;background:#ffffff09}
+.lab64 .cl-nav{justify-content:start;margin-top:13px}
+.lab64 .cl-nav button[aria-pressed=true]{background:#ffdfa8;color:#172b3e}
+.lab64 .cl-select{flex-wrap:nowrap}
+.cl-select select{flex:1;min-width:0}
+.lab64 .cl-primary{background:#155851;color:white;border-color:transparent}
+.lab64 :focus-visible{outline:3px solid #dc9d3d;outline-offset:2px}
+.lab64 main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;gap:18px;width:auto;margin:18px 24px}
+.lab64 main>section,#cl-review,#cl-work:not(:empty){display:block;min-width:0;background:#fffdf8;border:1px solid #d4dfda;border-radius:12px;padding:16px 19px;margin:0}
+.lab64 .cl-analysis{padding:16px 20px;border-radius:9px;background:linear-gradient(120deg,#102e43,#105553);color:#fff}
+.cl-analysis h3{color:#ffdfaa}
+#cl-verdict{padding-top:10px;margin-top:10px;border-top:1px solid #b3dada50;color:#ffdfa8;font-weight:650}
+.lab64 table{width:100%;table-layout:fixed;border-collapse:collapse;margin:12px 0}
+.lab64 td,.lab64 th{font-size:15px;padding:6px 9px;line-height:1.35;text-align:right;border-bottom:1px solid #dbe3dd;overflow-wrap:anywhere;color:#173649}
+.lab64 th:first-child{width:36%;text-align:left;font-size:14px;font-weight:500}
+.lab64 thead th{background:#e5efea;font-weight:700;color:#174f48}
+.lab64 tbody tr:nth-last-child(2),.lab64 tbody tr:nth-last-child(4){background:#f4f1e7}
+.lab64 td.cl-up{color:#106250;font-weight:bold}
+.lab64 td.cl-down{color:#ad421b;font-weight:bold}
+.lab64 .cl-muted{font-size:13px;color:#52676c}
+.lab64 label{display:block;font-size:14px;font-weight:600;color:#274855;min-width:0}
+.lab64 input:not([type=checkbox]),.lab64 textarea,.lab64 label select{width:100%;min-width:0;font-size:16px;padding:8px;margin-top:4px;cursor:auto}
+.lab64 input[type=checkbox]{min-height:0;width:18px;height:18px;vertical-align:middle;accent-color:#14554f}
+.cl-private{padding:14px 0}
+.cl-private p{font-size:13px;color:#536665}
+.lab64 .cl-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-block:12px}
+.lab64 #cl-report{width:100%}
+.lab64 #cl-review,.lab64 #cl-work:not(:empty),.lab64 #cl-paper:not(:empty){margin:14px 24px}
+.lab64 #cl-work:not(:empty){border-top:4px solid #b57c38;padding:20px 26px}
+#cl-work .cl-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+#cl-work small{font-weight:bold;letter-spacing:.14em;color:#855921}
+#cl-work .cl-line{margin-top:13px;justify-content:flex-start}
+#cl-status{color:#914820}
+#cl-review summary{padding:10px 0;font-weight:650;color:#14544d;cursor:pointer}
+.lab64 .cl-bottom{text-align:center;padding:0 22px}
+.lab64 .cl-bottom p:first-child{font:italic 18px/1.5 Georgia,"PMingLiU",serif;color:#6b4e27}
+#cl-mix label{margin-bottom:9px}
+#cl-paper .lab-paper{max-width:794px;margin:10px auto;padding:34px}
+#cl-paper .lab-paper h2{font:600 17px system-ui}
+#cl-paper .lab-paper h3{font:700 15px system-ui;color:#115049}
+#cl-print{display:block;margin:0 auto}
+.lab64 #cl-review textarea{font-weight:400}
+#ch-lab{background:#ffdc95;color:#112f40}
+@media(max-width:790px){
+.lab64{width:100vw;max-height:100dvh;border-radius:0}
+.lab64 header{padding:9px 14px 13px}
+.lab64 h2{font-size:25px}
+.lab64 main{grid-template-columns:1fr;margin:10px;gap:10px}
+.lab64 main>section,.lab64 #cl-work:not(:empty),.lab64 #cl-review,#cl-paper .lab-paper{padding:11px}
+.lab64 #cl-work:not(:empty),.lab64 #cl-review,.lab64 #cl-paper:not(:empty){margin:10px}
+.lab64 td,.lab64 th,.lab64 th:first-child{font-size:13px;padding:6px 3px}
+.lab64 button,.lab64 select{font-size:13px;padding-inline:7px}
+.lab64 p{font-size:14px}
+#cl-work .cl-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lab64 .cl-nav{flex-wrap:nowrap;overflow-x:auto}
+.lab64 .cl-nav button{flex-shrink:0}
+.lab64 .cl-line{gap:4px}
+.lab64 .cl-select{gap:3px}
+.lab64 #cl-work th:first-child{width:30%}
+}
+}
+@media screen{
+ .lab64 .cl-nav{position:relative}
+ .lab64.received main,.lab64.received #cl-review{display:none}
+ .lab64.composing #cl-work{padding:24px 30px}
+ .lab64.composing #cl-work h3{font-size:26px;color:#154743}
+ .lab64.composing #cl-work .cl-line{justify-content:start}
+ #cl-work tbody tr:nth-last-child(2) td:last-child{color:#a04124;font-weight:700}
+ .lab64 #cl-work button+button{margin-left:6px}
+ .lab64 #cl-work input[type=checkbox]{margin-right:7px}
+ .lab64 #cl-work input:not([type=checkbox]){cursor:text}
+ #cl-review textarea{display:block;width:100%;margin-bottom:9px}
+ .lab64 #cl-msg{margin:8px;color:#135747}
+ @media(max-width:790px){
+ .lab64.composing #cl-work{padding:14px}
+ .lab64.composing #cl-work .cl-fields{gap:7px}
+ .lab64.composing #cl-work h3{font-size:21px}
+ .lab64 #cl-work button+button{margin-left:2px}
+ .lab64 header .cl-nav button{min-width:max-content}
+ }
+}
+@media print{
+ #fd-printout.lab-paper{padding:15mm;line-height:1.45}
+ #fd-printout.lab-paper .fd-pair{gap:12px 24px}
+ #fd-printout.lab-paper .fd-row{padding:5px 0;font-size:13px}
+ #fd-printout.lab-paper.dense .fd-row{padding:2px 0}
+}

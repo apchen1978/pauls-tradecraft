@@ -2,6 +2,7 @@ import {readFunding,ledger,minimum,number} from './order-funding.js?v=auto'
 import {readFx,protection} from '../after-rate-decision/order-fx.js?v=auto'
 import {usd,risks} from '../trade-radar/find/triangle-model.js?v=auto'
 import {esc} from '../trade-radar/lesson/desk.js?v=1'
+import {counterLab} from '../trade-radar/find/counter-lab.js?v=auto'
 import {openChallenge,compareNote} from '../trade-radar/find/challenge.js?v=auto'
 import {reopen} from './reopen.js?v=auto'
 import {brief} from './order-brief.js?v=auto'
@@ -29,6 +30,7 @@ export function workspace(packet,zh,origin,resume){
  dialog.className='fund62';dialog.setAttribute('aria-labelledby','fd-title')
  document.body.append(dialog)
  const find=s=>dialog.querySelector(s)
+ let lab={book:resume?.book||null}
  let challenge=null
  let v={},stage=4,demo=false,edited=false,approved=false,previous=null,proposal=null,action=null,stop,expires
  if(resume){
@@ -64,7 +66,7 @@ export function workspace(packet,zh,origin,resume){
  const stageButton=(n,i)=>i<3?`<span><b>0${i+1}</b>${n}</span>`:`<button data-page="${i+1}" ${i+1===stage?'aria-current="step"':''} ${(i>=4&&(!approved||!funding()))||(i===5&&!value()?.result)?'disabled':''}><b>0${i+1}</b>${n}</button>`
  function render(){
    const title=stage===4?t('離港之前','Before Sailing'):stage===5?t('一碼之後','After the Rate Decision'):t('主管決策簡報','Executive Decision Brief')
-   dialog.innerHTML=`<header><div class="fd-top"><small>TRADE RADAR　 /　 6.3</small><div><button data-room-save>${t('儲存','Save')}</button>${btn('lang',t('EN','中文'))}${btn('close',t('回比較 ×','Close ×'))}</div></div>
+   dialog.innerHTML=`<header><div class="fd-top"><small>TRADE RADAR</small><div><button data-room-save>${t('儲存','Save')}</button>${btn('lang',t('EN','中文'))}${btn('close',t('回比較 ×','Close ×'))}</div></div>
    <h2 id="fd-title">${title}</h2><p>${esc(x.label)}　/　${esc(packet.market)} · ${x.qty.toLocaleString('en-US')} ${t('件','units')}　/　${x.lane} → C　·　${t('模擬提案，尚未核准','Trial proposal · Pending review')}</p>
    <nav>${stageNames().map(stageButton).join('')}</nav></header>
    <div class="fd-main">${stage===6?'':`<div id="fd-glance"></div><div class="fd-grid">
@@ -128,7 +130,7 @@ export function workspace(packet,zh,origin,resume){
    find('#fd-data').innerHTML=ready?summary(data):`<div class="fd-highlight"><small>${t('從方案 C 帶入','From plan C')}</small><h3>${unit(x.qty*c.price)}</h3><p>${t('按單價上限估算，尚非成交金額。','At the price cap. No sale confirmed.')}</p><div class="fd-kpis">${stat(t('工廠單價','Factory'),usd(c.unit))}${stat(t('整批支出','Lot spend'),usd(c.unit*Math.max(c.moq,x.qty)+c.extra))}${stat(t('預計到貨','Arrival'),'D'+(c.make+c.transit))}</div></div><h3>${t('先查什麼？','What to verify')}</h3><p>${risks(x,c,t)}</p><p>${t('請核對客戶收款、工廠付款和可用資金。空白欄位不當成零。','Check receipts, supplier payments and available cash. Blanks are unknown.')}</p>`
    find('#fd-options').innerHTML=ready?`<div class="challenge-entry"><small>CHALLENGE THE DEAL</small><h3>${t('除了多收訂金，還有別的路嗎？','What if the deposit stays the same?')}</h3>
       <p>${compareNote(packet,data.f,challenge,t)||t('同一份付款時間表，換個條件試算。','Try another lever on the same payment calendar.')}</p>
-      ${btn('challenge',t('比較替代方案','Compare alternatives')+' →')}${challenge?btn('forget',t('移除備案','Remove note')):''}</div>`:''
+      ${btn('challenge',t('比較替代方案','Compare alternatives')+' →')} ${btn('lab',t('還價與版本比較','Counteroffer Lab')+' ↗')}${challenge?btn('forget',t('移除備案','Remove note')):''}</div>`:''
    find('#fd-talk').innerHTML=ready?talk(data):''
  }
  function talk(data){
@@ -192,7 +194,7 @@ export function workspace(packet,zh,origin,resume){
    if(!k)return
    closeTalk();v[k]=e.target.value;edited=true
    if(stage===4||previous?.value!=null)previous=null
-   if(stage===4){challenge=null;approved=false;if(['supplier','credit'].includes(k))v.floating=''}
+   if(stage===4){lab={limits:lab.limits};challenge=null;approved=false;if(['supplier','credit'].includes(k))v.floating=''}
    update()
  })
  dialog.addEventListener('click',e=>{
@@ -200,10 +202,15 @@ export function workspace(packet,zh,origin,resume){
    if(!b||b.disabled||b.hasAttribute('data-room-save'))return
    const id=b.id.slice(3)
    if(id==='close')return dialog.close()
+   if(id==='lab'){
+     closeTalk();update()
+     counterLab({packet,t,store:lab,values:funding()})
+     return
+   }
    if(id==='challenge'){
      closeTalk()
      update()
-     openChallenge({packet,t,values:funding(),choice:challenge?.code,price:challenge?.price,
+     openChallenge({packet,t,store:lab,values:funding(),choice:challenge?.code,price:challenge?.price,
        select:note=>{challenge=note;update();document.dispatchEvent(new Event('roomchange'))},
        choose})
      return
@@ -228,13 +235,14 @@ export function workspace(packet,zh,origin,resume){
      const old=value()
      previous={bank:old.l.bank,value:stage===5?old.result.value:null,key:action,from:v[action],to:proposal}
      if(action==='credit'&&proposal!==Number(v.credit)&&stage===4)delete v.floating
+     if(action!=='cut')lab={limits:lab.limits}
      challenge=null
      v[action]=proposal;edited=true
    }
    closeTalk()
-   if(id==='sample')return sample()
+   if(id==='sample'){if(stage===4)lab={limits:lab.limits};return sample()}
    if(id==='lang')zh=!zh
-   if(id==='reset'){challenge=null;stage=4;v={};demo=edited=approved=false;previous=null}
+   if(id==='reset'){lab={};challenge=null;stage=4;v={};demo=edited=approved=false;previous=null}
    if(id==='next'){if(stage===4)approved=true;stage++}
    if(b.dataset.page)stage=Number(b.dataset.page)
    render()
@@ -248,5 +256,5 @@ export function workspace(packet,zh,origin,resume){
    window.print()
  }
  dialog.addEventListener('close',closeTalk)
- return {snapshot:()=>({v:{...v},stage,demo,edited,challenge,last:previous?{key:previous.key,from:String(previous.from),fx:previous.value!==null}:null}),open(){closeTalk();render();if(!dialog.open)dialog.showModal()},dispose(){closeTalk();dialog.remove()}}
+ return {snapshot:()=>({book:lab.book||null,v:{...v},stage,demo,edited,challenge,last:previous?{key:previous.key,from:String(previous.from),fx:previous.value!==null}:null}),open(){closeTalk();render();if(!dialog.open)dialog.showModal()},dispose(){closeTalk();dialog.remove()}}
 }

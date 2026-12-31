@@ -17,8 +17,8 @@ export function room(t,snapshot,restore,incoming){
  const label=()=>auto?t('分頁暫存中','Tab save on'):t('儲存與續做','Save & resume')
  function draw(){
    const stored=read(disk)
-   modal.innerHTML=`<small>MY DEAL ROOM　 /　 6.3</small><h2 id="vault-title">${t('留住這筆生意','Keep your work')}</h2>
-   <p>${t('只存本案產品、貼回的公開線索、報價、保留的 C 與財務欄位。含商業數字，請在私人裝置使用。不存金鑰、原信、對話或核准權。','Includes this brief, pasted public leads, quotes, kept C and finance inputs. Use a private device. Excludes keys, original email, chat and approvals.')}</p>
+   modal.innerHTML=`<small>MY DEAL ROOM</small><h2 id="vault-title">${t('留住這筆生意','Keep your work')}</h2>
+   <p>${t('儲存本案產品、公開線索、報價、還價版本及財務欄位，不含私人底線。含商業數字，請在私人裝置使用。不存金鑰、原信、對話或核准權。','Includes this brief, leads, quotes, versions and finance inputs, excluding private limits. Use a private device. Excludes keys, original email, chat and approvals.')}</p>
    <button data-vault="tab">${auto?t('停止並清除分頁暫存','Turn off & clear tab copy'):t('開啟分頁暫存，重新整理可續做','Enable tab recovery on refresh')}</button>
    <button data-vault="save">${stored?t('更新本機存檔','Update device copy'):t('另存到這台裝置','Save on this device')}</button>
    ${stored?`<button data-vault="load">${t('載入本機存檔','Load device copy')}</button><button data-vault="remove">${t('刪除本機存檔','Delete device copy')}</button>`:''}
