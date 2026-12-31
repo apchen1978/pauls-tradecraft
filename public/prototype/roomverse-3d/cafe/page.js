@@ -47,6 +47,16 @@ const COPY = {
     },
     views: { counter: "吧台", barista: "看咖啡師", window: "窗邊座位", lounge: "沙發區", record: "看唱片機", entry: "初體驗", middle: "站到房間中間" },
     center: "站到房間中間", orbit: "回到環繞視角", centerHint: "拖曳或用方向鍵，轉一整圈看看。",
+    storyTitle: "窗邊的位子", storyNext: "翻到下一頁 →", storyAgain: "從早晨再讀一次 →", storyLabel: "窗邊攤開的筆記本：點一下，讀這一頁",
+    storyOrder: "第 {n} 頁，共 6 頁", noteAfter: "窗邊的位子留給你，慢慢來。明天，換你替誰留一個？",
+    story: {
+      morning: "第一頁只寫了日期。對面的椅子，老樣子先空著。",
+      noon: "寫了三行，劃掉兩行。剩下的那句是：「如果你今天會經過這裡。」",
+      golden: "光照到紙上的時候，街角有個人放慢了腳步。字沒寫完，改成畫了一張。",
+      rain: "雨下得剛好。桌邊多了一把滴水的傘，對面多了一杯咖啡。",
+      closing: "兩杯咖啡都涼了，誰也沒先站起來。小宇裝作沒看見，把燈留著。",
+      series: "人走了，筆記本和傘都忘了帶。最後一行寫著：明天見，老位子。",
+    },
     noteTitle: "便條", noteLine: "窗邊的位子留給你，慢慢來。", phoneTitle: "手機", close: "關閉",
     moods: {
       morning: ["早晨開店", "偏白的早晨光從臨街的窗進來，窗格影子落在吧台和地板上。"],
@@ -102,6 +112,16 @@ const COPY = {
     },
     views: { counter: "The counter", barista: "Barista", window: "Window seat", lounge: "Lounge", record: "Record player", entry: "First step in", middle: "Stand in the middle" },
     center: "Stand in the middle", orbit: "Back to orbit view", centerHint: "Drag, or use the arrow keys, to turn all the way round.",
+    storyTitle: "The seat by the window", storyNext: "Turn the page →", storyAgain: "Read it again from the morning →", storyLabel: "The open notebook by the window: tap to read this page",
+    storyOrder: "Page {n} of 6", noteAfter: "The window seat is yours. Take your time. Tomorrow, who will you keep one for?",
+    story: {
+      morning: "The first page has only the date. The chair across the table is left empty, as always.",
+      noon: "Three lines written, two crossed out. The one that stayed: “If you happen to pass by today.”",
+      golden: "When the light reached the paper, someone slowed down at the corner. The words stopped and became a drawing.",
+      rain: "The rain came at the right moment. There is a dripping umbrella by the table now, and a second cup across from the first.",
+      closing: "Both coffees have gone cold and nobody has stood up first. Yu pretends not to notice and leaves the lamp on.",
+      series: "They have gone. The notebook and the umbrella were left behind. The last line says: see you tomorrow, same seat.",
+    },
     noteTitle: "Note", noteLine: "The window seat is yours. Take your time.", phoneTitle: "Phone", close: "Close",
     moods: {
       morning: ["Morning", "Pale early light comes through the street window and draws the panes across the counter and the floor."],
@@ -243,7 +263,7 @@ function renderCopy() {
   const home = $("portfolioHome"); home.textContent = copy.portfolioHome; home.setAttribute("aria-label", copy.portfolioHomeLabel); home.href = `/?lang=${lang}`;
   $("stage").querySelector("canvas")?.setAttribute("aria-label", copy.canvas);
   for (const b of document.querySelectorAll("[data-view]")) { b.textContent = copy.views[b.dataset.view]; b.setAttribute("aria-pressed", String(b.dataset.view === currentView)); }
-  $("printerHit").setAttribute("aria-label", copy.printerLabel); $("robotHit").setAttribute("aria-label", copy.robotLabel); $("menuHit").setAttribute("aria-label", copy.menuLabel); $("catHit").setAttribute("aria-label", copy.catLabel); $("baristaHit").setAttribute("aria-label", copy.baristaLabel); $("companionHit").setAttribute("aria-label", copy.companionLabel); $("tabletHit").setAttribute("aria-label", copy.tabletLabel); $("noteHit").setAttribute("aria-label", copy.noteLabel); $("recordHit").setAttribute("aria-label", copy.recordLabel); $("dripHit").setAttribute("aria-label", copy.dripLabel);
+  $("printerHit").setAttribute("aria-label", copy.printerLabel); $("storyHit").setAttribute("aria-label", copy.storyLabel); $("robotHit").setAttribute("aria-label", copy.robotLabel); $("menuHit").setAttribute("aria-label", copy.menuLabel); $("catHit").setAttribute("aria-label", copy.catLabel); $("baristaHit").setAttribute("aria-label", copy.baristaLabel); $("companionHit").setAttribute("aria-label", copy.companionLabel); $("tabletHit").setAttribute("aria-label", copy.tabletLabel); $("noteHit").setAttribute("aria-label", copy.noteLabel); $("recordHit").setAttribute("aria-label", copy.recordLabel); $("dripHit").setAttribute("aria-label", copy.dripLabel);
   renderBubble(); renderMoods(); renderSwaps();
   $("resetLook").hidden = !room || lookIsDefault();
   updateViewScrollHint();
@@ -298,9 +318,9 @@ function placeUi() {
   const robotRect = room.robotScreen(), catRect = room.catScreen ? room.catScreen() : null, baristaRect = room.baristaScreen ? room.baristaScreen() : null, companionRect = room.companionScreen ? room.companionScreen() : null, tabletRect = room.tabletScreen ? room.tabletScreen() : null, menuBox = room.menuScreen(), noteRect = room.noteScreen(), recordRect = room.recordScreen(), dripRect = room.dripScreen();
   const menuRect = menuBox && { left: (menuBox.left + menuBox.right) / 2, right: (menuBox.left + menuBox.right) / 2, top: (menuBox.top + menuBox.bottom) / 2, bottom: (menuBox.top + menuBox.bottom) / 2 };
   // the small keyboard / screen-reader button sits between the two boards; the boards themselves take taps on the canvas
-  const phoneRect = room.phoneScreen ? room.phoneScreen() : null;
-  placeTarget($("printerHit"), room.printerScreen ? room.printerScreen() : null); placeTarget($("catHit"), catRect); placeTarget($("baristaHit"), baristaRect); placeTarget($("companionHit"), companionRect); placeTarget($("tabletHit"), tabletRect); placeTarget($("phoneHit"), phoneRect); placeTarget($("menuHit"), menuRect); placeTarget($("robotHit"), robotRect); placeTarget($("noteHit"), noteRect); placeTarget($("recordHit"), recordRect); placeTarget($("dripHit"), dripRect);
-  const bubble = $("bubble"), anchor = bubbleOwner === "recordHint" ? recordRect : bubbleOwner === "tablet" ? tabletRect : bubbleOwner === "phone" ? ($("phoneHit").hidden ? phoneRect : $("phoneHit").getBoundingClientRect()) : bubbleOwner === "companion" ? companionRect : bubbleOwner === "barista" ? baristaRect : bubbleOwner === "cat" ? catRect : bubbleOwner === "menu" ? menuRect : bubbleOwner === "note" ? noteRect : bubbleOwner === "record" ? recordRect : bubbleOwner === "drip" ? dripRect : robotRect;
+  const phoneRect = room.phoneScreen ? room.phoneScreen() : null, storyRect = room.storyScreen?.() ?? null;
+  placeTarget($("printerHit"), room.printerScreen ? room.printerScreen() : null); placeTarget($("catHit"), catRect); placeTarget($("baristaHit"), baristaRect); placeTarget($("companionHit"), companionRect); placeTarget($("tabletHit"), tabletRect); placeTarget($("phoneHit"), phoneRect); placeTarget($("menuHit"), menuRect); placeTarget($("robotHit"), robotRect); placeTarget($("noteHit"), noteRect); placeTarget($("storyHit"), storyRect); placeTarget($("recordHit"), recordRect); placeTarget($("dripHit"), dripRect);
+  const bubble = $("bubble"), anchor = bubbleOwner === "story" ? storyRect : bubbleOwner === "recordHint" ? recordRect : bubbleOwner === "tablet" ? tabletRect : bubbleOwner === "phone" ? ($("phoneHit").hidden ? phoneRect : $("phoneHit").getBoundingClientRect()) : bubbleOwner === "companion" ? companionRect : bubbleOwner === "barista" ? baristaRect : bubbleOwner === "cat" ? catRect : bubbleOwner === "menu" ? menuRect : bubbleOwner === "note" ? noteRect : bubbleOwner === "record" ? recordRect : bubbleOwner === "drip" ? dripRect : robotRect;
   watchRecordHint(); placeRecordRing(recordRect);
   // A short mood line can overlap the chalkboard. Keep its close button usable without blocking menu taps.
   bubble.style.pointerEvents = bubbleOwner === "recordHint" || bubbleOwner === "mood" ? "none" : "";
@@ -310,7 +330,7 @@ function placeUi() {
   if (!anchor) { bubble.hidden = true; return; }
   const stageRect = $("stage").getBoundingClientRect(), half = bubble.offsetWidth / 2 + 8;
   const x = Math.min(stageRect.width - half, Math.max(half, (anchor.left + anchor.right) / 2 - stageRect.left));
-  const controlsTop = immersive ? $("immersiveControls").getBoundingClientRect().top - stageRect.top : stageRect.height;
+  const controlsTop = immersive ? $("immersiveControls").getBoundingClientRect().top - stageRect.top : Math.min(stageRect.height, $("stage").parentElement.getBoundingClientRect().bottom - stageRect.top); // the frame can be shorter than the picture and clips it
   const headerBottom = immersive ? $("immersiveExit").getBoundingClientRect().bottom - stageRect.top : 0;
   // The record bubbles (the hint and the playing note) used to sit above the record player, where the robots' heads are (Paul, 2026-11-20: the hint covered the robot's head on a phone). They now sit
   // just below it, on the plain counter front; the bubble's bottom edge is the y it is given, so "below" means the record's bottom plus the bubble's height. If there is no room below, it goes above as before.
@@ -318,24 +338,52 @@ function placeUi() {
   const aboveY = Math.min(controlsTop - 8, Math.max(headerBottom + bubble.offsetHeight + 8, anchor.top - stageRect.top - 12));
   const belowY = anchor.bottom - stageRect.top + 10 + bubble.offsetHeight;
   const y = below && belowY <= controlsTop - 8 ? belowY : aboveY;
+  // The story keeps clear of the table it is about: over the plain counter front on the right, or along the bottom on a phone.
+  if (bubbleOwner === "story") { const wide = stageRect.width >= 700; Object.assign(bubble.style, { left: (wide ? stageRect.width - half - 18 : half) + "px", top: (wide ? stageRect.height * .62 : controlsTop - (mood === "series" ? 84 : 10)) + "px" }); return; } // the film bar lies along the bottom on series night
   Object.assign(bubble.style, { left: x + "px", top: y + "px" });
 }
 function renderBubble() {
   const copy = COPY[lang], bubble = $("bubble");
-  bubble.querySelector("[data-line]").textContent = bubbleOwner === "note" ? copy.noteLine : bubbleOwner === "record" ? (room.soundState?.().firstLamps ? copy.duskLine : room.soundState?.().bayWindows ? copy.bayLine : room.soundState?.().landing ? copy.landingLine : room.soundState?.().train ? copy.trainLine : room.soundState?.().epic ? copy.epicLine : room.soundState?.().golden ? copy.goldenLine : room.soundState?.().waltz ? copy.waltzLine : room.soundState?.().morning ? copy.morningLine : room.soundState?.().day ? copy.dayLine : copy.recordLines[recordTrackShown]) : bubbleOwner === "recordHint" ? copy.recordHint : bubbleOwner === "drip" ? copy.dripLine : bubbleOwner === "phone" ? (phoneLineShown ?? copy.tabletDay[0]) : bubbleOwner === "tablet" ? (mood === "closing" || mood === "series" ? copy.tabletNight[tabletLine % copy.tabletNight.length] : copy.tabletDay[tabletLine % copy.tabletDay.length]) : bubbleOwner === "companion" ? copy.companionLines[companionLine % copy.companionLines.length] : bubbleOwner === "barista" ? copy.baristaLines[baristaLine % copy.baristaLines.length] : bubbleOwner === "cat" ? copy.catLines[catLine % copy.catLines.length] : bubbleOwner === "menu" ? copy.menuPick[mood] : bubbleOwner === "mood" ? copy.robotMood[moodLineKey] : copy.robotLine;
+  bubble.querySelector("[data-line]").textContent = bubbleOwner === "story" ? copy.story[mood] : bubbleOwner === "note" ? (storyRead.size === STORY_ORDER.length ? copy.noteAfter : copy.noteLine) : bubbleOwner === "record" ? (room.soundState?.().firstLamps ? copy.duskLine : room.soundState?.().bayWindows ? copy.bayLine : room.soundState?.().landing ? copy.landingLine : room.soundState?.().train ? copy.trainLine : room.soundState?.().epic ? copy.epicLine : room.soundState?.().golden ? copy.goldenLine : room.soundState?.().waltz ? copy.waltzLine : room.soundState?.().morning ? copy.morningLine : room.soundState?.().day ? copy.dayLine : copy.recordLines[recordTrackShown]) : bubbleOwner === "recordHint" ? copy.recordHint : bubbleOwner === "drip" ? copy.dripLine : bubbleOwner === "phone" ? (phoneLineShown ?? copy.tabletDay[0]) : bubbleOwner === "tablet" ? (mood === "closing" || mood === "series" ? copy.tabletNight[tabletLine % copy.tabletNight.length] : copy.tabletDay[tabletLine % copy.tabletDay.length]) : bubbleOwner === "companion" ? copy.companionLines[companionLine % copy.companionLines.length] : bubbleOwner === "barista" ? copy.baristaLines[baristaLine % copy.baristaLines.length] : bubbleOwner === "cat" ? copy.catLines[catLine % copy.catLines.length] : bubbleOwner === "menu" ? copy.menuPick[mood] : bubbleOwner === "mood" ? copy.robotMood[moodLineKey] : copy.robotLine;
   const cover = bubble.querySelector("[data-cover]"); // the record's cover (Codex card 69, C1 to C3) shows while a record plays
   cover.hidden = bubbleOwner !== "record"; if (!cover.hidden) { { const live = room.soundState?.(); cover.src = live?.firstLamps ? firstLamps.cover : live?.bayWindows ? bayWindows.cover : live?.landing ? landing.cover : live?.train ? firstTrain.cover : live?.golden ? "/music-lounge/covers/golden-tide.webp?v=1" : live?.waltz ? "/music-lounge/covers/sunday-waltz.webp?v=1" : live?.morning ? "/music-lounge/covers/morning-pour.webp?v=1" : new URL(`./art/room04-record-cover-${live?.epic ? 5 : live?.day ? 4 : Math.min(recordTrackShown, 3)}-v1.webp`, import.meta.url).href; } cover.alt = (room.soundState?.().firstLamps ? copy.duskLine : room.soundState?.().bayWindows ? copy.bayLine : room.soundState?.().landing ? copy.landingLine : room.soundState?.().train ? copy.trainLine : room.soundState?.().epic ? copy.epicLine : room.soundState?.().golden ? copy.goldenLine : room.soundState?.().waltz ? copy.waltzLine : room.soundState?.().morning ? copy.morningLine : room.soundState?.().day ? copy.dayLine : copy.recordLines[recordTrackShown]).replace(/^♪ /, "").split("。")[0]; }
-  const title = bubble.querySelector("[data-title]"); title.textContent = bubbleOwner === "phone" ? copy.phoneTitle : copy.noteTitle; title.hidden = bubbleOwner !== "note" && bubbleOwner !== "phone";
+  const title = bubble.querySelector("[data-title]"); const page = STORY_ORDER.indexOf(mood) + 1;
+  title.textContent = bubbleOwner === "story" ? copy.storyTitle + " · " + copy.storyOrder.replace("{n}", page) : bubbleOwner === "phone" ? copy.phoneTitle : copy.noteTitle; title.hidden = !["note", "phone", "story"].includes(bubbleOwner);
+  const next = bubble.querySelector("[data-next]"); next.hidden = bubbleOwner !== "story"; next.textContent = page === STORY_ORDER.length ? copy.storyAgain : copy.storyNext;
   const link = bubble.querySelector("[data-travel]"); link.textContent = copy.robotChoose; link.href = `/prototype/roomverse-3d/?lang=${lang}`; link.hidden = bubbleOwner !== "robot";
   bubble.querySelector("[data-close]").setAttribute("aria-label", copy.close);
 }
-function closeBubble() { $("bubble").hidden = true; clearTimeout(bubbleTimer); }
+// The seat by the window (Paul 2027-01-01): the six moods are six pages of one day, read from the open notebook. The scene keeps up with the page: the writing grows,
+// then a second cup and an umbrella appear, and the umbrella is still there after everyone has gone.
+const STORY_ORDER = ["morning", "noon", "golden", "rain", "closing", "series"], storyRead = new Set(), STORY_WIDE = new Set(["rain", "closing"]); // these two pages step back to show the umbrella and both cups
+let storyOffered = false;
+function readStory() {
+  storyRead.add(mood); currentView = "window"; room.stopOpening?.();
+  const place = STORY_WIDE.has(mood) ? "story" : "page";
+  if (room.view() !== place) { room.setView(place); renderCopy(); }
+  openBubble("story", 60000);
+}
+$("storyHit").addEventListener("click", readStory);
+$("bubble").querySelector("[data-next]").addEventListener("click", () => {
+  const next = STORY_ORDER[(STORY_ORDER.indexOf(mood) + 1) % STORY_ORDER.length];
+  document.querySelector(`#moods button[data-mood="${next}"]`)?.click();
+  readStory();
+});
+// The first time the visitor sits down by the window, the page is read out once.
+function offerStory() {
+  if (storyOffered || currentView !== "window" || params.get("hint") === "0") return;
+  storyOffered = true; setTimeout(() => { if (currentView === "window" && $("bubble").hidden) readStory(); }, 1300);
+}
+function closeBubble() {
+  $("bubble").hidden = true; clearTimeout(bubbleTimer);
+  if (bubbleOwner === "story" && ["story", "page"].includes(room?.view())) { bubbleOwner = "robot"; room.setView("window"); } // sit back again
+}
 function openBubble(owner, ms) {
   bubbleOwner = owner; renderBubble(); $("bubble").hidden = false; placeUi();
   if (owner === "robot") room?.robotHop();
   clearTimeout(bubbleTimer); bubbleTimer = setTimeout(closeBubble, ms);
 }
-function sayMood(key) { moodLineKey = key; if (!$("bubble").hidden && bubbleOwner === "note") return; openBubble("mood", 3200); }
+function sayMood(key) { moodLineKey = key; if (!$("bubble").hidden && bubbleOwner === "story") { readStory(); return; } if (!$("bubble").hidden && bubbleOwner === "note") return; openBubble("mood", 3200); }
 
 $("lang").addEventListener("click", () => {
   lang = lang === "en" ? "zh" : "en";
@@ -345,7 +393,7 @@ $("lang").addEventListener("click", () => {
 });
 for (const b of document.querySelectorAll("[data-view]")) b.addEventListener("click", () => {
   if (!room) return;
-  currentView = b.dataset.view; room.setView(currentView); closeBubble(); renderCopy();
+  currentView = b.dataset.view; room.setView(currentView); closeBubble(); renderCopy(); offerStory();
   $("why").textContent = COPY[lang].centerHint; $("stage").querySelector("canvas")?.focus({ preventScroll: true });
 });
 $("randomLook").addEventListener("click", () => { if (!room) return; room.randomLook(); look = room.look(); renderSwaps(); syncLookUrl(); $("resetLook").hidden = false; $("why").textContent = COPY[lang].randomDone; });

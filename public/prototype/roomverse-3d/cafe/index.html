@@ -115,6 +115,7 @@
     .bubble [data-line] { margin:0; } .bubble [data-cover] { display:block; width:72px; height:72px; margin:0 0 6px; border-radius:6px; object-fit:cover; box-shadow:0 2px 8px #0003; }
     .bubble [data-travel] { display:inline-flex; align-items:center; min-height:44px; margin-top:4px; color:var(--brick); font-size:13px; font-weight:700; }
     .bubble [data-close] { position:absolute; top:2px; right:2px; width:44px; height:44px; border:0; background:transparent; color:#6a5a4a; font:700 18px system-ui; cursor:pointer; }
+    .bubble [data-next] { display:inline-flex; align-items:center; min-height:44px; margin-top:4px; padding:0; border:0; background:transparent; color:var(--brick); font:700 13px/1.3 inherit; font-family:inherit; cursor:pointer; }
     .bubble [hidden] { display:none; }
     a:focus-visible, button:focus-visible { outline:3px solid #b57943; outline-offset:3px; }
     @media (max-width:768px) {
@@ -232,10 +233,11 @@
       <button class="tap-target" id="phoneHit" type="button" hidden></button>
       <button class="tap-target" id="robotHit" type="button" hidden></button>
       <button class="tap-target" id="noteHit" type="button" hidden></button>
+      <button class="tap-target" id="storyHit" type="button" hidden></button>
       <button class="tap-target" id="printerHit" type="button" hidden></button>
       <button class="tap-target" id="recordHit" type="button" hidden></button>
       <button class="tap-target" id="dripHit" type="button" hidden></button>
-      <div class="bubble" id="bubble" role="dialog" hidden><img data-cover width="72" height="72" alt="" hidden><p data-title></p><p data-line></p><a data-travel data-travel-door-trigger href="/prototype/roomverse-3d/"></a><button data-close type="button">×</button></div>
+      <div class="bubble" id="bubble" role="dialog" hidden><img data-cover width="72" height="72" alt="" hidden><p data-title></p><p data-line></p><a data-travel data-travel-door-trigger href="/prototype/roomverse-3d/"></a><button data-next type="button" hidden></button><button data-close type="button">×</button></div>
     </section>
     <section class="toolbar" id="roomControls" aria-label="Room settings" hidden>
       <div class="moods" id="moods" role="group"></div>

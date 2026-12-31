@@ -3,6 +3,7 @@ import { firstLamps } from "/music-lounge/first-lamps-of-dusk.js?v=auto";
 import { bayWindows } from "/music-lounge/windows-at-the-bay.js?v=auto";
 import { landing } from "/music-lounge/lights-at-the-landing.js?v=auto";
 import { firstTrain } from "/music-lounge/first-train.js?v=auto";
+import { createStory } from "./story.js?v=auto"; // the seat by the window: one day in six pages
 import * as THREE from "../vendor/three.module.min.js";
 import { OrbitControls } from "../vendor/OrbitControls.js";
 import { mergeGeometries, mergeVertices } from "../vendor/BufferGeometryUtils.js";
@@ -2946,7 +2947,8 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     addContactShadow(px, pz, 0.16, 0.16, tableTop + 0.0005);
     registerSupport("window-table-pastry-plate", "rest", { base: { x: px, y: tableTop, z: pz, radius: 0.052 }, surface: { shape: "circle", x: SEAT.x, z: SEAT.z, radius: windowTableRadius, y: tableTop } });
   }
-  // An open notebook (two page blocks tilted into a shallow V on a dark cover) and a pen lying across it.
+  // An open notebook (two page blocks tilted into a shallow V on a dark cover) and a pen lying across it. What is written on it is drawn in story.js.
+  const storyPages = [];
   {
     const nx = tx(-0.04), nz = tz(0.12), yaw = 0.35;
     const cover = new THREE.BoxGeometry(0.34, 0.008, 0.23).translate(0, tableTop + 0.004, 0);
@@ -2957,12 +2959,11 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     for (const side of [-1, 1]) {
       const pages = new THREE.BoxGeometry(0.155, 0.011, 0.205).rotateZ(side * 0.04).translate(side * 0.082, tableTop + 0.0135, 0);
       part("paper", place(pages, nx, nz, yaw), { tile: 1 });
-      for (let i = 0; i < 6; i++) part("black", place(new THREE.BoxGeometry(0.11 - (i % 3) * 0.02, 0.0006, 0.0016)
-        .rotateZ(side * 0.04).translate(side * 0.082 + (i % 2) * 0.004, tableTop + 0.0193, -0.07 + i * 0.027), nx, nz, yaw), { tile: 1 });
+      storyPages.push(place(new THREE.PlaneGeometry(0.153, 0.203).rotateX(-Math.PI / 2).rotateZ(side * 0.04).translate(side * 0.082, tableTop + 0.0193, 0), nx, nz, yaw));
     }
     // A dark lacquer pen with a metal cap, fine point and arrow-like clip; an original nod to a classic writing instrument, without a mark or logo.
     const penPart = (key, geometry) => part(key, place(geometry.rotateZ(Math.PI / 2).rotateY(0.5)
-      .translate(0.02, tableTop + 0.0245, 0.05), nx, nz, yaw), { tile: 1 });
+      .translate(0.088, tableTop + 0.0245, 0.072), nx, nz, yaw), { tile: 1 });
     penPart("black", new THREE.CylinderGeometry(0.0046, 0.004, 0.103, 10).translate(0, -0.0165, 0));
     penPart("steel", new THREE.CylinderGeometry(0.0052, 0.0052, 0.045, 10).translate(0, 0.0575, 0));
     penPart("gold", new THREE.TorusGeometry(0.00525, 0.0007, 4, 10).rotateX(Math.PI / 2).translate(0, 0.034, 0));
@@ -3025,6 +3026,9 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     }
   }
 
+  const story = createStory({ pages: storyPages, table: { x: SEAT.x, z: SEAT.z, top: tableTop }, wallX: X0, compact });
+  scene.add(story.mesh);
+
   // Five cloth bindings share the shelf batch. The curved back faces the room
   // and the cut paper stops inside both boards, including on the window sill.
   const shelfBook = (x, y, z, yaw, w, h, d, cover) => {
@@ -3055,9 +3059,9 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     // A 55 mm milk jug beside the cup: a turned ceramic body with a small loop handle.
     const jx = tx(0.24), jz = tz(-0.12);
     const jugProfile = [[0, 0.001], [0.020, 0], [0.023, 0.005], [0.019, 0.013], [0.016, 0.060], [0.021, 0.068], [0.018, 0.073], [0.014, 0.070], [0.013, 0.062], [0.0145, 0.015], [0.018, 0.007], [0, 0.004]];
-    part("ceramic", new THREE.LatheGeometry(jugProfile.map(([r, h]) => new THREE.Vector2(r, h)), 20).translate(jx, tableTop, jz), { tile: 1 });
+    part("ceramic", new THREE.LatheGeometry(jugProfile.map(([r, h]) => new THREE.Vector2(r, h)), 16).translate(jx, tableTop, jz), { tile: 1 });
     const loop = tubeGeometry([[.015, .055, 0], [.030, .057, 0], [.035, .046, 0],
-      [.030, .032, 0], [.016, .024, 0]], .0025, 14, 6);
+      [.030, .032, 0], [.016, .024, 0]], .0025, 9, 5);
     part("ceramic", loop.translate(jx, tableTop, jz), { tile: 1 });
     registerSupport("window-table-milk-jug", "rest", { base: { x: jx, y: tableTop, z: jz, radius: 0.03 }, surface: { shape: "circle", x: SEAT.x, z: SEAT.z, radius: windowTableRadius, y: tableTop } });
   }
@@ -6864,26 +6868,18 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     { cast: false, receive: false });
   contactShadows.renderOrder = 1;
 
-  // Steam rising from the barista's cup and from the cup on the window table: a few soft puffs, drifting up and widening.
-  const steamTexture = makeSteamTexture();
-  const steamPositions = [];
-  for (const [sx, sy, sz] of [[PITCHER.x, PITCHER.y + 0.04, PITCHER.z], [GREETER_CUP.x, GREETER_CUP.y + 0.074, GREETER_CUP.z], [tx(0.13), tableTop + 0.075, tz(-0.06)]]) { // the record mug has its own rising curl (below)
-    for (let i = 0; i < 4; i++) steamPositions.push(sx + Math.sin(i * 1.7) * 0.012, sy + 0.05 + i * 0.07, sz + Math.cos(i * 1.3) * 0.01);
-  }
-  const steamGeometry = new THREE.BufferGeometry(); steamGeometry.setAttribute("position", new THREE.Float32BufferAttribute(steamPositions, 3));
-  const steam = new THREE.Points(steamGeometry, new THREE.PointsMaterial({ map: steamTexture, size: 0.11, sizeAttenuation: true, transparent: true, opacity: 0.3, depthWrite: false, color: 0xffffff }));
-  steam.name = "steam"; scene.add(steam);
   // Steam as one thin, curling veil per cup (Paul 2027-01-01, the wisp of Room 02): each is a single point drawn by a shader, so it adds no mesh. The old rows of bright
   // additive puffs read as cotton wool. It stands still until something moves it: the record for the red mug, the ambient tick for the three cupping cups.
   const wispRig = (name, rims, strength) => {
     const geometry = new THREE.BufferGeometry(), H = 0.2;
     geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(rims.flatMap((rim) => [rim.x, rim.y + H / 2 - 0.006, rim.z])), 3));
     geometry.setAttribute("seed", new THREE.BufferAttribute(new Float32Array(rims.map((_, i) => i * 0.37)), 1));
+    geometry.setAttribute("on", new THREE.BufferAttribute(new Float32Array(rims.length).fill(1), 1));
     const uniforms = { time: { value: 0 }, veil: { value: 0 }, scale: { value: 1 } };
     const material = new THREE.ShaderMaterial({ uniforms, transparent: true, depthWrite: false, toneMapped: false,
-      vertexShader: `attribute float seed; uniform float scale; varying float vSeed;
-        void main() { vSeed = seed; vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv; gl_PointSize = scale * ${H.toFixed(3)} * projectionMatrix[1][1] / -mv.z; }`,
-      fragmentShader: `uniform float time, veil; varying float vSeed;
+      vertexShader: `attribute float seed, on; uniform float scale; varying float vSeed, vOn;
+        void main() { vSeed = seed; vOn = on; vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv; gl_PointSize = scale * ${H.toFixed(3)} * projectionMatrix[1][1] / -mv.z; }`,
+      fragmentShader: `uniform float time, veil; varying float vSeed, vOn;
         float strand(float x, float w) { return exp(-x * x / (w * w)); }
         void main() {
           float h = 1. - gl_PointCoord.y, x = gl_PointCoord.x - .5, a = time * .5 + vSeed * 17.;
@@ -6891,7 +6887,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
           float width = .024 + .034 * h, wave = .74 + .19 * sin(13. * h - 2. * a) + .07 * sin(24. * h - 3.5 * a);
           float core = strand(x - bend, width) * wave, curl = strand(x - bend - .07 * sin(7. * h - a + 1.) * (.3 + h), width * 1.3), mist = strand(x - bend, width * 2.8);
           float fade = smoothstep(0., .1, h) * (1. - smoothstep(.3, .97, h));
-          gl_FragColor = vec4(.99, .965, .91, veil * fade * (.44 * core + .22 * curl + .11 * mist));
+          gl_FragColor = vec4(.99, .965, .91, vOn * veil * fade * (.44 * core + .22 * curl + .11 * mist));
         }` });
     const points = new THREE.Points(geometry, material); points.name = name; points.raycast = () => {}; points.frustumCulled = rims.length > 1; points.renderOrder = 5; geometry.computeBoundingSphere(); geometry.boundingSphere.radius += H; // the counter cups are skipped while out of view
     material.opacity = strength;
@@ -6901,6 +6897,11 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     update(7.3);
     return { points, update };
   };
+  // The two cups on the window table steam only while the story has them hot (story.js): the first by day, both in the rain, neither once the coffee has gone cold.
+  const steam = wispRig("window-table-steam", [{ x: SEAT.x + 0.16, y: 0.80, z: SEAT.z - 0.06 }, story.cup], 0.34);
+  steam.points.frustumCulled = false;
+  story.onChange = (state) => { const on = steam.points.geometry.attributes.on; on.setX(0, state.cold ? 0 : 1); on.setX(1, state.cup && !state.cold ? 1 : 0); on.needsUpdate = true; };
+  story.onChange(story.state());
   mugSteam = wispRig("record-mug-steam", [{ x: RECORD_CUP.x, y: RECORD_CUP.y + 0.09, z: RECORD_CUP.z }], 0.34);
   const cuppingSteam = wispRig("cupping-cups-steam", cuppingRims, 0.34);
 
@@ -7015,7 +7016,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     if ((!dust.visible && !neonSign.visible && !cuppingSteam.points.visible && !(live.sun > 0.5) && !(rainDrift.drops && rainDrift.drops.visible)) || document.hidden || reducedMotion() || performance.now() - lastActive > 30000) { dustLast = 0; return; }
     const now = performance.now(), dt = dustLast ? Math.min(0.25, (now - dustLast) / 1000) : 0.1; vibeTime += dt;
     if (dust.visible) stepDust(dt);
-    if (cuppingSteam.points.visible) cuppingSteam.update(vibeTime + 4.2);
+    if (cuppingSteam.points.visible) { cuppingSteam.update(vibeTime + 4.2); steam.update(vibeTime + 9.1); }
     if (rainDrift.drops && rainDrift.drops.visible) rainDrift.step(dt, vibeTime);
     if (live.sun > 0.5) sun.intensity = live.sun * (1 + 0.04 * Math.sin(vibeTime * 0.5)); // a slow cloud-like breathing of the sun (about 4%, one breath per 12 s) gives the afternoon a lazy pulse
     if (neonSign.visible) { const dip = (vibeTime % 11) > 10.55 && (vibeTime % 0.3) < 0.12 ? 0.55 : 1; neonSign.material.opacity = live.neon * dip * (0.97 + 0.03 * Math.sin(vibeTime * 9)); neonHalo.material.opacity = neonSign.material.opacity * 0.8; } // a faint hum and, now and then, a quick flicker
@@ -7142,7 +7143,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     renderer.toneMappingExposure = live.exposure; materials.street.color.copy(live.street); materials.streetFront.color.copy(live.street);
     for (const [key, base] of Object.entries(reflectiveBase)) materials[key].envMapIntensity = base * live.reflect;
     materials.stone.color.setScalar(live.stone); // the white marble is held back in the low sun, so the cups on it keep their edges
-    steam.material.opacity = live.steam;
+    steam.points.material.opacity = live.steam;
     cuppingSteam.points.visible = live.steam > 0.02; cuppingSteam.points.material.opacity = live.steam * 0.95;
     if (rainGlass.mesh) { const rg = live.rainGlass || 0; rainGlass.mesh.visible = rg > 0.02; rainGlass.material.opacity = rg; if (rainDrift.drops) { const on = rg > 0.02; rainDrift.drops.visible = rainDrift.trails.visible = on; rainDrift.drops.material.opacity = rainDrift.trails.material.opacity = rg * 0.9; } } // drops on the glass, only in the rain mood
     materials.tvScreen.emissiveIntensity = live.tv; tvLight.intensity = Math.max(0, live.tv - 0.4) * 4; // by day the screen plays dimly (a cafe television is never a black hole) and lights nothing; on series night it lights the lounge
@@ -7172,7 +7173,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
   function setMood(name) {
     const look = MOODS[name]; if (!look) return false;
     tvShort.sync(name === "series");
-    currentMood = name; posMood?.(name); robotFace.setMood(name); syncRecordRain(); tabletRig?.apply(name); phoneScreen?.apply(name); if (!rugChosen && RUG_BY_MOOD[name] && RUG_BY_MOOD[name] !== currentLook.rug) setLook("rug", RUG_BY_MOOD[name]);
+    currentMood = name; posMood?.(name); robotFace.setMood(name); syncRecordRain(); tabletRig?.apply(name); phoneScreen?.apply(name); story.apply(name); if (!rugChosen && RUG_BY_MOOD[name] && RUG_BY_MOOD[name] !== currentLook.rug) setLook("rug", RUG_BY_MOOD[name]);
     const targetSky = new THREE.Color(look.sky); scene.background = targetSky;
     applyStreet(name); if (name === "series") applyTvStill();
     const from = { glow: live.glow, tv: live.tv, shaft: live.shaft, neon: live.neon, pendant: live.pendant, sun: live.sun, hemi: live.hemi, ambient: live.ambient, track: live.track, lamp: live.lamp, stoolColor: live.stoolColor.clone(), caneSeat: live.caneSeat.clone(), leatherSeat: live.leatherSeat.clone(), exposure: live.exposure, reflect: live.reflect, steam: live.steam, sunColor: live.sunColor.clone(), sunPosition: live.sunPosition.clone(), hemiSky: live.hemiSky.clone(), hemiGround: live.hemiGround.clone(), trackColor: live.trackColor.clone(), street: live.street.clone() };
@@ -7451,6 +7452,10 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     // Paul 2026-12-14 (polish, as the counter view): the two paper pendants were cut by the top edge or hidden behind the view buttons. The target lifts (1.22 to 1.45 desktop,
     // 1.18 to 1.62 phone), about 5 and 10 degrees, so each pendant shows whole; the counter, both robots and both menu boards stay in frame.
     entry: compact ? station([0.5, 1.55, 1.75], [-0.2, 1.62, -0.7], 72) : station([0.5, 1.55, 1.75], [-0.4, 1.45, -0.7], 64),
+    // Leaning in to the notebook while its pages are read (story.js): the two cups, the open pages and the umbrella by the wall in one picture.
+    story: compact ? station([-1.36, 1.52, 1.62], [-2.52, 0.60, 0.80], 58) : station([-1.42, 1.46, 1.72], [-2.36, 0.62, 0.72], 46),
+    // Closer still, for the pages where the writing itself is the story.
+    page: compact ? station([-2.36, 1.42, 1.06], [-2.44, 0.56, 0.735], 50) : station([-2.24, 1.24, 1.02], [-2.36, 0.72, 0.56], 40),
     // Paul 2026-12-14: on a phone the room opens here and the cat's corner (now with its yarn, mouse, cat grass and treat jar) was small with half the picture bare floor. The phone camera
     // steps half a metre along its own line of sight towards the corner, tips up about 4 degrees and narrows by 2 degrees; the desktop view is unchanged.
     middle: { position: new THREE.Vector3(compact ? -0.48 : 0.1, compact ? 1.48 : 1.55, compact ? 1.41 : 1.2), yaw: Math.PI * (compact ? 1.30 : 1.28), pitch: compact ? -0.18 : -0.22, fov: compact ? 78 : 72 }, // both street windows, the gallery wall, the cat in its basket and the window seat
@@ -7613,6 +7618,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     baristaScreen: () => projectBox(baristaRobot),
     companionScreen: () => (loungeCompanionRef ? projectBox(loungeCompanionRef) : null),
     noteScreen: () => projectBox(note),
+    storyScreen: () => projectBounds(story.bounds), storyState: () => story.state(),
     recordScreen: () => projectBox(platterPivot),
     dripScreen: () => projectBounds(dripBounds),
     dustState: () => ({ visible: dust.visible, opacity: dust.material.opacity, count: DUST_COUNT, sample: [dustPositions[0], dustPositions[1], dustPositions[2]] }),
