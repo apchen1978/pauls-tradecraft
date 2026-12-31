@@ -6893,7 +6893,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
           float fade = smoothstep(0., .1, h) * (1. - smoothstep(.3, .97, h));
           gl_FragColor = vec4(.99, .965, .91, veil * fade * (.44 * core + .22 * curl + .11 * mist));
         }` });
-    const points = new THREE.Points(geometry, material); points.name = name; points.raycast = () => {}; points.frustumCulled = false; points.renderOrder = 5;
+    const points = new THREE.Points(geometry, material); points.name = name; points.raycast = () => {}; points.frustumCulled = rims.length > 1; points.renderOrder = 5; geometry.computeBoundingSphere(); geometry.boundingSphere.radius += H; // the counter cups are skipped while out of view
     material.opacity = strength;
     points.onBeforeRender = (gl) => { uniforms.scale.value = gl.getDrawingBufferSize(new THREE.Vector2()).y / 2; uniforms.veil.value = Math.min(1.15, material.opacity * 2.6); };
     scene.add(points);
