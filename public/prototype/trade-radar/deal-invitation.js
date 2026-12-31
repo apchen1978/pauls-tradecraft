@@ -19,7 +19,7 @@ export function invitation(id,lens,zh){
   const buyer=id==='au'?{buyer:'Mia Lawson',face:'lawson',firm:'Wattle Dispatch'}:brief(id,t)
   const firm=buyer.firm
   const different=lens.lead!==firm
-  const title=lens.held||!lens.lead?t('僅供獨立練習','Practice only'):different?t('換一家練習','Different buyer'):t('同公司新情境','Same firm, new brief')
+  const title=lens.held||!lens.lead?t('僅供獨立練習','Practice only'):different?t('另一家買家','Another buyer'):t('同公司新情境','Same firm, new brief')
   const cap=petRoutes.find(r=>r.buyer==='pet0').qty
   const rule={
     ae:t('飯店案另找能供 106 公分的工程廠，測報仍待核。','The hotel case needs a 106 cm supplier. Verify the test report.'),
@@ -32,7 +32,7 @@ export function invitation(id,lens,zh){
     'tools-us':t('本案從 500 組、DDP 每組 US$28、關稅對半開始。稅率只供示範。','Start with 500 sets at US$28 DDP and split duty. The rate is illustrative.')
   }[id]
   const radar=lens.lead?safe(lens.lead):t('尚無合適對象','No current match')
-  const note=lens.held?t('這家公司已暫緩，練習不會解除。','This firm stays on hold.'):different?t('另案模擬，原排名不變。','Separate exercise. Ranking unchanged.'):t('模擬詢單不改原試算。','Practice does not change your screening.')
+  const note=lens.held?t('這家公司已暫緩，練習不會解除。','This firm stays on hold.'):different?t('這是練習題，雷達排名不變。','A practice enquiry. Your ranking stays the same.'):t('模擬詢單不改原試算。','Practice does not change your screening.')
   return {...buyer,radar,title,note,rule,question:t(...values[id]),different,term:safe(lens.terms[zh?1:0])}
 }
 
@@ -46,7 +46,7 @@ export function nextCard(id,lens,zh,compact=false){
   const v=invitation(id,lens,zh)
   const t=(z,e)=>zh?z:e
   return `<div class="dj-invite${compact?' dj-small':''}">
-    <div class="dj-kicker"><span>${t('TradeRadar　/　5.0','TRADERADAR　/　5.0')}</span><span>${t('六站走完一筆生意','THE DEAL JOURNEY')}</span></div>
+    <div class="dj-kicker"><span>${t('交易實戰','THE DEAL JOURNEY')}</span><span>${t('六站走完一筆生意','Six stops, one deal')}</span></div>
     ${progress(1,zh)}
     <div class="dj-letter"><img width="58" height="58" src="${v.face}-neutral-480.webp" alt="">
       <div><small>${compact?v.title:t('模擬詢單','Practice')} · ${v.buyer}　/　${v.firm}</small>

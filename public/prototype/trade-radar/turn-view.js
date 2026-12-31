@@ -42,7 +42,7 @@ export function turnView(host,{id,zh,t,lens,history,mode,index,what}){
   t('按同牆分配染批，留存卷號與簽樣，先約定補卷及重貼責任。','Map dye lots to walls. Keep roll IDs and samples, and agree replacement and rehanging costs.')]
  }[id]
  const [city,name,question,steps,rule]=content??script(id,t)
- const label=guided?'THE GUIDED DEAL':'THE DEAL STORY'
+ const label=guided?t('帶我走一次','THE GUIDED DEAL'):t('交易復盤','THE DEAL STORY')
  host.innerHTML=`<div class="tp-top"><button data-tp="back">← ${t('回交易實戰','Back to deal')}</button><small>${label}</small><button data-tp="language">${t('English','中文')}</button></div>
  <article class="tp-card">
  <header><div><small>${city}　 /　 ${v.buyer}　 ·　 ${what?t('另試假設，未套用','What if · not applied'):demo?t('獨立示範','Worked example'):t('本次操作','Your decisions')}</small>
@@ -51,11 +51,11 @@ export function turnView(host,{id,zh,t,lens,history,mode,index,what}){
  <div class="tp-layout"><section class="tp-figure"><small>${r.label}</small><strong>${r.metric}</strong><b>${r.title}</b><p>${r.note}</p>
  ${visual(id,s,r,t)}
  <div class="tp-stamp">${t('下一步','Next step')}　${r.action}</div>${Object.hasOwn(paths,id)?proofLens(id,s,r,t):''}</section>
- <section class="tp-log"><small>${guided?'GUIDE ME':'THE DEAL STORY'}　 /　 ${active.length} · ${path.length+Number(what)}</small>
+ <section class="tp-log"><small>${guided?t('帶我走一次','GUIDE ME'):t('交易復盤','THE DEAL STORY')}　 /　 ${active.length} · ${path.length+Number(what)}</small>
  <h3>${guided?steps[index]:t('哪一步改變了判斷？','Where did the decision change?')}</h3>
  ${rows.length>6?`<small>${t('列印只列起點、轉折前後和最後條件。','Print includes opening, turning point and final terms.')}</small>`:''}
  <ol class="${rows.length>6?'tp-long':''}">${rows.map((row,n)=>`<li class="${n===i?'turn':''} ${n===0||n===i-1||n===i||n===end||n===rows.length-1?'key-frame':''}"><span>${String(n+1).padStart(2,'0')}</span><div><b>${row.title}</b><p>${row.note}</p></div><strong>${row.metric}</strong></li>`).join('')}</ol>
- ${guided&&end<path.length-1?`<div class="tp-actions">${end?action('prev',t('上一步','Back')):''}${action('next',t('看下一步 →','Next decision →'))}</div>`:`<div class="tp-insight"><small>THE TURNING POINT　${i>0?' / '+String(i+1).padStart(2,'0'):''}</small><p>${why}</p></div>`}
+ ${guided&&end<path.length-1?`<div class="tp-actions">${end?action('prev',t('上一步','Back')):''}${action('next',t('看下一步 →','Next decision →'))}</div>`:`<div class="tp-insight"><small>${t('轉折點','THE TURNING POINT')}　${i>0?' / '+String(i+1).padStart(2,'0'):''}</small><p>${why}</p></div>`}
  </section></div>
  <div class="tp-actions">${!guided&&!what?action('beyond',t('帶這一案開會','Discuss this case')):''}${!guided&&!what&&demo?action('practice',t('帶示範 A／B 試談 ↗','Rehearse demo A/B ↗')):''}${!guided?action('what',what?t('還原假設','Restore'):experiment(id,s,t)?.[2]??(id==='jp'?t('換餘貨歸屬','Change ownership'):id==='uk'?t('換簽樣順序','Swap sign-offs'):t('切換色差情境','Toggle shade issue'))):''}${guided?action('recap',t('看完整復盤','Full story')):action('print',t('列印主管摘要','Print decision note'))}${action('own',t('自己判斷 →','My decision →'))}${!demo&&!what?action('talk',t('帶目前方案去 Well Said ↗','Take my plan to Well Said ↗')):''}</div>
  ${!guided?`<div class="tp-reflect"><label>My Trade Playbook　·　${t('下次先談什麼？只記通用準則。','What comes first next time? Keep a general rule only.')}<textarea maxlength="360"></textarea></label>${action('save',t('只存準則到本機','Save rule on device'))}<span role="status"></span><details><summary>${t('查看已存準則','Saved rules')}</summary><div></div></details></div>`:''}

@@ -35,6 +35,7 @@ for(const [lang,width] of [['zh',390],['en',1440]])test('Defence stays private, 
  await p.setViewportSize({width,height:844})
  await p.goto('/prototype/trade-radar/?lang='+lang)
  await p.locator('#markets [data-market="4"]').first().click()
+ await p.evaluate(()=>document.querySelectorAll('#dealJourney .tp-more').forEach(d=>d.open=true)) // the other ways in sit behind one line
  await p.locator('#dealJourney [data-tp=beyond]').first().click()
  const hit=k=>p.locator('.bo [data-bo='+k+']').first().click()
  await hit('alt')

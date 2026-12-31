@@ -16,8 +16,9 @@ const WHO=[['程式','The program'],['AI','AI'],['你','You']]
 function draw(){
   const i=root.lang==='en'?1:0,l=i?'en':'zh',roles=ROLES[at]
   const html=(roles?`<h2>${['誰做什麼','Who does what'][i]}</h2><dl>${roles.map((r,k)=>`<div><dt>${WHO[k][i]}</dt><dd>${r[i]}</dd></div>`).join('')}</dl>`:'')
-    +`<h2>${['一筆生意，三個問題','One deal, three questions'][i]}</h2><ol>${STEPS.map(([id,name,ask,what,to],k)=>{
-      const inside=`<small>${k+1} · ${name[i]}</small><b>${ask[i]}</b><span>${what[i]}</span>`
+    +`<h2>${(at==='radar'?['做完這頁，還可以打開','After this page, you can also open']:['一筆生意，三個問題','One deal, three questions'])[i]}</h2><ol>${STEPS.map(([id,name,ask,what,to],k)=>{
+      if(at==='radar'&&id===at)return ''
+      const inside=`<small>${at==='radar'?'':`${k+1} · `}${name[i]}</small><b>${ask[i]}</b><span>${what[i]}</span>`
       return id===at?`<li><div aria-current="page">${inside}<em>${['你在這裡','You are here'][i]}</em></div></li>`:`<li><a href="${to(l)}">${inside}<em>${['打開','Open'][i]} →</em></a></li>`}).join('')}</ol>`
   if(box.dataset.html!==html){box.dataset.html=html;box.innerHTML=html}
 }

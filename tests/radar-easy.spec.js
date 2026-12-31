@@ -140,7 +140,7 @@ test("the buyer talk opens alone, and the next product follows", async ({ page }
 test("the full desk is one press away, keeps the terms, and is remembered; so is the way back", async ({ page }) => {
   await page.goto(url("ae", "zh"));
   await page.locator('[data-ez="106"]').click();
-  await page.locator("#easyMore [data-view=full]").click();
+  await page.locator("#viewPick [data-view=full]").click();
   await expect(page.locator("#list")).toBeVisible();
   await expect(page.locator("#wallWidth")).toHaveValue("106");
   await page.reload();

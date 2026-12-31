@@ -950,7 +950,8 @@ for (const lang of ['zh','en']) for (const width of [390,1440]) {
     await page.setViewportSize({width,height:width === 390 ? 844 : 900})
     await page.goto('/?lang=' + lang, {waitUntil:'domcontentloaded'})
     await page.locator('#trade-radar a').first().click()
-    await page.locator('#easyMore [data-open-diagnostic]').click()
+    // On wide screens the header link is the one way in; the simple view repeats it only on phones.
+    await page.locator(width === 390 ? '#easyMore [data-open-diagnostic]' : '#diagnosticHero').click()
     await page.locator('[data-diag-industry="hardware-us"]').click()
     const card = page.locator('[data-diag-quick-card="hardware-us"]')
     const field = card.locator('#companyFloor')

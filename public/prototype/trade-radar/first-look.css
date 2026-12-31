@@ -62,3 +62,15 @@ html:not(.is-easy) #pitch,#realRun[hidden]{display:none}
 }
 
 #findOpen[inert], #findCard[inert] { visibility:hidden; }
+/* The simple version folds the field notes and the discount check behind one line. */
+.easy-extras{margin-top:16px;border:1px solid #d9d0bb;border-radius:14px;background:#fffdf7}
+.easy-extras>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;min-height:56px;padding:14px 48px 14px 20px;position:relative;cursor:pointer;list-style:none;color:var(--forest)}
+.easy-extras>summary::-webkit-details-marker{display:none}
+.easy-extras>summary b{font-size:17px}
+.easy-extras>summary span{font-size:14px;color:#4f5f59}
+.easy-extras>summary::after{content:'';position:absolute;right:22px;top:24px;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s}
+.easy-extras[open]>summary::after{content:'';transform:translateY(4px) rotate(-135deg)}
+.easy-extras-body{padding:0 12px 12px}
+.easy-extras-body>#realRun{margin-top:0}
+.easy-extras[hidden]{display:none}
+@media(min-width:761px){.is-easy .ez-full.ez-engine{display:none}}

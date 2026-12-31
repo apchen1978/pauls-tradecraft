@@ -409,7 +409,7 @@ function shell() {
     <p>${t('Synthetic leads · No live search or verified intent','合成名單 · 非即時搜尋 · 採購意願未核實')}</p></div>
     <div class="radar-actions"><button id="rd-resume" type="button" aria-haspopup="dialog" hidden>${t("Continue research","繼續研究")} ↗</button>
     <a id="diagnosticHero" class="diag-hero-btn" href="?lang=${lang()}&mode=engine" aria-current="${diagnosticOpen ? 'page' : 'false'}">${t('Diagnostic Engine','實戰診斷引擎')}</a>
-    <a id="playStories" href="../decision-room/?lang=${lang()}"><span>${t('Cases & stories','案例與故事')}</span><span aria-hidden="true">→</span></a>
+    <a id="playStories" href="../decision-room/?lang=${lang()}"><span>${t('Decision Room','決策會議')}</span><span aria-hidden="true">→</span></a>
     <button id="guideOpen" aria-haspopup="dialog" aria-controls="guide">${t('Guide','導覽')}</button></div>`
   if($('diagnosticOpen')) {
     $('diagnosticOpen').textContent=t('Diagnostic Engine','實戰診斷引擎')
@@ -892,11 +892,28 @@ function terms() {
   if (easy) $('cardLaunch').before(followUp)
   else $('results').closest('.grid').after(followUp)
   const relay = $('orderRelay')
-  const anchor = easy ? $('cardLaunch') : followUp
   const run = $('realRun')
-  if(anchor.nextElementSibling!==run)anchor.after(run,relay)
+  // The simple version keeps the answer and the take-away card in sight; the field notes and the discount check wait behind one line.
+  let extras = $('easyExtras')
+  if (easy) {
+    if (!extras) {
+      extras = document.createElement('details')
+      extras.id = 'easyExtras'
+      extras.className = 'easy-extras'
+      extras.innerHTML = '<summary></summary><div class="easy-extras-body"></div>'
+    }
+    extras.querySelector('summary').innerHTML = `<b>${t('More practice','更多練習')}</b><span>${t('A real AI search and a discount check','AI 實查一次、讓價試算')}</span>`
+    const body = extras.querySelector('.easy-extras-body')
+    if ($('cardLaunch').nextElementSibling !== extras) $('cardLaunch').after(extras)
+    if (run.parentElement !== body) body.append(run, relay)
+    if (location.hash === '#orderRelay') extras.open = true
+  } else {
+    if (followUp.nextElementSibling !== run) followUp.after(run, relay)
+    extras?.remove()
+  }
   renderRealRun(run,{zh,on:easy})
   showRelay(relay,{id:guided&&applied&&lead&&!paused?id:null,zh,scope:flaskScope()})
+  if (easy) extras.hidden = run.hidden && relay.hidden
   renderFollowUp(followUp, {
     market: guided && applied ? id : null, lead, t, esc,
     showStage(stage) {
