@@ -16,6 +16,7 @@ export const motto=t=>t('好的談判改善交易條件，好的決策看見整�
 export function scorecard(s,t){
  const names=[t('商業條件','Terms'),t('資金需求','Funding'),t('匯率與貢獻','FX & target'),t('供應交期','Delivery'),t('品質證據','Evidence')]
  const notes={
+ fixed:t('未達原硬性期限','Firm cutoff missed'),
  inventory:t('確認餘貨歸屬 ','Assign stock ')+cash(s.m.tied),funding:t('確認額度 ','Check credit ')+cash(s.l.bank),
  loss:t('收款後仍有缺口','Deficit after collection'),
  short:t('未達標 ','Below target ')+nt(s.fx?s.fx.target-s.result.value:0),
@@ -27,7 +28,7 @@ export function scorecard(s,t){
  evidence:t('同款證據待查','Evidence due')
  }
  const good=[t('承購量涵蓋備貨','Lot covered'),t('自有資金足夠','Cash covers peak'),t('達標','Target met'),t('餘 '+s.m.slack+' 天',s.m.slack+' days spare'),t('原案標記符合','Marked checked')]
- return Object.values(s.flags).map((k,i)=>`<div class="fx-check ${k==='ok'?'ok':['fail','changed','loss','late','short'].includes(k)?'stop':'watch'}"><span>${names[i]}</span><b>${notes[k]||good[i]}</b></div>`).join('')
+ return Object.values(s.flags).map((k,i)=>`<div class="fx-check ${k==='ok'?'ok':['fail','changed','loss','late','fixed','short'].includes(k)?'stop':'watch'}"><span>${names[i]}</span><b>${notes[k]||good[i]}</b></div>`).join('')
 }
 export function paper(packet,book,a,b,t,sample,before){
  const x=packet.ticket
@@ -62,14 +63,14 @@ export function paper(packet,book,a,b,t,sample,before){
  <p>${t('工廠','Factory')} ${x.lane} · ${esc(x.offer||t('待核','To check'))}${b.order.spec?t('（原規格，提議變更）',' (change requested)'):''}</p>
  ${row(t('試報價 / 單價上限','Quote / cap'),money(Math.round(b.f.quote*100))+' / '+money(b.deal.terms.price))}
  ${row(t('備貨 / 餘貨占款','Lot / surplus cash'),Math.max(x.qty,b.order.moq)+' / '+cash(b.m.tied))}
- ${row(t('到貨 / 期限','Arrival / due'),'D'+b.m.arrival+' / D'+b.order.days)}</section>
+ ${row(t('到貨 / 試談期限','Arrival / negotiated due'),'D'+b.m.arrival+' / D'+b.order.days)}</section>
  <section><h3>02　${t('談判歷程','Negotiation trail')}</h3>
  <p class="fx-trail">${trail(book.rows,b.i)}${group?' · '+t('工廠 ','Factory ')+tag(group.parent)+' + '+t('買方 ','Buyer ')+tag(group.partner):''}</p>
  ${row(t('最低量 × 廠價','MOQ × unit'),change(s=>s.order.moq+' × '+usd(s.order.unit)))}
  ${row(t('整批另費（含增額）','All extras incl. fee'),change(s=>usd(s.deal.terms.extra)))}
  ${row(t('買方預付','Buyer advance'),change(s=>s.f.deposit+'%'))}
  ${row(t('尾款讓價','Balance cut'),change(s=>s.fx.cut+'%'))}
- ${row(t('交期餘裕（天）','Buffer (days)'),change(s=>s.m.slack))}
+ ${row(t('可用餘裕（天）','Usable buffer (days)'),change(s=>s.m.slack))}
  </section>
  <section><h3>03　${t('離港之前 · 資金','Before Sailing · Funding')}</h3>
  ${row(t('自有資金 / 年息','Own cash / APR'),cash(Math.round(b.f.cash*100))+' / '+b.f.apr+'%')}
@@ -90,7 +91,7 @@ export function paper(packet,book,a,b,t,sample,before){
  ${last}
  <div class="fx-decision"><h3>05　${t('五項查核','Five checks')}</h3><div class="fx-grade">${scorecard(b,t)}</div></div>
  <section class="fx-owner"><h3>06　${t('決策與交接','Decision & handoff')}</h3>
- <p>${caution}${packet.industry?esc(industrySummary(packet.industry,x,b.l.spend,t)):product} ${t('業務核對書面條件，財務確認資金與匯率，再送主管審議。','Sales verifies terms. Finance checks funding and FX before management review.')}</p>
+ <p>${caution}${packet.industry?esc(industrySummary(packet.industry,x,b.l.spend,t,b.m.arrival)):product} ${t('業務核對書面條件，財務確認資金與匯率，再送主管審議。','Sales verifies terms. Finance checks funding and FX before management review.')}</p>
  <p>${t('核准人','Approver')} ____________　　 ${t('下次追蹤','Follow-up')} ____________</p></section>
  <p class="fx-note">${sample?t('含示範輸入','Includes sample inputs'):t('自行試算','User assumptions')} · ${t('美元計價，台幣以 NT$ 標示。交期餘裕不足 3 天標為提醒。未計未列稅費、後續利息及餘貨轉售。貢獻非淨利。','USD unless marked NT$. Buffers under 3 days flagged. Unlisted taxes, later interest and resale excluded. Not net profit.')}</p>
  <footer>${motto(t)}</footer></article>`

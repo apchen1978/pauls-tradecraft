@@ -1,3 +1,4 @@
+import {decisionNote} from '../trade-radar/find/decision-model.js?v=auto'
 import {readFunding,ledger,minimum,number} from './order-funding.js?v=auto'
 import {readFx,protection} from '../after-rate-decision/order-fx.js?v=auto'
 import {usd,risks} from '../trade-radar/find/triangle-model.js?v=auto'
@@ -84,7 +85,7 @@ export function workspace(packet,zh,origin,resume){
      <p>${stage===4?t('買方單價上限 '+unit(c.price)+'。請填試報價，兩者可能不同。','Buyer cap '+unit(c.price)+'. Enter a proposed price separately.'):t('工廠尾款中仍受匯率影響的金額。全數已固定才填 0。','Enter the unpaid factory balance exposed to FX. Use 0 only if fully fixed.')}</p>
      <div class="fd-fields">${inputs(stage===4?['quote','cash','deposit','supplier','credit','collection','apr']:['base','rate','floating','cut','target'])}</div>
      ${stage===5?`<div class="fd-actions fd-rate">${btn('locked',t('全額已固定','All fixed'))}${btn('open',t('廠款全未鎖匯','Entire balance open'))}</div>`:''}
-     <p id="fd-status"></p><div id="gd-choice"></div><div class="fd-actions">${btn('reset',t('清除本案試算','Clear calculations'))}${btn('next',stage===4?t('確認條件，試匯率 →','Confirm & test FX →'):t('先看 C 案簡報 →','Preview C brief →'),'fd-go')}</div>
+     <p id="fd-status"></p>${packet.industry?.decision?`<p class="ii-trace">${esc(decisionNote(packet.industry.decision,c.make+c.transit,t))}</p>`:''}<div id="gd-choice"></div><div class="fd-actions">${btn('reset',t('清除本案試算','Clear calculations'))}${btn('next',stage===4?t('確認條件，試匯率 →','Confirm & test FX →'):t('先看 C 案簡報 →','Preview C brief →'),'fd-go')}</div>
      <details><summary>${t('試算口徑與限制','How this works')}</summary><p>${t('美元收支。第 0 天先收預付、再付訂金。出貨日付另費，其餘同日先付後收。超出可用資金才按日計單利，一年 365 天，算到末筆現金流。折讓只作用於尾款。匯率壓測用同一情境匯率換算未收與未鎖定應付，其餘按基準，非實際避險。未列稅費、逾期與期末欠款後續利息不計。','USD flows. Day zero advance precedes deposit. Extras due on dispatch. Otherwise pay before collecting. Simple interest on daily borrowing through the last event, 365-day year. Discount applies only to the buyer balance. Stress unpaid receipts and unhedged payables at the same rate, other flows at base. No hedge assumed. Excludes unlisted tax, delays and later interest on residual debt.')}</p></details>
     </section><section id="fd-data" aria-live="polite"></section></div>
     <div id="fd-options"></div><div id="fd-talk"></div>`}

@@ -1,9 +1,10 @@
 import {summary as industrySummary} from '../trade-radar/find/industry-model.js?v=auto'
+import {deadlineBreach,effectiveDeadline} from '../trade-radar/find/decision-model.js?v=auto'
 import {esc} from '../trade-radar/lesson/desk.js?v=auto'
 import {usd,calc,decimal,fieldNames} from '../trade-radar/find/triangle-model.js?v=auto'
 
 export function brief({ticket:x,terms:c,market,industry},{f,fx,result:r},t,{demo,edited,previous,alternative}){
- const {l}=r,orig=x.base,arrival=calc(x.qty,c)
+ const {l}=r,orig=x.base,arrival=calc(x.qty,{...c,days:effectiveDeadline(industry?.decision,c.days)})
  const nt=n=>(n<0?'−':'')+'NT$'+Math.abs(n).toLocaleString('en-US')
  const proof=x.proof==='pass'?t('本案標記符合','Marked as matching'):x.proof==='fail'?t('規格不符','Specification mismatch'):t('同款證據待核','Evidence pending')
  const flags=[]
@@ -13,7 +14,7 @@ export function brief({ticket:x,terms:c,market,industry},{f,fx,result:r},t,{demo
  if(l.residual)flags.push(t('末筆收款後仍不足 ','Residual deficit ')+usd(l.residual))
  if(l.bank)flags.push(t('融資額度待核','Funding limit unverified'))
  if(r.value<fx.target)flags.push(t('低於目標 ','Below target by ')+nt(fx.target-r.value))
- const hold=x.proof==='fail'||r.value<fx.target||l.residual>0||arrival.slack<0
+ const hold=deadlineBreach(industry?.decision,arrival.arrival)||x.proof==='fail'||r.value<fx.target||l.residual>0||arrival.slack<0
  const heading=hold?t('暫緩，重談條件','Hold · renegotiate'):flags.length?t('有條件續談','Conditional · keep talking'):t('送主管審議','Refer for review')
  const ask={
    hotel:t('索取同款洗後防水報告，另留驗貨時間。','Obtain a wash test on this model and allow time for inspection.'),
@@ -67,7 +68,7 @@ export function brief({ticket:x,terms:c,market,industry},{f,fx,result:r},t,{demo
  <b>${flags.join(' · ')||t('條件仍須書面核對。','Written checks still required.')}</b>
  <p>${t('業務','Sales')} · ${ask} ${t('財務核對額度與匯率，主管決定是否承接。','Finance checks funding and FX. Management decides whether to proceed.')}</p>
  <p>${t('核准人','Approver')} ____________　 ${t('下次追蹤','Follow-up')} ____________</p></section>
- ${industry?`<p class="ii-trace">${esc(industrySummary(industry,x,l.spend,t))}</p>`:''}
+ ${industry?`<p class="ii-trace">${esc(industrySummary(industry,x,l.spend,t,arrival.arrival))}</p>`:''}
  <p class="fd-disclose">${demo?t('含示範假設','Includes sample inputs'):t('使用者試算','User assumptions')}${edited?t(' · 已調整',' · Edited'):''} · ${t('規格沿用原案。美元計價，台幣以 NT$ 標示。未列稅費、後續利息及餘貨轉售不計。貢獻非淨利。','Spec status carried over. USD unless marked NT$. Excludes unlisted taxes, later interest and resale. Contribution is not net profit.')}</p>
  <footer>${t('找到買家只是開始。判斷哪一筆生意值得投入資金，才是真正的功夫。','Finding a buyer is only the beginning. Knowing which deal deserves your capital is the real craft.')}</footer>
  </article>`

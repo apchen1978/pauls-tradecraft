@@ -1,25 +1,31 @@
+import {lanyards,boardDefaults,evaluateBoard,metadata} from './decision-model.js?v=auto'
+import {discussion,refreshBoard,printMemo} from './decision-room.js?v=auto'
+import {unpack,remember,recoverResearch,clearResearch} from './decision-research.js?v=auto'
 import {esc} from '../lesson/desk.js?v=auto'
 import {AI,ask} from '../lesson/run.js?v=auto'
 import {cases,promptFor} from './industry-cases.js?v=auto'
-import {lever,numbers,readRisks,resultText,toTable,modes,usd} from './industry-model.js?v=auto'
+import {lever,numbers,resultText,toTable,modes,usd} from './industry-model.js?v=auto'
 import {plate,comparison} from './industry-visual.js?v=auto'
 import {saveLesson} from './counter-notes.js?v=auto'
 
 const button=(id,label,prime=false)=>`<button type="button" id="ii-${id}" class="${prime?'ii-primary':''}">${label}</button>`
-export function industryDesk(form,t,transfer,memory){
+export function industryDesk(form,t,transfer,memory,direct=false){
  const el=document.createElement('dialog')
  el.className='ii';el.setAttribute('aria-labelledby','ii-heading')
  document.body.append(el)
  const q=id=>el.querySelector('#ii-'+id)
  const samples=cases(t)
  const fresh=()=>crypto.randomUUID().slice(0,12)
- const custom={...form,spec:form.special,risks:[],mode:'cost',values:{}}
- const desks=memory.desks??[...samples,custom].map(item=>({...item,values:{...item.values},ref:fresh(),stage:0,chosen:0,reviewed:new Set(),reply:'',focus:'',byMode:{}}))
- let index=form.special||form.origin||!['旅行背包','travel backpacks'].includes(form.product)?3:0
- index=memory.index??index
+ const freshStart=!form.special&&!form.origin&&['旅行背包','travel backpacks'].includes(form.product)&&['新加坡','Singapore'].includes(form.market)
+ const custom={...form,...(freshStart?{product:'',market:''}:{}),spec:form.special,risks:[],mode:'cost',values:{}}
+ const desks=memory.desks??[...samples,custom,lanyards(t)].map((item,i)=>({...item,board:boardDefaults(i===4),values:{...item.values},ref:fresh(),stage:0,chosen:0,reviewed:new Set(),reply:'',focus:'',byMode:{}}))
+ const restored=memory.desks?undefined:recoverResearch(memory.scope,memory.zh,desks)
+ let index=memory.index??restored??(freshStart?0:3)
+ const auto=()=>{try{return !!sessionStorage.getItem('traderadar.room63.v1')}catch{return false}}
+ if(direct)index=4
  let s=desks[index],controller
  const names=[t('裝箱運費','Packing'),t('體積與組裝','Assembly'),t('分款起訂','Variant MOQ'),t('通用成本','Other costs')]
- const tabs=['Think Like an Insider','The Turning Point','Challenge My Assumptions']
+ const tabs=['Think Like an Insider','The Turning Point','The Decision Room']
  const risk=()=>s.risks[s.chosen]
  const waiting=()=>!!controller
  function page(stage){
@@ -27,9 +33,10 @@ export function industryDesk(form,t,transfer,memory){
    el.innerHTML=`<header><div class="ii-bar"><small>TRADE RADAR　 /　 INDUSTRY INTELLIGENCE</small>${button('close',t('返回 ×','Close ×'))}</div>
     <h2 id="ii-heading" tabindex="-1">${tabs[stage]}</h2>
     <p>${t('帶上你的產品，帶上你的經驗，讓 AI 挑戰那些你可能忽略的細節。','Bring your product. Bring your experience. Let AI challenge what you might have missed.')}</p>
-    <div class="ii-cases">${[...samples.map(x=>x.product),t('我的產品','My product')].map((x,i)=>`<button data-case="${i}" aria-pressed="${index===i}">${x}</button>`).join('')}</div></header>
+    <div class="ii-cases">${[...samples.map(x=>x.product),t('我的產品','My product'),t('英國展會掛繩','UK event lanyards')].map((x,i)=>`<button data-case="${i}" aria-pressed="${index===i}">${x}</button>`).join('')}</div></header>
     <main><div class="ii-bar"><b>${esc(s.product)}　/　${esc(s.market)}</b><small>${index===3?t('本次工作階段 · 未核准','Session only · Pending review'):t('示範假設 · 非實際報價','Simulation · No actual quote')}</small></div>
-    <div class="ii-nav">${[t('產業研究','Research'),t('找出轉折','Test costs'),t('交叉質疑','Challenge')].map((n,i)=>`<button data-page-ii="${i}" ${stage===i?'aria-current="step"':''}>0${i+1}　${n}</button>`).join('')}</div>
+    <div class="ii-nav">${[t('產業研究','Research'),t('找出轉折','Test costs'),t('決策會議','Decision')].map((n,i)=>`<button data-page-ii="${i}" ${stage===i?'aria-current="step"':''}>0${i+1}　${n}</button>`).join('')}</div>
+    <div class="dr-save">${button('keep',t('暫存本次研究','Save to tab'))}${button('forget',t('清除暫存','Clear tab copy'))}<span role="status" id="ii-saved">${restored===index?t('已恢復 · 原頁與條件須重核','Recovered · Recheck sources and terms'):auto()?t('分頁暫存中','Tab recovery on'):t('只存本分頁，不存金鑰與貼回原文','Tab only · excludes keys and raw replies')}</span></div>
     <div id="ii-body"></div><div id="ii-alert" role="alert"></div></main>`
    if(stage===0)research()
    if(stage===1)costs()
@@ -38,11 +45,12 @@ export function industryDesk(form,t,transfer,memory){
  }
  const note=msg=>{q('alert').textContent=msg;q('alert').scrollIntoView({block:'nearest'})}
  function invalidate(){
+   s.board=boardDefaults(false)
    s.ref=fresh();s.risks=[];s.chosen=0;s.reply='';s.focus='';s.imported=false;s.reviewed.clear();s.aligned=false;s.values={};s.block=false;s.undo=null;s.byMode={};s.lesson=''
  }
  function external(){
    return `<details id="ii-external"><summary>${t('交給自己的 AI 研究','Research with your AI')}</summary>
-   <p>${t('只填公開品名、用途與市場。請勿輸入機密。先看指令，複製給能搜尋的 AI，再貼回 JSON。報價和底線不會自動附上。','Use public inputs only. Review the prompt, copy it to a web-enabled AI and paste the JSON. Quotes and limits are excluded.')}</p>
+   <p>${t('只填公開品名、用途與市場。請勿輸入機密。先看指令，複製給能搜尋的 AI，再貼回結果。報價和底線不會自動附上。','Use public inputs only. Review the prompt, copy it to a web-enabled AI and paste results. Quotes and limits are excluded.')}</p>
    <textarea id="ii-prompt" aria-label="Prompt" readonly rows="6"></textarea>
    ${button('copy',t('複製研究指令','Copy prompt'),true)}
    <details><summary>${t('選用自己的 API 金鑰','Optional · use your API key')}</summary>
@@ -50,7 +58,7 @@ export function industryDesk(form,t,transfer,memory){
    <select id="ii-provider" aria-label="Provider">${Object.entries(AI).map(([k,a])=>`<option value="${k}">${a.name}</option>`).join('')}</select>
    <input type="password" id="ii-secret" placeholder="API key" aria-label="API key" autocomplete="off">
    ${button('send',t('確認送出','Confirm & send'))}</details>
-   <label>${t('貼回 1–5 條研究結果','Paste 1–5 research items')}<textarea id="ii-reply" maxlength="15000" rows="4" placeholder="JSON"></textarea></label>
+   <label>${t('貼回完整回答 · JSON、表格或逐欄文字','Paste JSON, a table or labelled lines')}<textarea id="ii-reply" maxlength="15000" rows="4" placeholder="ref · risk · assumption · counter · evidence · question · procurement · finance · quality · url · date"></textarea></label>
    ${button('read',t('檢查格式並預覽','Check & preview'))} <span id="ii-msg" role="status"></span><div id="ii-review"></div></details>`
  }
  function prompt(){
@@ -65,7 +73,7 @@ export function industryDesk(form,t,transfer,memory){
    const r=risk()
    q('body').innerHTML=`<div class="ii-cols"><section>
    <small>01　/　PRODUCT DNA</small>
-   ${index===3?['product','market','spec','origin'].map((k,i)=>`<label>${[t('產品','Product'),t('銷售市場','Market'),t('用途與規格','Use & specification'),t('製造地（選填）','Origin (optional)')][i]}<input data-public="${k}" maxlength="${[80,40,120,40][i]}" value="${esc(s[k]||'')}"></label>`).join(''):`<h3>${esc(s.spec)}</h3>${plate(index,t)}<p>${t('預寫情境，可直接練習。切換商品可保留本次輸入。','Scripted case. Switch products without losing this session’s edits.')}</p>`}
+   ${index===3?['product','market','spec','origin'].map((k,i)=>`<label>${[t('產品','Product'),t('銷售市場','Market'),t('用途與規格','Use & specification'),t('製造地（選填）','Origin (optional)')][i]}<input data-public="${k}" maxlength="${[80,40,120,40][i]}" value="${esc(s[k]||'')}"></label>`).join(''):`<h3>${esc(s.spec)}</h3>${index===4?`<div class="dr-ticket"><small>LONDON　/　D30</small><b>2,000　×　${t('雙面印刷','Double-sided')}</b><p>${t('便宜 US$250，卻晚四天。能花多少錢把時間買回來？','US$250 cheaper, four days late. What is time worth?')}</p></div>`:plate(index,t)}<p>${t('預寫情境，可直接練習。切換商品可保留本次輸入。','Scripted case. Switch products without losing this session’s edits.')}</p>`}
    ${external()}
    <details><summary>${t('自己提出一項假設','Add my own hypothesis')}</summary>
     <label>${t('哪個條件可能讓你改判？','What might change your mind?')}<input id="ii-manual" maxlength="120"></label>${button('add',t('加入待查','Add to review'))}</details>
@@ -104,20 +112,21 @@ export function industryDesk(form,t,transfer,memory){
    ${row(t('備貨天數','Production days'),'da','db')}
    ${row(t('運輸天數','Transit days'),'ta','tb')}
    <p>${t('另費含本案由我方承擔的運費及其他整批費用，勿重複列入單價。空白待查。','Include seller freight and other lot charges once. Do not duplicate in unit costs. Blanks stay open.')}</p>
-   ${button('blank',t('清空數字','Clear inputs'))} ${index<3?button('restore',t('還原示範','Reset example')):''}
+   ${button('blank',t('清空數字','Clear inputs'))} ${index!==3?button('restore',t('還原示範','Reset example')):''}
    </section><section><small>${esc(risk()?.risk||s.product)}</small>
    <div aria-live="polite" id="ii-result"></div>
-   ${button('challenge','Challenge My Assumptions →',true)}
+   ${button('challenge','The Decision Room →',true)}
    </section></div>`
    refresh()
  }
  function calc(){return numbers(s.mode,s.values)}
  function refresh(){
    const r=calc(),turn=r&&lever(s.mode,r,t)
-   const late=r&&['A','B'].filter(k=>r[k].arrival>r.d.days).join(' / ')
+   const late=r&&['A','B'].filter(k=>r[k].arrival+Number(s.board.buffer)>r.d.days).join(' / ')
+   const issue=r&&late&&late.includes(r.delta>0?'B':'A')
    q('result').innerHTML=r?`<div class="ii-focus"><small>THE TURNING POINT</small>
    <h3>${esc(resultText(r,t).split(' · ')[0])}</h3>
-   <p>${esc(resultText(r,t).split(' · ').slice(1).join(' · '))}</p></div>
+   <p>${issue?t('較低支出未必趕得上。進決策會議比較加急費和到貨日。','The low-cost route may miss the deadline. Compare express costs in The Decision Room.'):esc(resultText(r,t).split(' · ').slice(1).join(' · '))}</p></div>
    ${late?`<p class="ii-late">${late} · ${t('超過到貨期限，需重談。','Late against the requested date. Reopen timing.')}</p>`:''}
    ${comparison(s.mode,r,t)}
    ${turn||s.undo?`<div class="ii-lever">${turn?`<b>${turn.label} · ${turn.limit}</b><p>${t('其他不變，這是 '+turn.side+' 能取得成本優勢的最高值。','Highest value for '+turn.side+' to cost less, holding other terms fixed.')}</p>`:''}
@@ -126,16 +135,15 @@ export function industryDesk(form,t,transfer,memory){
  }
  function challenge(){
    const o=roleText(),r=calc()
-   q('body').innerHTML=`<div class="ii-cols"><section>
-   <small>${s.imported&&!o.manual?t('外部 AI 提問 · 仍待查','EXTERNAL AI · UNVERIFIED'):t('預寫提問 · 無即時模型','GUIDED QUESTIONS · NOT LIVE AI')}</small>
-   <h3>${esc(o.risk)}</h3>
-   ${['procurement','finance','quality'].map((k,i)=>`<div class="ii-role"><b>0${i+1}　${[t('採購主管','Procurement'),t('財務主管','Finance'),t('品管主管','Quality')][i]}</b><p>${esc(o[k])}</p></div>`).join('')}
+   q('body').innerHTML=`${discussion(s,o,t)}<div class="ii-cols"><section>
+   <small>CHALLENGE MY ASSUMPTIONS</small><h3>${esc(o.risk)}</h3>
+   <p>${t('只把產品與假設交給 AI。三位主管共用同一次研究，報價及底線留在本機。','Only product details and the hypothesis go to AI. One research run informs all three roles. No quotes or private limits.')}</p>
    ${button('critique',t('請我的 AI 再挑戰一次','Ask my AI for a second opinion'))}
    ${external()}</section><section>
    <div class="ii-focus"><small>${t('談判第一問','ASK FIRST')}</small><h3>${esc(o.question)}</h3>
    <p>${esc(o.evidence)}</p>
    <b>${s.reviewed.has(s.chosen)?t('已自行核對原頁，仍待交易確認','Source checked by you · Order unconfirmed'):t('待查證，未核准','Verification due · Not approved')}</b></div>
-   <p>${r?esc(resultText(r,t)):t('數字尚未填完整。','Costs incomplete.')}</p>
+   <p><span id="dr-verdict"></span>${r?'':t('數字尚未填完整。','Costs incomplete.')}</p>
    ${r?`<p class="ii-decision">${t('算式已驗算 · 只比較首批支出','Arithmetic checked · First-lot costs only')}</p>`:''}
    ${button('costs',t('回試算調整','Edit costs'))}
    <label><input id="ii-block" type="checkbox" ${s.block?'checked':''}> ${t('有關鍵缺件，暫緩交接','Hold for missing evidence')}</label>
@@ -145,15 +153,20 @@ export function industryDesk(form,t,transfer,memory){
    ${button('apply',t('帶入供需匹配與 Well Said →','Review offers for Well Said →'),true)}
    <label>My Trade Playbook<textarea id="ii-lesson" maxlength="360">${esc(s.lesson||o.question)}</textarea></label>
    ${button('save',t('只存這條準則到本機','Save only this lesson locally'))}
-   </section></div>`
+   </section></div>
+   <p class="dr-motto">${t('最好的交易方案，可能是你還沒有想到的那一個。',"The best deal may be the one you haven't thought of yet.")}</p>`
    prompt();lock()
  }
  function lock(){
-   q('apply').disabled=!calc()||!s.aligned||s.block
-   q('hold').textContent=s.block?t('暫緩 · 先補證據，不交接。','On hold · Resolve the missing evidence first.'):!calc()?t('請先完成試算。','Complete both offers first.'):!s.aligned?t('請先確認報價口徑。','Check the pricing basis first.'):''
+   refreshBoard(el,s,roleText(),t)
+   const r=evaluateBoard(s.mode,s.values,s.board)
+   const ready=r?.picked?.eligible
+   el.querySelector('#dr-verdict').textContent=r?.picked?t('會議選案 ','Room plan ')+r.picked.id+' · '+usd(r.picked.total)+' · D'+r.picked.arrival+' / D'+r.limit:''
+   q('apply').disabled=!ready||!s.aligned||s.block
+   q('hold').textContent=s.block?t('暫緩 · 先補證據，不交接。','On hold · Resolve the missing evidence first.'):!calc()?t('請先完成試算。','Complete both offers first.'):!ready?t('方案尚未符合限制，請重談或補齊資料。','Constraints unresolved. Reopen terms.'):!s.aligned?t('請先確認報價口徑。','Check the pricing basis first.'):''
  }
 
- function select(i){s.chosen=i;s.undo=null;s.aligned=false;s.focus='';s.lesson='';s.ref=fresh();s.reply='';page(0)}
+ function select(i){s.board={...boardDefaults(index===4),hard:s.board.hard,proof:s.board.proof,buffer:s.board.buffer};s.chosen=i;s.undo=null;s.aligned=false;s.focus='';s.lesson='';s.ref=fresh();s.reply='';page(0)}
  function stop(){controller?.abort();controller=null}
  el.onclose=()=>{stop();memory.index=index;memory.desks=desks;el.remove()}
  el.oninput=e=>{
@@ -170,18 +183,24 @@ export function industryDesk(form,t,transfer,memory){
      el.querySelector('.ii-focus')?.remove()
      el.querySelector('main .ii-bar b').textContent=s.product+' / '+s.market
    }
-   if(a.dataset.numIi){s.undo=null;s.values[a.dataset.numIi]=a.value;s.aligned=false;refresh()}
+   if(a.dataset.dr){
+     const k=a.dataset.dr
+     s.board[k]=a.type==='checkbox'?a.checked:a.value
+     if(k==='lane'){Object.assign(s.board,{save:'',rush:'',fee:'',days:'',unit:'',choice:''});s.aligned=false;return challenge()}
+     s.aligned=false;q('ack').checked=false;lock();return
+   }
+   if(a.dataset.numIi){s.board={...boardDefaults(false),hard:s.board.hard,proof:s.board.proof,buffer:s.board.buffer};s.undo=null;s.values[a.dataset.numIi]=a.value;s.aligned=false;refresh()}
    if(a.id==='ii-lesson')s.lesson=a.value
  }
  el.onchange=e=>{
    const a=e.target
    if(a.id==='ii-model'){
      s.byMode[s.mode]=s.values
-     s.mode=a.value;s.aligned=false;s.undo=null
+     s.mode=a.value;s.board={...boardDefaults(false),hard:s.board.hard,proof:s.board.proof,buffer:s.board.buffer};s.aligned=false;s.undo=null
      s.values=s.byMode[s.mode]||{}
      costs()
    }
-   if(a.id==='ii-checked')a.checked?s.reviewed.add(s.chosen):s.reviewed.delete(s.chosen)
+   if(a.id==='ii-checked'){a.checked?s.reviewed.add(s.chosen):s.reviewed.delete(s.chosen);s.aligned=false}
    if(a.id==='ii-block'){s.block=a.checked;lock()}
    if(a.id==='ii-ack'){s.aligned=a.checked;lock()}
  }
@@ -191,6 +210,20 @@ export function industryDesk(form,t,transfer,memory){
    const id=b.id.slice(3)
    if(id==='close')return el.close()
    if(waiting()){if(id==='send')stop();return}
+   if(id==='keep'){saveTab();return}
+   if(id==='forget'){clearResearch();memory.pause=true;q('saved').textContent=t('暫存已清除，自動暫存已暫停。','Tab copy cleared. Recovery paused.');return}
+   if(b.id==='dr-print')return printMemo(el,s,roleText(),t)
+   if(b.dataset.route){
+     s.board.choice=b.dataset.route;s.aligned=false;q('ack').checked=false;lock()
+     el.querySelector('[data-route="'+s.board.choice+'"]')?.focus({preventScroll:true});return
+   }
+   if(b.dataset.shift){
+     const r=evaluateBoard(s.mode,s.values,s.board)
+     if(!r)return
+     s.board.rush=String(r.budget/100+Number(b.dataset.shift))
+     el.querySelector('[data-dr=rush]').value=s.board.rush
+     s.board.choice='C';s.aligned=false;q('ack').checked=false;lock();return
+   }
    if(b.dataset.case!==undefined){index=+b.dataset.case;s=desks[index];page(s.stage);return}
    if(b.dataset.risk!==undefined)return select(+b.dataset.risk)
    const target=id==='costs'?1:id==='challenge'?2:b.dataset.pageIi
@@ -200,13 +233,13 @@ export function industryDesk(form,t,transfer,memory){
      return page(+target)
    }
    if(id==='critique'){
-     s.focus=roleText().assumption;s.ref=fresh();s.reply='';q('external').open=true
+     s.focus=roleText().assumption+' · '+roleText().counter+' · '+t('請提出一個可落地的替代交易結構，分開列還缺的報價、驗收與否決條件，不擅填金額。','Propose a different deal structure, list missing quotes and acceptance and veto conditions. Do not invent amounts.');s.ref=fresh();s.reply='';q('external').open=true
      q('review').replaceChildren();q('msg').textContent='';prompt();q('prompt').focus()
    }
    if(id==='copy'){
      const field=q('prompt'),msg=q('msg')
      if(/(?:sk-[\w-]{12,}|AIza[\w-]{20,}|Bearer\s+[\w.-]{12,})/i.test(field.value))return msg.textContent=t('請先移除疑似憑證。','Remove possible credentials first.')
-     try{await navigator.clipboard.writeText(field.value);msg.textContent=t('已複製。貼給 AI 後把 JSON 帶回。','Copied. Run in your AI and paste the JSON here.');q('reply')?.focus()}
+     try{await navigator.clipboard.writeText(field.value);msg.textContent=t('已複製。貼給 AI 後把 JSON 帶回。','Copied. Run in your AI and paste results here.');q('reply')?.focus()}
      catch{field.select();msg.textContent=t('請手動複製。','Copy the selection manually.')}
    }
    if(id==='send'){
@@ -223,19 +256,22 @@ export function industryDesk(form,t,transfer,memory){
        if(controller!==request||old!==s.ref||!el.open)return
        q('reply').value=s.reply=ans.text;q('review').replaceChildren()
        msg.textContent=t('已收到，請檢查格式和來源。','Response received. Review the format and sources.')
-     }catch{msg.textContent=t('查詢未完成，可改貼回 JSON。','No result. Paste JSON instead.')}
+     }catch{msg.textContent=t('查詢未完成，可改貼回結果。','No result. Paste JSON instead.')}
      finally{if(controller===request)controller=null;b.textContent=t('確認送出','Confirm & send')}
    }
    if(id==='read'){
-     q('review').replaceChildren()
-     try{
-       const items=readRisks(s.reply,s.ref)
-       q('review').innerHTML=items.map(o=>`<p><b>${esc(o.risk)}</b> · ${esc(o.counter)}<br>${esc(o.url||t('待查','Unknown'))}</p>`).join('')+button('use',t('以此清單取代本次研究','Replace research list'))
-       q('msg').textContent=t('格式符合，尚未確認內容。','Format OK. Claims not checked.')
-     }catch{q('msg').textContent=t('請使用本案最新指令。核對 ref、欄位、HTTPS 原頁及日期，無來源兩欄均填「待查」。','Use the latest prompt. Check ref, fields, HTTPS and date or use UNKNOWN for both.')}
+     let good=[],bad=[]
+     try{({good,bad}=unpack(s.reply,s.ref,t))}catch(error){bad=[error.message]}
+     q('msg').textContent=t('格式通過 ','Parsed ')+good.length+' · '+t('待補 ','Repair ')+bad.length
+     q('review').innerHTML=bad.map(msg=>`<p class="ii-late">${esc(msg)}</p>`).join('')+(bad.length?button('repair',t('複製補正指令','Copy repair request')):'')+good.map(o=>`<p><b>${esc(o.risk)}</b> · ${esc(o.counter)}<br>${esc(o.url||t('待查','Unknown'))}</p>`).join('')+(good.length?button('use',t('只用通過格式的項目取代清單','Replace with parsed rows only')):'')
+     const repair=q('repair')
+     if(repair)repair.onclick=async()=>{
+       const msg=t('請修正上一份回答，保留有效項目。','Repair the previous answer, retaining valid rows.')+' '+bad.join(' / ')+'\n'+q('prompt').value
+       try{await navigator.clipboard.writeText(msg);repair.textContent=t('已複製','Copied')}catch{q('prompt').value=msg;q('prompt').select()}
+     }
    }
    if(id==='use'){
-     try{s.risks=readRisks(s.reply,s.ref)}catch{return}
+     try{const {good}=unpack(s.reply,s.ref,t);if(!good.length)return;s.risks=good}catch{return}
      s.reviewed.clear();s.imported=true;select(0)
    }
    if(id==='add'){
@@ -245,6 +281,7 @@ export function industryDesk(form,t,transfer,memory){
      s.risks.push({...o,risk:entry,assumption:entry});select(s.risks.length-1)
    }
    if(id==='flip'||id==='undo'){
+     s.board={...boardDefaults(false),hard:s.board.hard,proof:s.board.proof,buffer:s.board.buffer}
      if(id==='flip'){
        const move=lever(s.mode,calc(),t)
        s.undo={...s.values};s.values[move.key]=move.value
@@ -255,19 +292,33 @@ export function industryDesk(form,t,transfer,memory){
    }
    if(id==='restore'||id==='blank'){
      s.undo=null
-     if(id==='restore'){s.byMode[s.mode]=s.values;s.mode=samples[index].mode;s.values={...samples[index].values}}
+     s.board={...boardDefaults(index===4),hard:s.board.hard,proof:s.board.proof,buffer:s.board.buffer}
+     if(id==='restore'){const seed=index===4?lanyards(t):samples[index];s.byMode[s.mode]=s.values;s.mode=seed.mode;s.values={...seed.values}}
      else s.values={}
      s.aligned=false;costs()
    }
    if(id==='save')note(saveLesson(q('lesson').value,t))
    if(id==='apply'&&calc()&&s.aligned&&!s.block){
+     const r=evaluateBoard(s.mode,s.values,s.board)
+     const decision=r&&metadata(r,s.board)
+     if(!decision)return
+     const inputs={...r.picked.inputs}
      const spec=s.spec.trim()||t('同款規格待核','Matching specification pending')
      const riskName=roleText().risk.slice(0,55)
      if(/[<>\u0000-\u001f]/.test(s.product+s.market+spec+riskName)||/(sk-[\w-]{12,}|AIza[\w-]{20,}|Bearer\s+\S+)/i.test(s.product+spec+riskName+s.market+s.origin))return note(t('請移除機密及特殊字元。','Remove secrets and markup.'))
      if(!confirm(t('取代當前試算與談判紀錄？要保留原案請取消，先另存交易檔。','Replace current trial and negotiation history? Cancel and export your original deal first to keep it.')))return
-     el.close()
-     transfer({product:s.product.trim(),market:s.market.trim(),special:s.spec,origin:s.origin||''},toTable(calc(),spec),{inputs:{...s.values},mode:s.mode,risk:riskName,question:roleText().question})
+     clearResearch();el.close()
+     transfer({product:s.product.trim(),market:s.market.trim(),special:s.spec,origin:s.origin||''},toTable(numbers(s.mode,inputs),spec),{decision,inputs,mode:s.mode,risk:riskName,question:(decision.choice==='C'?t('加急送達 D','Can you confirm express delivery by day ')+r.picked.arrival+t('，到場加價 ',' for an extra ')+usd(Math.round(Number(s.board.rush)*100))+'? ':decision.choice==='D'?'Can you confirm the revised production terms? ':'')+roleText().question})
    }
  }
- el.showModal();page(s.stage)
+ function saveTab(){
+   try{
+     remember(s,index,memory.scope,memory.zh);memory.pause=false
+     q('saved').textContent=t('已存本分頁 · 重開須再核對','Saved in this tab · Recheck on return')
+   }catch{q('saved').textContent=t('暫存失敗，請檢查內容與權限。','Could not save. Check content and permissions.')}
+ }
+ for(const event of ['input','click','change'])el.addEventListener(event,()=>{
+   if(auto()&&!memory.pause&&el.open&&s.product.trim()&&s.market.trim())saveTab()
+ })
+ el.showModal();page(direct?2:s.stage)
 }

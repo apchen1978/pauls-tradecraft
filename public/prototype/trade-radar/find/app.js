@@ -143,7 +143,8 @@ function draw(){
     <div class="passage" aria-hidden="true"><i></i><span id="route-name"></span></div>
   </header>
   ${starts(t)}
-  <button id="ii-launch" aria-haspopup="dialog"><span><small>INDUSTRY INTELLIGENCE</small><b>Think Like an Insider</b></span><span>${t('試試自己的產品。哪個細節會讓你改選工廠？','What could make you switch suppliers? Try your product.')}</span><i>↗</i></button>
+  <div class="dr-doors"><button id="ii-launch" aria-haspopup="dialog"><span><small>INDUSTRY INTELLIGENCE</small><b>Think Like an Insider</b></span><span>${t('試試自己的產品。哪個細節會讓你改選工廠？','What could make you switch suppliers? Try your product.')}</span><i>↗</i></button>
+  <button id="dr-open" aria-haspopup="dialog"><small>LONDON　/　D30</small><b>The Decision Room ↗</b><span>${t('省 250 美元，卻晚四天。這筆單怎麼救？','Save US$250 but arrive four days late. What’s the move?')}</span></button></div>
   <section id="room63"  aria-label="My Deal Room"></section>
   ${demoBar(t)}
   <section class="work">${rail(t)}<form autocomplete="off">
@@ -225,7 +226,7 @@ document.addEventListener('click',e=>{
     $(form.product.trim()?'#market':'#product').focus()
     return
   }
-  if(b.id==='ii-launch'){
+  if(b.id==='ii-launch'||b.id==='dr-open'){
     b.disabled=true
     import('./industry.js?v=auto').then(({industryDesk})=>{
       if(!b.isConnected)return
@@ -242,7 +243,7 @@ document.addEventListener('click',e=>{
         roomUI.paint()
         match(meta,leads)
         document.dispatchEvent(new Event('roomchange'))
-      },industryMemory)
+      },industryMemory,b.id==='dr-open')
     }).catch(()=>alert(t('研究室載入失敗，請重試。','Please retry loading the lab.'))).finally(()=>b.disabled=false)
     return
   }

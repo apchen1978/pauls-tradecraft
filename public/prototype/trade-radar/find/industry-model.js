@@ -1,3 +1,4 @@
+import {readBoard,decisionNote} from './decision-model.js?v=auto'
 import {parse} from './triangle-model.js?v=auto'
 
 export const modes=['pack','assembly','batch','cost']
@@ -57,6 +58,7 @@ export function readRisks(raw,ref,days=new Date().toISOString().slice(0,10)){
      if(!safe(row?.[k]))fail()
      out[k]=row[k].trim()
    }
+   if(safe(row.alternative))out.alternative=row.alternative.trim()
    if(seen.has(out.risk))fail()
    seen.add(out.risk)
    if(['UNKNOWN','待查'].includes(row.url)&&row.date===row.url)return out
@@ -77,13 +79,21 @@ export function trace(source,table){
  }
  const r=numbers(source.mode,inputs)
  if(!r)return null
+ const decision=readBoard(source.decision)
+ if(source.decision&&(!decision||decision.deadline!==r.d.days||decision.hard&&r[decision.lane].arrival+decision.buffer>decision.deadline))return null
  const check=toTable(r,table.order.spec)
- return ['qty','days','price'].every(k=>+table.order[k]===check.order[k])&&check.bids.every((row,i)=>['unit','moq','extra','make','transit'].every(k=>String(table.bids[i][k]??'')!==''&&+table.bids[i][k]===row[k]))?{inputs,mode:source.mode,risk:safe(source.risk)?source.risk.slice(0,55):''}:null
+ return ['qty','days','price'].every(k=>+table.order[k]===check.order[k])&&check.bids.every((row,i)=>['unit','moq','extra','make','transit'].every(k=>String(table.bids[i][k]??'')!==''&&+table.bids[i][k]===row[k]))?{inputs,mode:source.mode,...(decision?{decision}:{}),risk:safe(source.risk)?source.risk.slice(0,55):''}:null
 }
-export function summary(industry,x,spend,t){
+export function summary(industry,x,spend,t,days){
  if(!industry)return ''
  const r=numbers(industry.mode,industry.inputs)
  if(!r)return ''
+ const board=industry.decision
+ if(board&&board.lane===x.lane){
+  const [a,b]=board.original
+  const diff=Math.min(a,b)-spend
+  return decisionNote(board,days,t)+t(' · 原報價 ',' · Original ')+usd(a)+' / '+usd(b)+t(' · 較原最低支出 ',' · vs lowest ')+(diff>0?'−':diff===0?'':'+')+usd(Math.abs(diff))+t(' · 另費待核',' · Check fees')
+ }
  const other=x.lane==='A'?'B':'A'
  const diff=r[other].total-spend
  return t('轉折','Turning point')+' · '+industry.risk+' · '+t('原 A／B ','Original A/B ')+usd(r.A.total)+' / '+usd(r.B.total)+' · '+

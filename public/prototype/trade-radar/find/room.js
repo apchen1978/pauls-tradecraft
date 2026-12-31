@@ -55,7 +55,7 @@ export function room(t,snapshot,restore,incoming){
    try{
      if(op==='close')return modal.close()
      if(op==='tab'){
-       if(auto){sessionStorage.removeItem(key);auto=false;last=''}
+       if(auto){sessionStorage.removeItem(key);sessionStorage.removeItem('traderadar.insider.session.1');auto=false;last=''}
        else{last=encodeDraft(snapshot());sessionStorage.setItem(key,last);auto=true}
        $('#room-save').textContent=label()
        tell(auto?t('已開啟。重新整理後可繼續。','Tab recovery enabled.'):t('已關閉，目前的工作仍保留。','Off. Current inputs remain.'))

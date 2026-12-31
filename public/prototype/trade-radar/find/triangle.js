@@ -1,3 +1,4 @@
+import {effectiveDeadline} from './decision-model.js?v=auto'
 import {amounts,calc,decimal,fields,fieldNames,parse,readTicket,risks,usd} from './triangle-model.js?v=auto'
 import {esc} from '../lesson/desk.js?v=1'
 
@@ -83,7 +84,9 @@ export function handover(dialog,t,industry=()=>null){
  function showResult(){
    const {ticket,terms}=pending||saved
    const a=calc(ticket.qty,ticket.base),b=calc(ticket.qty,terms)
+   const policy=industry()?.decision
    el.innerHTML=`<small>WELL SAID　 /　 ${t('模擬提案','PROPOSAL')}</small>
+    ${policy?.hard?`<p class="ii-trace">${t('試談期限','Negotiated due')} D${terms.days} · ${t('原限','Original')} D${policy.deadline} · ${t('扣除驗收後最晚到貨','Latest after inspection')} D${effectiveDeadline(policy,terms.days)}</p>`:''}
     <h2>${esc(ticket.label)} · ${ticket.lane} → C</h2>
     <p>${t('收支差額，非淨利','Balance, not profit')}　${usd(a.balance)} → <strong>${usd(b.balance)}</strong></p>
     <p>${t('到貨天數','Arrival in days')}　${a.arrival} → ${b.arrival}</p>
@@ -132,7 +135,14 @@ export function handover(dialog,t,industry=()=>null){
    host.querySelector('#tri-finance').onclick=finance
    host.querySelector('#tri-finance').hidden=!saved
    notify('')
+   for(const button of host.querySelectorAll('[data-studio]')){
+     if(industry()?.decision?.lane===button.dataset.studio)button.textContent=t('帶會議方案 ','Take room plan ')+industry().decision.choice+' · '+button.dataset.studio+' ↗'
+   }
    host.querySelectorAll('[data-studio]').forEach((btn,i)=>btn.onclick=()=>{
+     const decision=industry()?.decision
+     if(decision&&decision.lane!==btn.dataset.studio){
+       notify(t('請用會議選定的工廠 '+decision.lane+' 試談。換廠請重核條件。','Use selected supplier '+decision.lane+'. Recheck the decision before switching.'));return
+     }
      const bid=bids[i]
      const base=Object.fromEntries(fields.map(k=>[k,parse(k,(k==='price'||k==='days'?order:bid)[k])]))
      const ticket=readTicket({label,kind,lane:btn.dataset.studio,base,qty:parse('qty',order.qty),spec:order.spec,offer:bid.offer,proof:bid.proof||'unknown'})
