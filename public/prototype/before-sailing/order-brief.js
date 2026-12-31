@@ -26,7 +26,7 @@ export function brief({ticket:x,terms:c,market},{f,fx,result:r},t,{demo,edited,p
  const mark=previous?.key==='credit'?t(' 天','d'):'%'
  return `<div class="fd-top fd-actions">${t('一頁摘要 · 列印請選 A4、關閉瀏覽器頁首頁尾。','One page · Print A4 without browser headers and footers.')}<button id="fd-print" class="fd-go">${t('列印 / 存成 PDF','Print / Save PDF')}</button></div>
  <article class="fd-sheet">
- <div class="fd-top"><small>PAUL’S TRADECRAFT　 /　 TRADE RADAR 6.3</small><small>06　/　06</small></div>
+ <div class="fd-top"><small>PAUL’S TRADECRAFT　 /　 TRADE RADAR</small><small>06　/　06</small></div>
  <h1>${t('主管決策簡報','Executive Decision Brief')}</h1>
  <h2>${esc(x.label)}　/　${esc(market)}</h2>
  <div class="fd-rule"><b>${heading}</b><span>${t('模擬提案 · 未核准','Simulation · Not approved')}</span></div>

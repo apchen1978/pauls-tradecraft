@@ -1,3 +1,4 @@
+import {restoreBook} from './counter-model.js?v=auto'
 import {readTicket,amounts,parse,fields} from './triangle-model.js?v=auto'
 import {reviewRows} from '../factory.js?v=auto'
 
@@ -43,7 +44,7 @@ function plan(d,current,external){
  let finance=null
  if(d.finance){
    const {v,stage,demo,edited,challenge,last}=d.finance
-   finance={last:last&&['deposit','credit','cut'].includes(last.key)?{key:last.key,from:str(last.from,15),fx:bool(last.fx)}:null,challenge:challenge&&['advance','credit','lot','premium'].includes(challenge.code)?{code:challenge.code,price:str(challenge.price,14)}:null,v:terms(v,['cash','quote','deposit','supplier','credit','collection','apr','base','rate','cut','floating','target']),
+   finance={book:d.finance.book?(restoreBook(d.finance.book)||fail()):null,last:last&&['deposit','credit','cut'].includes(last.key)?{key:last.key,from:str(last.from,15),fx:bool(last.fx)}:null,challenge:challenge&&['advance','credit','lot','premium'].includes(challenge.code)?{code:challenge.code,price:str(challenge.price,14)}:null,v:terms(v,['cash','quote','deposit','supplier','credit','collection','apr','base','rate','cut','floating','target']),
      stage:[4,5,6].includes(stage)?stage:fail(),demo:bool(demo),edited:bool(edited)}
  }
  return {ticket,terms:c,finance}
@@ -59,7 +60,12 @@ export function checkedDraft(d,external=true){
  if(m){
    const leads={buy:reviewRows(raw[0]).rows,sell:reviewRows(raw[1]).rows}
    const real=table(m.real,leads,external),demo=table(m.demo,{buy:[],sell:[]},external),trial=bool(m.trial)
-   out.match={real,demo,trial,idx:ordinal(m.idx,2),plan:plan(m.plan,trial?demo:real,external)}
+   const quick={}
+   for(const k of ['A','B']){
+     const q=m.quick?.[k]
+     if(q)quick[k]={book:restoreBook(q.book)||fail(),inputs:terms(q.inputs,['quote','cash','deposit','apr'])}
+   }
+   out.match={real,demo,trial,idx:ordinal(m.idx,2),plan:plan(m.plan,trial?demo:real,external),quick}
  }
  return out
 }

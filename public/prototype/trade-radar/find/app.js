@@ -121,7 +121,7 @@ function draw(){
   <header class="finder-cover">
     <picture><source media="(max-width:800px)" srcset="/gallery/assets/starry-departure-mobile.webp"><img src="/gallery/assets/starry-departure.webp" alt=""></picture>
     <div class="voyage" aria-hidden="true"></div>
-    <div class="cover-note"><small>TRADE RADAR 6.3　 /　 PRODUCT DNA</small>
+    <div class="cover-note"><small>TRADE RADAR　 /　 PRODUCT DNA</small>
     <h1>${t('你的產品，<br>誰會買？誰能做？','Your product.<br>Who buys it? Who makes it?')}</h1>
     <p>${t('用自己的產品，從找買家到帶走一頁主管簡報。','Bring your product. Find buyers and factories, then take away a one-page decision brief.')}</p></div>
     <div class="passage" aria-hidden="true"><i></i><span id="route-name"></span></div>

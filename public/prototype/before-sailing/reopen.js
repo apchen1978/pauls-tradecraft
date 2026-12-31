@@ -1,6 +1,6 @@
 // One fresh practice round. Never send a company, quote, shortfall or private notes.
 export function reopen(origin,zh,kind,action,value,done,error){
- const local=origin==='http://127.0.0.1:48822'
+ const local=origin==='http://127.0.0.1:48942'
  const tab=window.open(origin+(local?'':'/well-said/codex')+'/triangle.html?round=2&lang='+(zh?'zh':'en'),'_blank')
  if(!tab){error();return ()=>{}}
  let channel,active=true

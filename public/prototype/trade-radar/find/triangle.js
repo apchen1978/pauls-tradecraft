@@ -1,8 +1,8 @@
 import {amounts,calc,decimal,fields,fieldNames,parse,readTicket,risks,usd} from './triangle-model.js?v=auto'
 import {esc} from '../lesson/desk.js?v=1'
 
-const local=location.origin==='http://127.0.0.1:48821'
-const origin=local?'http://127.0.0.1:48822':'https://apchen1978.github.io'
+const local=location.origin==='http://127.0.0.1:48941'
+const origin=local?'http://127.0.0.1:48942':'https://apchen1978.github.io'
 export function handover(dialog,t){
  const el=document.createElement('dialog')
  el.className='handover'

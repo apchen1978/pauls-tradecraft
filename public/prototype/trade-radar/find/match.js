@@ -10,6 +10,7 @@ export function matchDesk(form,t){
  modal.className='md'
  modal.setAttribute('aria-labelledby','md-title')
  document.body.append(modal)
+ let quick={}
  const studio=handover(modal,t)
  const one=s=>modal.querySelector(s)
  const usd=c=>c===null?'—':(c<0?'−':'')+'$'+(Math.abs(c)/100).toLocaleString('en-US',{maximumFractionDigits:2})
@@ -143,7 +144,7 @@ export function matchDesk(form,t){
  modal.addEventListener('input',e=>{
    const el=e.target,{field,col}=el.dataset
    if(!field)return
-   studio.clear();one('#tri-status').textContent='';one('#tri-result').hidden=true
+   quick={};studio.clear();one('#tri-status').textContent='';one('#tri-result').hidden=true
    const d=state()
    const item=col==='-1'?d.order:d.bids[col]
    item[field]=el.type==='checkbox'?el.checked:el.value
@@ -167,7 +168,7 @@ export function matchDesk(form,t){
      e.target.value=previous
      return
    }
-   studio.clear()
+   quick={};studio.clear()
    if(!previous){
      record.party=next
      // Keep unassigned inputs. A first association never implies evidence or a valid price basis.
@@ -187,7 +188,7 @@ export function matchDesk(form,t){
    if(btn.hasAttribute('data-close'))return modal.close()
    if(btn.hasAttribute('data-mail')&&!trial){
      readLetter(t,(i,rows)=>{
-       studio.clear()
+       quick={};studio.clear()
        const target=i<0?real.order:real.bids[i]
        for(const row of rows)target[row.k]=row.value
        for(const bid of i<0?real.bids:[target]){
@@ -208,12 +209,14 @@ export function matchDesk(form,t){
        return
      }
      const terms=Object.fromEntries(['unit','moq','extra','make','transit','price','days'].map(k=>[k,readNumber((k==='price'||k==='days'?order:bid)[k],['price','unit','extra'].includes(k),['extra','make','transit'].includes(k))]))
-     openChallenge({packet:{ticket:{qty:Number(order.qty),lane:cols[+btn.dataset.compare],label:one('#md-title').textContent},terms},t})
+     const lane=cols[+btn.dataset.compare]
+     const kind=trial?['hotel','tea','bath'][idx]:'custom'
+     openChallenge({packet:{ticket:{kind,proof:bid.proof||'unknown',qty:Number(order.qty),lane,label:one('#md-title').textContent},market:'',terms},t,store:quick[lane]??={}})
      return
    }
    if(btn.dataset.tab&&trial===(btn.dataset.tab==='demo'))return
    if(btn.hasAttribute('data-tab')&&studio.snapshot()&&!confirm(t('切換示範與自訂將清除本案 C 與財務結果。請先保存。要繼續嗎？','Switching modes clears C and finance. Save first. Continue?')))return
-   if(btn.matches('[data-try],[data-tab],[data-reset]'))studio.clear()
+   if(btn.matches('[data-try],[data-tab],[data-reset]')){quick={};studio.clear()}
    if(btn.hasAttribute('data-try')){
      one('#tri-result').hidden=true;one('#tri-status').textContent=''
      if(btn.dataset.report){
@@ -250,16 +253,16 @@ export function matchDesk(form,t){
      row.party=String(idx)
      return true
    }
-   if(!locate(real.order,'buy')){real=blank();studio.clear()}
+   if(!locate(real.order,'buy')){real=blank();quick={};studio.clear()}
    else real.bids.forEach((bid,i)=>{
-     if(!locate(bid,'sell')){real.bids[i]={};studio.clear()}
+     if(!locate(bid,'sell')){real.bids[i]={};quick={};studio.clear()}
    })
    source=leads
  }
  function setup(info,leads){
    context=info
    if(token!==info.id){
-     studio.clear()
+     quick={};studio.clear()
      token=info.id;source=leads
      real=blank()
      idx=info.sample<0?0:info.sample
@@ -277,13 +280,14 @@ export function matchDesk(form,t){
  open.snapshot=(id,leads)=>{
    if(token!==id)return null
    reconcile(leads)
-   return {real,demo,trial,idx,plan:studio.snapshot()}
+   return {real,demo,trial,idx,plan:studio.snapshot(),quick:Object.fromEntries(Object.entries(quick).filter(([,q])=>q.book).map(([k,q])=>[k,{book:q.book,inputs:q.inputs}]))}
  }
  open.restore=(info,leads,data)=>{
-   studio.clear();token=null
+   quick={};studio.clear();token=null
    if(!data)return
    setup(info,leads)
    ;({real,demo,trial,idx}=data)
+   quick=data.quick||{}
    studio.restore(data.plan)
  }
  return open
