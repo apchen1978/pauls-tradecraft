@@ -1,5 +1,6 @@
 // Search hypotheses, never live leads. A visitor can always override the direction.
 const categories=[
+  [/馬鞍袋|自行車側袋|panniers?/i,'自行車配件進口商與車店通路','Cycling importers and bike shop distributors','車店可能只從本地總代理補貨。也可查電動自行車品牌的原廠配件採購。','Shops may buy locally. Check e-bike accessory buyers as another route.','誰能核准貨架相容性、防水測試與新供應商？','Who approves rack compatibility, water testing and new suppliers?'],
   [/背包|backpacks?|rucksack/i,'企業禮贈採購商','corporate gift buyers','印標接單量不能當成改版起訂量。','A print minimum does not cover a new pattern.','誰能改版型、核准新的成品廠？','Who can approve a new pattern and a new bag factory?'],
   [/茶葉|茶包|烏龍|抹茶|茶園|^茶$|\btea\b|matcha|oolong/i,'茶葉進口商與餐飲批發商','tea importers and foodservice wholesalers','菜單上有茶，茶葉可能由總部統購。','A café may buy through a central office.','茶葉是自行進口，還是向本地代理補貨？','Do you import tea directly or buy from a local distributor?'],
   [/浴巾|毛巾|towels?/i,'飯店布品供應商','hotel linen suppliers','飯店用量大，採購可能由洗衣公司負責。','A laundry contractor may own the towels.','布品由飯店採購，還是洗滌商承包？','Does the hotel or a laundry contractor buy the linen?'],

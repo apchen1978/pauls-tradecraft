@@ -8,7 +8,7 @@ export function handover(dialog,t){
  el.className='handover'
  document.body.append(el)
  const get=s=>el.querySelector(s)
- let stop=()=>{},pending,saved,desk,market
+ let stop=()=>{},pending,saved,desk,market,displayLang
  function resetFinance(){
    desk?.dispose();desk=null
    const next=dialog.querySelector('#tri-finance')
@@ -20,7 +20,7 @@ export function handover(dialog,t){
    try{
      const {workspace}=await import('../../before-sailing/finance-desk.js?v=auto')
      if(current!==saved||!dialog.open)return
-     if(!desk)desk=workspace(current,t(true,false),origin)
+     if(!desk)desk=workspace(current,t(true,false),origin,current.finance)
      desk.open()
    }catch{dialog.querySelector('#tri-status').textContent=t('載入失敗，請再試一次。','Could not load. Please retry.')}
  }
@@ -87,7 +87,7 @@ export function handover(dialog,t){
     <p>${t('收支差額，非淨利','Balance, not profit')}　${usd(a.balance)} → <strong>${usd(b.balance)}</strong></p>
     <p>${t('到貨天數','Arrival in days')}　${a.arrival} → ${b.arrival}</p>
     ${fields.filter(k=>terms[k]!==ticket.base[k]).map(k=>`<p>${t(...fieldNames[k])}　${decimal(k,ticket.base[k])} → ${decimal(k,terms[k])}</p>`).join('')}
-    <p>${risks(ticket,terms,t)}</p><p>${t('僅在本次比較保留一份 C，重設、換案或重新整理會清除。原報價不變，未獲任何一方批准。','One C per comparison. Reset, new case or reload clears it. Original offers unchanged. No approval.')}</p>
+    <p>${risks(ticket,terms,t)}</p><p>${t('保留後可連同交易草稿儲存。換案前請先存檔。原報價不變，未獲任何一方批准。','Save your draft before changing orders. Original offers unchanged. No approval.')}</p>
     ${pending?`<button id="tri-save">${saved?t('取代本次 C','Replace this C'):t('保留方案 C','Keep plan C')}</button>`:''}
     ${pending?`<button id="tri-continue">${t('保留並算資金 →','Keep & check funding →')}</button>`:`<button id="tri-next">${t('算資金缺口','Check funding')} →</button>`}
     <button id="tri-back">${t('返回比較','Back')}</button>`
@@ -107,9 +107,17 @@ export function handover(dialog,t){
    if(!el.open)el.showModal()
  }
  return {
+  snapshot(){return saved?{...saved,finance:desk?.snapshot()??saved.finance??null}:null},
+  restore(data){cancel();resetFinance();saved=data?{...data,market}:null},
   clear(){cancel();resetFinance();saved=null;if(el.open)el.close()},
   mount({order,bids},kind,label,destination){
+   if(desk&&saved&&displayLang!==t(true,false)){
+     saved.finance=desk.snapshot()
+     resetFinance()
+   }
+   displayLang=t(true,false)
    market=destination
+   if(saved)saved.market=destination
    const host=dialog.querySelector('#tri')
    host.innerHTML=`<small>WELL SAID · ${t('雙桌談判','TWO TABLES')}</small>
     <h3>${t('好條件，怎麼談出來？','What could you trade for better terms?')}</h3>

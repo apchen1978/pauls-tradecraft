@@ -1,7 +1,7 @@
 import {esc} from '../trade-radar/lesson/desk.js?v=auto'
 import {usd,calc,decimal,fieldNames} from '../trade-radar/find/triangle-model.js?v=auto'
 
-export function brief({ticket:x,terms:c,market},{f,fx,result:r},t,{demo,edited,previous}){
+export function brief({ticket:x,terms:c,market},{f,fx,result:r},t,{demo,edited,previous,alternative}){
  const {l}=r,orig=x.base,arrival=calc(x.qty,c)
  const nt=n=>(n<0?'−':'')+'NT$'+Math.abs(n).toLocaleString('en-US')
  const proof=x.proof==='pass'?t('本案標記符合','Marked as matching'):x.proof==='fail'?t('規格不符','Specification mismatch'):t('同款證據待核','Evidence pending')
@@ -26,7 +26,7 @@ export function brief({ticket:x,terms:c,market},{f,fx,result:r},t,{demo,edited,p
  const mark=previous?.key==='credit'?t(' 天','d'):'%'
  return `<div class="fd-top fd-actions">${t('一頁摘要 · 列印請選 A4、關閉瀏覽器頁首頁尾。','One page · Print A4 without browser headers and footers.')}<button id="fd-print" class="fd-go">${t('列印 / 存成 PDF','Print / Save PDF')}</button></div>
  <article class="fd-sheet">
- <div class="fd-top"><small>PAUL’S TRADECRAFT　 /　 TRADE RADAR 6.2</small><small>06　/　06</small></div>
+ <div class="fd-top"><small>PAUL’S TRADECRAFT　 /　 TRADE RADAR 6.3</small><small>06　/　06</small></div>
  <h1>${t('主管決策簡報','Executive Decision Brief')}</h1>
  <h2>${esc(x.label)}　/　${esc(market)}</h2>
  <div class="fd-rule"><b>${heading}</b><span>${t('模擬提案 · 未核准','Simulation · Not approved')}</span></div>
@@ -61,6 +61,7 @@ export function brief({ticket:x,terms:c,market},{f,fx,result:r},t,{demo,edited,p
  </section>
  </div>
  ${previous?`<p class="fd-revision">${t('回談試算','Trial revision')} · ${revision} ${esc(previous.from)}${mark} → ${previous.to}${mark} · ${t('資金缺口','Funding gap')} ${usd(previous.bank)} → ${usd(l.bank)}${previous.value!=null?' · '+nt(previous.value)+' → '+nt(r.value):''}</p>`:''}
+ ${alternative?`<p class="fd-revision">${esc(alternative)}</p>`:''}
  <section class="fd-verdict"><h3>05　${t('待決事項','Decision required')}</h3>
  <b>${flags.join(' · ')||t('條件仍須書面核對。','Written checks still required.')}</b>
  <p>${t('業務','Sales')} · ${ask} ${t('財務核對額度與匯率，主管決定是否承接。','Finance checks funding and FX. Management decides whether to proceed.')}</p>
