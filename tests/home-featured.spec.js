@@ -45,6 +45,8 @@ for (const lang of ["zh", "en"]) {
       expect(feature).toContain("The Final Decision");
       expect(feature).toContain("The Guided Deal");
       expect(feature).toContain("The Deal Story");
+      expect(feature).toContain("The Turning Point");
+      expect(feature).toContain(lang === "zh" ? "八場交易都有" : "any of eight deals");
       expect(lesson).toContain(lang === "zh" ? "分頭回談" : "buyer and factory talks");
       expect(feature + lesson).not.toMatch(/Trade\s*Radar\s*v?\d+\.\d+/i);
       expect(feature).toContain("My Deal Room");
