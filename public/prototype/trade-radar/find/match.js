@@ -1,3 +1,4 @@
+import {nextMatch,trialOrder} from './guided-model.js?v=auto'
 import {readLetter} from './letter.js?v=auto'
 import {openChallenge} from './challenge.js?v=auto'
 import {handover} from './triangle.js?v=auto'
@@ -18,6 +19,8 @@ export function matchDesk(form,t){
  let context,token,real,demo,trial,source,idx
  const blank=()=>({order:{spec:context.spec},bids:[{},{}]})
  const state=()=>trial?demo:real
+ const custom=()=>idx===3
+ const example=()=>custom()?trialOrder(context.spec,t):exercise(idx,t(true,false))
  const cols=['A','B']
  const line=(label,fn,style='')=>`<tr class="${style}"><th scope="row">${label}</th>${cols.map((k,i)=>`<td>${fn(i,k)}</td>`).join('')}</tr>`
  const input=(i,k,label,mode='numeric')=>{
@@ -32,18 +35,18 @@ export function matchDesk(form,t){
  }
  function render(edit=false){
    const d=state()
-   const who=trial?examples[idx].slice(0,2).map(v=>t(...v)).join(' → '):[form.product,form.market].join(' → ')
+   const who=trial&&!custom()?examples[idx].slice(0,2).map(v=>t(...v)).join(' → '):[form.product,form.market].join(' → ')
    const fields=[
     ['moq',t('最低起訂量','Minimum lot')],['unit',t('工廠單價','Unit cost'),'decimal'],
     ['extra',t('整批另付費用','Lot extras'),'decimal'],['make',t('備貨天數','Ready in days')],['transit',t('運輸天數','Transit days')]]
    modal.innerHTML=`<header><div class="md-bar"><small>TRADE RADAR　 /　 ${t('供需匹配','DEAL MATCH')}</small><button data-room-save>${t('儲存進度','Save draft')}</button><button data-close aria-label="${t('關閉','Close')}">×</button></div>
-    <div class="md-bar"><h2 id="md-title">${esc(who)}</h2><div class="md-switch"><button data-tab="demo" aria-pressed="${trial}">${t('示範數字','Example')}</button><button data-tab="live" aria-pressed="${!trial}">${t('我的條件','My terms')}</button></div></div>
+    <div class="md-bar"><h2 id="md-title">${esc(who)}</h2><div class="md-switch"><button data-tab="demo" aria-pressed="${trial}">${custom()?t('用本品試填','Try sample figures'):t('示範數字','Example')}</button><button data-tab="live" aria-pressed="${!trial}">${t('我的條件','My terms')}</button></div></div>
     <div class="md-demand"><div class="md-spec">${!trial&&source.buy.length?parties(-1,source.buy):''}<label><span>${t('要求規格','Required spec')}</span>${input(-1,'spec',t('要求規格','Required spec'),'text')}</label></div>
     ${[['qty',t('承購量','Firm units')],['price',t('買方單價上限','Buyer cap / unit'),'decimal'],['days',t('最晚到貨天數','Due in days')]].map(([k,l,m])=>`<label>${l}${input(-1,k,l,m)}</label>`).join('')}</div>
     <p>${trial?t('獨立示範 · 數字及查證狀態均為假設，成效未驗證。','Separate simulation · Assumed figures and checks. Outcomes unverified.'):t('首次指定保留輸入。更換或移除對象會清除相依條件。','First selection retains inputs. Changing or removing a party clears dependent terms.')}</p>
    </header>
    <div class="md-body">
-    <div class="md-bar"><b>${t('比較兩家工廠','Compare offers')}</b>${trial?'':`<button data-mail>${t('貼上詢價信或報價','Paste enquiry or quote')}</button>`}<button data-reset>↺ ${t('重設本頁籤','Reset this tab')}</button></div>
+    <div class="md-bar"><b>${t('一份報價就能試談','One quote is enough')}</b>${trial?'':`<button data-mail>${t('貼上詢價信或報價','Paste enquiry or quote')}</button>`}<button data-reset>↺ ${t('重設本頁籤','Reset this tab')}</button></div>
     <p class="md-unit">${t('美元 · 同一計量單位 · 自同一日起算，到同一收貨點','USD · Same sales unit, start date and delivery point')}</p>
     <div id="md-assist"></div>
     <table><thead><tr><th scope="col">${t('供應方案','Offer')}</th>${cols.map((k,i)=>`<th scope="col">${parties(i,source.sell)}</th>`).join('')}</tr></thead><tbody id="md-results"></tbody></table>
@@ -69,15 +72,16 @@ export function matchDesk(form,t){
     <footer>${t('未核准採購、報價或交期。換案前請先儲存草稿。','No approval to buy, quote or promise a date. Save the draft before switching deals.')}</footer>
    </div>`
    update()
-   studio.mount(d,trial?['hotel','tea','bath'][idx]:'custom',trial?t(...examples[idx][0]):form.product,trial?t(...examples[idx][1]):form.market)
+   studio.mount(d,trial&&!custom()?['hotel','tea','bath'][idx]:'custom',trial&&!custom()?t(...examples[idx][0]):form.product,trial&&!custom()?t(...examples[idx][1]):form.market)
  }
  function update(){
    const {order,bids}=state()
    one('#ch-reason').textContent=''
-   const incomplete=['spec','qty','price','days'].find(k=>k==='spec'?!order.spec?.trim():readNumber(order[k],k==='price')===null)
-   const canAdvance=bids.some(b=>{const s=compare(order,b);return !!b.offer?.trim()&&s.delta!==null&&s.slack!==null})
+   const progress=nextMatch({order,bids})
+   const incomplete=progress.missing==='bid'?null:progress.missing
+   const canAdvance=progress.step===3
    const jump=one('#md-assist')
-   jump.innerHTML=incomplete||!canAdvance?`<button data-jump="need">${incomplete?t('補買方條件','Complete buyer terms'):t('填工廠報價','Complete factory quote')} ↓</button>`:
+   jump.innerHTML=incomplete||!canAdvance?`<button data-jump="need">${incomplete?({qty:t('補承購量','Add quantity'),spec:t('核對規格（限 160 字）','Check spec (160 characters max)'),price:t('補買方單價上限','Add buyer cap'),days:t('補到貨期限','Add deadline')})[incomplete]:t('補齊一份廠價與報價口徑','Complete one quote and align basis')} ↓</button>`:
      `<button data-jump="challenge">${t('試改一個條件','Test another route')} ↓</button><button data-jump="talk">${t('進入談判','Negotiate')} ↓</button>`
    jump.onclick=e=>{
      const target=e.target.dataset.jump
@@ -106,7 +110,11 @@ export function matchDesk(form,t){
    if(trial){
      const tip=one('.md-tip')
      const button=one('[data-try]')
-     if(idx===0){
+     if(custom()){
+       const base=Number(order.days)===35
+       button.textContent=base?t('試談 40 天','Try 40 days'):t('改回 35 天','Back to 35 days')
+       tip.textContent=t('同一品名，數字為練習假設。比較 A 的餘貨與 B 的交期。','Practice figures for your product. Weigh A’s surplus against B’s delivery date.')
+     }else if(idx===0){
        const b=scores[1]
        const original=exercise(0,t(true,false))
        if(Number(order.days)===42&&b.slack===0&&b.proof==='unknown'&&bids[1].offer===original.bids[1].offer&&order.spec===original.order.spec){
@@ -210,7 +218,7 @@ export function matchDesk(form,t){
      }
      const terms=Object.fromEntries(['unit','moq','extra','make','transit','price','days'].map(k=>[k,readNumber((k==='price'||k==='days'?order:bid)[k],['price','unit','extra'].includes(k),['extra','make','transit'].includes(k))]))
      const lane=cols[+btn.dataset.compare]
-     const kind=trial?['hotel','tea','bath'][idx]:'custom'
+     const kind=trial&&!custom()?['hotel','tea','bath'][idx]:'custom'
      openChallenge({packet:{ticket:{kind,proof:bid.proof||'unknown',qty:Number(order.qty),lane,spec:order.spec,offer:bid.offer,label:one('#md-title').textContent},market:'',terms},t,store:quick[lane]??={}})
      return
    }
@@ -226,8 +234,8 @@ export function matchDesk(form,t){
        one('#md-next').scrollIntoView({block:'nearest'})
        return
      }
-     const field=one(idx===1?'[data-field=moq][data-col="0"]':'[data-field=days]')
-     field.value=Number(field.value)===[42,800,46][idx]?[35,1000,50][idx]:[42,800,46][idx]
+     const field=one(!custom()&&idx===1?'[data-field=moq][data-col="0"]':'[data-field=days]')
+     field.value=custom()?(Number(field.value)===35?40:35):Number(field.value)===[42,800,46][idx]?[35,1000,50][idx]:[42,800,46][idx]
      field.dispatchEvent(new Event('input',{bubbles:true}))
      one('#md-next').scrollIntoView({block:'nearest'})
      return
@@ -238,7 +246,7 @@ export function matchDesk(form,t){
      one('[data-tab="'+btn.dataset.tab+'"]').focus()
    }
    if(btn.hasAttribute('data-reset')){
-     if(trial)demo=exercise(idx,t(true,false))
+     if(trial)demo=example()
      else real=blank()
      render(!trial)
      one('[data-reset]').focus()
@@ -265,9 +273,9 @@ export function matchDesk(form,t){
      quick={};studio.clear()
      token=info.id;source=leads
      real=blank()
-     idx=info.sample<0?0:info.sample
+     idx=info.sample<0?3:info.sample
      trial=info.sample>=0&&(!info.choice||info.choice===[2,2,1][idx])&&!leads.buy.length&&!leads.sell.length
-     demo=exercise(idx,t(true,false))
+     demo=example()
    }else reconcile(leads)
  }
  function open(info,leads,resume=false){

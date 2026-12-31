@@ -72,7 +72,7 @@ export function checkedDraft(d,external=true){
      const q=m.quick?.[k]
      if(q)quick[k]={book:checkedBook(q.book),inputs:terms(q.inputs,['quote','cash','deposit','apr'])}
    }
-   out.match={real,demo,trial,idx:ordinal(m.idx,2),plan:plan(m.plan,trial?demo:real,external),quick}
+   out.match={real,demo,trial,idx:ordinal(m.idx,3),plan:plan(m.plan,trial?demo:real,external),quick}
  }
  return out
 }

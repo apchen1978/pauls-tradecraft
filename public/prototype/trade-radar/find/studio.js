@@ -18,6 +18,7 @@ export function gates(t){
 }
 export function receipt(t){
  return `<details class="dna-review"><summary>${t('貼回 AI 找到的線索','Review leads from your AI')} <span id="row-count"></span></summary>
+ <div id="gd-paste" hidden role="status">${t('回來後把公開線索貼在下方。切換分頁前，可先開啟分頁暫存。','Paste public results below when you return. Enable tab recovery before leaving if needed.')} <button data-room-save>${t('儲存與續做','Save & resume')}</button></div>
  <p>${t('貼上回答最後的五欄。只留公開資料，分兩邊暫存。切換條件暫時收起舊線索。只有本案兩邊的線索會隨草稿保存。','Paste the final five columns. Use public details only. A saved draft includes rows for both sides of the current brief only.')}</p>
  <label for="leads">${t('公司 | 角色與依據 | HTTPS 網址 | 缺口與下一問 | 年-月-日','Company | Role and evidence | HTTPS URL | Gap and next question | YYYY-MM-DD')}</label>
  <textarea id="leads" maxlength="12000" autocomplete="off" rows="3"></textarea>

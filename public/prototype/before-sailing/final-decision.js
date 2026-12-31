@@ -3,6 +3,7 @@ import {tag,maxVersions,moved} from '../trade-radar/find/counter-model.js?v=auto
 import {usd} from '../trade-radar/find/triangle-model.js?v=auto'
 import {computePlan,pointSeries,proposed,parseMove} from './final-model.js?v=auto'
 import {paper,nt,cash,motto} from './final-paper.js?v=auto'
+import {story,bindLesson} from './deal-story.js?v=auto'
 import {reopen} from './reopen.js?v=auto'
 
 const origin=location.origin==='http://127.0.0.1:48941'?'http://127.0.0.1:48942':'https://apchen1978.github.io'
@@ -32,6 +33,16 @@ function graph(a,b,t){
  <div class="fx-row"><b>${t('事件','Event')}</b><b>${tag(a.i)}</b><b>${tag(b.i)}</b></div>
  ${Object.entries({advance:t('收預付','Advance'),upfront:t('付訂金','Deposit'),extra:t('付另費','Extras'),payable:t('付廠款','Pay'),collect:t('收尾款','Collect')}).map(([id,label])=>`<div class="fx-row"><span>${label}</span>${[A,B].map(series=>{const q=series.find(p=>p.id===id);return `<b>D${q.day}　${usd(q.n)}</b>`}).join('')}</div>`).join('')}</div>`
 }
+function singleBridge(b,t){
+ const r=b.result
+ return `<div class="fx-plot gd-bridge"><h3>${t('這筆訂單剩下多少？','What remains on this order?')}</h3>
+ ${pair(t('未扣息差額','Before interest'),nt(r.gross))}
+ ${pair(t('借款利息','Interest'),nt(r.funded-r.gross))}
+ ${pair(t('匯率影響','FX effect'),nt(r.stressed-r.funded))}
+ ${pair(t('讓價影響','Discount'),nt(r.value-r.stressed))}
+ ${pair(t('壓測貢獻','Stressed contribution'),nt(r.value))}
+ ${pair(t('淨美元曝險','Net USD'),cash(r.net))}</div>`
+}
 function falls(a,b,t){
  const rows=[[t('原始差額','Before interest'),'gross'],[t('借款利息','Interest'),'funded'],[t('匯率影響','FX effect'),'stressed'],[t('讓價影響','Discount'),'value']]
  const points=[0,...rows.flatMap(([,k])=>[a.result[k],b.result[k]])]
@@ -45,27 +56,27 @@ function falls(a,b,t){
  ${pair(t('壓測貢獻','Stress'),nt(a.result.value)+' → '+nt(b.result.value))}
  ${pair(t('淨美元曝險','Net USD'),usd(a.result.net)+' → '+usd(b.result.net))}</div>`
 }
-export function finalDecision({packet,values,book,limits={},zh,resume=false,back,defaults={}}){
+export function finalDecision({packet,values,book,limits={},zh,resume=false,tour=false,fromC=false,back,defaults={}}){
  const x=packet.ticket,rows=book.rows,el=document.createElement('dialog')
  const t=(cn,en)=>zh?cn:en
  const $=s=>el.querySelector(s)
  const state=resume&&book.review?structuredClone(book.review):{
-   base:book.left===book.right?0:book.left,chosen:book.right,stage:3,
-   raw:{quote:values.quote,cash:values.cash,apr:values.apr,supplier:values.supplier,base:defaults.base??'',rate:defaults.rate??'',cut:defaults.cut??'',target:defaults.target??'',floating:''},sample:!!defaults.sample
+   base:fromC||book.left===book.right?0:book.left,chosen:fromC?0:book.right,stage:fromC?5:3,
+   raw:{quote:values.quote,cash:values.cash,apr:values.apr,supplier:values.supplier,base:defaults.base??'',rate:defaults.rate??'',cut:defaults.cut??'',target:defaults.target??'',floating:defaults.floating??''},sample:!!defaults.sample
  }
  const raw=state.raw
  const hasLimits=Object.values(limits).some(v=>v===true||typeof v==='string'&&v.trim())
  const needsLimits=book.review?.recheck&&!hasLimits
  state.recheck=!!(needsLimits||hasLimits)
- if(!resume&&book.review){
+ if(!resume&&!fromC&&book.review){
    Object.assign(raw,book.review.raw)
    if(state.base!==book.review.base||state.chosen!==book.review.chosen)raw.floating=''
    state.sample=book.review.sample
  }
- let pending=null,stop,action
+ let pending=null,stop,action,lesson,firstLook=true
  const release=()=>{stop?.();stop=null;pending=null;action=null}
  const keep=()=>{
-   if(state.stage<4)return
+   if(tour||state.stage<4)return
    book.review=structuredClone(state)
    document.dispatchEvent(new Event('roomchange'))
  }
@@ -86,14 +97,19 @@ export function finalDecision({packet,values,book,limits={},zh,resume=false,back
    if((!a||!b)&&state.stage>4)state.stage=4
    if(state.stage===6&&(!a?.fx||!b?.fx))state.stage=5
    const step=state.stage
+   const leaving=el.querySelector('.gd-learn textarea')
+   if(leaving)lesson=leaving.value===leaving.defaultValue?undefined:leaving.value
    const name=[t('核對交易版本','Check the selected offer'),t('離港之前','Before Sailing'),t('一碼之後','After the Rate Decision'),t('最終主管決策簡報','Executive decision brief')][step-3]
-   el.innerHTML=`<header><div class="fx-line"><small>TRADE RADAR　 /　 THE FINAL DECISION</small><div>${button('lang',t('EN','中文'))}<button data-room-save>${t('儲存','Save')}</button>${button('close',t('返回 ×','Close ×'))}</div></div>
-     <h2 id="final-title">${name}</h2><p>${esc(x.label)} · ${x.qty} ${t('件','units')}　/　${t('基準','Reference')} ${tag(state.base)} → <b>${t('選定','Selected')} ${version()}</b>　·　${t('模擬，未核准','Trial only')}</p>
+   el.innerHTML=`<header><div class="fx-line"><small>TRADE RADAR　 /　 THE FINAL DECISION</small><div>${button('lang',t('EN','中文'))}${tour?'':`<button data-room-save>${t('儲存','Save')}</button>`}${button('close',t('返回 ×','Close ×'))}</div></div>
+     <h2 id="final-title">${name}</h2><p>${esc(x.label)} · ${x.qty} ${t('件','units')}　/　${state.base===state.chosen?'':t('基準','Reference')+' '+tag(state.base)+' → '}<b>${t('選定','Selected')} ${version()}</b>　·　${t('模擬，未核准','Trial only')}</p>
      <nav>${[t('核對','Review'),t('資金','Cash'),t('匯率','FX'),t('簡報','Brief')].map((n,i)=>`<button data-stage="${3+i}" ${step===3+i?'aria-current="step"':''} ${3+i>step?'disabled':''}>0${3+i}　${n}</button>`).join('')}</nav></header>
      <div id="final-body"></div>`
    if(step===3)review()
-   else if(step===6)$('#final-body').innerHTML=`<div class="fx-line"><p>${t('本頁依選定條件重算，原案仍保留。','Comparison only. The source deal is unchanged.')}</p>${button('print',t('列印 / 存 PDF','Print / Save PDF'),'primary')}</div>`+paper(packet,book,a,b,t,state.sample,rows[b.i].type==='revision'?plan(rows[b.i].parent):null)
-   else{
+   else if(step===6){
+    $('#final-body').innerHTML=story(book,b,plan,t)+`<div class="fx-line"><p>${t('本頁依選定條件重算，原案仍保留。','Comparison only. The source deal is unchanged.')}</p>${button('print',t('列印 / 存 PDF','Print / Save PDF'),'primary')}</div>`+paper(packet,book,a,b,t,state.sample,rows[b.i].type==='revision'?plan(rows[b.i].parent):null)
+    if(lesson!==undefined)el.querySelector('.gd-learn textarea').value=lesson
+    bindLesson(el,t)
+   }else{
      $('#final-body').innerHTML=`<div id="final-kpi"></div><div class="fx-columns">
      <section id="final-chart"></section>
      <section><div class="fx-line"><h3>${step===4?t('共用資金假設','Shared assumptions'):t('匯率壓力測試','FX stress test')}</h3>${step===5?button('sample',t('填示範值','Use sample')):''}</div>
@@ -104,12 +120,16 @@ export function finalDecision({packet,values,book,limits={},zh,resume=false,back
      update()
    }
    el.scrollTop=0
+   if(fromC&&step===5&&firstLook){el.scrollTop=el.scrollHeight;$('#final-move button')?.focus({preventScroll:true})}
+   firstLook=false
  }
  function review(){
    const a=plan(state.base),b=plan(state.chosen)
    const both=fn=>fn(a)+'　→　'+fn(b)
    const list=rows.map((r,i)=>`<option value="${i}">${tag(i)} · ${({base:t('原案','Baseline'),ask:t('提案','Offer'),reply:t('還價','Counter'),both:t('組合','Combined'),revision:t('再談','Revision')})[r.type]}</option>`).join('')
-   $('#final-body').innerHTML=`<div class="fx-columns"><section>
+   $('#final-body').innerHTML=`${tour?`<div class="gd-intro"><small>THE GUIDED DEAL　 /　${t('獨立示範 · 不改你的交易','PRACTICE · YOUR DEAL STAYS INTACT')}</small>
+    <h3>${t('買家要 500 件，工廠卻要做 600 件。','The buyer needs 500. The factory wants a run of 600.')}</h3>
+    <p>${t('荷蘭買家希望 38 天內收到防水馬鞍袋。工廠願意少做 50 件，但要加價，多花 5 天。買家也願意提高預付。比較原案 C 和合併兩邊條件的 H 案，看看少借多少、還留幾天驗貨。','A Dutch buyer wants waterproof panniers in 38 days. The factory can cut the run by 50 for a premium and five extra days. The buyer offers a larger advance. Compare C with the combined offer H. What happens to borrowing and inspection time?')}</p></div>`:''}<div class="fx-columns"><section>
     <div class="fx-fields"><label>${t('比較基準','Reference')}<select id="final-base">${list}</select></label><label>${t('選定評估','Evaluate')}<select id="final-pick">${list}</select></label></div>
     <div id="final-diffs">${a&&b?[
       pair(t('起訂量','MOQ'),both(s=>s.order.moq)),pair(t('廠價 USD','Unit USD'),both(s=>usd(s.order.unit))),
@@ -141,10 +161,10 @@ export function finalDecision({packet,values,book,limits={},zh,resume=false,back
    const both=fn=>fn(a)+' → '+fn(b)
    const delta=b.result?b.result.value-b.fx.target:0
    $('#final-kpi').innerHTML=`<div class="fx-band"><div><small>${fx?t('壓測貢獻 · 非淨利','Stressed contribution · Not net profit'):t('最高資金缺口','Peak funding gap')} / ${version()}</small><strong>${fx?nt(b.result.value):cash(b.l.bank)}</strong></div>
-   <div>${metric(fx?t('比較基準','Reference'):t('缺口減少','Gap reduction'),fx?nt(a.result.value):cash(a.l.bank-b.l.bank))}</div>
+   <div>${metric(fx?(a.i===b.i?t('最低目標','Target'):t('比較基準','Reference')):t('缺口減少','Gap reduction'),fx?nt(a.i===b.i?b.fx.target:a.result.value):cash(a.l.bank-b.l.bank))}</div>
    ${metric(fx?t('與目標差距','Against target'):t('利息','Interest'),fx?nt(delta):cash(b.l.interest))}
    ${metric(fx?t('本版尾款讓價','Selected cut'):t('借款天數','Borrowing days'),fx?b.fx.cut+'%':b.l.days)}</div>`
-   $('#final-chart').innerHTML=fx?falls(a,b,t):graph(a,b,t)
+   $('#final-chart').innerHTML=fx&&a.i===b.i?singleBridge(b,t):fx?falls(a,b,t):graph(a,b,t)
    $('#final-limits').innerHTML=fx?pair(t('最低試報單價','Price floor'),b.result.quote===null?t('超過上限','Above cap'):cash(b.result.quote))+
      pair(t('尾款最多可讓','Max discount'),!b.l.open?t('已收清','Fully prepaid'):b.result.discount===null?t('不讓也不足','Below at 0%'):b.result.discount+'%')+
      pair(t('可承受匯率','FX limit'),!b.result.net?t('無淨曝險','Neutral'):b.result.bound===null?t('無解','No solution'):(b.result.net<0?'≤ ':'≥ ')+b.result.bound.toFixed(4))+
@@ -165,6 +185,7 @@ export function finalDecision({packet,values,book,limits={},zh,resume=false,back
     ${needsLimits?`<p>${t('私人底線未隨草稿保存。請回版本比較重新填入後再送審。','Private limits were not saved. Re-enter them in the lab before review.')}</p>`:''}
     <p class="fx-caption">${fx?t('每次只改一項，預看壓測貢獻增減。','Change one term to preview the effect on stressed contribution.'):t('每次只改一項，正數表示少借的金額。','One change at a time. Positive amounts show borrowing saved.')}</p>
     <div class="fx-buttons fx-options">${options.map(scenario).join('')||t('本版沒有其他適用的單項試算。','No additional single-term move available.')}</div>
+    ${tour&&fx&&b.i===5&&b.fx.cut!==1.5?button('replay',t('試把尾款折讓改為 1.5%，看 I 案 →','Try a 1.5% discount · View I →')):''}
     <div id="fx-ask"></div></section>`
  }
  function propose(k){
@@ -219,6 +240,7 @@ export function finalDecision({packet,values,book,limits={},zh,resume=false,back
    if(cmd==='confirm'){book.left=state.base;book.right=state.chosen}
    if(cmd==='confirm'||cmd==='next')go(state.stage+1)
    if(cmd==='back')go(state.stage-1)
+   if(cmd==='replay'&&tour){state.chosen=6;go(5)}
    if(cmd==='sample'){Object.assign(raw,{base:33,rate:31,cut:2,floating:0,target:20000});state.sample=true;keep();render()}
    if(['credit','deposit','cut'].includes(cmd))propose(cmd)
    if(cmd==='send')send()
@@ -238,5 +260,5 @@ export function finalDecision({packet,values,book,limits={},zh,resume=false,back
    }
  })
  el.addEventListener('close',()=>{release();el.remove();back()},{once:true})
- render();el.showModal()
+ el.showModal();render()
 }

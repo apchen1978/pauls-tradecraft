@@ -3,7 +3,7 @@ import {readFx,protection} from '../after-rate-decision/order-fx.js?v=auto'
 import {usd,risks} from '../trade-radar/find/triangle-model.js?v=auto'
 import {esc} from '../trade-radar/lesson/desk.js?v=1'
 import {finalDecision} from './final-decision.js?v=auto'
-import {matchesRoot} from '../trade-radar/find/counter-model.js?v=auto'
+import {matchesRoot,bookFor} from '../trade-radar/find/counter-model.js?v=auto'
 import {counterLab} from '../trade-radar/find/counter-lab.js?v=auto'
 import {openChallenge,compareNote} from '../trade-radar/find/challenge.js?v=auto'
 import {reopen} from './reopen.js?v=auto'
@@ -84,7 +84,7 @@ export function workspace(packet,zh,origin,resume){
      <p>${stage===4?t('買方單價上限 '+unit(c.price)+'。請填試報價，兩者可能不同。','Buyer cap '+unit(c.price)+'. Enter a proposed price separately.'):t('工廠尾款中仍受匯率影響的金額。全數已固定才填 0。','Enter the unpaid factory balance exposed to FX. Use 0 only if fully fixed.')}</p>
      <div class="fd-fields">${inputs(stage===4?['quote','cash','deposit','supplier','credit','collection','apr']:['base','rate','floating','cut','target'])}</div>
      ${stage===5?`<div class="fd-actions fd-rate">${btn('locked',t('全額已固定','All fixed'))}${btn('open',t('廠款全未鎖匯','Entire balance open'))}</div>`:''}
-     <p id="fd-status"></p><div class="fd-actions">${btn('reset',t('清除本案試算','Clear calculations'))}${btn('next',stage===4?t('確認條件，試匯率 →','Confirm & test FX →'):t('查看主管簡報 →','Preview brief →'),'fd-go')}</div>
+     <p id="fd-status"></p><div id="gd-choice"></div><div class="fd-actions">${btn('reset',t('清除本案試算','Clear calculations'))}${btn('next',stage===4?t('確認條件，試匯率 →','Confirm & test FX →'):t('先看 C 案簡報 →','Preview C brief →'),'fd-go')}</div>
      <details><summary>${t('試算口徑與限制','How this works')}</summary><p>${t('美元收支。第 0 天先收預付、再付訂金。出貨日付另費，其餘同日先付後收。超出可用資金才按日計單利，一年 365 天，算到末筆現金流。折讓只作用於尾款。匯率壓測用同一情境匯率換算未收與未鎖定應付，其餘按基準，非實際避險。未列稅費、逾期與期末欠款後續利息不計。','USD flows. Day zero advance precedes deposit. Extras due on dispatch. Otherwise pay before collecting. Simple interest on daily borrowing through the last event, 365-day year. Discount applies only to the buyer balance. Stress unpaid receipts and unhedged payables at the same rate, other flows at base. No hedge assumed. Excludes unlisted tax, delays and later interest on residual debt.')}</p></details>
     </section><section id="fd-data" aria-live="polite"></section></div>
     <div id="fd-options"></div><div id="fd-talk"></div>`}
@@ -124,11 +124,19 @@ export function workspace(packet,zh,origin,resume){
  function update(){
    const data=value()
    if(stage===6){
-     find('#fd-paper').innerHTML=brief(packet,data,t,{demo,edited,previous,alternative:compareNote(packet,data.f,challenge,t)})
+     find('#fd-paper').innerHTML=`<div class="gd-revisit">${btn('guided',lab.book?.review?t('繼續交易復盤','Resume assessment'):t('再談一步，看交易復盤','One More Move · Review the deal')+' →','fd-go')}</div>`+brief(packet,data,t,{demo,edited,previous,alternative:compareNote(packet,data.f,challenge,t)})
      return
    }
    const ready=stage===4?!!data:!!data?.result
    find('#fd-next').disabled=!ready
+   const diff=data?.result?data.result.value-data.fx.target:0
+   const explain=diff<0?t('距離目標還差 ','Below target by ')+nt(-diff):t('達標，餘裕 ','Cushion above target ')+nt(diff)
+   const review=lab.book?.review
+   find('#gd-choice').innerHTML=!ready?'':stage===4?`<div class="gd-small">${btn('compareNow',t('想少借一點？比較替代方案 →','Need less funding? Compare alternatives →'))}</div>`:
+    `<section class="gd-choice"><small>ONE MORE MOVE</small><h3>${explain}</h3>
+    <p>${diff<0?t('再談一次，哪一項條件最值得改？','Which single change would close the gap?'):t('再查交期、餘貨與證據，才知道能不能接。','Check delivery, stock and evidence before committing.')}</p>
+    ${btn('guided',review?t('續評方案 ','Resume ')+String.fromCharCode(67+review.chosen):t('再談一項條件','Test one more term')+'　↗','fd-go')}
+    ${btn('versions',t('比較還價版本','Compare offers'))}</section>`
    const step=find('[data-page="6"]')
    step.disabled=!approved||!data?.result
    find('[data-page="5"]').disabled=!approved
@@ -212,6 +220,16 @@ export function workspace(packet,zh,origin,resume){
    if(!b||b.disabled||b.hasAttribute('data-room-save'))return
    const id=b.id.slice(3)
    if(id==='close')return dialog.close()
+   if(id==='compareNow')return find('#fd-challenge').click()
+   if(id==='versions')return find('#fd-lab').click()
+   if(id==='guided'){
+     if(!value()?.result)return
+     if(lab.book?.review)return resumeFinal()
+     closeTalk()
+     lab.book??=bookFor(packet,funding())
+     finalDecision({packet,values:funding(),book:lab.book,limits:lab.limits||{},zh,fromC:true,defaults:{...v,sample:demo},back:render})
+     return
+   }
    if(id==='resumeFinal')return resumeFinal()
    if(id==='lab'){
      closeTalk();update();prepareLab()
