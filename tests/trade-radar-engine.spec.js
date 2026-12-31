@@ -842,8 +842,8 @@ for (const lang of ['zh', 'en']) {
     const fit = async width => expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     await resize(1440)
     await page.goto(url)
-    await expect(page.locator('.story-count:visible')).toHaveText(lang === 'zh' ? '3 個故事' : '3 stories')
-    await expect(page.locator('.story-door:visible')).toHaveCount(3)
+    await expect(page.locator('.story-count:visible')).toHaveText(lang === 'zh' ? '4 個故事' : '4 stories')
+    await expect(page.locator('.story-door:visible')).toHaveCount(4)
     for(const link of await page.locator('.story-door').all()) await expect(link).toHaveAccessibleName(/看故事|read the story/)
     for(const width of widths){
       await resize(width)
