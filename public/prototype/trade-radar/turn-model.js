@@ -1,11 +1,12 @@
+import {paths,industry,explain} from './turn-industries.js?v=auto'
 import {initial,position,revise,review} from './corridor-model.js?v=auto'
 import {opening,snapshot,change} from './deal-model.js?v=auto'
 
-export const supported=id=>['jp','uk','ae'].includes(id)
+export const supported=id=>['jp','uk','ae'].includes(id)||Object.hasOwn(paths,id)
 export const applyTurn=(id,s,k,n)=>id==='ae'?revise(s,k,n):change(id,s,k,n)
 export const signature=s=>JSON.stringify({...s,proof:undefined,contact:undefined})
 export function example(id){
- const changes={
+ const changes={...paths,
   jp:[['a',1],['a',0],['b',1],['event',1]],
   uk:[['maker',1],['event',1]],
   ae:[['mill',1],['deposit',40],['fault',1]]
@@ -16,6 +17,7 @@ export function example(id){
 }
 const usd=n=>'US$'+n.toLocaleString('en-US')
 export function assess(id,s,t){
+ if(Object.hasOwn(paths,id))return industry(id,s,t)
  if(id==='ae'){
    const p=position(s),{slack}=review(s)
    return {...p,slack,metric:usd(p.bridge),label:t('尾款前墊款','Before collection'),
@@ -47,7 +49,8 @@ export function turning(id,history,t){
    const a=rows[i-1],b=rows[i],prev=history[i-1],s=history[i]
    if(a.key===b.key)continue
    let why
-   if(id==='uk')why=t(b.slack<0?'原本餘 '+a.slack+' 天，現在晚 '+(-b.slack)+' 天。先重談出貨日。':'從晚 '+(-a.slack)+' 天變成餘 '+b.slack+' 天。仍須核實到場時間。','Dispatch buffer moved from '+a.slack+'d to '+b.slack+'d. '+(b.slack<0?'The schedule is late.':'Back within deadline. Check transit.'))
+   if(Object.hasOwn(paths,id))why=explain(id,s,a,b,t)
+   else if(id==='uk')why=t(b.slack<0?'原本餘 '+a.slack+' 天，現在晚 '+(-b.slack)+' 天。先重談出貨日。':'從晚 '+(-a.slack)+' 天變成餘 '+b.slack+' 天。仍須核實到場時間。','Dispatch buffer moved from '+a.slack+'d to '+b.slack+'d. '+(b.slack<0?'The schedule is late.':'Back within deadline. Check transit.'))
    else if(id==='jp')why=s.event?t('只補藍色 50 件。若庫存可用，能抵 '+Math.min(50,b.available)+' 件，仍缺 '+b.short+' 件。其他顏色無法替代。','A 50-unit blue reorder. Eligible stock covers '+Math.min(50,b.available)+', leaving '+b.short+'. Other colours cannot substitute.'):t('買方仍收 300 件，生產餘量 '+(Number(a.metric)-300)+' → '+(Number(b.metric)-300)+' 件。要另核配色和餘貨歸屬。','Buyer quantity stays at 300. Surplus '+(Number(a.metric)-300)+' → '+(Number(b.metric)-300)+'. Recheck shades and ownership.')
    else why=prev.fault!==s.fault?(s.fault?t('第三卷偏深。先暫停鋪貼，避免把單卷問題變成整條走廊的重工。','Roll 03 is darker. Stop installation before one roll turns into a corridor-wide rework.'):t('換卷後仍要重核色差與排程。','Recheck shade and schedule after replacement.')):t('餘貨從 '+a.stock+' 卷變成 '+b.stock+' 卷，交期餘裕 '+a.slack+' → '+b.slack+' 天。','Stock '+a.stock+' → '+b.stock+' rolls. Buffer '+a.slack+' → '+b.slack+' days.')
    return {rows,i,why}

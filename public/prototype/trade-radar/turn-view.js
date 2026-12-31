@@ -1,3 +1,6 @@
+import {proofLens} from './turn-proof.js?v=auto'
+import {scene,script} from './turn-scenes.js?v=auto'
+import {experiment,paths} from './turn-industries.js?v=auto'
 import {example,turning,applyTurn} from './turn-model.js?v=auto'
 import {invitation} from './deal-invitation.js?v=auto'
 import {saveLesson,showLessons} from './find/counter-notes.js?v=auto'
@@ -7,6 +10,7 @@ export function modes(t,mode){
  return `<div class="tp-modes">${[['guide',t('帶我走一次','Guide me')],['own',t('自己判斷','My decision')],['story',t('交易復盤','The Deal Story')]].map(([k,label])=>`<button data-tp="${k}" aria-pressed="${k===mode}">${label}</button>`).join('')}</div>`
 }
 function visual(id,s,r,t){
+ if(Object.hasOwn(paths,id))return scene(id,s,r,t)
  if(id==='jp')return `<div class="tp-colours">${r.qty.map((n,i)=>`<div><b>${[t('藍色','Blue'),t('珊瑚','Coral'),t('鼠尾草','Sage')][i]}</b><div class="tp-stack"><svg viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="stripe${i}" patternUnits="userSpaceOnUse" width="12" height="12"><path d="M-3 3L3-3M0 12L12 0M9 15L15 9" stroke="currentColor" stroke-width="4"/></pattern></defs><rect y="${160-n}" width="100" height="${n}" fill="currentColor"/><rect y="${160-n-r.extra[i]}" width="100" height="${r.extra[i]}" fill="url(#stripe${i})"/></svg></div>${n} + ${r.extra[i]}</div>`).join('')}</div><p>${t('實色為詢量，斜紋為多做的數量。只看藍色還能補幾件？','Solid = requested. Stripes = extra units. How much blue can cover a reorder?')}</p>`
  if(id==='uk'){
    const start=s.b?[0,0]:s.maker?[0,7]:[7,0],scale=62
@@ -21,7 +25,7 @@ export function turnView(host,{id,zh,t,lens,history,mode,index,what}){
  const active=path.slice(0,end+1)
  if(what){
    const last=active.at(-1)
-   const [k,n]=id==='jp'?['b',1-last.b]:id==='uk'?(last.b?['b',0]:['maker',1-last.maker]):['fault',1-last.fault]
+   const [k,n]=experiment(id,last,t)??(id==='jp'?['b',1-last.b]:id==='uk'?(last.b?['b',0]:['maker',1-last.maker]):['fault',1-last.fault])
    active.push(applyTurn(id,last,k,n))
  }
  const s=active.at(-1)
@@ -37,7 +41,7 @@ export function turnView(host,{id,zh,t,lens,history,mode,index,what}){
   [t('詢單只有 300 卷。單價較低的工廠要做 350 卷，誰墊付多出的 50 卷？','The lower unit price requires 350 rolls. Who funds the extra 50?'),t('換短單廠。單價從 18 升到 20 美元，為什麼墊款反而減少？','The short-run mill charges $20 instead of $18. Why does funding fall?'),t('試談預付四成。資金壓力降低，還缺什麼才能交貨？','Model a 40% advance. What else is required before delivery?'),t('現場發現第三卷偏深。先停哪一步？','The third roll is darker. What must stop first?')],
   t('按同牆分配染批，留存卷號與簽樣，先約定補卷及重貼責任。','Map dye lots to walls. Keep roll IDs and samples, and agree replacement and rehanging costs.')]
  }[id]
- const [city,name,question,steps,rule]=content
+ const [city,name,question,steps,rule]=content??script(id,t)
  const label=guided?'THE GUIDED DEAL':'THE DEAL STORY'
  host.innerHTML=`<div class="tp-top"><button data-tp="back">← ${t('回交易實戰','Back to deal')}</button><small>${label}</small><button data-tp="language">${t('English','中文')}</button></div>
  <article class="tp-card">
@@ -46,14 +50,14 @@ export function turnView(host,{id,zh,t,lens,history,mode,index,what}){
  <div class="tp-origin">${v.different?t('雷達首選','Radar lead')+' · '+v.radar+'　 /　 ':''}${t('模擬詢單','Practice')} · ${v.firm}　 ·　 ${v.different?v.note:v.title}<br>${v.rule}</div>
  <div class="tp-layout"><section class="tp-figure"><small>${r.label}</small><strong>${r.metric}</strong><b>${r.title}</b><p>${r.note}</p>
  ${visual(id,s,r,t)}
- <div class="tp-stamp">${t('下一步','Next step')}　${r.action}</div></section>
+ <div class="tp-stamp">${t('下一步','Next step')}　${r.action}</div>${Object.hasOwn(paths,id)?proofLens(id,s,r,t):''}</section>
  <section class="tp-log"><small>${guided?'GUIDE ME':'THE DEAL STORY'}　 /　 ${active.length} · ${path.length+Number(what)}</small>
  <h3>${guided?steps[index]:t('哪一步改變了判斷？','Where did the decision change?')}</h3>
  ${rows.length>6?`<small>${t('列印只列起點、轉折前後和最後條件。','Print includes opening, turning point and final terms.')}</small>`:''}
  <ol class="${rows.length>6?'tp-long':''}">${rows.map((row,n)=>`<li class="${n===i?'turn':''} ${n===0||n===i-1||n===i||n===end||n===rows.length-1?'key-frame':''}"><span>${String(n+1).padStart(2,'0')}</span><div><b>${row.title}</b><p>${row.note}</p></div><strong>${row.metric}</strong></li>`).join('')}</ol>
  ${guided&&end<path.length-1?`<div class="tp-actions">${end?action('prev',t('上一步','Back')):''}${action('next',t('看下一步 →','Next decision →'))}</div>`:`<div class="tp-insight"><small>THE TURNING POINT　${i>0?' / '+String(i+1).padStart(2,'0'):''}</small><p>${why}</p></div>`}
  </section></div>
- <div class="tp-actions">${!guided&&!what&&demo?action('practice',t('帶示範 A／B 試談 ↗','Rehearse demo A/B ↗')):''}${!guided?action('what',what?t('還原假設','Restore'):id==='jp'?t('換餘貨歸屬','Change ownership'):id==='uk'?t('換簽樣順序','Swap sign-offs'):t('切換色差情境','Toggle shade issue')):''}${guided?action('recap',t('看完整復盤','Full story')):action('print',t('列印主管摘要','Print decision note'))}${action('own',t('自己判斷 →','My decision →'))}${!demo&&!what?action('talk',t('帶目前方案去 Well Said ↗','Take my plan to Well Said ↗')):''}</div>
+ <div class="tp-actions">${!guided&&!what&&demo?action('practice',t('帶示範 A／B 試談 ↗','Rehearse demo A/B ↗')):''}${!guided?action('what',what?t('還原假設','Restore'):experiment(id,s,t)?.[2]??(id==='jp'?t('換餘貨歸屬','Change ownership'):id==='uk'?t('換簽樣順序','Swap sign-offs'):t('切換色差情境','Toggle shade issue'))):''}${guided?action('recap',t('看完整復盤','Full story')):action('print',t('列印主管摘要','Print decision note'))}${action('own',t('自己判斷 →','My decision →'))}${!demo&&!what?action('talk',t('帶目前方案去 Well Said ↗','Take my plan to Well Said ↗')):''}</div>
  ${!guided?`<div class="tp-reflect"><label>My Trade Playbook　·　${t('下次先談什麼？只記通用準則。','What comes first next time? Keep a general rule only.')}<textarea maxlength="360"></textarea></label>${action('save',t('只存準則到本機','Save rule on device'))}<span role="status"></span><details><summary>${t('查看已存準則','Saved rules')}</summary><div></div></details></div>`:''}
  <footer>${t('八種產品，八場抉擇，八堂國際貿易實戰課。','Eight products. Eight decisions. Eight lessons in international trade.')}<br>${t('合成示範 · 未核准、未承諾交貨。財務壓測與正式送審另行核對。','Simulation · No approval or delivery promise. Verify financial exposure separately.')}</footer></article>`
  if(!guided){

@@ -43,13 +43,13 @@ export default function TradeRadarFeature() {
               {en ? "Who buys your product, and can you meet their terms?" : "先找哪位買家？對方開的條件，你接得下來嗎？"}
             </p>
             <p className="text-pretty text-sm leading-relaxed text-ondark lg:text-base">
-              {en ? "The Guided Deal gives you four ways in. Find buyers or factories with Product DNA, check a quote or try a sample deal. Compare two quotes against one order." : "The Guided Deal 有四個起點。用 Product DNA 找買家、找工廠，或直接試算手上的報價。也可以先跟著示範，拿同一筆訂單比兩份報價。"}
+              {en ? "A wheel kit costs just US$2. Why hold the shipment? In The Turning Point, change one condition in any of eight deals. Trace the decision in The Deal Story." : "一組行李箱輪子只要兩美元，為什麼先別寄？八場交易都有 The Turning Point。試改一個條件，從 The Deal Story 看哪一步讓你改判。"}
             </p>
             <p className="text-balance text-sm leading-relaxed text-sky-100/85">
-              {en ? "From Challenge the Deal, take an offer to The Counteroffer Lab. Save it in My Deal Room. Try One More Move before The Final Decision. The Deal Story tracks how each concession affects funding and FX risk." : "從 Challenge the Deal 選備案，到 The Counteroffer Lab 回談，用 My Deal Room 保留各版條件。用 One More Move 再談一次。進入 The Final Decision，沿著 The Deal Story 看每次讓步如何改變資金缺口與匯率風險。"}
+              {en ? "The Guided Deal gives you four ways in. Find buyers or factories with Product DNA, check a quote or try a case. Compare two quotes against one order. Take an alternative from Challenge the Deal to The Counteroffer Lab. Save it in My Deal Room. Try One More Move before The Final Decision." : "The Guided Deal 有四個起點。用 Product DNA 找買家、找工廠，試算報價或跟著示範，拿同一筆訂單比兩份報價。從 Challenge the Deal 選備案，到 The Counteroffer Lab 回談，用 My Deal Room 保留各版條件。進入 The Final Decision 前，用 One More Move 再談一次。"}
             </p>
             <p className="text-pretty text-sm leading-relaxed text-sky-100/85">
-              {en ? "Preview a one-page executive brief in English or Chinese for all eight deals. Follow six stages from spec checks to a decision with insulated bottles for Australia or Taiwan-made (MIT) hardware tools. Pin plan A, compare B and negotiate plan C in Well Said. See when cash runs short in Before Sailing. Test FX in After the Rate Decision, then renegotiate the advance or supplier credit. Ask “What evidence would change my mind?” Save a rule from The Counteroffer in My Trade Playbook." : "先看一頁主管簡報範例，中文、英文任選。從澳洲白馬保溫瓶到台灣製造（Made in Taiwan，MIT）五金工具，八場交易任選一場走完六站。保留方案 A、比較 B，在 Well Said 談出方案 C，用《離港之前》算資金缺口，到《一碼之後》試匯率，再回談預付比例或工廠帳期。問自己「什麼證據會讓我改判？」把《談判的第二步》的準則存進 My Trade Playbook。"}
+              {en ? "Preview a one-page executive brief in English or Chinese for all eight deals. Follow six stages from spec checks to a decision with insulated bottles for Australia or Taiwan-made (MIT) hardware tools. Pin plan A, compare B and negotiate plan C in Well Said. See when cash runs short in Before Sailing. Test FX in After the Rate Decision, then renegotiate the advance or supplier credit. Ask “What evidence would change my mind?” Save a rule from The Counteroffer in My Trade Playbook." : "先看一頁主管簡報範例，中文、英文任選。從澳洲白馬保溫瓶到台灣製造（Made in Taiwan，MIT）五金工具，任選一場走完六站。保留方案 A、比較 B，在 Well Said 談出方案 C，用《離港之前》算資金缺口，到《一碼之後》試匯率，再回談預付比例或工廠帳期。問自己「什麼證據會讓我改判？」把《談判的第二步》的準則存進 My Trade Playbook。"}
             </p>
           </div>
           <ResultStrip
