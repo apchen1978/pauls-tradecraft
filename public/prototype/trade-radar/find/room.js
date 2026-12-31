@@ -91,8 +91,9 @@ export function room(t,snapshot,restore,incoming){
    const d=snapshot(),m=d.match,c=m?.plan,f=c?.finance
    const [buy,sell]=d.counts
    const live=m&&(m.trial?m.demo:m.real)
-   const step=f?.stage||(c?4:live?.order.qty?3:buy||sell?2:1)
-   const next=f?.stage===6?t('繼續主管簡報','Resume brief'):f?.stage===5?t('繼續匯率試算','Resume FX'):c?t('繼續方案 C','Resume plan C'):live?.order.qty?t('繼續比較與談判','Continue negotiation'):buy&&sell?t('開始供需匹配','Compare offers'):buy?t('接著找工廠','Find a factory'):sell?t('接著找買家','Find a buyer'):d.started?t('查看搜尋建議','View search brief'):t('填我的產品','Enter my product')
+   const review=f?.book?.review
+   const step=review?.stage||f?.stage||(c?4:live?.order.qty?3:buy||sell?2:1)
+   const next=review?t('續評方案 ','Resume ')+String.fromCharCode(67+review.chosen):f?.stage===6?t('繼續主管簡報','Resume brief'):f?.stage===5?t('繼續匯率試算','Resume FX'):c?t('繼續方案 C','Resume plan C'):live?.order.qty?t('繼續比較與談判','Continue negotiation'):buy&&sell?t('開始供需匹配','Compare offers'):buy?t('接著找工廠','Find a factory'):sell?t('接著找買家','Find a buyer'):d.started?t('查看搜尋建議','View search brief'):t('填我的產品','Enter my product')
    const stages=t(['產品','供需','談判','資金','匯率','簡報'],['Product','Match','Terms','Cash','FX','Brief'])
    const html=`<div class="room63-top"><strong>MY DEAL ROOM</strong><button id="room-save">${label()}${read(disk)?' · 1':''}</button></div>
    <div class="room63-steps">${stages.map((s,i)=>`<span ${i+1===step?'aria-current="step"':''}><small>0${i+1}</small>${s}</span>`).join('')}</div>

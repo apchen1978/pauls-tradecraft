@@ -41,6 +41,8 @@ for (const lang of ["zh", "en"]) {
       expect(feature).toContain(fxTitle);
       expect(feature).toContain("TradeRadar");
       expect(feature).toContain("The Counteroffer Lab");
+      expect(feature).toContain("One More Move");
+      expect(feature).toContain("The Final Decision");
       expect(lesson).toContain(lang === "zh" ? "分頭回談" : "buyer and factory talks");
       expect(feature + lesson).not.toMatch(/Trade\s*Radar\s*v?\d+\.\d+/i);
       expect(feature).toContain("My Deal Room");

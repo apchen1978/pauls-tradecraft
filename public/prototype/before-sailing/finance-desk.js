@@ -2,6 +2,8 @@ import {readFunding,ledger,minimum,number} from './order-funding.js?v=auto'
 import {readFx,protection} from '../after-rate-decision/order-fx.js?v=auto'
 import {usd,risks} from '../trade-radar/find/triangle-model.js?v=auto'
 import {esc} from '../trade-radar/lesson/desk.js?v=1'
+import {finalDecision} from './final-decision.js?v=auto'
+import {matchesRoot} from '../trade-radar/find/counter-model.js?v=auto'
 import {counterLab} from '../trade-radar/find/counter-lab.js?v=auto'
 import {openChallenge,compareNote} from '../trade-radar/find/challenge.js?v=auto'
 import {reopen} from './reopen.js?v=auto'
@@ -37,6 +39,7 @@ export function workspace(packet,zh,origin,resume){
    challenge=resume.challenge||null
    v={...resume.v};demo=resume.demo;edited=resume.edited
    const f=readFunding(v,c.price)
+   if(lab.book&&(!f||!matchesRoot(lab.book,packet,f)))lab.book=null
    const last=resume.last
    if(f&&last&&['deposit','credit','cut'].includes(last.key)){
      const raw={...v,[last.key]:last.from}
@@ -50,6 +53,13 @@ export function workspace(packet,zh,origin,resume){
      approved=true
      stage=resume.stage===6&&readFx(v,ledger(packet,f))?6:5
    }
+ }
+ function resumeFinal(){
+   if(lab.book?.review&&funding())finalDecision({packet,values:funding(),book:lab.book,limits:lab.limits||{},zh,resume:true,back:render})
+ }
+ function prepareLab(){
+   lab.refresh=()=>{if(dialog.open)update()}
+   lab.fx={base:v.base,rate:v.rate,cut:v.cut,target:v.target,sample:demo}
  }
  const closeTalk=()=>{stop?.();stop=null;proposal=null;action=null}
  const funding=()=>readFunding(v,c.price)
@@ -130,7 +140,7 @@ export function workspace(packet,zh,origin,resume){
    find('#fd-data').innerHTML=ready?summary(data):`<div class="fd-highlight"><small>${t('從方案 C 帶入','From plan C')}</small><h3>${unit(x.qty*c.price)}</h3><p>${t('按單價上限估算，尚非成交金額。','At the price cap. No sale confirmed.')}</p><div class="fd-kpis">${stat(t('工廠單價','Factory'),usd(c.unit))}${stat(t('整批支出','Lot spend'),usd(c.unit*Math.max(c.moq,x.qty)+c.extra))}${stat(t('預計到貨','Arrival'),'D'+(c.make+c.transit))}</div></div><h3>${t('先查什麼？','What to verify')}</h3><p>${risks(x,c,t)}</p><p>${t('請核對客戶收款、工廠付款和可用資金。空白欄位不當成零。','Check receipts, supplier payments and available cash. Blanks are unknown.')}</p>`
    find('#fd-options').innerHTML=ready?`<div class="challenge-entry"><small>CHALLENGE THE DEAL</small><h3>${t('除了多收訂金，還有別的路嗎？','What if the deposit stays the same?')}</h3>
       <p>${compareNote(packet,data.f,challenge,t)||t('同一份付款時間表，換個條件試算。','Try another lever on the same payment calendar.')}</p>
-      ${btn('challenge',t('比較替代方案','Compare alternatives')+' →')} ${btn('lab',t('還價與版本比較','Counteroffer Lab')+' ↗')}${challenge?btn('forget',t('移除備案','Remove note')):''}</div>`:''
+      ${btn('challenge',t('比較替代方案','Compare alternatives')+' →')} ${btn('lab',t('還價與版本比較','Counteroffer Lab')+' ↗')}${lab.book?.review?btn('resumeFinal',t('繼續財務評估','Resume assessment')+' · '+String.fromCharCode(67+lab.book.review.chosen)):''}${challenge?btn('forget',t('移除備案','Remove note')):''}</div>`:''
    find('#fd-talk').innerHTML=ready?talk(data):''
  }
  function talk(data){
@@ -202,14 +212,16 @@ export function workspace(packet,zh,origin,resume){
    if(!b||b.disabled||b.hasAttribute('data-room-save'))return
    const id=b.id.slice(3)
    if(id==='close')return dialog.close()
+   if(id==='resumeFinal')return resumeFinal()
    if(id==='lab'){
-     closeTalk();update()
+     closeTalk();update();prepareLab()
      counterLab({packet,t,store:lab,values:funding()})
      return
    }
    if(id==='challenge'){
      closeTalk()
      update()
+     prepareLab()
      openChallenge({packet,t,store:lab,values:funding(),choice:challenge?.code,price:challenge?.price,
        select:note=>{challenge=note;update();document.dispatchEvent(new Event('roomchange'))},
        choose})
@@ -256,5 +268,5 @@ export function workspace(packet,zh,origin,resume){
    window.print()
  }
  dialog.addEventListener('close',closeTalk)
- return {snapshot:()=>({book:lab.book||null,v:{...v},stage,demo,edited,challenge,last:previous?{key:previous.key,from:String(previous.from),fx:previous.value!==null}:null}),open(){closeTalk();render();if(!dialog.open)dialog.showModal()},dispose(){closeTalk();dialog.remove()}}
+ return {snapshot:()=>({book:lab.book||null,v:{...v},stage,demo,edited,challenge,last:previous?{key:previous.key,from:String(previous.from),fx:previous.value!==null}:null}),open(){closeTalk();render();if(!dialog.open)dialog.showModal();resumeFinal()},dispose(){closeTalk();dialog.remove()}}
 }

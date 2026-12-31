@@ -1,0 +1,133 @@
+@media screen{
+.lab64 #cl-assess{width:100%;background:#ffdfa4;color:#0e3644;font-size:16px;margin:1px 0 8px}
+.lab64 #cl-report{background:#fffdf8;color:#15544e;border-color:#bdcfc7}
+dialog.final-desk{padding:0;margin:auto;width:min(1080px,98vw);max-width:none;max-height:96dvh;height:1000px;overscroll-behavior:contain;overflow:auto;background:#eff1ee;color:#153644;border:0;border-radius:16px;font:15px/1.5 "Segoe UI","Microsoft JhengHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.final-desk::backdrop{background:#061a2be8}
+.final-desk header{padding:13px 30px 0;background:repeating-radial-gradient(circle at 90% -65%,transparent 0 39px,#95c6dc16 40px 41px),linear-gradient(115deg,#081f36,#0e4949);color:#fffefa}
+.final-desk h2,.final-desk h3{font:500 30px/1.3 Georgia,"PMingLiU",serif;color:inherit;margin:0}
+.final-desk h3{font-size:22px;font-weight:600}
+.final-desk p{margin:7px 0;overflow-wrap:anywhere;line-height:1.5;font-size:15px}
+.final-desk small{font:600 12px/1.4 system-ui;letter-spacing:.09em}
+.final-desk header p{color:#d7e6ed}
+.final-desk header small,.final-desk header b,.fx-strategy small{color:#f5d193}
+.final-desk button,.final-desk input,.final-desk select{min-height:44px;border:1px solid #aec6c2;font:600 14px/1.3 system-ui;padding:8px 13px;background:#fffdf9;color:#174f4a;cursor:pointer;border-radius:8px}
+.final-desk button:disabled{opacity:.53;cursor:default}
+.final-desk button:hover:not(:disabled){border-color:#c49145}
+.final-desk :focus-visible{outline:3px solid #d99940;outline-offset:2px}
+.final-desk header button{background:#10344188;border-color:#658689;color:white;margin-left:6px}
+.final-desk nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0 0;max-width:690px}
+.final-desk nav button{margin:0;padding:7px;background:#ffffff0c;border:0;border-radius:7px 7px 0 0}
+.final-desk nav [aria-current]{background:#ffdfaa;color:#103442}
+.final-desk .primary{background:#11534d;color:white;border-color:transparent}
+#final-body{padding:20px 28px}
+.fx-columns,.fx-fields{display:grid;grid-template-columns:1.18fr 1fr;gap:16px}
+.fx-columns>section{border:1px solid #d0ddd8;background:#fffefa;border-radius:13px;padding:18px 22px;min-width:0}
+.fx-fields{grid-template-columns:1fr 1fr;gap:12px 16px;margin-bottom:12px}
+.final-desk label{display:block;min-width:0;color:#35505a;font:600 14px system-ui}
+.final-desk input,.final-desk select{width:100%;min-width:0;margin-top:4px;background:white;font-size:16px}
+.final-desk input{cursor:text}
+.final-desk .fx-line,.fx-buttons{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.fx-columns h3{font-size:20px}
+.fx-columns .fx-line{margin-bottom:12px}
+.fx-columns .fx-row{display:flex;justify-content:space-between;gap:7px;padding:8px 0;border-bottom:1px solid #dbe3de;overflow-wrap:anywhere}
+.fx-columns .fx-row b{text-align:right}
+.fx-plot svg{display:block;width:100%;max-height:166px}
+.fx-plot p,.final-desk .fx-hint{font-size:13px;color:#536971}
+.final-desk .amber{color:#946423}
+.final-desk .pine{color:#0e655b}
+.final-desk .brick,.fx-error{color:#a03e1a}
+.fx-plot .fx-row{display:grid;grid-template-columns:1fr 1.2fr 1.2fr;padding:6px 0;font-size:14px}
+.fx-plot:has(.fx-fall) .fx-row{display:flex}
+.fx-plot .fx-row> :first-child{text-align:left}
+.fx-fall{display:grid;grid-template-columns:24% 1fr;gap:7px;align-items:center;border-bottom:1px solid #dfe3de;padding:12px 0;font-size:14px}
+.fx-fall>div>div{display:flex;align-items:center;gap:10px;justify-content:space-between;line-height:1.9}
+.fx-fall i{display:block;background:#edf0eb;position:relative;height:11px;width:65%}
+.fx-fall em{display:block;position:absolute;height:100%;background:#b98644;border-radius:2px}
+.fx-fall>div>div+div em{background:#096e65}
+.fx-fall b{font-size:14px;white-space:nowrap}
+.final-desk #final-kpi .fx-band{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:10px;align-items:center;background:linear-gradient(110deg,#09233b,#165651);border-radius:12px;color:white;padding:16px 24px;margin-bottom:16px}
+#final-kpi small{display:block;color:#dfede6;letter-spacing:.02em}
+#final-kpi b,#final-kpi strong{font:600 24px/1.45 Georgia;overflow-wrap:anywhere}
+#final-kpi strong{font-size:32px;color:#ffdf9e}
+.fx-strategy{background:linear-gradient(125deg,#0b2539,#124541);color:white;padding:17px 22px;border-radius:12px;margin-top:14px}
+.fx-strategy h3{font-size:24px;font-weight:500}
+.fx-strategy .fx-buttons{justify-content:start;align-items:end}
+.fx-strategy button,.fx-strategy .primary{background:#ffdfa9;color:#123b3c;border-color:transparent;margin-right:6px}
+.fx-strategy label{color:white;max-width:240px}
+#fx-ask:not(:empty){margin-top:12px;padding-top:5px;border-top:1px solid #91bcb96b}
+#fx-return{font-weight:600}
+.fx-options button{flex:1 1 145px;text-align:left}
+.final-desk .fx-options small{display:block;color:#135447;letter-spacing:.01em;margin-top:4px;font-size:15px}
+.final-desk .fx-caption{font-size:13px;color:#cfe3e3}
+.fx-line.end{margin-top:14px}
+.fx-columns .primary{margin-top:16px;width:100%}
+.final-desk .fx-motto{margin:18px auto;text-align:center;font:italic 18px Georgia,"PMingLiU",serif;color:#795629}
+.final-desk .final-sheet{max-width:794px;margin:18px auto 0;padding:34px 40px;box-shadow:0 6px 25px #132f3714}
+@media(max-width:760px){
+ dialog.final-desk{width:100vw;max-height:100dvh;height:100dvh;border-radius:0}
+ #final-body,.final-desk header{padding:10px 12px}
+ .final-desk header{padding-bottom:0}
+ .final-desk header h2{font-size:23px;margin-top:7px}
+ .final-desk header small{font-size:10px}
+ .final-desk .fx-line{gap:4px}
+ .final-desk button,.final-desk nav button{padding:7px;font-size:13px}
+ .final-desk nav{gap:3px;margin-top:8px}
+ .final-desk p{font-size:14px}
+ .fx-columns{grid-template-columns:minmax(0,1fr);gap:10px}
+ .fx-columns>section,.fx-strategy{padding:12px}
+ .fx-fields{gap:8px}
+ .final-desk #final-kpi .fx-band{padding:10px 14px;grid-template-columns:1fr 1fr;margin-bottom:10px}
+ #final-kpi b,#final-kpi strong{font-size:19px}
+ .fx-columns .fx-row,.fx-plot .fx-row{font-size:13px}
+ .fx-plot .fx-row{grid-template-columns:.85fr 1.25fr 1.25fr;gap:3px}
+ .fx-fall{padding:6px 0}
+ .final-desk .final-sheet{padding:15px}
+ .final-desk .fx-buttons{gap:6px}
+}
+}
+.final-sheet{background:white;font:14px/1.42 "Segoe UI","Microsoft JhengHei",system-ui,sans-serif;color:#142e41;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.final-sheet *{margin:0;box-sizing:border-box}
+.final-sheet .fx-line,.final-sheet .fx-band,.final-sheet .fx-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.final-sheet .fx-line{padding-bottom:8px;border-bottom:2px solid #ba8844}
+.final-sheet .fx-line small{color:#8c5b23;font:bold 11px/1.4 system-ui;letter-spacing:.1em}
+.final-sheet h1{font:500 31px/1.2 Georgia,"PMingLiU",serif;color:#0b2c40;margin:10px 0 3px}
+.final-sheet h2{font:600 16px/1.3 system-ui;color:#16514b;margin:0 0 11px}
+.final-sheet .fx-band{background:#102e43;padding:11px 14px;color:white}
+.final-sheet .fx-band b{color:#ffdb9c;font-size:17px}
+.final-sheet .fx-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border-bottom:1px solid #c7d5d0;padding:13px 0}
+.fx-kpis small,.fx-kpis b{display:block;font-size:12px;letter-spacing:0}
+.fx-kpis b{font:600 20px/1.45 Georgia,serif;color:#155953}
+.final-sheet section{background:none;margin:0;padding:0;display:block;border:0;min-width:0}
+.final-sheet .fx-spread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 23px;padding:14px 0}
+.final-sheet h3{font:700 15px/1.4 system-ui;color:#125951;margin:0 0 6px}
+.final-sheet .fx-row{font-size:13px;padding:4px 0;border-bottom:1px solid #d9e1dc}
+.final-sheet .fx-row b{text-align:right}
+.final-sheet p{font-size:13px;line-height:1.45;margin:3px 0}
+.fx-trail{color:#804e1b;font-weight:700}
+.fx-grade{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.fx-check{padding:9px;background:#eaf4ee;border-top:2px solid #16806c;font-size:12px}
+.fx-check.watch{background:#faf2df;border-color:#bc893c}
+.fx-check.stop{background:#fbede4;border-color:#ba5531}
+.fx-check b{display:block}
+.final-sheet .fx-last{border-left:3px solid #b78337;background:#f9f5e9;padding:7px 10px;color:#574526;margin-bottom:10px;font-weight:600}
+.final-sheet .fx-owner{background:#edf2f1;padding:10px 13px;margin-top:12px}
+.final-sheet p.fx-note{font-size:12px;color:#51696a;margin:11px 0;text-wrap:balance}
+.final-sheet footer{border-top:1px solid #c68d43;padding-top:9px;font:italic 16px/1.45 Georgia,"PMingLiU",serif;text-wrap:balance;color:#174a48}
+@media screen and (max-width:760px){
+ .final-sheet .fx-spread{grid-template-columns:100%}
+ .final-sheet .fx-kpis,.fx-grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .final-sheet h1{font-size:24px}
+ .final-sheet .fx-line small{font-size:10px}
+ .final-sheet .fx-band{font-size:12px}
+}
+@media print{
+ #fd-printout.final-sheet{padding:12mm 13mm 7mm}
+ #fd-printout.fx-long{padding:8mm 12mm;font-size:12px}
+ .fx-long .fx-spread{gap:7px 20px;padding:8px 0}
+ .fx-long .fx-row{padding:2px 0;font-size:12px}
+ .fx-long h1{font-size:25px}
+ .fx-long h2{font-size:14px}
+ .fx-long p{font-size:11px}
+ #fd-printout.fx-long .fx-owner{margin-top:7px;padding:6px 8px}
+ .fx-long .fx-check{padding:5px}
+}

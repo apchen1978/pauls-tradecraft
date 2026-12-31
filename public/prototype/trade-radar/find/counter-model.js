@@ -57,6 +57,11 @@ export function restoreBook(s){
    }
    const {parent,side,type,partner,move,source}=row
    if(!ok(parent))return null
+   if(type==='revision'){
+     const version=moved(rows[parent],parent,row.action,row.value)
+     if(!version||!same(terms,version.terms,[...buyer,...factory]))return null
+     rows.push(version);continue
+   }
    if(type==='both'){
      if(!ok(partner)||!same(rows[parent].terms,terms,factory)||!same(rows[partner].terms,terms,buyer))return null
      rows.push({terms,type,parent,partner});continue
@@ -73,4 +78,12 @@ export function restoreBook(s){
 export function matchesRoot(s,p,f){return s&&same(s.rows[0].terms,baseRow(p,f),[...buyer,...factory])}
 export function delta(a,b){
  return {spend:a.spend-b.spend,bank:a.bank-b.bank,tied:a.tied-b.tied,slack:b.slack-a.slack,net:b.net-a.net}
+}
+export function moved(parent,from,action,value){
+ const terms={...parent.terms}
+ if(!Number.isFinite(value)||value<0||!Number.isInteger(value))return null
+ if(action==='credit'&&value<=365)terms.credit=value
+ else if(action==='deposit'&&value<=10000)terms.deposit=value
+ else if(!(action==='cut'&&value<=10000))return null
+ return {type:'revision',parent:from,action,value,terms}
 }
