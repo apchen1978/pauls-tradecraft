@@ -113,7 +113,7 @@ section#dealJourney .tp-modes{grid-column:1/-1}
 .tp-more summary{display:flex;align-items:center;min-height:44px;padding:0 4px;font:600 14px/1.3 system-ui;color:#114d4a;cursor:pointer;list-style:none}
 .tp-more summary::-webkit-details-marker{display:none}
 .tp-more summary::after{content:'';width:7px;height:7px;margin-left:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
-.tp-more[open] summary::after{transform:translateY(1px) rotate(-135deg)}
+.tp-more[open] summary::after{content:'';transform:translateY(1px) rotate(-135deg)}
 .tp-more-list{display:flex;flex-wrap:wrap;gap:5px}
 .tp-more-list button{flex:1 1 140px}
 .tp-more-list button:first-child{background:#fffdf7;color:#114d4a;border-color:#b7c8bd}

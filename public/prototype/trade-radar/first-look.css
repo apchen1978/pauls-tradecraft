@@ -69,7 +69,7 @@ html:not(.is-easy) #pitch,#realRun[hidden]{display:none}
 .easy-extras>summary b{font-size:17px}
 .easy-extras>summary span{font-size:14px;color:#4f5f59}
 .easy-extras>summary::after{content:'';position:absolute;right:22px;top:24px;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s}
-.easy-extras[open]>summary::after{transform:translateY(4px) rotate(-135deg)}
+.easy-extras[open]>summary::after{content:'';transform:translateY(4px) rotate(-135deg)}
 .easy-extras-body{padding:0 12px 12px}
 .easy-extras-body>#realRun{margin-top:0}
 .easy-extras[hidden]{display:none}
