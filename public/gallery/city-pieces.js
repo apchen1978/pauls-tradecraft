@@ -143,6 +143,16 @@ const scenes = [
   ["ws-rug-night","馬拉喀什","Marrakech",900,600,"點燈以後","After the Lamp Is Lit","窗外的天色藍了。銅燈把一地的光點送上牆，毯子的紅沉進酒紅。","The sky outside turns blue. A brass lantern scatters flecks of gold up the wall, and the rug deepens to burgundy.","woollight"],
   ["ws-rugorder","馬拉喀什","Marrakech",900,600,"三十張織毯之前","Before the Order","晚風翻動露台的花影。雅雯舉起色樣，三個人商量怎樣才算旅館能接受的色差。","On the terrace, Vivian raises a swatch. The three discuss how much variation the hotel might accept across thirty rugs.","rugorder"],
   ["ws-curtain-light","馬拉喀什","Marrakech",960,640,"光在妳肩上","The Light on Your Shoulder","以晴翻出外婆家的舊照片。窗邊那個小女孩已經長大了，此刻，她的手正搭在以晴肩上。","Zoe holds up an old photograph. The little girl by the window is all grown up, her hand resting on Zoe’s shoulder.","city-marrakech"],
+  ["ws-prague-dawn","布拉格","Prague",762,506,"第一班光","First Light","秋霧掠過查理大橋的石拱。遠處，城堡先接住了陽光。","Mist threads the arches of Charles Bridge. The castle catches the sun first.","city-prague"],
+  ["ws-prague","布拉格","Prague",622,622,"搭錯的那班","The Wrong Tram","紅白電車門外，二十八年前的同學正朝他揮手。","A classmate from twenty-eight years ago waves as the doors slide open.","prague"],
+  ["ws-twocoffees","布拉格","Prague",622,622,"欠妳一杯咖啡","A Coffee Overdue","窗外下著雨。那張照片背後，還有一圈咖啡印。","It rains outside. A coffee ring still marks the back of the print.","twocoffees"],
+  ["ws-stonebird","布拉格","Prague",622,622,"石燕子","The Stone Swallow","Elena 指向拱門。燕子的翅膀，還停在老照片裡的角度。","Elena points up. The swallow’s wings still tilt at the same angle as in the print.","stonebird"],
+  ["ws-prague-then","布拉格","Prague",1440,506,"戲院那年","The Cinema, 1998","故事裡的老戲院，雨棚下一排小燈剛亮。","The little bulbs under the marquee come on at the story’s old cinema.","stonebird"],
+  ["ws-prague-now","布拉格","Prague",1440,506,"書店這天","The Bookshop Today","海報的位置擺了書。左邊的圓頂還在。","Books stand where posters used to be. The dome on the left remains.","stonebird"],
+  ["ws-lastframe","布拉格","Prague",622,622,"只剩一格","One Exposure Left","他又看了一次計數器。她早已知道還剩幾張。","He checks the counter again. She already knows the answer.","lastframe"],
+  ["ws-frame-river","布拉格","Prague",762,506,"等一艘船","Waiting for a Boat","船尾劃過金色水面。他等的光就在後面。","A boat crosses the gold. The light he waited for trails behind.","city-prague"],
+  ["ws-frame-portrait","布拉格","Prague",762,506,"這次不加鹽","No Salt This Time","一句只有兩人懂的玩笑，讓風裡的她笑出了聲。","She laughs into the wind at a joke only two people understand.","city-prague"],
+  ["ws-frame-together","布拉格","Prague",762,506,"這一次，你也入鏡","This Time, You Too","快門響起的那一秒，兩人都沒看鏡頭。","When the shutter clicked, neither of them was looking at the camera.","city-prague"],
 ];
 
 export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titleEn, sceneZh, sceneEn, lesson]) => {
@@ -150,7 +160,7 @@ export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titl
   const image = base + ".webp";
   const study = id.startsWith("ws-room-") || id.startsWith("ws-rug-");
   return {
-    id, city: {zh, en}, lesson, date: ["New Orleans", "Mexico City", "Venice", "Marrakech"].includes(en) ? "2026-12-31" : ["Rovaniemi", "Kuala Lumpur", "Buenos Aires", "Lisbon", "Istanbul"].includes(en) ? "2026-12-30" : "2026-12-27", width, height,
+    id, city: {zh, en}, lesson, date: ["New Orleans", "Mexico City", "Venice", "Marrakech", "Prague"].includes(en) ? "2026-12-31" : ["Rovaniemi", "Kuala Lumpur", "Buenos Aires", "Lisbon", "Istanbul"].includes(en) ? "2026-12-30" : "2026-12-27", width, height,
     frame: study ? "walnut-gold" : "pale-oak",
     image,
     imageSmall: width > 800 ? base + "-mobile.webp" : image,
