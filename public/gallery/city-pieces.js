@@ -117,6 +117,17 @@ const scenes = [
   ["ws-mosaic","伊斯坦堡","Istanbul",600,400,"藍色的聲音","The Sound of Blue","Leyla 把碎玻璃一片片排好。若晴閉上眼，聽見了早上茶杯裡的那一聲。","Leyla arranges the pieces of glass. Claire closes her eyes and hears an echo of a spoon against a tea glass that morning.","mosaic"],
   ["ws-lanterns","伊斯坦堡","Istanbul",600,400,"燈下的兩種藍","Two Shades of Blue","Emir 把兩片玻璃攤在掌心。旅館的燈一亮，白天幾乎分不出來的兩種藍拉開了距離。","Emir holds two pieces of glass in his palm. In the light of the hotel lobby, two blues that looked almost identical by day suddenly look different.","lanterns"],
   ["ws-second-tea","伊斯坦堡","Istanbul",840,560,"這次，留給你","This Time, for You","夜航的甲板上，錄音機關了。桌邊還是兩杯熱茶，兩個人坐在長椅上看著對岸。","On the night ferry the recorder is off. Two glasses of tea sit on the table as Claire and Emir watch the far shore.","city-istanbul"],
+  ["ws-quarter-rain","紐奧良","New Orleans",960,384,"雨裡的法國區","The French Quarter in the Rain","鐵花陽台下，街燈在積水裡亮了兩次。街心一把黃傘，正朝遠處的尖塔走去。","Beneath the iron balconies, each streetlamp glows twice in the rain. A yellow umbrella makes its way toward the distant spires.","city-new-orleans"],
+  ["ws-nola","紐奧良","New Orleans",960,640,"傘下還有一個位子","Room for One More","聖查爾斯大道的電車穿過雨幕。阿元抱緊畫筒，Del 把黃傘往他那邊挪了挪。","A streetcar comes through the rain on St. Charles Avenue. Yuan hugs his print tube as Del tilts her yellow umbrella his way.","nola"],
+  ["ws-beignets","紐奧良","New Orleans",600,400,"藏不住的糖粉","Powdered Sugar Gives It Away","咖啡館裡，貝涅甜甜圈還冒著熱氣。阿元低頭看看背心，Del 笑著遞來一張餐巾。","The beignets are still warm. Yuan looks down at his vest, and Del laughs as she hands him a napkin.","beignets"],
+  ["ws-linocut","紐奧良","New Orleans",600,400,"留白的騎樓","An Empty Arcade","Del 掀起剛印好的紙。欄杆的花紋一清二楚，拱廊下卻還沒有人。","Del lifts a fresh print. Every curl of the iron railing is there, but the arcade below is still empty.","linocut"],
+  ["ws-rainplan","紐奧良","New Orleans",600,400,"雨棚下的一張桌子","One Table under the Awning","市集快開了。Nia 指著攤位圖，阿元和 Del 低頭估量，這張桌子夠不夠放下兩人的版畫。","The market is about to open. Nia points to the stall plan while Yuan and Del size up the table. Will it fit both sets of prints?","rainplan"],
+  ["ws-yellow-umbrella","紐奧良","New Orleans",840,560,"同一把黃傘","Under the Same Yellow Umbrella","晾畫繩上，那張街景終於有了人。黃傘下的兩個背影，一個背著畫筒，一個穿著雨衣。","The street scene hangs on the drying line. Two figures now share a yellow umbrella, one carrying a print tube, the other in a raincoat.","city-new-orleans"],
+  ["ws-alameda","墨西哥城","Mexico City",960,540,"藍花楹下的早晨","Morning under the Jacarandas","藍花楹在美術宮前投下紫色的影子。推車上的一束紅花，先替這一天點了色。","Jacarandas cast violet shadows across the plaza at the Palacio de Bellas Artes. A bouquet on a flower cart adds the first touch of red.","city-mexico-city"],
+  ["ws-cdmx","墨西哥城","Mexico City",960,640,"綠醬另外放","Green Salsa on the Side","美術宮的圓頂映著晨光。Luz 笑著看阿維試第一口，玉米片的脆響蓋過了街聲。","Morning light catches the dome behind Luz and Wei. For a moment, the crunch of a tortilla chip drowns out the street.","cdmx"],
+  ["ws-fresco","墨西哥城","Mexico City",600,400,"畫裡的那朵花","A Flower in the Crowd","美術宮的階梯旁，兩人仰頭望著壁畫裡的市集。阿維在畫面邊緣找到了 Luz 提袋上的那朵花。","On the stairs inside the palace, the two look up at a painted market. At its edge, Wei spots the flower from Luz’s bag.","fresco"],
+  ["ws-dahlia","墨西哥城","Mexico City",600,400,"快門之前","Before the Shutter","在 La Ciudadela 手工藝市集，阿維把相機留在胸前。拍下紅色大理花的針腳前，他先問 Luz 能不能拍。","At La Ciudadela, Wei leaves his camera hanging from its strap. Before taking a close-up of the stitches of the red dahlia, he asks Luz for permission.","dahlia"],
+  ["ws-pilotorder","墨西哥城","Mexico City",600,400,"花的背面","The Other Side of the Flower","夕陽照進工作室。Luz 攤開一只繡花抱枕套，阿維在筆記本上記下十二件試單還要確認的細節。","As the sun sets, Luz spreads a hand-stitched cushion cover across the table. Wei notes what still needs checking before a trial order of twelve.","pilotorder"],
 ];
 
 export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titleEn, sceneZh, sceneEn, lesson]) => {
@@ -124,7 +135,7 @@ export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titl
   const image = base + ".webp";
   const study = id.startsWith("ws-room-");
   return {
-    id, city: {zh, en}, lesson, date: ["Rovaniemi", "Kuala Lumpur", "Buenos Aires", "Lisbon", "Istanbul"].includes(en) ? "2026-12-30" : "2026-12-27", width, height,
+    id, city: {zh, en}, lesson, date: ["New Orleans", "Mexico City"].includes(en) ? "2026-12-31" : ["Rovaniemi", "Kuala Lumpur", "Buenos Aires", "Lisbon", "Istanbul"].includes(en) ? "2026-12-30" : "2026-12-27", width, height,
     frame: study ? "walnut-gold" : "pale-oak",
     image,
     imageSmall: width > 800 ? base + "-mobile.webp" : image,
