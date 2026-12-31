@@ -272,7 +272,19 @@ function openRoom(zh,route,held,id,lens,mode) {
       `<div><strong>${line(i)}</strong><div><b>${p.amount}</b> <em>${p.status}</em><p>${p.condition}</p></div></div>`).join('')}</div>`
   }
 
-  let history=[s]
+  let history=[s],cache={},loading=false
+  async function decision(demo=false){
+    if(loading)return
+    loading=true
+    try{
+      const {beyond}=await import('./beyond.js?v=auto')
+      if(room.open){
+        const route=demo?example(id):null
+        beyond({id,zh,lens,held,current:route?route.at(-1):s,pinned:route?route[0]:pinned,cache:demo?(cache.demo??={}):cache,demo})
+      }
+    }catch(e){console.error(e);alert(t('請重新開啟決策會議。','Please reopen the decision room.'))}
+    finally{loading=false}
+  }
   const enabled=supported(id)
   const player=document.createElement('dialog')
   player.className='tp-player'
@@ -287,6 +299,7 @@ function openRoom(zh,route,held,id,lens,mode) {
     }
     player.onclick=e=>{
       const k=e.target.closest('[data-tp]')?.dataset.tp
+      if(k==='beyond'){player.close();return decision(current==='recap'||history.length===1)}
       if(k==='practice'){
         const path=example(id)
         player.close()
@@ -398,6 +411,7 @@ function openRoom(zh,route,held,id,lens,mode) {
     const b=e.target.closest('button')
     if(!b)return
     const d=b.dataset
+    if(d.tp==='beyond')return decision()
     if(d.tp==='own')return go(1)
     if(d.tp)return play(d.tp)
     if('compareUk' in d){
@@ -407,7 +421,7 @@ function openRoom(zh,route,held,id,lens,mode) {
     if('exit' in d)return room.close()
     if('lang' in d){zh=!zh;return draw('[data-lang]')}
     if('pin' in d){pinned=pinned?null:s;return draw('[data-pin]')}
-    if('reset' in d){s=start();history=[s];player.lesson=undefined;pinned=null;return go(0)}
+    if('reset' in d){s=start();history=[s];cache={};player.lesson=undefined;pinned=null;return go(0)}
     if('next' in d)return step===3?handover():go(step+1)
     if('dxStep' in d)return go(+d.dxStep)
     if(d.pick){
@@ -424,5 +438,6 @@ function openRoom(zh,route,held,id,lens,mode) {
   document.body.append(room)
   draw()
   room.showModal()
+  if(mode==='beyond')decision()
   if(enabled&&['story','guide'].includes(mode))play(mode)
 }

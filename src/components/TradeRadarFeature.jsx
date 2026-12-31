@@ -43,7 +43,7 @@ export default function TradeRadarFeature() {
               {en ? "Who buys your product, and can you meet their terms?" : "先找哪位買家？對方開的條件，你接得下來嗎？"}
             </p>
             <p className="text-pretty text-sm leading-relaxed text-ondark lg:text-base">
-              {en ? "Does the lower unit price win? Choose “Use my own product” and open Industry Intelligence. Compare two quotes against one order. Ask your AI which hidden cost could change your choice." : "單價低，整批就便宜嗎？點「換成我的產品」，進入 Industry Intelligence，拿同一筆訂單比兩份報價。再請你的 AI 挑戰假設，找出可能讓你改選工廠的隱藏成本。"}
+              {en ? "Both offers miss the deadline. What would you change? Open the Decision Room to try Beyond the Obvious. Propose a way forward and defend it to procurement, finance and quality. Compare two quotes against one order in Industry Intelligence and ask your AI about hidden costs." : "兩個方案都趕不上交期，你會改談什麼？點「決策會議」體驗 Beyond the Obvious，另找出路，回應採購、財務與品管三位主管的質疑。也能換成自己的產品，用 Industry Intelligence 拿同一筆訂單比兩份報價，請 AI 找出隱藏成本。"}
             </p>
             <p className="text-balance text-sm leading-relaxed text-sky-100/85">
               {en ? "Try The Guided Deal or find buyers and factories with Product DNA. Change one condition in any of eight deals at The Turning Point. Trace it in The Deal Story. Take an offer from Challenge the Deal to The Counteroffer Lab. Save it in My Deal Room. Try One More Move before The Final Decision." : "跟著 The Guided Deal 試一遍，或用 Product DNA 找買家與工廠。八場交易都有 The Turning Point，改一個條件，在 The Deal Story 看結果。從 Challenge the Deal 選備案，到 The Counteroffer Lab 回談，用 My Deal Room 保留各版條件。進入 The Final Decision 前，用 One More Move 再談一次。"}
