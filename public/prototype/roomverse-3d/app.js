@@ -14,6 +14,7 @@ import { landing } from "/music-lounge/lights-at-the-landing.js?v=auto";
 // image-to-3D model, then coloured locally from the same illustrations. Walls, rug, light: drawn by code.
 // Built and checked in a local trial first (Desktop CC_3D軟裝房間試作_2026-10-16, README trials 1-8).
 import * as THREE from "./vendor/three.module.min.js"; // three.js r160 (MIT), self-hosted: the site loads nothing from other hosts
+import { filmTone } from "./film-tone.js?v=auto";
 import { OrbitControls } from "./vendor/OrbitControls.js";
 import { GLTFLoader } from "./vendor/GLTFLoader.js";
 import { mergeGeometries, mergeVertices } from "./vendor/BufferGeometryUtils.js";
@@ -71,7 +72,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   renderer.setPixelRatio(Math.min(devicePixelRatio, compactRender ? 1.5 : 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap; // PCF honours shadow.radius: soft shadow edges (PCFSoft ignores it in r160)
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  filmTone(THREE, renderer, { mix: .45, gain: 1.36, contrast: 1.2, saturation: 1.32 }); // the same film-like look as Room 04, tuned for this lighter room
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   stage.append(renderer.domElement);
   renderer.domElement.setAttribute("role", "img"); renderer.domElement.setAttribute("aria-label", TEXT[lang].canvas);
