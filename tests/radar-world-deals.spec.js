@@ -125,7 +125,11 @@ for(const [lang,width] of [['zh',390],['en',1440]]){
   test('Homepage · compare two UK approval sequences and carry both into the handover '+lang,async({page})=>{
     await page.setViewportSize({width,height:width===390?844:900})
     await page.goto('/?lang='+lang)
-    await expect(page.locator('#trade-radar')).toContainText(lang==='zh'?'八場交易實戰':'eight deal simulations')
+    const feature=page.locator('#trade-radar')
+    await expect(feature).toContainText(lang==='zh'?'八場交易':'all eight deals')
+    await expect(feature).toContainText(lang==='zh'?'示範資料':'Sample data')
+    await expect(feature).toContainText('The Guided Deal')
+    await expect(feature).toContainText('The Deal Story')
     const act=sel=>width===390?page.locator(sel).tap():page.locator(sel).press('Enter')
     await act('.deal-entry')
     const sheet=page.locator('.dg-uk[open]')
