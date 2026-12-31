@@ -12,10 +12,11 @@ export function matchDesk(form,t){
  modal.setAttribute('aria-labelledby','md-title')
  document.body.append(modal)
  let quick={}
- const studio=handover(modal,t)
+ const studio=handover(modal,t,()=>trial?industry:null)
  const one=s=>modal.querySelector(s)
  const usd=c=>c===null?'—':(c<0?'−':'')+'$'+(Math.abs(c)/100).toLocaleString('en-US',{maximumFractionDigits:2})
  const num=(n,s='')=>n===null?'—':n.toLocaleString('en-US')+s
+ let industry=null
  let context,token,real,demo,trial,source,idx
  const blank=()=>({order:{spec:context.spec},bids:[{},{}]})
  const state=()=>trial?demo:real
@@ -48,9 +49,10 @@ export function matchDesk(form,t){
    <div class="md-body">
     <div class="md-bar"><b>${t('一份報價就能試談','One quote is enough')}</b>${trial?'':`<button data-mail>${t('貼上詢價信或報價','Paste enquiry or quote')}</button>`}<button data-reset>↺ ${t('重設本頁籤','Reset this tab')}</button></div>
     <p class="md-unit">${t('美元 · 同一計量單位 · 自同一日起算，到同一收貨點','USD · Same sales unit, start date and delivery point')}</p>
+    ${trial&&industry?`<p id="ii-origin">Industry Intelligence · ${esc(industry.risk)} · ${t('僅供試談，成本假設待核。修改後須重新試算。','Simulation only. Recheck assumptions after any edits.')}</p>`:''}
     <div id="md-assist"></div>
     <table><thead><tr><th scope="col">${t('供應方案','Offer')}</th>${cols.map((k,i)=>`<th scope="col">${parties(i,source.sell)}</th>`).join('')}</tr></thead><tbody id="md-results"></tbody></table>
-    ${trial?`<div class="md-try"><button data-try></button><span class="md-tip"></span></div>`:''}
+    ${trial&&!industry?`<div class="md-try"><button data-try></button><span class="md-tip"></span></div>`:''}
     <details class="md-edit"  ${edit?'open':''}><summary>${t('調整兩廠報價、天數與查證狀態','Edit both quotes, lead times and evidence')}</summary>
      <p>${t('整批另付費用含運輸、測試及其他差額，只列未含在單價內的費用。確定為零才填 0。','Add freight, testing and other lot costs only if excluded from unit cost. Enter 0 only when confirmed.')}</p>
      <table><thead><tr><th></th><th>A</th><th>B</th></tr></thead><tbody>
@@ -107,7 +109,7 @@ export function matchDesk(form,t){
      const s=scores[i]
      return warn(num(s.lead,days),s.slack<0)+(s.slack===null?'':`<small>${s.slack<0?t('晚 ','Late '):t('餘裕 ','Buffer ')}${num(Math.abs(s.slack),days)}</small>`)
     })
-   if(trial){
+   if(trial&&one('[data-try]')){
      const tip=one('.md-tip')
      const button=one('[data-try]')
      if(custom()){
@@ -152,6 +154,7 @@ export function matchDesk(form,t){
  modal.addEventListener('input',e=>{
    const el=e.target,{field,col}=el.dataset
    if(!field)return
+   if(trial&&industry){industry=null;one('#ii-origin')?.remove()}
    quick={};studio.clear();one('#tri-status').textContent='';one('#tri-result').hidden=true
    const d=state()
    const item=col==='-1'?d.order:d.bids[col]
@@ -246,7 +249,7 @@ export function matchDesk(form,t){
      one('[data-tab="'+btn.dataset.tab+'"]').focus()
    }
    if(btn.hasAttribute('data-reset')){
-     if(trial)demo=example()
+     if(trial){industry=null;demo=example()}
      else real=blank()
      render(!trial)
      one('[data-reset]').focus()
@@ -271,7 +274,7 @@ export function matchDesk(form,t){
    context=info
    if(token!==info.id){
      quick={};studio.clear()
-     token=info.id;source=leads
+     industry=null;token=info.id;source=leads
      real=blank()
      idx=info.sample<0?3:info.sample
      trial=info.sample>=0&&(!info.choice||info.choice===[2,2,1][idx])&&!leads.buy.length&&!leads.sell.length
@@ -288,13 +291,14 @@ export function matchDesk(form,t){
  open.snapshot=(id,leads)=>{
    if(token!==id)return null
    reconcile(leads)
-   return {real,demo,trial,idx,plan:studio.snapshot(),quick:Object.fromEntries(Object.entries(quick).filter(([,q])=>q.book).map(([k,q])=>[k,{book:q.book,inputs:q.inputs}]))}
+   return {real,demo,trial,idx,industry,plan:studio.snapshot(),quick:Object.fromEntries(Object.entries(quick).filter(([,q])=>q.book).map(([k,q])=>[k,{book:q.book,inputs:q.inputs}]))}
  }
  open.restore=(info,leads,data)=>{
-   quick={};studio.clear();token=null
+   industry=null;quick={};studio.clear();token=null
    if(!data)return
    setup(info,leads)
    ;({real,demo,trial,idx}=data)
+   industry=data.industry||null
    quick=data.quick||{}
    studio.restore(data.plan)
  }

@@ -10,7 +10,7 @@ import { RUN, TALLY } from './tea-run.js?v=auto'
 import { load, save, isCurrent, changesDeal, replaceDeal } from '../lesson/deal.js?v=1'
 
 const params=new URLSearchParams(location.search)
-let entry='',copiedScope=''
+let entry='',copiedScope='',industryMemory={}
 let angle=0,maker=false,choice=0
 let zh=(params.get('lang')||navigator.language).startsWith('zh')
 const t=(a,b)=>zh?a:b
@@ -57,6 +57,7 @@ function snapshot(){
    started:!!(form.product.trim()&&form.market.trim()&&(choice||form.special||form.origin||!PRODUCTS[0].includes(form.product))),counts:[leads.buy.length,leads.sell.length],match:match.snapshot(info().id,leads)}
 }
 function recover(d){
+ industryMemory={}
  Object.assign(form,d.form);choice=d.choice;angle=d.angle;maker=d.maker
  panel.restore(d.raw,choice,angle)
  match.restore(info(),panel.leads(choice,angle),d.match)
@@ -77,6 +78,7 @@ function marked(){
   return text+esc(rest)
 }
 function refreshGuide(){
+  if(industryMemory.scope&&industryMemory.scope!==scope())industryMemory={}
   const path=panel.refresh(maker,choice,angle,zh)
   syncReport()
   $('#copy').textContent=action()
@@ -141,7 +143,8 @@ function draw(){
     <div class="passage" aria-hidden="true"><i></i><span id="route-name"></span></div>
   </header>
   ${starts(t)}
-  <section id="room63" aria-label="My Deal Room"></section>
+  <button id="ii-launch" aria-haspopup="dialog"><span><small>INDUSTRY INTELLIGENCE</small><b>Think Like an Insider</b></span><span>${t('試試自己的產品。哪個細節會讓你改選工廠？','What could make you switch suppliers? Try your product.')}</span><i>↗</i></button>
+  <section id="room63"  aria-label="My Deal Room"></section>
   ${demoBar(t)}
   <section class="work">${rail(t)}<form autocomplete="off">
     <div id="gd-task" hidden><b></b><button type="button" id="gd-continue"></button></div>
@@ -220,6 +223,27 @@ document.addEventListener('click',e=>{
   if(!b)return
   if((b.id==='run'||b.id==='copy')&&(!form.product.trim()||!form.market.trim())){
     $(form.product.trim()?'#market':'#product').focus()
+    return
+  }
+  if(b.id==='ii-launch'){
+    b.disabled=true
+    import('./industry.js?v=auto').then(({industryDesk})=>{
+      if(!b.isConnected)return
+      if(industryMemory.scope!==scope()||industryMemory.zh!==zh)industryMemory={scope:scope(),zh}
+      industryDesk(form,t,(fields,demo,industry)=>{
+        industryMemory={}
+        Object.assign(form,fields)
+        choice=angle=0;maker=false;entry='';copiedScope=''
+        requested=reported=null
+        desk=makeDesk()
+        draw()
+        const meta=info(),leads=panel.leads(choice,angle)
+        match.restore(meta,leads,{real:{order:{spec:meta.spec},bids:[{},{}]},demo,trial:true,industry,idx:3,quick:{},plan:null})
+        roomUI.paint()
+        match(meta,leads)
+        document.dispatchEvent(new Event('roomchange'))
+      },industryMemory)
+    }).catch(()=>alert(t('研究室載入失敗，請重試。','Please retry loading the lab.'))).finally(()=>b.disabled=false)
     return
   }
   if(b.dataset.start){

@@ -1,3 +1,4 @@
+import {trace} from './industry-model.js?v=auto'
 import {cleanReview} from '../../before-sailing/final-model.js?v=auto'
 import {restoreBook} from './counter-model.js?v=auto'
 import {readTicket,amounts,parse,fields} from './triangle-model.js?v=auto'
@@ -72,7 +73,7 @@ export function checkedDraft(d,external=true){
      const q=m.quick?.[k]
      if(q)quick[k]={book:checkedBook(q.book),inputs:terms(q.inputs,['quote','cash','deposit','apr'])}
    }
-   out.match={real,demo,trial,idx:ordinal(m.idx,3),plan:plan(m.plan,trial?demo:real,external),quick}
+   out.match={real,demo,trial,...(m.industry&&m.idx===3?{industry:trace(m.industry,demo)||fail()}:{}),idx:ordinal(m.idx,3),plan:plan(m.plan,trial?demo:real,external),quick}
  }
  return out
 }

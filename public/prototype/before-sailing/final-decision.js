@@ -253,7 +253,7 @@ export function finalDecision({packet,values,book,limits={},zh,resume=false,tour
      document.querySelector('#fd-printout')?.remove()
      const clone=$('.final-sheet').cloneNode(true)
      clone.id='fd-printout'
-     if(x.label.length+(packet.market?.length||0)+(x.spec?.length||0)+(x.offer?.length||0)>120)clone.classList.add('fx-long')
+     if(packet.industry||x.label.length+(packet.market?.length||0)+(x.spec?.length||0)+(x.offer?.length||0)>120)clone.classList.add('fx-long')
      document.body.append(clone)
      window.addEventListener('afterprint',()=>clone.remove(),{once:true})
      window.print()

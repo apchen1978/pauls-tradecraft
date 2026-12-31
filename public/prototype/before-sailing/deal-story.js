@@ -1,3 +1,5 @@
+import {esc} from '../trade-radar/lesson/desk.js?v=auto'
+import {summary as industrySummary} from '../trade-radar/find/industry-model.js?v=auto'
 import {tag} from '../trade-radar/find/counter-model.js?v=auto'
 import {saveLesson,showLessons} from '../trade-radar/find/counter-notes.js?v=auto'
 import {nt,cash,headline} from './final-paper.js?v=auto'
@@ -50,6 +52,7 @@ export function story(book,b,plan,t){
   <div class="gd-heading"><small>THE DEAL STORY　 /　 ${t('交易復盤','REVIEW')}</small><b>${headline(b.status,t)}</b></div>
   <h3 id="gd-story-title">${t('這筆生意，怎麼走到今天？','How did the deal change?')}</h3>
   <p>${b.i?t('相較 C，資金缺口','Compared with C, the funding gap ')+(gap===0?t('不變','is unchanged'):(gap>0?t('減少 ','fell by '):t('增加 ','rose by '))+cash(Math.abs(gap))):t('目前只評估 C 案','Evaluating C only')} · ${delta>=0?t('達標餘裕 ','Target cushion '):t('距目標還差 ','Short of target by ')}${nt(Math.abs(delta))}</p>
+  ${b.deal.industry?`<p class="ii-trace">${esc(industrySummary(b.deal.industry,b.deal.ticket,b.l.spend,t))}</p>`:''}
   <div class="gd-key">${t('按目前假設重算，分支不可相加。','Current assumptions. Do not add branches.')}<b>${t('最高缺口 / 壓測貢獻','Peak gap / stress contribution')}</b></div>
   <ol>${lineage(rows,b.i).map(line).join('')}</ol>
   <details class="gd-learn"><summary>My Trade Playbook　·　${t('下次先談哪個條件？','What would you negotiate first?')}</summary>
