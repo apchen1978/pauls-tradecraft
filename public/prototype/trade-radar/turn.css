@@ -120,3 +120,4 @@ section#dealJourney .tp-modes{grid-column:1/-1}
 #steps .tp-more>summary{height:auto;min-height:44px;padding:0 4px;border:0;background:transparent;justify-content:flex-start;text-decoration:none}
 /* The fold makes the button rows taller, so the brief's paper sits beside the letter, which keeps room for it. */
 #steps .dj-invite:has(.tp-more) .dj-paper{bottom:auto;top:96px}
+.tp-modes:has(.tp-more)>button{grid-column:1/-1}
