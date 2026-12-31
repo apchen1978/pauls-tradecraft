@@ -1246,3 +1246,42 @@ test("tiles the wok backsplash with subway bricks and keeps the Room 03 budget",
   expect(fallback.image).toEqual([0, 0]);
   await failed.close();
 });
+
+test("window side table: three level feet and distinct supports in the window-seat view", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  for (const [width, lang] of [[1440, "zh"], [390, "en"]]) {
+    await loadRoom(page, width, lang);
+    const { sideTable } = await page.evaluate(() => window.__room03.info().room03LivingDetails);
+    const { feet, legContacts, tableTopY } = sideTable;
+    expect(feet).toHaveLength(3);
+    expect(legContacts).toHaveLength(3);
+    for (const [i, [x, y, z]] of feet.entries()) {
+      expect(Math.hypot(x + 2.20, z + 1.25)).toBeCloseTo(0.145, 5);
+      expect(y).toBeCloseTo(0.0005, 5);
+      const next = feet[(i + 1) % 3];
+      expect(Math.hypot(x - next[0], z - next[2])).toBeCloseTo(Math.sqrt(3) * 0.145, 5);
+      // Measure the actual cap vertices of each leg, not just nominal positions.
+      const contact = legContacts[i];
+      expect(contact.soleMinY).toBeCloseTo(0.0005, 5);
+      expect(contact.soleMaxY).toBeCloseTo(0.0005, 5);
+      expect(contact.jointMinY).toBeGreaterThan(tableTopY - 0.025);
+      expect(contact.jointMaxY).toBeLessThan(tableTopY);
+    }
+    expect(sideTable.topDiameterMm).toBe(380);
+    expect(sideTable.heightMm).toBeCloseTo(519.5, 1);
+    for (const gap of Object.values(sideTable.clearancesMm)) expect(gap).toBeGreaterThanOrEqual(300);
+    // Same camera as the film's Window seat shot. The original two foot
+    // projections were nearly aligned; the new placement separates them.
+    if (width === 1440) {
+      await setReviewCamera(page, [-2.36, 0.78, -0.32], [-0.92, 1.04, 0.78], 49);
+      const xs = await page.evaluate(() => {
+        const { camera, info } = window.__room03;
+        return info().room03LivingDetails.sideTable.feet.map((foot) => camera.position.clone().fromArray(foot).project(camera).x).sort((a, b) => a - b);
+      });
+      expect(xs[1] - xs[0]).toBeGreaterThan(0.035);
+      expect(xs[2] - xs[1]).toBeGreaterThan(0.035);
+    }
+  }
+  expect(errors).toEqual([]);
+});

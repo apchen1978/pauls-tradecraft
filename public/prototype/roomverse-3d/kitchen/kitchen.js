@@ -7925,9 +7925,11 @@ function buildRoom03LivingDetails(scene) {
   const table = makeBatch("window-side-table");
   const tableX = -2.20, tableZ = -1.25, tableTopY = 0.52;
   const tableTopGeometry = table.add(new THREE.CylinderGeometry(0.19, 0.187, 0.025, 24), "#b88b5b", [tableX, tableTopY - 0.0125, tableZ]);
-  const legFeet = [];
+  const legFeet = [], legContacts = [];
+  // Turn the whole tripod 25 degrees so the window-seat view separates all three
+  // supports instead of hiding the rear foot. Preserve their 120-degree spacing.
   for (let i = 0; i < 3; i++) {
-    const angle = -Math.PI / 2 + i * Math.PI * 2 / 3;
+    const angle = -Math.PI / 2 + 25 * Math.PI / 180 + i * Math.PI * 2 / 3;
     const foot = [tableX + Math.cos(angle) * 0.145, 0.0005, tableZ + Math.sin(angle) * 0.145];
     const top = [tableX + Math.cos(angle) * 0.115, tableTopY - 0.02, tableZ + Math.sin(angle) * 0.115];
     const start = new THREE.Vector3(...foot), end = new THREE.Vector3(...top);
@@ -7935,11 +7937,25 @@ function buildRoom03LivingDetails(scene) {
     const leg = new THREE.CylinderGeometry(0.019, 0.024, axis.length(), 7);
     leg.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis.clone().normalize()));
     leg.translate(...start.clone().add(end).multiplyScalar(0.5).toArray());
-    leg.computeBoundingBox();
-    leg.translate(0, 0.0005 - leg.boundingBox.min.y, 0);
+    // Cut the existing lower cap and ring level with the floor. The upper
+    // end remains embedded in the tabletop, and the vertex count stays fixed.
+    const positions = leg.attributes.position;
+    const soleYs = [], jointYs = [];
+    for (let j = 0; j < positions.count; j++) {
+      const y = positions.getY(j);
+      if (y < 0.01) {
+        positions.setY(j, foot[1]);
+        soleYs.push(positions.getY(j));
+      } else if (y > tableTopY - 0.04) {
+        jointYs.push(y);
+      }
+    }
+    legContacts.push({
+      soleMinY: Math.min(...soleYs), soleMaxY: Math.max(...soleYs),
+      jointMinY: Math.min(...jointYs), jointMaxY: Math.max(...jointYs),
+    });
     table.add(leg, "#a77c4e");
-    leg.computeBoundingBox();
-    legFeet.push([foot[0], 0.0005, foot[2]]);
+    legFeet.push([foot[0], foot[1], foot[2]]);
   }
   // The cup, coffee, loop handle and open two-page book sit 1 mm above the tabletop.
   const cupX = tableX + 0.055, cupZ = tableZ - 0.015, cupBase = tableTopY + 0.001;
@@ -8051,7 +8067,7 @@ function buildRoom03LivingDetails(scene) {
   const measuredConsoleTopY = consoleWoodwork ? consoleSupportRay.intersectObject(consoleWoodwork, false).find(({ point }) => Math.abs(point.x + 0.53) < 0.01 && Math.abs(point.z - 3.50) < 0.18)?.point.y ?? null : null;
   tableTopGeometry.computeBoundingBox(); cupBodyGeometry.computeBoundingBox(); openBookGeometry.computeBoundingBox(); potGeometry.computeBoundingBox();
   const furnitureFit = {
-    sideTable: { topDiameterMm: Number((tableTopGeometry.boundingBox.max.x - tableTopGeometry.boundingBox.min.x).toFixed(3)) * 1000, heightMm: Number(((measuredTableTopY - fit["window-side-table"].bounds.min[1]) * 1000).toFixed(1)), footFloorGapMm: Number((fit["window-side-table"].bounds.min[1] * 1000).toFixed(1)), feet: legFeet.map(([x, y, z]) => [x, y, z]), tableTopY: measuredTableTopY, cupBaseGapMm: Number(((cupBodyGeometry.boundingBox.min.y - measuredTableTopY) * 1000).toFixed(1)), bookBaseGapMm: Number(((openBookGeometry.boundingBox.min.y - measuredTableTopY) * 1000).toFixed(1)), clearancesMm: clearances.sideTable },
+    sideTable: { topDiameterMm: Number((tableTopGeometry.boundingBox.max.x - tableTopGeometry.boundingBox.min.x).toFixed(3)) * 1000, heightMm: Number(((measuredTableTopY - fit["window-side-table"].bounds.min[1]) * 1000).toFixed(1)), footFloorGapMm: Number((fit["window-side-table"].bounds.min[1] * 1000).toFixed(1)), feet: legFeet.map(([x, y, z]) => [x, y, z]), legContacts, tableTopY: measuredTableTopY, cupBaseGapMm: Number(((cupBodyGeometry.boundingBox.min.y - measuredTableTopY) * 1000).toFixed(1)), bookBaseGapMm: Number(((openBookGeometry.boundingBox.min.y - measuredTableTopY) * 1000).toFixed(1)), clearancesMm: clearances.sideTable },
     plant: { potDiameterMm: Number((potGeometry.boundingBox.max.x - potGeometry.boundingBox.min.x).toFixed(3)) * 1000, potHeightMm: Number(((potGeometry.boundingBox.max.y - potGeometry.boundingBox.min.y) * 1000).toFixed(1)), overallHeightMm: Number(((plantBox.max[1] - plantBox.min[1]) * 1000).toFixed(1)), footFloorGapMm: Number((plantBox.min[1] * 1000).toFixed(1)), clearancesMm: clearances.plant },
     console: { supportY: measuredConsoleTopY, supportGapMm: Number(((fit["tv-console-living-set"].bounds.min[1] - measuredConsoleTopY) * 1000).toFixed(1)), lowestItemY: Number(fit["tv-console-living-set"].bounds.min[1].toFixed(4)), highestItemY: Number(fit["tv-console-living-set"].bounds.max[1].toFixed(4)), screenFrameBottomY: 0.785 },
   };
