@@ -3,7 +3,7 @@ body.qing{--pine:#12496a;--rust:#8e4317;--amber:#ffd062;--paper:#fffdf5;backgrou
 .xiu h1,.qing h1,.library h1{color:var(--pine)}
 #home{font-weight:800;color:var(--pine)}
 .shelfTitle{text-align:center;margin:35px 0 28px}.shelfTitle .kicker{justify-content:center}.shelfTitle .kicker:after{content:'';height:3px;width:29px;background:currentColor}.shelfTitle h1{margin:8px 0}.shelfTitle p{color:#59625a}
-.books{display:grid;grid-template-columns:repeat(3,1fr);gap:23px}
+.books{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:23px}
 .book{background:var(--paper);text-align:left;overflow:hidden;border:1.5px solid #263d37;border-radius:14px;box-shadow:0 6px 0 #273831;transition:transform .22s;position:relative}
 .book.xiu{--tone:#86382a}.book.qing{--tone:#164968}.book.zhe{--tone:#165643}
 .cover{height:clamp(240px,26vw,338px);position:relative;border-bottom:2px solid var(--tone);overflow:hidden}
@@ -96,3 +96,5 @@ nav button.passed:hover em{text-decoration:underline}
 @media(max-width:990px){nav :is(span.now,button){font-size:13px;gap:3px}}
 @media(max-width:735px){nav :is(span.now,button){font-size:12px;gap:3px}.shelfTitle{margin:14px 0}}
 @media(max-width:364px){nav :is(span.now,button){font-size:11px}}
+
+.book.maya{--tone:#9b4f43;display:block;text-decoration:none}.book.maya:hover{color:inherit}@media(max-width:805px){.book.maya{display:grid}}

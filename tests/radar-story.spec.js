@@ -50,7 +50,7 @@ test("the radar opens the story in the page language, and the first comic leads 
   await expect(page.locator("#c2")).toBeInViewport();
 });
 
-test("the header with both stories fits every desktop width", async ({ page }) => {
+test("the header with four stories fits every desktop width", async ({ page }) => {
   await page.goto("/prototype/trade-radar/?lang=en");
   await expect(page.locator("#storyDoor2")).toContainText("Xiaoqing");
   for (const width of [761, 820, 941, 1024, 1061, 1201, 1280, 1380, 1381, 1440]) {
@@ -76,5 +76,73 @@ for(const lang of ['zh','en'])for(const width of [320,390,1440]){
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width)
     await page.click('.yours a')
     await expect(page.locator('[data-market="2"]')).toHaveAttribute('aria-pressed','true')
+  })
+}
+
+for(const lang of ['zh','en'])for(const width of [390,1440]){
+  test('Maya illustrated story, four links and no fake play flow '+lang+width,async({page})=>{
+    await page.setViewportSize({width,height:844})
+    const errors=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    await page.goto('/prototype/trade-radar/?lang='+lang)
+    const links=page.locator('.story-door'),cards=page.locator('.story-card')
+    await expect(links).toHaveCount(4)
+    await expect(cards).toHaveCount(4)
+    await expect(page.locator('#storyDoor4')).toHaveAttribute('href','story-maya/'+(lang==='en'?'en/':''))
+    await expect(page.locator('#storyCard4')).toHaveAttribute('href','story-maya/'+(lang==='en'?'en/':''))
+    if(width===1440){
+      await expect(page.locator('#storyDoor4 .story-label small')).toBeVisible()
+      const [a,b,c,d]=await Promise.all([1,2,3,4].map(n=>cards.nth(n-1).boundingBox()))
+      expect(Math.abs(a.y-b.y)).toBeLessThan(1)
+      expect(Math.abs(c.y-d.y)).toBeLessThan(1)
+      expect(c.y).toBeGreaterThan(a.y+a.height)
+      expect(Math.abs(a.x-c.x)).toBeLessThan(1)
+      await page.locator('#storyDoor4').click()
+    }else{
+      await expect(page.locator('.story-strip')).toBeHidden()
+      await page.locator('#storyCard4').click()
+    }
+    await expect(page.locator('h1')).toHaveText(lang==='zh'?'Maya 的雷達':'Maya’s Radar')
+    await expect(page.locator('.chapter')).toHaveCount(4)
+    await expect(page.locator('.volumes a')).toHaveCount(4)
+    await expect(page.locator('.volumes a[aria-current="page"]')).toHaveText(lang==='zh'?'Maya 的雷達':'Maya’s Radar')
+    const pictures=page.locator('figure img')
+    await expect(pictures).toHaveCount(4)
+    for(const img of await pictures.all()){
+      await img.scrollIntoViewIfNeeded()
+      await expect.poll(()=>img.evaluate(el=>el.naturalWidth)).toBe(1200)
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    await expect(page.locator('#practice')).toContainText(lang==='zh'?'非真實成交紀錄':'not an actual transaction')
+    if(lang==='zh')await expect(page.locator('#practice')).toContainText('比較三家供應商')
+    await expect(page.locator('#practice a').last()).toHaveAttribute('href','/?lang='+lang)
+    await expect(page.locator('.works a').filter({hasText:'Well Said'})).toHaveAttribute('href','https://apchen1978.github.io/well-said/codex/conversation.html#pilotorder')
+    if(lang==='en')expect(await page.locator('main').innerText()).not.toMatch(/[\u3400-\u9fff]/)
+    await page.locator('.top a').first().click()
+    await expect(page.locator('#hero h1')).toBeVisible()
+    await page.goto('/prototype/trade-radar/play/?lang='+lang)
+    await expect(page.locator('.book')).toHaveCount(4)
+    await expect(page.locator('[data-book]')).toHaveCount(3)
+    await page.locator('#mayaStory').click()
+    await expect(page.locator('h1')).toHaveText(lang==='zh'?'Maya 的雷達':'Maya’s Radar')
+    expect(errors).toEqual([])
+  })
+}
+
+for(const lang of ['zh','en']){
+  test('four story labels and all header controls do not overlap in standard mode '+lang,async({page})=>{
+    await page.goto('/prototype/trade-radar/?view=full&lang='+lang)
+    await expect(page.locator('#hero h1')).toBeVisible()
+    await expect(page.locator('#findOpen')).toBeVisible()
+    for(const width of [761,820,925,926,960,961,1024,1081,1180,1280,1320,1321,1440,1560,1561,1660,1661,1920]){
+      await page.setViewportSize({width,height:900})
+      const boxes=await page.locator('body>header .wrap').evaluate(el=>{
+        const visible=Array.from(el.children).flatMap(x=>x.matches('.story-strip')?Array.from(x.children):[x]).filter(x=>x.getClientRects().length)
+        return visible.map(x=>({id:x.id||x.className,left:x.getBoundingClientRect().left,right:x.getBoundingClientRect().right}))
+      })
+      for(let i=1;i<boxes.length;i++)expect(boxes[i].left+1,JSON.stringify({width,lang,boxes})).toBeGreaterThanOrEqual(boxes[i-1].right)
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+      expect(await page.locator('body>header').evaluate(el=>el.offsetHeight)).toBeLessThan(70)
+    }
   })
 }

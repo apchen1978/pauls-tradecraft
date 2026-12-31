@@ -421,11 +421,11 @@ function homeScreen(){
  ['hero',L('美國　／　行李箱','US · Luggage'),L('修了八年行李箱。<br>做外銷，先翻保固頁。','Eight years fixing luggage.<br>One line in the warranty.'),L('撥輪子、找買家','Find the buyer')]]
  stage.className='shelf'
  const completed=ids.filter(id=>(id==='zhe'?savedZ:games[id])?.scene===5).length
- stage.innerHTML='<div class="shelfTitle"><div class="kicker">TRADE RADAR　/　'+L('外銷小劇場','EXPORT STORIES')+'</div><h1 tabindex="-1">'+L('今天，換你做外銷。','Your turn at the export desk.')+'</h1><p>'+L('三個故事，三種看生意的眼光。今天想跟誰學一招？','Three people, three ways to spot an opportunity. Pick a story.')+'</p></div><div class="books">'+ids.map((id,i)=>{
+ stage.innerHTML='<div class="shelfTitle"><div class="kicker">TRADE RADAR　/　'+L('外銷小劇場','EXPORT STORIES')+'</div><h1 tabindex="-1">'+L('今天，換你做外銷。','Your turn at the export desk.')+'</h1><p>'+L('四個人的雷達，三篇可以玩，第四篇換成採購方的視角。','Four people, four perspectives. Play three stories or read the buyer’s story.')+'</p></div><div class="books">'+ids.map((id,i)=>{
  const [image,place,blurb,action]=data[i],progress=id==='zhe'?savedZ?.scene:games[id]?.scene
  return '<button class="book '+id+'" data-book="'+id+'"><div class="cover"><img src="'+img[image]+'" alt=""><span class="'+(progress===5?'earned':'')+'">'+(progress===5?'✓':'0'+(i+1))+'</span></div><div class="synopsis"><small>'+place+'</small><b>'+titleOf(id)+'</b><p>'+blurb+'</p><em>'+(progress===5?L('看筆記','View notes'):progress?L('繼續這一幕','Resume'):action)+' →</em></div></button>'
- }).join('')+'</div>'
- stage.insertAdjacentHTML('beforeend',`<div id="progressShelf"><b>${L('完成','Completed')} ${completed} / 3</b>
+ }).join('')+'<a class="book maya" id="mayaStory" href="../story-maya/'+L('','en/')+'"><div class="cover"><img src="../story-maya/01-quotes.webp" alt=""><span>04</span></div><div class="synopsis"><small>'+L('新加坡　／　採購決策','Singapore · Purchasing')+'</small><b>'+L('Maya 的雷達','Maya’s Radar')+'</b><p>'+L('三份報價，最便宜的那一份，<br>她最後沒有簽字。','Three quotations. <br>The cheapest one remained unsigned.')+'</p><em>'+L('閱讀漫畫','Read the illustrated story')+' →</em></div></a></div>'
+ stage.insertAdjacentHTML('beforeend',`<div id="progressShelf"><b>${L('互動故事完成','Interactive stories completed')} ${completed} / 3</b>
  <span>${savedHere?L('進度只存在本機','Progress saved on this device'):L('進度僅限這次開啟','Session only')}</span>
  <button data-clear="stories">${L('清除故事進度','Clear story progress')}</button></div>`)
 }

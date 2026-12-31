@@ -1,8 +1,8 @@
 .story-door{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:2px 14px 2px 3px;border-radius:10px;background:#f6ecd6;color:#5c2a22;text-decoration:none;font-size:15px;font-weight:650;white-space:nowrap}.story-door img{flex:none;width:40px;height:40px;border-radius:8px}.story-door:hover span,.story-card:hover em{text-decoration:underline}:is(.story-door,.story-card):focus-visible{outline:3px solid #b9822f;outline-offset:2px}
 .story-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:26px 0}.story-card{display:grid;grid-template-columns:42% minmax(0,1fr);gap:24px;align-items:center;border-radius:14px;overflow:hidden;background:#f6ecd6;color:#26343a;text-decoration:none}.story-card img{display:block;width:100%;height:100%;object-fit:cover}.story-card span{display:grid;gap:6px;padding:20px 20px 20px 0}.story-card b{font:700 29px/1.3 Georgia,"Noto Serif TC","PMingLiU",serif}.story-card i{font-style:normal;font-size:17px;line-height:1.6}.story-card em{font-style:normal;font-weight:650;color:#8c2f26}
-@media(max-width:1380px){.story-door{padding:2px}.story-door span{display:none}}@media(max-width:1000px){.story-card{grid-template-columns:1fr;gap:0;align-content:start}.story-card img{height:auto}.story-card span{padding:16px 18px 20px}}@media(max-width:1060px){.portfolio-name{display:none}}@media(max-width:800px){#shareLabel{display:none}}@media(max-width:760px){.story-door{display:none}.story-pair{grid-template-columns:1fr}}@media print{.story-door,.story-card,.find-card{display:none}}
+@media(max-width:1000px){.story-card{grid-template-columns:1fr;gap:0;align-content:start}.story-card img{height:auto}.story-card span{padding:16px 18px 20px}}@media(max-width:1060px){.portfolio-name{display:none}}@media(max-width:800px){#shareLabel{display:none}}@media(max-width:760px){.story-door{display:none}.story-pair{grid-template-columns:1fr}}@media print{.story-door,.story-card,.find-card{display:none}}
 .find-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:center;margin:-10px 0 26px;padding:20px 24px;border-radius:14px;background:#0f3a35;color:#fff;text-decoration:none}.find-card b{font:700 24px/1.35 Georgia,"Noto Serif TC","PMingLiU",serif}.find-card i{grid-row:2;font-style:normal;color:#d5e5df;font-size:16px}.find-card em{grid-row:1/3;grid-column:2;font-style:normal;font-weight:700;color:#e8bd6c;white-space:nowrap}.find-card:hover em{text-decoration:underline}.find-card:focus-visible{outline:3px solid #b9822f;outline-offset:2px}@media(max-width:760px){.find-card{grid-template-columns:1fr}.find-card em{grid-row:auto;grid-column:1}}
-.story-pair{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.story-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .story-card{display:flex;flex-direction:column;gap:0;align-items:stretch;box-shadow:0 6px 22px -16px #142c35;background:#f6ebe2;color:#482731}
 .story-card img{width:100%;height:auto;aspect-ratio:1200/630}
 .story-card span{padding:18px 22px 22px;grid-template-rows:auto 1fr auto;gap:9px;flex:1}
@@ -11,7 +11,7 @@
 #storyCard2,#storyDoor2{background:#e2edf2;color:#183b53}
 #storyCard3,#storyDoor3{background:#e2ece6;color:#183c36}
 .story-card:hover img{filter:brightness(1.05)}
-@media(max-width:1560px){.story-door{padding:2px}.story-door span{display:none}}
+
 @media(max-width:760px){.story-pair{grid-template-columns:1fr}}
 @media(min-width:761px) and (max-width:1179px){
   header .wrap{gap:5px}
@@ -51,9 +51,69 @@
 }
 @media print{#playStories{display:none}}
 
+/* Four illustrated columns on the same line as the existing navigation. */
+.story-strip{display:none}
 .story-count{display:none}
-@media screen and (min-width:761px) and (max-width:1560px){
-  html[lang^="zh"] .story-count[lang="zh-Hant"],html[lang="en"] .story-count[lang="en"]{
-    display:inline-block;white-space:nowrap;font-size:13px;font-weight:650;color:#805520
-  }
+#storyCard4,#storyDoor4{background:#f2e0d8;color:#63362f}
+@media(min-width:761px){
+  body>header .wrap{gap:clamp(4px,.75vw,10px)}
+  body>header .story-strip{display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-width:0;gap:clamp(4px,.6vw,9px);margin-inline:auto}
+  body>header #mode{margin-left:0;flex:0 1 auto;max-width:180px;white-space:normal;line-height:1.3;text-align:center}
+  body>header :is(#home,#share,#language,#findOpen){flex:none}
+  html[lang^="zh"] .story-count[lang="zh-Hant"],html[lang="en"] .story-count[lang="en"]{display:inline-block;white-space:nowrap;font-size:12px;font-weight:650;color:#805520;margin-right:3px}
+  .story-door{gap:6px;padding:3px 8px 3px 3px;min-height:44px;max-width:100%;font-size:12px}
+  .story-door img{width:36px;height:36px;object-fit:cover}
+  .story-label{display:grid;gap:2px;line-height:1.2;text-align:left}
+  .story-label b{font-weight:750}
+  .story-label small{font-size:11px;line-height:1.2;color:inherit;opacity:.82;font-weight:600}
+  .story-door:hover .story-label{text-decoration:none}
+  .story-door:hover b{text-decoration:underline;text-underline-offset:3px}
 }
+@media(min-width:761px) and (max-width:1399px){
+  body>header .portfolio-name{display:none}
+  .story-suffix{display:none}
+}
+@media(min-width:761px) and (max-width:1080px){
+  body>header #mode{max-width:126px;font-size:11px;padding-inline:5px}
+  body>header .story-strip{gap:3px}
+  body>header .story-count{font-size:11px;margin:0}
+  .story-door{gap:4px;padding:2px 5px 2px 2px}
+  .story-door img{width:32px;height:32px}
+  .story-label b{font-size:11px}
+  .story-label small{font-size:10px}
+}
+@media(min-width:761px) and (max-width:925px){
+  body>header #mode{max-width:100px;font-size:10px}
+  body>header .story-strip{gap:3px}
+  body>header .story-count{display:none!important}
+  .story-door{flex-direction:column;gap:2px;padding:3px 5px}
+  .story-door img{width:27px;height:27px}
+  .story-label{display:block;text-align:center}
+  .story-label small{display:none}
+}
+@media(min-width:761px) and (max-width:805px){
+  body>header #mode{max-width:80px}
+  .story-door{padding-inline:3px}
+}
+/* The standard desk also shows the "own product" button. Reserve its space
+   instead of letting the shelf overlap the evidence disclosure. */
+@media(min-width:761px) and (max-width:1660px){
+  html[lang=en]:not(.is-easy) body>header .portfolio-name{display:none}
+}
+@media(min-width:926px) and (max-width:1320px){
+  html:not(.is-easy) body>header #mode{max-width:126px;font-size:11px;padding-inline:5px}
+  html:not(.is-easy) body>header #findOpen{font-size:12px;padding-inline:7px}
+  html:not(.is-easy) body>header .story-strip{gap:4px}
+  html:not(.is-easy) .story-door{flex-direction:column;gap:2px;padding:3px 6px}
+  html:not(.is-easy) .story-door img{width:26px;height:26px}
+  html:not(.is-easy) .story-label{text-align:center;gap:1px}
+  html:not(.is-easy) .story-label b{font-size:11px}
+  html:not(.is-easy) .story-label small{font-size:10px}
+}
+@media(min-width:761px) and (max-width:960px){
+  html:not(.is-easy) body>header .story-count{display:none!important}
+}
+@media(min-width:761px) and (max-width:925px){
+  html:not(.is-easy) body>header #findOpen{font-size:12px;padding-inline:7px}
+}
+@media print{.story-strip{display:none!important}}

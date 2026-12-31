@@ -46,8 +46,10 @@ for (const lang of ['zh','en']) {
     await page.locator('#playStories').press('Enter')
     await expect(page.locator('#play')).toHaveAttribute('href','../trade-radar/play/?lang='+lang)
     await page.locator('#play').press('Enter')
-    await expect(page.locator('.book')).toHaveCount(3)
-    if (reduce) await checkHover('.book',3)
+    await expect(page.locator('.book')).toHaveCount(4)
+    await expect(page.locator('[data-book]')).toHaveCount(3)
+    await expect(page.locator('#mayaStory')).toHaveAttribute('href','../story-maya/'+(lang==='en'?'en/':''))
+    if (reduce) await checkHover('.book',4)
     await fits()
     for (const [,id] of stories) {
       await click('[data-book='+id+']')
