@@ -67,11 +67,11 @@ export function counterLab({packet,values:f,t,selected,store}){
    <h3>${diff.spend>=0?t('首批少付 ','Spend down '):t('首批多付 ','Spend up ')}${usd(Math.abs(diff.spend))}</h3>
    <p>${t('資金缺口','Cash gap')} ${usd(a.bank)} → ${usd(b.bank)}　·　${t('交期餘裕','Buffer')} ${a.slack} → ${b.slack} d</p>
    <p>${bottleneck}</p><div id="cl-verdict" role="status"></div></div>
+   ${button('assess',t('帶入完整財務評估','Evaluate this deal')+' · '+tag(r)+' →',true)}
    <div class="cl-private"><b>◇　${t('私人談判底線','Private limits')}</b>
    <p>${t('只在本頁，留白不評。未傳給對手，也不列入檔案。','Memory only. Blanks not rated. Not shared or exported.')}</p>
    <div class="cl-fields">${['bank','net','slack','tied'].map(k=>`<label>${guards[k]}<input inputmode="decimal" maxlength="12" data-guard="${k}" value="${esc(limits[k]||'')}" placeholder="—"></label>`).join('')}</div>
    <label><input type="checkbox" data-guard="quality" ${limits.quality?'checked':''}> ${t('同款證據未核，暫緩','Hold until evidence is verified')}</label></div>
-   ${button('assess',t('帶入完整財務評估','Evaluate this deal')+' · '+tag(r)+' →',true)}
    ${button('report',t('僅比較條件（未含匯率與折讓）','Terms only · before FX and discounts')+'　'+tag(l)+' → '+tag(r),true)}
    </section></main>
    <div class="cl-bottom"><p>${t('看懂讓步的代價，才知道這場談判究竟贏了什麼。','A concession is only valuable when you understand what it costs.')}</p>

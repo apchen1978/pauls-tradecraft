@@ -1,3 +1,4 @@
+import {nextMatch} from './guided-model.js?v=auto'
 import {encodeDraft,decodeDraft} from './room-draft.js?v=auto'
 import {esc} from '../lesson/desk.js?v=1'
 
@@ -85,25 +86,35 @@ export function room(t,snapshot,restore,incoming){
    e.target.value=''
  }
  const open=()=>{draw();modal.showModal()}
- function paint(){
-   const host=$('#room63')
-   if(!host)return
+ function progress(){
    const d=snapshot(),m=d.match,c=m?.plan,f=c?.finance
    const [buy,sell]=d.counts
    const live=m&&(m.trial?m.demo:m.real)
    const review=f?.book?.review
-   const step=review?.stage||f?.stage||(c?4:live?.order.qty?3:buy||sell?2:1)
-   const next=review?t('續評方案 ','Resume ')+String.fromCharCode(67+review.chosen):f?.stage===6?t('繼續主管簡報','Resume brief'):f?.stage===5?t('繼續匯率試算','Resume FX'):c?t('繼續方案 C','Resume plan C'):live?.order.qty?t('繼續比較與談判','Continue negotiation'):buy&&sell?t('開始供需匹配','Compare offers'):buy?t('接著找工廠','Find a factory'):sell?t('接著找買家','Find a buyer'):d.started?t('查看搜尋建議','View search brief'):t('填我的產品','Enter my product')
+   const active=live&&(m.trial||['qty','days','price'].some(k=>live.order[k])||live.bids.some(b=>b.unit||b.moq||b.offer))
+   const status=active?nextMatch(live):null
+   const step=review?.stage||f?.stage||(c?4:status?.step||(buy||sell?2:1))
+   return {d,m,c,f,buy,sell,review,active,status,step}
+ }
+ function paint(){
+   const host=$('#room63')
+   if(!host)return
+   const {d,m,c,f,buy,sell,review,active,status,step}=progress()
+   const action={qty:t('補承購量','Add quantity'),spec:t('核對買方規格','Check specification'),days:t('補到貨期限','Add deadline'),price:t('補買方單價上限','Add buyer cap'),bid:t('補齊一份廠價','Complete one quote')}
+   const next=review?t('續評方案 ','Resume ')+String.fromCharCode(67+review.chosen):f?.stage===6?t('繼續主管簡報','Resume brief'):f?.stage===5?t('繼續匯率試算','Resume FX'):c?t('繼續方案 C','Resume plan C'):status?.missing?action[status.missing]:active?t('繼續比較與談判','Continue negotiation'):buy&&sell?t('開始供需匹配','Compare offers'):buy?t('接著找工廠','Find a factory'):sell?t('接著找買家','Find a buyer'):d.started?t('查看搜尋建議','View search brief'):t('填我的產品','Enter my product')
    const stages=t(['產品','供需','談判','資金','匯率','簡報'],['Product','Match','Terms','Cash','FX','Brief'])
    const html=`<div class="room63-top"><strong>MY DEAL ROOM</strong><button id="room-save">${label()}${read(disk)?' · 1':''}</button></div>
    <div class="room63-steps">${stages.map((s,i)=>`<span ${i+1===step?'aria-current="step"':''}><small>0${i+1}</small>${s}</span>`).join('')}</div>
-   <div class="room63-bottom"><span>${t('買家','Buyers')} <b>${buy}</b>　${t('工廠','Factories')} <b>${sell}</b> · ${t('線索待查','Unchecked')}</span><button id="room-go">${next} →</button></div>`
+   <div class="room63-bottom"><span>${t('買家','Buyers')} <b>${buy}</b>　${t('工廠','Factories')} <b>${sell}</b> · ${m?.trial?t('示範中','Example'):t('線索待查','Unchecked')}</span><button id="room-go">${next} →</button></div>`
    if(host.dataset.view!==html){host.innerHTML=html;host.dataset.view=html}
    $('#room-go').onclick=()=>{
-     if(c||live?.order.qty||buy&&sell){
+     // A click can precede the debounced repaint after closing the quote dialog.
+     const {d,c,active,buy,sell,status}=progress()
+     if(c||active||buy&&sell){
        const b=$('#quick-match')
        b.dataset.resume=c?'yes':'no'
        b.click();delete b.dataset.resume
+       if(!c&&status?.missing)document.querySelector('.md[open] [data-jump=need]')?.click()
      }
      else if(buy||sell)$('[data-side="'+(buy?1:0)+'"]').click()
      else if(d.started)$('#jump-advice').click()
@@ -113,7 +124,7 @@ export function room(t,snapshot,restore,incoming){
    const route=$('#route63')
    if(route){
      route.hidden=!(buy||sell)
-     route.textContent=buy&&sell?t('買賣雙方已備妥，開始比較 →','Compare both sides →'):next+' →'
+     route.textContent=next+' →'
      route.onclick=$('#room-go').onclick
    }
  }

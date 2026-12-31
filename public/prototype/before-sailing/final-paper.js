@@ -32,7 +32,7 @@ export function paper(packet,book,a,b,t,sample,before){
  const x=packet.ticket
  const left=tag(a.i),right=tag(b.i)
  const row=(key,value)=>`<div class="fx-row"><span>${key}</span><b>${value}</b></div>`
- const change=fn=>fn(a)+' → '+fn(b)
+ const change=fn=>a.i===b.i?fn(b):fn(a)+' → '+fn(b)
  const money=n=>'US$'+(n/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
  const bound=s=>!s.result.net?t('無淨曝險','Neutral'):s.result.bound===null?t('無解','No solution'):(s.result.net<0?'≤ ':'≥ ')+s.result.bound.toFixed(4)
  const product={
@@ -50,7 +50,7 @@ export function paper(packet,book,a,b,t,sample,before){
  const caution=b.issues.some(i=>!['slack','proof'].includes(i))?t('內部條件待核。','Recheck internal limits. '):''
  const noApproval=t('試談假設，未核准','Simulation · No approval')
  return `<article class="final-sheet">
- <div class="fx-line"><small>PAUL’S TRADECRAFT　/　TRADE RADAR</small><small>THE FINAL DECISION　·　${left} → ${right}</small></div>
+ <div class="fx-line"><small>PAUL’S TRADECRAFT　/　TRADE RADAR</small><small>THE FINAL DECISION　·　${left===right?right:left+' → '+right}</small></div>
  <h1>${t('最終主管決策簡報','Executive decision brief')}</h1>
  <h2>${esc(x.label)}${packet.market?'　 /　'+esc(packet.market):''}　·　${x.qty.toLocaleString('en-US')} ${t('件','units')}</h2>
  <div class="fx-band"><b>${headline(b.status,t)}</b><span>${t('選定方案','Selected')} ${right}　 ·　${noApproval}</span></div>
