@@ -1,3 +1,4 @@
+import {deadlineBreach} from '../trade-radar/find/decision-model.js?v=auto'
 import {evaluate,redlines,tag} from '../trade-radar/find/counter-model.js?v=auto'
 import {readFunding,ledger,number,minimum} from './order-funding.js?v=auto'
 import {protection,readFx} from '../after-rate-decision/order-fx.js?v=auto'
@@ -54,10 +55,10 @@ export function computePlan(packet,values,rows,i,raw,limits={}){
   terms:m.tied?'inventory':'ok',
   funding:l.residual?'loss':l.bank?'funding':'ok',
   fx:!fx?'missing':result.value<fx.target?'short':'ok',
-  delivery:m.slack<0?'late':m.slack<3?'buffer':'ok',
+  delivery:deadlineBreach(packet.industry?.decision,m.arrival)?'fixed':m.slack<0?'late':m.slack<3?'buffer':'ok',
   proof:changed?'changed':m.proof==='pass'?'ok':m.proof==='fail'?'fail':'evidence'
  }
- const hold=issues.length>0||['changed','fail'].includes(flags.proof)||l.residual>0||flags.fx==='short'||m.slack<0
+ const hold=deadlineBreach(packet.industry?.decision,m.arrival)||issues.length>0||['changed','fail'].includes(flags.proof)||l.residual>0||flags.fx==='short'||m.slack<0
  const status=!fx?'incomplete':hold?'hold':Object.values(flags).every(s=>s==='ok')?'review':'conditional'
  return {i,order,m,deal,f:funding,cash,l,fx,result,flags,issues,status,min:minimum(deal,funding),cut}
 }

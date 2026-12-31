@@ -1,3 +1,4 @@
+import {effectiveDeadline} from './decision-model.js?v=auto'
 import {buyer,factory,project} from './counter-wire.js?v=auto'
 import {ledger,readFunding} from '../../before-sailing/order-funding.js?v=auto'
 import {readNumber} from './match-model.js?v=auto'
@@ -22,7 +23,7 @@ export function evaluate(p,f,row){
  const terms={...p.terms,moq,unit,extra:p.terms.extra+setup,make,days}
  const funding={...f,deposit:deposit/100,credit,collection}
  const l=ledger({...p,terms},funding)
- return {spend:l.spend,bank:l.bank,tied:Math.max(0,moq-qty)*unit,slack:days-make-terms.transit,
+ return {spend:l.spend,bank:l.bank,tied:Math.max(0,moq-qty)*unit,slack:effectiveDeadline(p.industry?.decision,days)-make-terms.transit,
    net:l.sales-l.spend-l.interest,interest:l.interest,arrival:make+terms.transit,
    proof:row.spec?'changed':p.ticket.proof,terms,funding}
 }

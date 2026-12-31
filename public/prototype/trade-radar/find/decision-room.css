@@ -1,0 +1,91 @@
+.dr-doors{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;margin-bottom:14px}
+.dr-doors #ii-launch{margin:0}
+#dr-open{border:1px solid #c7af83;border-radius:12px;text-align:left;padding:15px 22px;cursor:pointer;background:linear-gradient(110deg,#fff9e9,#eee3cb);color:#133848;line-height:1.55;font:500 14px system-ui}
+#dr-open small,.dr-save{color:#805322;font:600 12px system-ui}
+#dr-open b{display:block;font:600 22px Georgia;margin:4px 0}
+.ii:has(.dr){width:min(1170px,98vw)}
+.ii:has(.dr) header{padding-top:8px}
+.ii:has(.dr) header p{display:none}
+.ii:has(.dr) header h2{font-size:32px}
+.ii:has(.dr) .ii-cases{margin-top:9px}
+.ii .ii-cases button{font-size:14px}
+.dr-save,.dr-policy,.dr-line,.dr-person,.dr-buttons{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dr-save{margin-bottom:9px;line-height:1.5}
+.ii .dr-save button{background:none;border:0;padding:3px;text-decoration:underline;text-underline-offset:4px;font-size:13px}
+.ii .dr-ticket{background:repeating-radial-gradient(circle at 90% 140%,transparent 0 30px,#dfbc721a 31px 32px),#113647;color:#fff;padding:20px;border-radius:11px}
+.dr-ticket b{display:block;font:600 23px Georgia;margin:14px 0}
+.ii .dr-ticket small,.ii .dr-head small,.ii .dr-alt>small{color:#ffda9c}
+.dr-policy{padding:4px 15px;background:#faf8f0;justify-content:space-between;border:1px solid #d8d1bf;border-radius:9px;margin:0 0 12px}
+.dr-policy label{display:flex;align-items:center;gap:8px;min-height:44px;font:600 14px system-ui;color:#2b4c51}
+.ii .dr-policy input[type=checkbox]{width:18px;height:18px;min-height:18px;padding:0;accent-color:#11564d}
+.ii .dr-policy input[inputmode]{width:65px}
+.dr-summary{display:grid;grid-template-columns:1fr 1.2fr;border-radius:14px;overflow:hidden;background:#fffefa;border:1px solid #c9d8cf}
+.dr-head{padding:20px 23px;color:#f7fcf9;background:repeating-radial-gradient(circle at 90% -30%,transparent 0 35px,#f2d4b015 36px 37px),linear-gradient(124deg,#0d273b,#0d514f)}
+.ii .dr-head h3{font-size:26px;color:#ffda9c}
+.dr-head b{font-size:14px;color:#cee2da}
+.dr-chart{padding:16px 24px;font-variant-numeric:tabular-nums}
+.dr-chart>div:first-child,.dr-line{display:flex;align-items:center;justify-content:space-between}
+.dr-chart em{font:650 13px system-ui;color:#a3512b}
+.dr-row{display:grid;grid-template-columns:20px minmax(0,1fr) 50px minmax(85px,auto);gap:8px;align-items:center;margin-top:4px;color:#117064}
+.dr-row.out{color:#aa5330}
+.dr-row strong{text-align:right;overflow-wrap:anywhere}
+.dr-row svg{height:27px;width:100%}
+.dr-line{margin:12px 0}
+.dr-roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ii .dr-roles section{padding:18px;background:#fffefa;border-radius:12px;border:1px solid #c8d8d2;box-shadow:0 6px 14px #15363306}
+.dr-person{gap:14px}
+.dr-face{display:block;width:70px;height:70px;flex:none;background:url(decision-team.webp) no-repeat left center/300% 100%;border-radius:50%;box-shadow:0 0 0 3px #efdbb9}
+.dr-face-1{background-position:center}
+.dr-face-2{background-position:right}
+.ii .dr-person h3{font-size:21px;margin:3px 0 0}
+.ii .dr-roles p{margin:15px 0;font-size:16px;font-weight:550;line-height:1.65}
+.dr-roles section>div:last-child{color:#40615e;border-top:1px solid #dae1db;padding-top:10px;font-size:14px}
+.ii .dr-source{font-size:13px;color:#526963;margin:12px 0 18px}
+.ii .dr-alt{border-radius:14px;padding:22px 24px;color:white;background:linear-gradient(128deg,#092638,#164f50);margin-bottom:16px}
+.ii .dr-alt>h3{font-size:32px;margin:0 0 4px}
+.ii .dr-alt section{color:#143949}
+.ii .dr-alt select{width:auto;margin-left:10px}
+.dr-fields,.dr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dr-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0 8px}
+.ii .dr-grid button{padding:13px;text-align:left;background:#ffffff0b;color:#fff;border-color:#81a3a2}
+.ii .dr-grid button[aria-pressed=true]{background:#ffdfa6;color:#0f343e}
+.dr-grid strong{display:block;font:600 21px/1.6 Georgia;overflow-wrap:anywhere}
+.dr-buttons{gap:6px}
+.ii .dr-buttons button{background:#e7eeea;padding-inline:10px}
+.ii #dr-print{float:right;color:#153d43}
+.ii .dr-alt:after{content:"";display:block;clear:both}
+.ii .dr-motto{text-align:center;font:italic 21px Georgia,"PMingLiU",serif;color:#775124;margin-top:24px}
+.dr-cross,.dr-objection{padding:12px 16px;background:#fff4df;color:#6d451d;border-left:3px solid #c48e46;margin-top:12px;line-height:1.55}
+.dr-cross b{margin-right:14px}
+.ii .dr-alt .dr-ideas summary{color:#ffdfa6}
+#dr-memo{display:none}
+@media(max-width:760px){
+ .dr-doors,.dr-summary,.dr-roles{grid-template-columns:minmax(0,1fr);gap:8px}
+ .dr-doors #dr-open{padding:12px 15px}
+ .ii .ii-cases button{font-size:13px}
+ .ii .ii-cases button:last-child{grid-column:1/-1}
+ .ii:has(.dr){width:100vw}
+ .ii .dr-policy{gap:0;padding:6px 11px}
+ .dr-policy label{font-size:13px}
+ .dr-save{gap:6px}
+ .dr-chart,.ii .dr-roles section,.ii .dr-alt,.dr-head{padding:15px}
+ .dr-row{font-size:13px;grid-template-columns:18px minmax(0,1fr) 38px 90px;gap:4px}
+ .dr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dr-grid strong{font-size:17px}
+ .ii #dr-print{float:none;margin-top:12px;width:100%}
+ .ii .dr-alt select{margin:6px 0;width:100%}
+ .dr-face{width:56px;height:56px}
+ .ii .dr-buttons button{font-size:12px;padding-inline:6px}
+}
+@media print{
+ @page drsheet{size:A4;margin:12mm}
+ body:has(#dr-memo)>*:not(#dr-memo){display:none!important}
+ body #dr-memo{display:block!important;page:drsheet;font:14px/1.45 "Segoe UI",system-ui;color:#103444;overflow-wrap:anywhere;print-color-adjust:exact}
+ #dr-memo .dr-cap{background:#11384a;color:#fff;padding:20px;border-bottom:3px solid #c19755}
+ #dr-memo h1{font:32px Georgia;margin:6px 0}
+ #dr-memo h3{font-size:17px;color:#105f5a;border-bottom:1px solid #bdcec9;padding-bottom:6px;margin:18px 0 8px}
+ #dr-memo table{width:100%;border-collapse:collapse;text-align:left}
+ #dr-memo th,#dr-memo td{color:#153a49;text-align:left;font-size:13px;border-bottom:1px solid #d2dfda;padding:8px 4px}
+ #dr-memo footer{padding:15px;background:#eef2ec;font:italic 15px/1.5 Georgia,"Microsoft JhengHei",serif}
+ #dr-memo p{margin:7px 0}
+}

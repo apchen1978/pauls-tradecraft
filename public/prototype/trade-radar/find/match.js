@@ -49,7 +49,7 @@ export function matchDesk(form,t){
    <div class="md-body">
     <div class="md-bar"><b>${t('一份報價就能試談','One quote is enough')}</b>${trial?'':`<button data-mail>${t('貼上詢價信或報價','Paste enquiry or quote')}</button>`}<button data-reset>↺ ${t('重設本頁籤','Reset this tab')}</button></div>
     <p class="md-unit">${t('美元 · 同一計量單位 · 自同一日起算，到同一收貨點','USD · Same sales unit, start date and delivery point')}</p>
-    ${trial&&industry?`<p id="ii-origin">Industry Intelligence · ${esc(industry.risk)} · ${t('僅供試談，成本假設待核。修改後須重新試算。','Simulation only. Recheck assumptions after any edits.')}</p>`:''}
+    ${trial&&industry?`<p id="ii-origin">Industry Intelligence · ${esc(industry.risk)} · ${industry.decision?t('會議選案 ','Selected ')+industry.decision.choice+' → '+industry.decision.lane+' · D'+industry.decision.deadline+' · ':''} ${t('僅供試談，成本假設待核。修改後須重新試算。','Simulation only. Recheck assumptions after any edits.')}</p>`:''}
     <div id="md-assist"></div>
     <table><thead><tr><th scope="col">${t('供應方案','Offer')}</th>${cols.map((k,i)=>`<th scope="col">${parties(i,source.sell)}</th>`).join('')}</tr></thead><tbody id="md-results"></tbody></table>
     ${trial&&!industry?`<div class="md-try"><button data-try></button><span class="md-tip"></span></div>`:''}
@@ -221,8 +221,11 @@ export function matchDesk(form,t){
      }
      const terms=Object.fromEntries(['unit','moq','extra','make','transit','price','days'].map(k=>[k,readNumber((k==='price'||k==='days'?order:bid)[k],['price','unit','extra'].includes(k),['extra','make','transit'].includes(k))]))
      const lane=cols[+btn.dataset.compare]
+     if(trial&&industry?.decision&&lane!==industry.decision.lane){
+       one('#ch-reason').textContent=t('先選會議指定的工廠。','Use the selected supplier first.');return
+     }
      const kind=trial&&!custom()?['hotel','tea','bath'][idx]:'custom'
-     openChallenge({packet:{ticket:{kind,proof:bid.proof||'unknown',qty:Number(order.qty),lane,spec:order.spec,offer:bid.offer,label:one('#md-title').textContent},market:'',terms},t,store:quick[lane]??={}})
+     openChallenge({packet:{ticket:{kind,proof:bid.proof||'unknown',qty:Number(order.qty),lane,spec:order.spec,offer:bid.offer,label:one('#md-title').textContent},market:'',industry:trial?industry:null,terms},t,store:quick[lane]??={}})
      return
    }
    if(btn.dataset.tab&&trial===(btn.dataset.tab==='demo'))return
