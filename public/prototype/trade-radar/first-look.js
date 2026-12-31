@@ -8,7 +8,7 @@ const put=(host,html)=>{if(host.dataset.html===html) return false;host.dataset.h
 export function renderPitch(host,zh,many){
   const t=(en,cn)=>zh?cn:en
   if(!put(host,`<div><h2 id="pitchTitle">${t('Who should you sell to next?','手上的產品，下一步該賣給誰？')}</h2>
-    <p>${t('Change a supply term. See whom to contact first, and what to ask.','改一項供貨條件，看先聯絡誰、第一句問什麼。')}</p></div>
+    <p>${t('Try one case or bring your product. Compare quotes, negotiate and take away a one-page decision.','先試一筆，或帶自己的產品來。找買家、比廠價、談條件，帶走一頁主管簡報。')}</p></div>
     <div class="fl-ways"><button type="button">${t(`Try ${many} sample products`,`先用 ${many} 款產品試試`)}</button><a href="find/?lang=${zh?'zh':'en'}">${t('Use my own product','換成我的產品')} →</a></div>`)) return
   host.querySelector('button').onclick=()=>{
     const strip=document.getElementById('markets')

@@ -1,4 +1,5 @@
 import { openProductPage, takeProduct } from '../product-link.js?v=auto'
+import { room } from './room.js?v=auto'
 import { matchDesk } from './match.js?v=auto'
 import { brief,examples,profile } from './dna.js?v=auto'
 import { studio,demoBar,rail,gates,receipt } from './studio.js?v=auto'
@@ -33,8 +34,34 @@ const SIFT=[
 
 const chips=(k,l)=>`<div class="chips" role="group" aria-label="${t('換一個試試','Try another')}">${l.map(x=>`<button type="button" data-${k}="${x[zh?0:1]}" aria-pressed="${form[k]===x[zh?0:1]}">${x[zh?0:1]}</button>`).join('')}</div>`
 // The visitor's own words are marked, so the change is seen inside the text.
-const panel=studio(t,form)
+const keys=['product','market','special','origin']
+function identity(){
+ return keys.map((key,i)=>{
+   const pair=[...(i===0?PRODUCTS:i===1?MARKETS:[]),...examples.map(x=>x[i])].find(p=>p?.includes(form[key]))
+   return pair?pair[1]:form[key]
+ })
+}
+const panel=studio(t,form,identity)
 const match=matchDesk(form,t)
+function info(){
+ const data=profile(form,maker,choice,angle,zh)
+ const sample=examples.findIndex(item=>keys.every((k,i)=>item[i]?item[i].includes(form[k]):!form[k]))
+ const spec=[form.special,form.origin,data.spec].filter(Boolean).join(' · ')
+ return {id:JSON.stringify([identity(),angle,choice]),sample,spec,angle,choice,product:form.product,market:form.market,zh}
+}
+function snapshot(){
+ const leads=panel.leads(choice,angle)
+ return {version:1,time:Date.now(),form:{...form},choice,angle,maker,raw:panel.raw(choice,angle),
+   started:!!(form.product.trim()&&form.market.trim()&&(choice||form.special||form.origin||!PRODUCTS[0].includes(form.product))),counts:[leads.buy.length,leads.sell.length],match:match.snapshot(info().id,leads)}
+}
+function recover(d){
+ Object.assign(form,d.form);choice=d.choice;angle=d.angle;maker=d.maker
+ panel.restore(d.raw,choice,angle)
+ match.restore(info(),panel.leads(choice,angle),d.match)
+ requested=reported=null;desk=makeDesk()
+ draw()
+}
+const roomUI=room(t,snapshot,recover,incoming)
 const task=()=>brief(form,maker,choice,angle,zh)
 const action=()=>maker?t('複製找工廠指令','Copy factory brief'):t('複製找買家指令','Copy search brief')
 function marked(){
@@ -54,6 +81,9 @@ function refreshGuide(){
   $('.after').hidden=maker
   $('.product-path').hidden=maker
   $('#guide-title').textContent=path.target
+  const request=maker?t('比較整廠、關鍵工序廠與分裝廠。誰能改規格？誰負責驗收？','Compare integrated plants, specialist processors and packers. Who controls the specification and inspection?'):t('先想三種常見買家、兩條容易漏掉的跨產業通路。誰用、誰買、誰簽字？','Suggest three likely buyer types and two overlooked sectors. Who uses, buys and signs?')
+  $('#idea-text').textContent=going()+' · '+request+' '+t('提出一個反例，以及三項會改變搜尋方向的規格。分開列出假設、證據與查證方法，不聯絡企業。','Give a counterexample and three specifications that would change the search. Separate hypotheses, evidence and checks. No outreach.')
+  $('#idea-copy').disabled=!(form.product.trim()&&form.market.trim())
   $('#guide-route').textContent=going()
   $('#jump-advice').textContent=maker?t('工廠建議 ↓','Factory ↓'):t('買家建議 ↓','Buyer ↓')
   $('#guide-warning').textContent=path.warning
@@ -80,21 +110,23 @@ function currentReport(){
   if(requested){reported=requested;requested=null}
   return reported?.label??going()
 }
-const desk=lessonDesk({zh:()=>zh,prompt:task,title:currentReport,follow:FOLLOW,show:SHOW,mustSearch:true,first:params.get('ask'),
+const makeDesk=()=>lessonDesk({zh:()=>zh,prompt:task,title:currentReport,follow:FOLLOW,show:SHOW,mustSearch:true,first:params.get('ask'),
   start:['開始查','Search now'],unchecked:['上網查的。還沒有人核對，每一條都要自己點開看。','looked this up online. Nobody has checked it yet, so open every link yourself.'],
   last:['有賣類似的東西，不等於會跟你買。付款和更改帳號，永遠由人來做。','Selling something similar does not mean they will buy from you. Payments and account changes are always done by people.'],
   fields:{company:['哪一家？（可以不填）','Which company? (optional)','input'],reply:['他怎麼說？先刪掉姓名、電話和帳號','What did they say? Remove names, phone numbers and account details first','textarea']}})
+let desk=makeDesk()
 function draw(){
   document.documentElement.lang=zh?'zh-Hant':'en';document.title=t('你的產品，誰會買？誰能做？','Find buyers and factories')+' | Paul’s Tradecraft'
   $('#app').innerHTML=`<nav class="top"><a href="../?lang=${zh?'zh':'en'}">← ${t('海外商機雷達','TradeRadar')}</a><span>${t('示範 · 成效未驗證','Demo · Results not proven')}</span><button type="button" id="lang">${t('English','中文')}</button></nav>
   <header class="finder-cover">
     <picture><source media="(max-width:800px)" srcset="/gallery/assets/starry-departure-mobile.webp"><img src="/gallery/assets/starry-departure.webp" alt=""></picture>
     <div class="voyage" aria-hidden="true"></div>
-    <div class="cover-note"><small>TRADE RADAR 6.2　 /　 PRODUCT DNA</small>
+    <div class="cover-note"><small>TRADE RADAR 6.3　 /　 PRODUCT DNA</small>
     <h1>${t('你的產品，<br>誰會買？誰能做？','Your product.<br>Who buys it? Who makes it?')}</h1>
-    <p>${t('填產品、選市場，帶著同一份規格，分頭查買家與工廠。','Enter a product and a market. Use one brief to research buyers and factories.')}</p></div>
+    <p>${t('用自己的產品，從找買家到帶走一頁主管簡報。','Bring your product. Find buyers and factories, then take away a one-page decision brief.')}</p></div>
     <div class="passage" aria-hidden="true"><i></i><span id="route-name"></span></div>
   </header>
+  <section id="room63" aria-label="My Deal Room"></section>
   ${demoBar(t)}
   <section class="work">${rail(t)}<form autocomplete="off">
     <div class="phase"><small>01　/　${t('產品畫像','PRODUCT DNA')}</small><button type="button" id="edit-own">${t('換成我的產品','Use my product')} ↘</button></div>
@@ -113,13 +145,16 @@ function draw(){
         <p id="guide-warning"></p><div><strong>${t('第一句怎麼問','First question')}</strong><p id="guide-ask"></p></div>
         <div class="dna-query"><strong>${t('搜尋關鍵字','Search terms')}</strong><p id="query"></p><button type="button" id="copy-query"></button></div>
       </div>
-      <aside id="field-note" hidden><strong>${t('實查手記 · 匿名案例','Field note · Anonymous case')}</strong><p></p></aside>
+      <details class="idea63"><summary>Think With Me · ${t('換個角度找','Other routes')}</summary>
+        <p id="idea-text"></p><button id="idea-copy">${t('複製探索指令','Copy research prompt')}</button></details>
+      <aside id="field-note"  hidden><strong>${t('實查手記 · 匿名案例','Field note · Anonymous case')}</strong><p></p></aside>
       <div class="go"><button type="button" id="jump-advice"></button><button type="button" id="copy">${action()}</button></div>
       <p id="start-hint">${t('請先填產品與市場。','Enter a product and market first.')}</p>
       <p class="paste">${t('預覽後複製到能上網的 AI，再貼回最後五欄。免金鑰，請勿填入底價或客戶資料。','Preview and copy to a web-enabled AI, then paste back the five columns. No key needed. Omit client data and private prices.')}</p>
       <details class="brief-details"><summary>${t('預覽完整指令','Preview the full brief')}</summary><pre id="text" tabindex="0" aria-label="${t('要貼給 AI 的話','The text for your AI')}">${marked()}</pre></details>
     </div></section>
-    <section class="dna-in"><div class="phase"><small>03　/　${t("查核線索","VERIFY LEADS")} · <span id="row-role"></span></small></div>${receipt(t)}</section>
+    <section class="dna-in"><div class="phase"><small>03　/　${t("查核線索","VERIFY LEADS")} · <span id="row-role"></span></small></div>${receipt(t)}<button id="route63" hidden></button></section>
+    <p class="quote63">${t('真正有價值的 AI，不只幫你把一筆生意算清楚，還能啟發你想到另一種做成這筆生意的方法。','The real value of AI goes beyond running the numbers. It can help you find another way to make the deal work.')}</p>
     <button id="match-open"><span><small>04　/　${t('供需匹配','DEAL MATCH')}</small>${t('把買方條件放在兩份報價旁邊','Compare two quotes against one order')}</span><i>→</i></button>
     <div class="product-path"><span>${t('找買家','Find buyers')}</span> → <button type="button" id="to-quote">${t('試算訂單','Check an order')} ↗</button>
     <small>${t('另開分頁，只帶產品和市場。','Opens a tab with just the product and market.')}</small></div>
@@ -174,10 +209,7 @@ document.addEventListener('click',e=>{
   if(b.id==='run'&&!b.disabled&&$('#key').value.trim())requested={key:scope(),label:$('#row-role').textContent+' · '+going()}
   if((b.id==='lang'||b.id==='runFollow')&&!$('#run').disabled)requested=null
   if(b.id==='match-open'||b.id==='quick-match'){
-    const data=profile(form,maker,choice,angle,zh)
-    const sample=examples.findIndex(item=>['product','market','special','origin'].every((k,i)=>(item[i]?t(...item[i]):'')===form[k]))
-    const spec=[form.special,form.origin,data.spec].filter(Boolean).join(' · ')
-    return match({sample,spec,angle,choice,product:form.product,market:form.market,zh},panel.leads(choice,angle))
+    return match(info(),panel.leads(choice,angle),b.dataset.resume==='yes')
   }
   if(b.dataset.dna!==undefined){
     const item=examples[+b.dataset.dna]
@@ -195,6 +227,7 @@ document.addEventListener('click',e=>{
     return
   }
   if(b.dataset.gate!==undefined){choice=+b.dataset.gate;return fresh()}
+  if(b.id==='idea-copy')return desk.copy(b,$('#idea-text').textContent,'#idea-text')
   if(b.id==='copy-query')return desk.copy(b,$('#query').textContent,'#query').then(()=>{
     if(b.textContent.includes('✓'))b.textContent=t('已複製，貼到搜尋引擎','Copied. Paste into a search engine.')
   })
@@ -232,5 +265,6 @@ document.addEventListener('click',e=>{
   if(b.id==='lang') desk.switching(()=>{const swap=(l,v)=>{const x=l.find(y=>y.includes(v));return x?x[zh?1:0]:v};if(!incoming && form.product!==deal.product) form.product=swap(PRODUCTS,form.product);if(!incoming && form.market!==deal.market) form.market=swap(MARKETS,form.market);for(const item of examples)for(const [i,k] of ['product','market','special','origin'].entries())if(item[i]&&form[k]===t(...item[i]))form[k]=item[i][zh?1:0];zh=!zh;const u=new URL(location);u.searchParams.set('lang',zh?'zh':'en');history.replaceState(null,'',u);draw()})
 })
 draw()
+roomUI.init()
 if(params.get('ask')) $('#follow')?.scrollIntoView({block:'center'})
 else if(location.hash==='#tea-run') $('#tea-run').scrollIntoView()

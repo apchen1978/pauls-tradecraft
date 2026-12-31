@@ -18,13 +18,13 @@ export function gates(t){
 }
 export function receipt(t){
  return `<details class="dna-review"><summary>${t('貼回 AI 找到的線索','Review leads from your AI')} <span id="row-count"></span></summary>
- <p>${t('貼上回答最後的五欄。只留公開資料，分兩邊暫存。更換條件後，舊線索會收起，改回原條件可再看。重新整理即清除。','Paste the final five columns. Use public details only. Each side keeps its own rows for the same terms until reload.')}</p>
+ <p>${t('貼上回答最後的五欄。只留公開資料，分兩邊暫存。切換條件暫時收起舊線索。只有本案兩邊的線索會隨草稿保存。','Paste the final five columns. Use public details only. A saved draft includes rows for both sides of the current brief only.')}</p>
  <label for="leads">${t('公司 | 角色與依據 | HTTPS 網址 | 缺口與下一問 | 年-月-日','Company | Role and evidence | HTTPS URL | Gap and next question | YYYY-MM-DD')}</label>
  <textarea id="leads" maxlength="12000" autocomplete="off" rows="3"></textarea>
  <div class="dna-actions"><button id="parse">${t('整理線索','Review rows')}</button><button id="sample-lead">${t('試一行範例','Try a sample row')}</button></div>
  <div id="row-review" role="status"></div></details>`
 }
-export function studio(t,form){
+export function studio(t,form,identity){
  const drafts=new Map()
  let key
  function show(raw){
@@ -34,8 +34,14 @@ export function studio(t,form){
      (bad?`<p class="dna-bad">${t('請修正第 ','Check lines ')}${raw.split('\n').flatMap((r,i)=>reviewRows(r).bad?[i+1]:[]).join(', ')}${t(' 行。每行五欄，缺資料填「待查」，網址與日期須有效。',' · Five fields per line. Use “unknown” for gaps and include a valid URL and date.')}</p>`:'')+
      rows.map(([company,role,url,gap,date])=>`<article><b>${esc(company)}</b><p>${esc(role)}</p><small>${esc(url)} · ${date}</small><p>${esc(gap)}</p></article>`).join('')
  }
- const draftKey=(maker,choice,angle)=>JSON.stringify([maker,form.product,form.market,form.special,form.origin,choice,maker?0:angle])
- return {leads(choice,angle){
+ const draftKey=(maker,choice,angle)=>JSON.stringify([maker,identity(),choice,maker?0:angle])
+ return {
+ raw(choice,angle){return [false,true].map(side=>drafts.get(draftKey(side,choice,angle))||'')},
+ restore(raw,choice,angle){
+   drafts.clear()
+   raw.forEach((s,i)=>drafts.set(draftKey(!!i,choice,angle),s))
+ },
+ leads(choice,angle){
    const read=maker=>reviewRows(drafts.get(draftKey(maker,choice,angle))||'').rows
    return {buy:read(false),sell:read(true)}
  },refresh(maker,choice,angle,zh){

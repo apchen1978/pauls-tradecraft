@@ -34,7 +34,7 @@ export default function TradeRadarFeature() {
           </p>
           <div className="space-y-1">
             <h2 id="trade-radar-title" className="text-2xl font-semibold leading-tight lg:text-3xl">
-              {en ? "TradeRadar 6.2" : "TradeRadar 6.2 海外商機雷達"}
+              {en ? "TradeRadar 6.3" : "TradeRadar 6.3 海外商機雷達"}
             </h2>
             <p className="text-sm text-sky-100/85">{en ? "Eight products · Sample data · No live search" : "八款產品規格實戰 · 示範資料 · 非即時企業搜尋"}</p>
           </div>
@@ -43,10 +43,10 @@ export default function TradeRadarFeature() {
               {en ? "Who buys your product, and can you meet their terms?" : "先找哪位買家？對方開的條件，你接得下來嗎？"}
             </p>
             <p className="text-pretty text-sm leading-relaxed text-ondark lg:text-base">
-              {en ? "Bring your product to Product DNA. Compare two quotes against one order, then negotiate with a buyer and a factory in Well Said. Practise six stages with spec checks, from insulated bottles for Australia to Taiwan-made (MIT) hardware tools." : "用 Product DNA 找買家、查工廠，拿同一筆訂單比兩份報價。帶著自己的產品到 Well Said，跟買家和工廠分頭談。從澳洲白馬保溫瓶到台灣製造（Made in Taiwan，MIT）五金工具，八場交易實戰任選一場走完六站。"}
+              {en ? "Bring your product to Product DNA. Compare two quotes against one order. Could a higher unit price free up cash if you buy fewer units? Try Challenge the Deal, then save your progress in My Deal Room." : "用 Product DNA 找買家、查工廠，拿同一筆訂單比兩份報價。單價高一點，換取較低的起訂量，能少墊多少錢？用 Challenge the Deal 試算，再到 My Deal Room 儲存進度。"}
             </p>
             <p className="text-balance text-sm leading-relaxed text-sky-100/85">
-              {en ? "Preview a one-page executive brief in English or Chinese for all eight deals. Pin plan A and compare B. Check if cash runs short on plan C in Before Sailing. Test FX in After the Rate Decision, then renegotiate the advance or supplier credit. Save your revised terms as a PDF. Ask “What evidence would change my mind?” and save a rule from The Counteroffer in My Trade Playbook." : "先看一頁主管簡報範例，中文、英文任選。保留方案 A、比較 B。用方案 C 在《離港之前》算資金缺口，到《一碼之後》試匯率，再回談預付比例或工廠帳期，把新條件存成 PDF。問自己「什麼證據會讓我改判？」把《談判的第二步》的準則存進 My Trade Playbook。"}
+              {en ? "Preview a one-page executive brief in English or Chinese for all eight deals. From insulated bottles for Australia to Taiwan-made (MIT) hardware tools, follow six stages from spec checks to a decision. Pin plan A, compare B and negotiate plan C in Well Said. If cash runs short in Before Sailing, test FX in After the Rate Decision, then renegotiate the advance or supplier credit. Ask “What evidence would change my mind?” Save a rule from The Counteroffer in My Trade Playbook." : "先看一頁主管簡報範例，中文、英文任選。從澳洲白馬保溫瓶到台灣製造（Made in Taiwan，MIT）五金工具，八場交易任選一場走完六站。保留方案 A、比較 B，在 Well Said 談出方案 C。用《離港之前》算資金缺口，到《一碼之後》試匯率，再回談預付比例或工廠帳期。問自己「什麼證據會讓我改判？」把《談判的第二步》的準則存進 My Trade Playbook。"}
             </p>
           </div>
           <ResultStrip

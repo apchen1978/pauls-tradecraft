@@ -47,8 +47,10 @@ export function profile(form,maker,choice,angle,zh){
  const spec=option?pick(option[0]):''
  let target=maker?pick(c.make):angle||!c.buy?route.target:pick(c.buy)
  if(c===categories[1]&&choice===2&&(maker||!angle))target=maker?pick(['可追溯茶源的茶包分裝廠','Tea bag packers with lot traceability']):pick(['自有茶牌與餐飲集團採購','Private-label tea buyers and hospitality groups'])
- const warning=maker||(!angle&&c.buy)?pick(c.caution):route.warning
- const ask=!choice&&!maker&&!angle&&c===categories[0]?pick(['是飯店採購床墊保潔墊，還是由洗衣商承包？','Does the hotel or the laundry contractor buy mattress protectors?']):option?pick(option[maker?2:1]):maker?pick(['哪個廠址負責關鍵工序？可以看同款的生產紀錄嗎？','Which plant handles the key operation, and can we see a production record for this model?']):route.ask
+ const bike=/馬鞍袋|自行車側袋|panniers?/i.test(form.product)
+ if(bike&&maker)target=pick(['有防水袋焊接與檢漏能力的工廠','Pannier factories with welding and leak testing'])
+ const warning=bike&&maker?pick(['請分開核對袋身接縫、扣具與整袋防水。布料測試不能代替成品驗收。','Check seams, hardware and full-bag leakage. Fabric testing alone cannot qualify a finished bag.']):maker||(!angle&&c.buy)?pick(c.caution):route.warning
+ const ask=bike&&maker?pick(['哪道接縫在廠內焊接？能提供同款檢漏紀錄嗎？','Which seams are welded in-house, and can we see a matching leak test?']):!choice&&!maker&&!angle&&c===categories[0]?pick(['是飯店採購床墊保潔墊，還是由洗衣商承包？','Does the hotel or the laundry contractor buy mattress protectors?']):option?pick(option[maker?2:1]):maker?pick(['哪個廠址負責關鍵工序？可以看同款的生產紀錄嗎？','Which plant handles the key operation, and can we see a production record for this model?']):route.ask
  const example=examples.find(([names])=>names.includes(form.product.trim()))
  const market=examples.find(([,dest])=>dest.includes(form.market.trim()))?.[1][1]||form.market.trim()
  const role=!maker&&angle?['','distributor','private label brand','project supplier'][angle]:
@@ -56,6 +58,8 @@ export function profile(form,maker,choice,angle,zh){
  const origin=examples[1][3].includes(form.origin)?'Taiwan':form.origin
  const keyword=example?.[0][1]||form.product.trim()
  let query=[keyword,maker?'':market,origin&&keyword.includes(origin)?'':origin,role,option?.[0][1]].filter(Boolean).join(' ')
+ if(bike&&!angle&&!maker&&/netherlands|荷蘭/i.test(market))query='waterdichte fietstassen groothandel distributeur Nederland'
+ if(bike&&maker)query=[form.origin,'waterproof bicycle pannier factory welded seams OEM'].filter(Boolean).join(' ')
  if(example===examples[2]&&market==='Germany'&&!maker&&!angle)
    query=['Duschtuch Bambus',choice===1?'Viskose Baumwolle':choice===2?'mechanische Bambusfaser':'',form.origin,'Großhandel Deutschland'].filter(Boolean).join(' ')
  if(example===examples[1]&&maker&&origin==='Taiwan'&&zh)query=choice===2?'台灣 烏龍茶 茶包 代工 分裝 廠址':'台灣 烏龍茶 製茶廠 散茶 批次'

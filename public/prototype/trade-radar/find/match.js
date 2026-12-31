@@ -1,3 +1,5 @@
+import {readLetter} from './letter.js?v=auto'
+import {openChallenge} from './challenge.js?v=auto'
 import {handover} from './triangle.js?v=auto'
 import {esc} from '../lesson/desk.js?v=1'
 import {compare,exercise,readNumber} from './match-model.js?v=auto'
@@ -33,15 +35,16 @@ export function matchDesk(form,t){
    const fields=[
     ['moq',t('最低起訂量','Minimum lot')],['unit',t('工廠單價','Unit cost'),'decimal'],
     ['extra',t('整批另付費用','Lot extras'),'decimal'],['make',t('備貨天數','Ready in days')],['transit',t('運輸天數','Transit days')]]
-   modal.innerHTML=`<header><div class="md-bar"><small>TRADE RADAR　 /　 ${t('供需匹配','DEAL MATCH')}</small><button data-close aria-label="${t('關閉','Close')}">×</button></div>
+   modal.innerHTML=`<header><div class="md-bar"><small>TRADE RADAR　 /　 ${t('供需匹配','DEAL MATCH')}</small><button data-room-save>${t('儲存進度','Save draft')}</button><button data-close aria-label="${t('關閉','Close')}">×</button></div>
     <div class="md-bar"><h2 id="md-title">${esc(who)}</h2><div class="md-switch"><button data-tab="demo" aria-pressed="${trial}">${t('示範數字','Example')}</button><button data-tab="live" aria-pressed="${!trial}">${t('我的條件','My terms')}</button></div></div>
     <div class="md-demand"><div class="md-spec">${!trial&&source.buy.length?parties(-1,source.buy):''}<label><span>${t('要求規格','Required spec')}</span>${input(-1,'spec',t('要求規格','Required spec'),'text')}</label></div>
     ${[['qty',t('承購量','Firm units')],['price',t('買方單價上限','Buyer cap / unit'),'decimal'],['days',t('最晚到貨天數','Due in days')]].map(([k,l,m])=>`<label>${l}${input(-1,k,l,m)}</label>`).join('')}</div>
-    <p>${trial?t('獨立示範 · 數字及查證狀態均為假設，成效未驗證。','Separate simulation · Assumed figures and checks. Outcomes unverified.'):t('只在本頁試算。可選貼回的線索，換對象會清除相關條件。','Local only. Select a pasted lead if available. Switching parties clears dependent terms.')}</p>
+    <p>${trial?t('獨立示範 · 數字及查證狀態均為假設，成效未驗證。','Separate simulation · Assumed figures and checks. Outcomes unverified.'):t('首次指定保留輸入。更換或移除對象會清除相依條件。','First selection retains inputs. Changing or removing a party clears dependent terms.')}</p>
    </header>
    <div class="md-body">
-    <div class="md-bar"><b>${t('比較兩家工廠','Compare offers')}</b><button data-reset>↺ ${t('重設本頁籤','Reset this tab')}</button></div>
+    <div class="md-bar"><b>${t('比較兩家工廠','Compare offers')}</b>${trial?'':`<button data-mail>${t('貼上詢價信或報價','Paste enquiry or quote')}</button>`}<button data-reset>↺ ${t('重設本頁籤','Reset this tab')}</button></div>
     <p class="md-unit">${t('美元 · 同一計量單位 · 自同一日起算，到同一收貨點','USD · Same sales unit, start date and delivery point')}</p>
+    <div id="md-assist"></div>
     <table><thead><tr><th scope="col">${t('供應方案','Offer')}</th>${cols.map((k,i)=>`<th scope="col">${parties(i,source.sell)}</th>`).join('')}</tr></thead><tbody id="md-results"></tbody></table>
     ${trial?`<div class="md-try"><button data-try></button><span class="md-tip"></span></div>`:''}
     <details class="md-edit"  ${edit?'open':''}><summary>${t('調整兩廠報價、天數與查證狀態','Edit both quotes, lead times and evidence')}</summary>
@@ -55,15 +58,36 @@ export function matchDesk(form,t){
      <p>${t('更改需求規格後，兩廠都要重核。請先確認幣別、單位、交貨點和費用範圍，再勾選已對齊。','Editing the specification clears both spec checks. Align currency, units, destination and included costs before checking the box.')}</p>
     </details>
     <section id="md-next" aria-live="polite"></section>
+    <div class="challenge-entry"><small>CHALLENGE THE DEAL</small>
+    <h3>${t('真的要做這麼多嗎？','Do we need the whole lot?')}</h3>
+    <p>${t('拿你的報價，試改最低量、單價或付款時間。','Test lot size, unit price or payment timing on one quote.')}</p>
+    ${cols.map((k,i)=>`<button data-compare="${i}">${t('挑戰工廠 ','Challenge ')}${k} →</button>`).join('')}
+    <p id="ch-reason" role="status"></p></div>
     <section id="tri"></section>
     <details class="md-math"><summary>${t('這筆錢怎麼算？','How are the figures calculated?')}</summary><p>${t('若照最低量備貨，整批支出＝承購量與起訂量取大者 × 工廠單價 ＋ 整批另付費用。餘貨占款已含在支出內。收支差額以買方上限 × 承購量減整批支出，不計餘貨日後轉售，也未扣未列稅費與融資成本。到貨天數為備貨加運輸，未計額外延誤。','Spend = larger of firm units and minimum lot × unit cost, plus extras. Excess stock is included once. Balance uses the buyer cap on firm units only, less spend. Excludes resale, unlisted taxes and financing. Arrival adds production and transit, without contingency.')}</p></details>
-    <footer>${t('未核准採購、報價或交期。更改產品條件或線索後會重開比較，重新整理即清除。','No approval to buy, quote or promise a date. A changed brief or lead list starts a new comparison. Reload clears it.')}</footer>
+    <footer>${t('未核准採購、報價或交期。換案前請先儲存草稿。','No approval to buy, quote or promise a date. Save the draft before switching deals.')}</footer>
    </div>`
    update()
    studio.mount(d,trial?['hotel','tea','bath'][idx]:'custom',trial?t(...examples[idx][0]):form.product,trial?t(...examples[idx][1]):form.market)
  }
  function update(){
    const {order,bids}=state()
+   one('#ch-reason').textContent=''
+   const incomplete=['spec','qty','price','days'].find(k=>k==='spec'?!order.spec?.trim():readNumber(order[k],k==='price')===null)
+   const canAdvance=bids.some(b=>{const s=compare(order,b);return !!b.offer?.trim()&&s.delta!==null&&s.slack!==null})
+   const jump=one('#md-assist')
+   jump.innerHTML=incomplete||!canAdvance?`<button data-jump="need">${incomplete?t('補買方條件','Complete buyer terms'):t('填工廠報價','Complete factory quote')} ↓</button>`:
+     `<button data-jump="challenge">${t('試改一個條件','Test another route')} ↓</button><button data-jump="talk">${t('進入談判','Negotiate')} ↓</button>`
+   jump.onclick=e=>{
+     const target=e.target.dataset.jump
+     if(!target)return
+     const edit=one('.md-edit')
+     if(!incomplete&&target==='need')edit.open=true
+     const dest=target==='talk'?one('#tri'):target==='challenge'?one('.challenge-entry'):incomplete?one('[data-field="'+incomplete+'"]'):edit
+     dest.scrollIntoView({block:'center'})
+     if(!dest.matches('input'))dest.tabIndex=-1
+     dest.focus({preventScroll:true})
+   }
    const scores=bids.map(b=>compare(order,b))
    const warn=(s,bad)=>`<span class="${bad?'md-warn':''}">${s}</span>`
    const days=t(' 天','d')
@@ -136,16 +160,59 @@ export function matchDesk(form,t){
  modal.addEventListener('change',e=>{
    const i=e.target.dataset.party
    if(i===undefined)return
+   const record=i==='-1'?real.order:real.bids[i]
+   const previous=record.party||'', next=e.target.value
+   if(previous===next)return
+   if(previous&&next&&!confirm(i==='-1'?t('更換買家會清除本單數量、價格、交期、兩份廠價與後續試算。繼續？','Change buyer and clear order terms, both quotes and subsequent scenarios?'):t('更換工廠會清除該廠報價與後續試算。繼續？','Change factory and clear its offer and subsequent scenarios?'))){
+     e.target.value=previous
+     return
+   }
    studio.clear()
-   if(i==='-1'){real=blank();real.order.party=e.target.value}
-   else real.bids[i]={party:e.target.value}
+   if(!previous){
+     record.party=next
+     // Keep unassigned inputs. A first association never implies evidence or a valid price basis.
+     for(const bid of i==='-1'?real.bids:[record]){
+       bid.basis=false
+       if(bid.proof!=='fail')bid.proof='unknown'
+     }
+   }else if(i==='-1'){real=blank();real.order.party=next}
+   else real.bids[i]={party:next}
    render(true)
+   one('header p').textContent=previous?t('已清除原對象的相關條件，請重新核對。','Previous terms cleared. Check the new offer.'):t('已保留手填條件。請核對歸屬、規格及報價口徑。','Entries retained. Check the party, specification and price basis.')
    one('[data-party="'+i+'"]').focus()
  })
  modal.addEventListener('click',e=>{
    const btn=e.target.closest('button')
    if(!btn)return
    if(btn.hasAttribute('data-close'))return modal.close()
+   if(btn.hasAttribute('data-mail')&&!trial){
+     readLetter(t,(i,rows)=>{
+       studio.clear()
+       const target=i<0?real.order:real.bids[i]
+       for(const row of rows)target[row.k]=row.value
+       for(const bid of i<0?real.bids:[target]){
+         bid.basis=false
+         if(bid.proof!=='fail')bid.proof='unknown'
+       }
+       render(true)
+       one('[data-col="'+i+'"][data-field="'+rows[0].k+'"]').focus()
+     })
+     return
+   }
+   if(btn.hasAttribute('data-compare')){
+     const {order,bids}=state(),bid=bids[+btn.dataset.compare]
+     const result=compare(order,bid)
+     if(result.delta===null||result.slack===null){
+       one('#ch-reason').textContent=t('先填數量、報價、另費與天數，再勾選報價已對齊。','Enter quantity, quote, extras and timing. Align the price basis first.')
+       one('.md-edit').open=true
+       return
+     }
+     const terms=Object.fromEntries(['unit','moq','extra','make','transit','price','days'].map(k=>[k,readNumber((k==='price'||k==='days'?order:bid)[k],['price','unit','extra'].includes(k),['extra','make','transit'].includes(k))]))
+     openChallenge({packet:{ticket:{qty:Number(order.qty),lane:cols[+btn.dataset.compare],label:one('#md-title').textContent},terms},t})
+     return
+   }
+   if(btn.dataset.tab&&trial===(btn.dataset.tab==='demo'))return
+   if(btn.hasAttribute('data-tab')&&studio.snapshot()&&!confirm(t('切換示範與自訂將清除本案 C 與財務結果。請先保存。要繼續嗎？','Switching modes clears C and finance. Save first. Continue?')))return
    if(btn.matches('[data-try],[data-tab],[data-reset]'))studio.clear()
    if(btn.hasAttribute('data-try')){
      one('#tri-result').hidden=true;one('#tri-status').textContent=''
@@ -174,19 +241,50 @@ export function matchDesk(form,t){
      one('[data-reset]').focus()
    }
  })
- return (info,leads)=>{
-   context=info;source=leads
-   const next=JSON.stringify([info,leads])
-   if(token!==next){
+ function reconcile(leads){
+   function locate(row,key){
+     if(!row.party)return true
+     const old=source[key][row.party]
+     const idx=leads[key].findIndex(r=>JSON.stringify(r)===JSON.stringify(old))
+     if(idx<0)return false
+     row.party=String(idx)
+     return true
+   }
+   if(!locate(real.order,'buy')){real=blank();studio.clear()}
+   else real.bids.forEach((bid,i)=>{
+     if(!locate(bid,'sell')){real.bids[i]={};studio.clear()}
+   })
+   source=leads
+ }
+ function setup(info,leads){
+   context=info
+   if(token!==info.id){
      studio.clear()
-     token=next
+     token=info.id;source=leads
      real=blank()
      idx=info.sample<0?0:info.sample
      trial=info.sample>=0&&(!info.choice||info.choice===[2,2,1][idx])&&!leads.buy.length&&!leads.sell.length
      demo=exercise(idx,t(true,false))
-   }
+   }else reconcile(leads)
+ }
+ function open(info,leads,resume=false){
+   setup(info,leads)
    render(!trial)
    modal.showModal()
    modal.scrollTop=0
+   if(resume&&studio.snapshot())one('#tri-finance').click()
  }
+ open.snapshot=(id,leads)=>{
+   if(token!==id)return null
+   reconcile(leads)
+   return {real,demo,trial,idx,plan:studio.snapshot()}
+ }
+ open.restore=(info,leads,data)=>{
+   studio.clear();token=null
+   if(!data)return
+   setup(info,leads)
+   ;({real,demo,trial,idx}=data)
+   studio.restore(data.plan)
+ }
+ return open
 }

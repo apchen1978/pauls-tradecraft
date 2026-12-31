@@ -1,7 +1,7 @@
 // Wording for the first-visit guide. Pairs follow the page's [English, Traditional Chinese] order.
 export const guide = {
   open:['New here? Read this page in 30 seconds','第一次來？30 秒看懂這頁'],
-  kicker:['TradeRadar 6.2　/　Guidebook','TradeRadar 6.2　/　使用導覽'],
+  kicker:['TradeRadar 6.3　/　Guidebook','TradeRadar 6.3　/　使用導覽'],
   title:['Read this page in 30 seconds','30 秒看懂這頁'],
   answer:['AI can suggest buyers. You decide which lead deserves a call, what evidence would change your mind and whether the order still works after costs.',
     'AI 能幫你找線索。你來判斷先找誰、什麼證據會讓你改判，以及這筆生意算完還值不值得接。'],

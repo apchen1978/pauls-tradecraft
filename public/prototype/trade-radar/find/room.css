@@ -1,0 +1,117 @@
+#room63,.vault63,.quote63,.r63{
+ font-family:"Segoe UI","Microsoft JhengHei",sans-serif;font-size:15px;line-height:1.5
+}
+#room63{background:#fffdf7;border:1px solid #cbd8d1;border-radius:13px;padding:14px 20px;display:grid;grid-template-columns:1fr 1.7fr;gap:5px 25px;margin-bottom:14px;align-items:center;color:#193c45}
+.room63-top,.room63-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.room63-top strong{font:bold 14px Georgia;letter-spacing:.12em;color:#835b24}
+.room63-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-area:1/2/3/3;align-items:stretch;gap:5px;text-align:center}
+.room63-steps span{border-top:2px solid #d7dfda;padding:8px 2px 4px;font-weight:550;font-size:14px;color:#597075}
+.room63-steps small{display:block;letter-spacing:.1em;font-size:12px}
+.room63-steps [aria-current]{background:#103c43;color:#fff;border-radius:0 0 7px 7px;border-color:#cf933c}
+.room63-steps [aria-current] small{color:#f7d296}
+#room63 button,.vault63 button,#route63,.r63 button{font:600 14px system-ui;padding:7px 12px;min-height:44px;cursor:pointer;border-radius:8px;border:1px solid #c4d4ca;background:#fffdf7;color:#11554e;line-height:1.45}
+#room63 #room-go,#route63,.vault63 button:first-of-type,.r63 .r63-primary{background:#125851;color:white;border-color:transparent}
+#room63 button:hover,.vault63 button:hover,.r63 button:hover{border-color:#b47c35}
+.room63-bottom{font-size:13px;flex-wrap:wrap}
+.room63-bottom b{font-size:16px;font-variant-numeric:tabular-nums}
+.vault63,.r63{width:min(550px,96vw);margin:auto;max-height:94dvh;background:#fffdf8;color:#102f42;border:0;border-radius:14px;padding:23px}
+.vault63::backdrop,.r63::backdrop{background:#061728d9}
+.vault63 small,.r63 small{color:#875721;letter-spacing:.09em;font-weight:650}
+.vault63 h2,.r63 h2{font:600 26px Georgia,"PMingLiU",serif;margin:12px 0}
+.vault63 p,.r63 p{margin:10px 0;font-size:14px}
+.vault63 label{display:block;margin:12px 0}
+.vault63 input{display:block;width:100%;font-size:14px;margin-top:5px}
+.vault63 button{margin:4px 5px 4px 0}
+#room-msg{font-weight:650;color:#994124}
+#route63{width:100%;margin:10px 0}
+#route63[hidden]{display:none}
+.quote63{font:italic 17px/1.7 Georgia,"Microsoft JhengHei",serif;text-wrap:balance;color:#305659;text-align:center;margin:18px 4%}
+.md header button[data-room-save]{border:1px solid #84a59f;margin-left:auto}
+@media(max-width:900px){
+ #room63{display:flex;flex-direction:column;align-items:stretch;padding:7px 12px;margin-bottom:10px}
+ .room63-steps span{font-size:12px;padding:4px 0}
+ #room63 button{padding:5px 9px;font-size:13px}
+ .room63-top strong{font-size:13px}
+ .room63-steps{gap:3px}
+ .fund62 header .fd-top>div{display:flex;gap:5px}
+ .fund62 header .fd-top button{margin:0}
+}
+@media print{#room63,.quote63,.vault63,.r63{display:none!important}}
+@media screen{
+.challenge-entry{background:linear-gradient(105deg,#fff6e2,#f7efe1);border:1px solid #ddccae;margin:14px 0;border-radius:12px;padding:16px 19px;color:#193844}
+.challenge-entry small{font:700 12px system-ui;color:#8b5a25;letter-spacing:.14em}
+.challenge-entry p{font-size:14px;margin:6px 0}
+.md .challenge-entry h3,.fund62 .challenge-entry h3{font:600 20px Georgia,"Microsoft JhengHei",serif;margin:5px 0}
+.md .challenge-entry button,.fund62 .challenge-entry button{min-height:44px;margin:4px 7px 0 0;background:#144d48;color:#fffefa;border-radius:7px;border:0;padding:8px 12px}
+dialog.challenge63{width:min(860px,97vw);padding:0}
+.challenge63 header{background:repeating-radial-gradient(circle at 90% -80%,transparent 0 35px,#ccf9eb13 36px 37px),linear-gradient(120deg,#0b2339,#10534f);color:#fff;padding:13px 28px 20px}
+.challenge63 header>div:first-child{display:flex;align-items:center;justify-content:space-between}
+.challenge63 header small,.ch-insight small{color:#f5d297;letter-spacing:.12em}
+.challenge63 #ch-close{background:transparent;color:white;border-color:#a3bbb8}
+.challenge63 h2{font:500 35px/1.15 Georgia;color:white;margin:4px 0}
+.challenge63 header p{color:#ffdf9e;font-size:18px;line-height:1.4}
+.ch-summary{font-size:14px;color:#ddebe7;overflow-wrap:anywhere}
+.ch-content{padding:15px 28px 20px}
+.ch-content section{display:block;padding:0;margin:0}
+.ch-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.ch-content label{display:block;font-size:14px;font-weight:600}
+.ch-content input{display:block;width:100%;min-width:0;background:#fff;font:600 16px system-ui;padding:9px;border:1px solid #aac8c0;border-radius:6px;margin-top:5px}
+.ch-premium{display:flex;align-items:center;gap:18px;margin:12px 0;color:#28504a}
+.ch-premium span{font-size:13px;max-width:47%}
+.ch-row.headings,.challenge63 button.ch-row{display:grid;grid-template-columns:1.6fr 1fr .9fr 1fr;gap:7px;align-items:center;width:100%;border-radius:0;padding:10px 14px;text-align:right;border:0;border-bottom:1px solid #d9e3db;color:#124a4c;background:transparent;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.ch-row.headings{background:#e7eeea;font-size:13px}
+.ch-row span{min-width:0;overflow-wrap:anywhere}
+.ch-row>span:first-child{text-align:left}
+.ch-row small{display:block;font:500 13px/1.45 system-ui;letter-spacing:0;color:#656046}
+.challenge63 button.ch-row:disabled{opacity:1;background:#edece6;color:#415560;cursor:default}
+.challenge63 button.ch-row:hover:not(:disabled){background:#f7efd9}
+.challenge63 button.ch-row[aria-pressed=true]{background:#fff0cf;box-shadow:inset 4px 0 #b77825}
+.ch-learn{color:#6e471e}
+.ch-insight{background:#103844;border-radius:10px;padding:16px 20px;color:white}
+.ch-insight p{color:#e3eee9}.ch-insight h3{color:#ffe0a8;font:500 24px Georgia,"Microsoft JhengHei",serif;margin:4px 0}
+.ch-insight button{margin:4px 6px 0 0;background:#ffe0ab;color:#163745}
+.ch-note{color:#596967}
+@media(max-width:640px){
+ .ch-fields{grid-template-columns:1fr 1fr}
+ .ch-content,.challenge63 header{padding:12px}
+ .challenge63 h2{font-size:26px}
+ .ch-row.headings,.challenge63 button.ch-row{padding:10px 6px;font-size:13px;gap:3px;grid-template-columns:1.45fr .93fr .88fr 1fr}
+ .ch-row.headings{font-size:12px}
+ .ch-row small{font-size:11px}
+ .ch-insight{padding:12px}
+ .ch-insight p{color:#e3eee9}.ch-insight h3{font-size:21px}
+ .ch-premium{gap:10px}
+ .ch-premium span{max-width:38%}
+}
+}
+
+#room63{box-shadow:0 8px 24px #133d3906}
+.letter63 select,.letter63 textarea{font:16px/1.5 system-ui;display:block;width:100%;min-height:44px;padding:9px;border-radius:8px;color:#0f373a;border:1px solid #adc4ba;margin:9px 0}
+#mail-review label{display:flex;align-items:center;gap:9px;min-height:44px;border-top:1px solid #d7e4de;overflow-wrap:anywhere}
+#mail-review input{width:20px;height:20px;accent-color:#155651}
+.letter63 button{margin:5px 5px 0 0}
+.md .md-bar [data-mail]{background:#e7f3ee;color:#124941}
+.idea63{padding:4px 0 0}
+.idea63 summary{cursor:pointer;color:#175652;font-size:15px;min-height:44px;padding:10px 0;font-weight:600}
+.idea63 button{color:#124641;background:#ebf6f0;min-height:44px;font-size:14px;border:1px solid #aac9bb;border-radius:8px;padding:6px 10px}
+.idea63 p{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.vault63,.challenge63,.letter63{overscroll-behavior:contain}
+@media(max-width:680px){
+ .md .md-bar [data-mail]{order:3;width:100%}
+ .md header .md-bar small{font-size:11px}
+ .room63-bottom{font-size:12px}
+ .fund62 header .fd-top>div{max-width:100%}
+ .room63-steps{gap:2px}
+}
+
+#md-assist{display:flex;justify-content:flex-end;gap:6px;margin:10px 0}
+.md #md-assist button{background:#e4efe9;color:#114b43;min-height:44px;border-radius:8px;flex:auto}
+.md #md-assist [data-jump=talk]{background:#0f4b46;color:white}
+.md #md-assist button:hover{background:#24595b;color:#fff}
+.challenge63 header p{font-weight:500}
+body:has(.vault63[open]){overflow:hidden}
+
+.vault63 .room-file{display:inline-flex;align-items:center;position:relative;border:1px solid #c4d4ca;border-radius:8px;font:600 14px system-ui;min-height:44px;padding:8px 13px;margin:5px 0;color:#12534c}
+.vault63 .room-file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.vault63 .room-file:focus-within{outline:2px solid #ae733e}
+#room63 .room63-steps [aria-current]{position:relative}
