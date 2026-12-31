@@ -8,9 +8,9 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 299996, meshes: 159 }),
+  scene: Object.freeze({ vertices: 299988, meshes: 160 }),
   // Draw calls in the opening view (entry, golden hour), with the deferred gallery loaded.
-  openingDrawCalls: Object.freeze({ desktop: 81, phone: 67 }),
+  openingDrawCalls: Object.freeze({ desktop: 82, phone: 68 }),
   // Card 54 opening draw-call caps; keep a separate regression guard for scene size.
   // Paul, 2026-11-16: the room may grow to 200,000-230,000 vertices and 144-150 meshes; the caps take the top of that range. Phones are still checked by the draw-call caps.
   // Paul approved the Room 04 lounge companion on 2026-12-15; keep the other caps unchanged.
@@ -181,5 +181,6 @@ export const LEDGER = Object.freeze({
   { date: "2026-12-28", change: "Room 04 storytelling & polish pass (one shared 2x2 canvas atlas mesh + existing buckets): twin framed vintage editorial posters on the blank Lounge upper right wall (SH. SLOWLY & XINTIANDI), walnut-and-brass coaster under the record-bar red mug + NOW PLAYING vinyl sleeve stand, cat-corner ON DUTY walnut plaque on the green wainscot, and leaning Xintiandi postcard on the sunny window sill (+731 vertices, +1 mesh, +1 opening draw call; stays inside original 300k/160 caps).", vertices: 299828, meshes: 159, desktopCalls: 81, phoneCalls: 67 },
   { date: "2026-12-29", change: "Bound volumes on the sill and upper shelf, nested plates and glazed canisters. Same batches and caps.", vertices: 299948, meshes: 159, desktopCalls: 81, phoneCalls: 67 },
   { date: "2027-01-01", change: "A more real look: film-like tone response, older brick, waxed floor, straight lamp cords, one steam wisp per cup and printed newsprint in the rack. Same meshes and caps.", vertices: 299996, meshes: 159, desktopCalls: 81, phoneCalls: 67 },
+  { date: "2027-01-01", change: "The seat by the window: one mesh holds the drawn notebook pages, a second cup and an umbrella, shown by mood. Drawn pages replace twelve line boxes.", vertices: 299988, meshes: 160, desktopCalls: 82, phoneCalls: 68 },
 ]),
 });
