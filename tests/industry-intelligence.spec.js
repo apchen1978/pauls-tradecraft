@@ -1,0 +1,118 @@
+import {test,expect} from '@playwright/test'
+import {cases,promptFor} from '../public/prototype/trade-radar/find/industry-cases.js'
+import {numbers,lever,trace,readRisks,toTable} from '../public/prototype/trade-radar/find/industry-model.js'
+import {compare} from '../public/prototype/trade-radar/find/match-model.js'
+const en=(_,e)=>e
+const [cups,chairs,wax]=cases(en)
+test('Industry comparison: carton rounding, assembly, variant runs and one-cent boundaries',()=>{
+ const pack=numbers(cups.mode,cups.values)
+ expect([pack.A.volume,pack.B.volume,pack.A.total,pack.B.total,pack.threshold,pack.delta]).toEqual([250,125,1060000,1040000,90000,20000])
+ expect(numbers('pack',{...cups.values,qty:3001}).A.volume).toBe(251)
+ expect(numbers('pack',{...cups.values,ea:2000}).delta).toBe(0)
+ expect(numbers('assembly',chairs.values).delta).toBe(-50000)
+ expect(numbers('assembly',{...chairs.values,z:15.5}).delta).toBe(0)
+ expect(numbers('batch',wax.values).A.units).toBe(900)
+ expect(numbers('batch',{...wax.values,qty:601})).toBeNull()
+ for(const [item,limit] of [[cups,1999.99],[chairs,15.49],[wax,230]]){
+   const {mode,values}=item
+   const r=numbers(mode,values),flip=lever(mode,r,en)
+   expect(flip.value).toBe(limit)
+   const change=numbers(mode,{...values,[flip.key]:limit})
+   expect(change.delta*r.delta).toBeLessThan(0)
+   const table=toTable(r,'sample')
+   for(const [i,k] of ['A','B'].entries())expect(compare(table.order,table.bids[i]).spend).toBe(r[k].total)
+   expect(trace({mode,inputs:values},table)).toBeTruthy()
+   table.bids[1].extra+=1
+   expect(trace({mode,inputs:values},table)).toBeNull()
+   for(const v of ['','-1',NaN,'3e4','1.234'])expect(numbers(mode,{...values,ea:v})).toBeNull()
+ }
+})
+const row={...cups.risks[0],date:'2025-03-12',url:'https://factory.example/packing'}
+test('AI responses contain suggestions only and cannot set approval, pricing or evidence status',()=>{
+ const read=(o,ref='abc')=>readRisks(JSON.stringify({risks:[o],ref}),'abc','2025-12-31')
+ const clean=read({...row,approved:true,quote:1,checked:true})
+ expect(clean).toEqual([row])
+ for(const patch of [{url:'javascript:alert(1)'},{url:'https://person:pw@factory.example/'},{date:'2025-02-30'},{date:'2026-01-02'},{quality:''},{risk:'<img>'}])expect(()=>read({...row,...patch})).toThrow()
+ expect(()=>read(row,'old')).toThrow()
+ expect(read({...row,url:'UNKNOWN',date:'UNKNOWN'})[0].url).toBeUndefined()
+ expect(promptFor({product:'Desk',market:'US'},'abc',en)).toContain('counter')
+})
+for(const lang of ['zh','en'])test('Review AI by key or paste, hold, undo and change scope '+lang,async({page,context})=>{
+ await context.grantPermissions(['clipboard-read','clipboard-write'])
+ await page.setViewportSize({width:lang==='zh'?390:1440,height:900})
+ await page.goto('/prototype/trade-radar/find/?lang='+lang)
+ const q=s=>page.locator(s),hit=s=>q(s).click()
+ await hit('#ii-launch')
+ await hit('#ii-external > summary')
+ const ref=JSON.parse((await q('#ii-prompt').inputValue()).split('\n\n').at(-1)).ref
+ const data=JSON.stringify({ref,risks:[{...row,risk:'Packaging drawing',approved:true}]})
+ await page.fill('#ii-reply',data.replace(ref,'other'))
+ await hit('#ii-read')
+ await expect(q('#ii-use')).toHaveCount(0)
+ await hit('#ii-external details > summary')
+ let called=0
+ await page.route('https://api.openai.com/**',async route=>{
+  const request=route.request()
+  if(request.method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'}})
+  called++
+  expect(request.postData()).not.toMatch(/2200|1100|PRIVATE_KEY|5000/)
+  await route.fulfill({json:{output:[{type:'message',content:[{type:'output_text',text:data}]}]}})
+ })
+ await q('#ii-provider').selectOption('openai')
+ await page.fill('#ii-secret','PRIVATE_KEY')
+ await hit('#ii-send')
+ await expect(q('#ii-reply')).toHaveValue(data)
+ expect(called).toBe(1)
+ await hit('#ii-read')
+ await hit('#ii-use')
+ await expect(q('#ii-checked')).not.toBeChecked()
+ await hit('#ii-checked')
+ await hit('#ii-costs')
+ await hit('#ii-flip')
+ await expect(q('#ii-result')).toContainText('US$0.01')
+ await hit('#ii-undo')
+ await expect(q('#ii-result')).toContainText('US$200')
+ await hit('#ii-challenge')
+ await hit('#ii-block');await hit('#ii-ack')
+ await expect(q('#ii-apply')).toBeDisabled()
+ await hit('#ii-block');await expect(q('#ii-apply')).toBeEnabled()
+ await hit('#ii-critique')
+ expect(await q('#ii-prompt').inputValue()).toContain(row.assumption)
+ await hit('[data-case="3"]')
+ await page.fill('[data-public=product]','Rose diffuser')
+ await page.fill('[data-public=market]','France')
+ await q('#ii-reply').fill(data)
+ await hit('#ii-read')
+ await expect(q('#ii-use')).toHaveCount(0)
+ await expect(q('#ii-checked')).toHaveCount(0)
+ expect(await page.evaluate(()=>JSON.stringify([localStorage,sessionStorage]))).not.toContain('PRIVATE_KEY')
+})
+
+test('Switching products, models and reopening the desk preserves only the correct context',async({page})=>{
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ await page.goto('/prototype/trade-radar/find/?lang=zh')
+ await page.click('#ii-launch')
+ for(const i of [0,1,2]){
+  await page.click('[data-case="'+i+'"]')
+  await expect(page.locator('.ii-plate svg')).toBeVisible()
+  await expect(page.locator('.ii-focus')).toBeVisible()
+  await expect(page.locator('.ii-risks button')).toHaveCount(3)
+ }
+ await page.click('#ii-costs')
+ await page.fill('[data-num-ii=qty]','900')
+ await page.selectOption('#ii-model','cost')
+ await expect(page.locator('[data-num-ii=qty]')).toHaveValue('')
+ await page.selectOption('#ii-model','batch')
+ await expect(page.locator('[data-num-ii=qty]')).toHaveValue('900')
+ await page.click('#ii-close')
+ await page.click('#ii-launch')
+ await expect(page.locator('[data-num-ii=qty]')).toHaveValue('900')
+ await page.click('#ii-close')
+ await page.fill('#product','Metal tray')
+ await page.click('#ii-launch')
+ await expect(page.locator('[data-public=product]')).toHaveValue('Metal tray')
+ await expect(page.locator('.ii-risks button')).toHaveCount(0)
+ await expect(page.locator('#ii-prompt')).toHaveValue(/待查/)
+ expect(errors).toEqual([])
+})

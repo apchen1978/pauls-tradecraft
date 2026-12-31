@@ -1,3 +1,4 @@
+import {summary as industrySummary} from '../trade-radar/find/industry-model.js?v=auto'
 import {esc} from '../trade-radar/lesson/desk.js?v=1'
 import {tag} from '../trade-radar/find/counter-model.js?v=auto'
 import {usd} from '../trade-radar/find/triangle-model.js?v=auto'
@@ -89,7 +90,7 @@ export function paper(packet,book,a,b,t,sample,before){
  ${last}
  <div class="fx-decision"><h3>05　${t('五項查核','Five checks')}</h3><div class="fx-grade">${scorecard(b,t)}</div></div>
  <section class="fx-owner"><h3>06　${t('決策與交接','Decision & handoff')}</h3>
- <p>${caution}${product} ${t('業務核對書面條件，財務確認資金與匯率，再送主管審議。','Sales verifies terms. Finance checks funding and FX before management review.')}</p>
+ <p>${caution}${packet.industry?esc(industrySummary(packet.industry,x,b.l.spend,t)):product} ${t('業務核對書面條件，財務確認資金與匯率，再送主管審議。','Sales verifies terms. Finance checks funding and FX before management review.')}</p>
  <p>${t('核准人','Approver')} ____________　　 ${t('下次追蹤','Follow-up')} ____________</p></section>
  <p class="fx-note">${sample?t('含示範輸入','Includes sample inputs'):t('自行試算','User assumptions')} · ${t('美元計價，台幣以 NT$ 標示。交期餘裕不足 3 天標為提醒。未計未列稅費、後續利息及餘貨轉售。貢獻非淨利。','USD unless marked NT$. Buffers under 3 days flagged. Unlisted taxes, later interest and resale excluded. Not net profit.')}</p>
  <footer>${motto(t)}</footer></article>`

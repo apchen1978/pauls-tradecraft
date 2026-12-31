@@ -3,7 +3,7 @@ import {esc} from '../lesson/desk.js?v=1'
 
 const local=location.origin==='http://127.0.0.1:48941'
 const origin=local?'http://127.0.0.1:48942':'https://apchen1978.github.io'
-export function handover(dialog,t){
+export function handover(dialog,t,industry=()=>null){
  const el=document.createElement('dialog')
  el.className='handover'
  document.body.append(el)
@@ -20,7 +20,7 @@ export function handover(dialog,t){
    try{
      const {workspace}=await import('../../before-sailing/finance-desk.js?v=auto')
      if(current!==saved||!dialog.open)return
-     if(!desk)desk=workspace(current,t(true,false),origin,current.finance)
+     if(!desk)desk=workspace({...current,industry:industry()},t(true,false),origin,current.finance)
      desk.open()
    }catch{dialog.querySelector('#tri-status').textContent=t('載入失敗，請再試一次。','Could not load. Please retry.')}
  }
@@ -38,7 +38,8 @@ export function handover(dialog,t){
      <p>${t('承購量','Units')} ${qty} · ${t('規格核對','Spec')}: ${packet.proof==='pass'?t('符合','Match'):packet.proof==='fail'?t('不符','Mismatch'):t('待查','Pending')}</p>
      <p>${fields.map(k=>t(...fieldNames[k])+' '+decimal(k,base[k])).join(' · ')}</p>
      <p>${t('以上美元條件交給新分頁的私人試算。兩桌分開練習，不帶公司、其他報價或金鑰。請刪除機密並保留原分頁。','Send these USD terms to a private worksheet in a new tab. Separate conversations. No company fields, competing offers or keys. Remove secrets and keep this tab open.')}</p>
-     <p id="tri-msg" role="alert"></p><button id="tri-start">${t('確認，進 Well Said','Open Well Said')} ↗</button> <button id="tri-back">${t('取消','Cancel')}</button>`
+     ${industry()?.question?`<div class="ii-question"><b>${t('試談第一問 · 不自動傳送','Suggested question · Not sent')}</b><p>${esc(industry().question)}</p></div>`:''}
+     <p id="tri-msg"  role="alert"></p><button id="tri-start">${t('確認，進 Well Said','Open Well Said')} ↗</button> <button id="tri-back">${t('取消','Cancel')}</button>`
      get('#tri-back').onclick=()=>el.close()
      get('#tri-start').onclick=()=>{
        const next=readTicket({...packet,label:get('#tri-label').value,spec:get('#tri-spec').value,offer:get('#tri-offer').value})
