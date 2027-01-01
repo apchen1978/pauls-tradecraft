@@ -11,13 +11,13 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 307836, meshes: 420 }),
+  scene: Object.freeze({ vertices: 304318, meshes: 408 }),
   // Draw calls of the last rendered frame after settling: desktop 1440 px and phone 390 px, default (arrival) mood.
-  openingDrawCalls: Object.freeze({ desktop: 145, phone: 113 }),
+  openingDrawCalls: Object.freeze({ desktop: 141, phone: 111 }),
   // Draw calls after switching to each mood (1.2 s later). The "tech" mood lights one more thing than the others; the sunny moods (family, chic, slow, golden) draw the dust motes and the sunbeam (two more calls: the beam is double-sided, so it is drawn in two passes).
   moodDrawCalls: Object.freeze({
-    desktop: Object.freeze({ rain: 142, family: 142, tech: 143, chic: 142, slow: 147, golden: 145, tv: 148 }),
-    phone: Object.freeze({ rain: 110, family: 110, tech: 111, chic: 110, slow: 115, golden: 113, tv: 116 }),
+    desktop: Object.freeze({ rain: 138, family: 140, tech: 139, chic: 140, slow: 145, golden: 141, tv: 144 }),
+    phone: Object.freeze({ rain: 108, family: 110, tech: 109, chic: 110, slow: 115, golden: 111, tv: 114 }),
   }),
     // Polish comes first (Paul, 2026-11-06): the caps are only a "still runs smoothly" guard, about 15% above what is measured, so adding detail
   // does not turn tests red. Going past a cap means: measure FPS and memory first, then raise the numbers here with a history line. Never trim a visual to fit.
@@ -85,6 +85,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-29", change: "the ceiling pendant is a light itself (Paul): a bulb glows inside the silk (a few shader lines, no new mesh or light) and throws a soft pool on the ceiling (one additive disc: +1 mesh, +42 vertices, +1 draw call)", vertices: 295693, meshes: 418, desktopCalls: 143, phoneCalls: 112 },
     { date: "2026-12-29", change: "Recount after the tea service, TV console laptop removal and bronze picture light. The short reuses the screen. No new lights or draw calls for playback.", vertices: 300114, meshes: 419, desktopCalls: 144, phoneCalls: 112 },
   { date: "2026-12-29", change: "Recount with the hall scarf. A bound cane basket, folded wool and hollow paper rolls replace the former single basket mesh.", vertices: 307836, meshes: 420, desktopCalls: 145, phoneCalls: 113 },
+    { date: "2027-01-02", change: "a calmer, more Taipei room (Paul): a full-height window onto a balcony with flowered ironwork, tiles and two planters (+6 meshes); the moving box, the blue backpack, the napkin pack, the pineapple-cake plate, two books and the window sill are gone; the cat and the postcard moved to the TV console", vertices: 304318, meshes: 408, desktopCalls: 141, phoneCalls: 111 },
 ]),
 });
 
