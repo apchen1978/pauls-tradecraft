@@ -2,6 +2,8 @@ import { ArrowUpRight, ArrowRight } from "@phosphor-icons/react";
 import { useState } from "react";
 import { pageUrl } from "../portfolioPages.js";
 
+import { objects, initial, study, conversations, stories } from "../data/tradeObjects.js";
+
 const studio = "https://apchen1978.github.io/well-said/codex/negotiation.html";
 const outside = { target: "_blank", rel: "noopener noreferrer" };
 
@@ -28,84 +30,100 @@ export function SignatureCollection({ lang }) {
   </nav>;
 }
 
-const rates = [1,3,5];
+
+
+const radar="/prototype/trade-radar/";
+const productImage=o=>radar+o.photo+"-800.webp";
+function artImage(key){
+  const small=["ws-souk","ws-joochiat","ws-daikanyama","ws-bondi"].includes(key)?"":"-mobile";
+  return "/gallery/assets/"+key+small+".webp"+(key.endsWith("-harbor")?"?v=2":"");
+}
+
+function Choices({label,values,selected,onPick}){
+  return <div className="sig-choice" role="group" aria-label={label}>
+    <b>{label}</b>
+    {values.map((v,i)=><button key={v} type="button" aria-pressed={selected===i} onClick={()=>onPick(i)}>{v}</button>)}
+  </div>;
+}
+
 export function Expressions({lang}) {
   const en=lang==="en";
   const t=(zh,english)=>en?english:zh;
+  const [index,pick]=useState(0);
   const [scene,select]=useState(0);
-  const [cut,setCut]=useState(270);
-  const [choice,choose]=useState([1,0,0]);
-  const value=choice[scene];
-  const data=[
-    {
-      name:"TradeRadar", line:"How I think.", image:"/prototype/trade-radar/curtain-800.webp",
-      alt:t("晨光穿過窗簾的褶線","Morning light filtering through the folds of a curtain"),
-      title:t("洗過一次，還夠長嗎？","Will it still fit after washing?"),
-      instruction:t("買家要洗後 270 ± 2 公分。試換裁長。","Target after washing: 270 ± 2 cm."),
-      options:rates.map(n=>n+"%"), label:t("試算縮率","Assumed shrinkage"),
-      href:"/prototype/trade-radar/?lang="+lang+"&product=de&case=desk", cta:t("試談德國窗簾訂單","Try the German curtain case")
-    },{
-      name:"Well Said", line:"How I communicate.", image:"/images/showcase-well-said-practice.webp",
-      alt:t("窗邊的耳機與英文練習畫面","Headphones and a phone by a window"),
-      title:t("買家開口就要降一成。","The buyer asks for 10% off."),
-      instruction:t("先問清楚兩份報價比的是什麼。","David wants a discount. Check what the two quotes include before answering."),
-      options:[t("自然說","Natural"),t("商務說法","Business")],label:t("選一種語氣","Choose a tone"),
-      href:studio,cta:t("和 David 練習","Practise with David")
-    },{
-      name:"AI Arts", line:"How I imagine.", image:"/gallery/assets/room01-taipei-"+(value?"blue-hour-20261229":"window-101")+"-mobile.webp",
-      alt:t("台北客廳的窗光與沙發","Window light and sofa in the Taipei living room"),
-      title:t("同一扇窗，換個時間。","One window, two hours of the day."),
-      instruction:t("這次，從坐在沙發上的人看出去。你想把多少光留在房間裡？","Take a seat by the window. How much light would you keep in the room?"),
-      options:[t("日落","Sunset"),t("入夜","Evening")],label:t("換一種光線","Change the light"),
-      href:"/prototype/roomverse-3d/?from=home&lang="+lang,cta:t("走進台北客廳","Enter Taipei Living Room")
-    }
-  ];
-  const item=data[scene];
-  const length=Number((cut*(1-rates[choice[0]]/100)).toFixed(2));
-  const within=length>=268&&length<=272;
-  const delta=Number(Math.abs(length-270).toFixed(2));
+  const [book,save]=useState({});
+  function navigateShelf(event){
+    const count=objects.length;
+    const next={ArrowRight:(index+1)%count,ArrowLeft:(index+count-1)%count,Home:0,End:count-1}[event.key];
+    if(!Number.isInteger(next))return;
+    event.preventDefault();
+    pick(next);
+    event.currentTarget.children[next].focus();
+  }
+  const obj=objects[index];
+  const {id,face,buyer}=obj;
+  const {knobs=initial[id],tone=0,frame=0}=book[id]||{};
+  const set=change=>save(old=>({...old,[id]:{...old[id],...change}}));
+  const trial=study(id,knobs,t);
+  const talk=conversations[id];
+  const [track,frames]=stories[id];
+  const [key,zh,eng,caption,english]=frames[frame];
+  const image=[productImage(obj),radar+face+"-neutral-800.webp",artImage(key)][scene];
+  const artLink=id==="de"?"/prototype/roomverse-3d/?from=home&lang="+lang:"/gallery/?lang="+lang+"#"+key;
+  const href=[
+    radar+"?lang="+lang+"&product="+id+"&case="+(id==="ae"?"corridor":"desk"),
+    "https://apchen1978.github.io/well-said/codex/mia.html?lang="+lang+"&buyer="+id,
+    artLink
+  ][scene];
+  const name=t(obj.zh,obj.en);
+  const labels=t(["商務判斷","英文對話","美學故事"],["Trade","English","Art"]);
+  const action=[t("進入交易實戰","Open TradeRadar"),t("和 "+buyer.split(" ")[0]+" 練習","Practise with "+buyer.split(" ")[0]),
+    id==="de"?t("走進台北客廳","Enter Taipei Living Room"):t("欣賞完整畫作","View artwork")][scene];
   return <section id="signature-story" aria-labelledby="signature-title">
     <div className="sig-inner">
       <div className="sig-intro">
-        <small>PAUL’S TRADECRAFT　 /　 THE SIGNATURE COLLECTION</small>
+        <small lang="en">THE OBJECTS OF MY TRADE{!en&&<span lang="zh-Hant">　／　我的貿易物件誌</span>}</small>
         <h2 id="signature-title" lang="en">One Mind. <span>Three Expressions.</span> <em>Amplified by AI.</em></h2>
-        {!en&&<p>一份歷練，三種能力，與 AI 一起放大。</p>}
       </div>
-      <div className="sig-tabs" role="group" aria-label={t("從三個角度看窗簾","Three views of a curtain")}>
-        {data.map((d,i)=><button type="button" key={d.name} aria-pressed={scene===i} onClick={()=>select(i)}>
-          <span>0{i+1}</span>{t(["算尺寸","談價格","看光影"][i],["Measure","Negotiate","Imagine"][i])}
+      <div className="sig-shelf" role="toolbar" onKeyDown={navigateShelf} aria-label={t("選一件物品","Choose an object")}>
+        {objects.map((o,i)=><button type="button" key={o.id} tabIndex={index===i?0:-1} aria-pressed={index===i} onClick={()=>pick(i)}>
+          <img src={productImage(o)} alt="" loading="lazy"/>{t(o.zh,o.en)}
         </button>)}
       </div>
-      <div className="sig-study">
+      <div className="sig-tabs" role="group" aria-label={t("從三個角度看"+name,"Three perspectives on "+name)}>
+        {labels.map((v,i)=><button key={i} type="button" aria-pressed={scene===i} onClick={()=>select(i)}><span>0{i+1}</span>{v}</button>)}
+      </div>
+      <div className="sig-study" data-scene={scene}>
         <div className="sig-picture">
-          <img src={item.image} alt={item.alt} key={item.image} loading="lazy"/>
-          <span lang="en">{item.line}</span>
+          <img src={image} alt={[name,buyer,t(zh,eng)][scene]} key={image} loading="lazy"/>
+          <span lang="en"><i>0{index+1} / 08</i>{scene===1?buyer:obj.title}</span>
         </div>
         <div className="sig-panel">
-          <small>{item.name}　/　{t("窗簾主題示範","Curtain study")}</small>
-          <h3>{item.title}</h3><p>{item.instruction}</p>
-          {scene===0&&<div className="sig-choice" role="group" aria-label={t("裁長","Cut length")}>
-            <b>{t("裁長","Cut")}</b>
-            {[270,279].map(n=><button key={n} type="button" aria-pressed={cut===n} onClick={()=>setCut(n)}>{n} cm</button>)}
-          </div>}
-          <div className="sig-choice" role="group" aria-label={item.label}>
-            <b>{item.label}</b>
-            {item.options.map((label,i)=><button type="button" key={label} aria-pressed={value===i} onClick={()=>choose(choice.map((v,n)=>n===scene?i:v))}>{label}</button>)}
-          </div>
+          <small>{["TradeRadar","Well Said","AI Arts"][scene]}　/　{(scene===2?name:t(obj.region+" · "+name,obj.market+" · "+name))}{scene!==2&&t(" 示範"," demo")}</small>
+          <h3 lang={scene===1?"en":undefined}>{[trial.title,"“"+talk[0]+"”",t(zh,eng)][scene]}</h3>
+          {scene===0&&<>
+            <p>{trial.intro}</p>
+            {trial.fields.map(([label,values],i)=><Choices key={i} label={label} values={values} selected={knobs[i]}
+              onPick={n=>set({knobs:knobs.map((k,j)=>j===i?n:k)})}/>)}
+          </>}
+          {scene===1&&<>
+            {!en&&<p>{talk[1]}</p>}
+            <Choices label={t("你的回應","Your reply")} values={t(["先開口","談條件"],["Open","Negotiate"])} selected={tone} onPick={n=>set({tone:n})}/>
+          </>}
+          {scene===2&&<Choices label={t("換景","Scene")} values={frames.map(f=>t(f[1],f[2]))} selected={frame} onPick={n=>set({frame:n})}/>}
           <div className="sig-outcome" aria-live="polite" aria-atomic="true">
-            {scene===0?<><strong>{length} cm</strong>
-              <p>{within?t("估算在允收範圍內。先整片試洗，確認烘乾方式再裁大貨。","Within tolerance on paper. Wash a full panel and verify the drying cycle before cutting the rest."):t("比目標"+(length<270?"短":"長")+delta+" 公分，超出允收範圍。先調整裁長。",delta+" cm "+(length<270?"shorter":"longer")+" than the target. Outside tolerance. Adjust the cut.")}</p></>:
-             scene===1?<><q lang="en">{value?"Before we discuss a discount, could we check whether both quotes include the same fabric and freight terms?":"Could we compare the two quotes first?"}</q>
-              {!en&&<p>{value?"談折扣前，能先確認兩份報價的布料與運費條件相同嗎？":"我們可以先比較兩份報價嗎？"}</p>}</>:
-              <p>{value?t("窗外的燈亮了，看看沙發旁的暖光如何留住視線。","As the skyline lights up, notice how the lamp draws your eye back to the sofa."):t("窗外的夕陽斜斜照進來，看看光影停在沙發的哪一側。","Follow the slant of the sunlight across the sofa.")}</p>}
+            {scene===0?<><strong>{trial.metric}</strong><p>{trial.note}</p></>:scene===1?
+              <><q lang="en">{talk[2+tone*2]}</q>{!en&&<p>{talk[3+tone*2]}</p>}</>:<p>{t(caption,english)}</p>}
           </div>
           <div className="sig-go">
-            <a href={item.href} {...(scene===1?outside:{})}>{item.cta} {scene===1?<ArrowUpRight/>:<ArrowRight/>}</a>
-            <button type="button" onClick={()=>select((scene+1)%3)}>{t(["接著談價格","接著看光影","回到尺寸"][scene],["Discuss price","Explore light","Back to size"][scene])} →</button>
+            <a href={href} {...(scene===1?outside:{})}>{action}{scene===1?<ArrowUpRight/>:<ArrowRight/>}</a>
+            <button type="button" onClick={()=>select((scene+1)%3)}>{t(["接著說英文","接著看故事","回到試算"][scene],["Try English","See the story","Back to trade"][scene])} →</button>
           </div>
+          {scene===2&&<a className="sig-walks" href={"/music-lounge/?lang="+lang+"#"+track}>♫　{t("聽這一景的選曲","Hear the paired track")}</a>}
         </div>
       </div>
-      <p className="sig-credit">{t("三個獨立示範，選項不會帶入作品。AI 協助試算、推敲英文與構圖，驗收、承諾與選景由人決定。","Try each study separately. Settings stay here. AI assists with calculations, phrasing and composition. People decide what passes, what to promise and which scene to keep.")}</p>
+      <p className="sig-epilogue">{t("每一件物品背後，都有一筆生意、一場對話，以及一個故事。","Every object has a business, a conversation, and a story.")}</p>
+      <p className="sig-credit">{t("選項只留在這裡，不會帶入作品。AI 協助試算、推敲英文與構圖，驗收、承諾與選景由人決定。","Choices stay in this study. AI assists with calculations, phrasing and composition. People decide what passes, what to promise and which scene to keep.")}</p>
     </div>
   </section>;
 }
