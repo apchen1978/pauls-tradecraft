@@ -42,8 +42,8 @@ for(const lang of ["zh","en"]) for(const width of [390,1440]){
       await expect(page.locator("audio")).not.toHaveAttribute("src",/.+/);
       const checks=await page.evaluate(()=>window.__room05.physicsAudit());
       expect(checks.filter(x=>!x.pass)).toEqual([]);
-      // Preserve the 76 original contacts and all new mounting measurements.
-      expect(checks.length).toBeGreaterThanOrEqual(122);
+      // Preserve the original 122 support and clearance checks.
+      expect(checks.length).toBeGreaterThanOrEqual(137);
       for(const tag of ["standard to rug","standard footprint","post socket depth",
         "post concentricity","post collar engagement","arm to collar","arm to holder",
         "opal shoulder to holder","picture flush back","picture above hooks","picture to door trim",
@@ -53,15 +53,20 @@ for(const lang of ["zh","en"]) for(const width of [390,1440]){
         "foliage clear of curtains","snake plant gravel clearance","floor plant gravel clearance",
         "flower vase to floor","flower stems seated","flower stems inside neck",
         "flower vase to side wall","flower vase to rear wall","flower vase to sideboard",
-        "flower vase to record console"]){
+        "flower vase to record console","laptop on desktop","laptop centred on chair",
+        "laptop to desk mat","laptop to notebook","laptop front margin","laptop rear margin",
+        "keyboard in front of screen","trackpad in front of keys","display below sightline"]){
         expect(checks.find(c=>c.tag===tag)?.pass,tag).toBe(true);
       }
       expect(await page.evaluate(()=>performance.getEntriesByType("resource")
         .filter(r=>new URL(r.name).pathname==="/gallery/assets/bay-foggy-harbor.webp").length)).toBe(1);
+      for(const tag of ["hinge above desktop","hinge into deck","hinge into lid"]){
+        expect(checks.filter(c=>c.tag===tag),tag).toHaveLength(2);
+      }
       expect(checks.filter(c=>c.tag==="robot sole")).toHaveLength(2);
       const props=await page.evaluate(()=>performance.getEntriesByType("resource")
         .map(r=>new URL(r.name).pathname.split("/").pop()).filter(n=>n.endsWith(".glb")));
-      expect(props.sort()).toEqual(["plant.glb","robot.glb"]);
+      expect(props.sort()).toEqual(["laptop.glb","plant.glb","robot.glb"]);
       for(const [name,count] of [["desk",4],["desk chair",4],["side table",3],["lounge",4],["cabinet",8]]){
         for(const kind of ["sole","joint"]) expect(checks.filter(c=>c.tag===name+" "+kind)).toHaveLength(count);
       }

@@ -1,3 +1,4 @@
+import { placeLaptop } from "./laptop.js?v=auto";
 import { fittings } from "./fittings.js?v=auto";
 import * as T from "../vendor/three.module.min.js";
 import { workshop, randomSequence, tau } from "./workshop.js?v=auto";
@@ -58,8 +59,9 @@ export function atelier(root, material, models=[]) {
     }
   }
   function book(x,y,z,w,d,colour) {
-    box(colour,x,y+.015,z,w,.03,d,.003);
+    const cover=box(colour,x,y+.015,z,w,.03,d,.003);
     box(0xe6d6b9,x,y+.015,z+.003,w-.009,.021,d-.004);
+    return cover;
   }
   // Three bays cut through the harbour elevation. A real head and jambs
   // keep the wall closed when seen from the sill.
@@ -274,10 +276,12 @@ export function atelier(root, material, models=[]) {
       g.computeBoundingBox();
       check("paper roll",g.boundingBox.min.y-top);
     }
-    box(oat,-.24,.744,.129,.457,.008,.318,.004);
-    box(blue,-.274,.755,.191,.293,.014,.145,.006);
-    for(let i=0;i<41;i++) rod(flax,[-.46+i*.011,.744,.284],[-.46+i*.011,.743,.302+random()*.008],.0015,.001,4);
-    local(.331,top,.07,-.098,()=>book(0,0,0,.316,.237,0x2b303a));
+    // Leave the central working area clear, with both books within reach.
+    const mat=box(oat,-.394,.744,.129,.424,.008,.318,.004);
+    box(blue,-.408,.755,.191,.293,.014,.145,.006);
+    for(let i=0;i<41;i++) rod(flax,[-.594+i*.010,.744,.284],[-.594+i*.010,.743,.302+random()*.008],.0015,.001,4);
+    let notebook;
+    local(.39,top,.07,-.098,()=>{notebook=book(0,0,0,.316,.237,0x2b303a);});
     mug(.672,top,.172);
     vase(-.766,top,-.262);
     const foot=disc(brass,-.562,top+.013,-.26,.075,.026);
@@ -287,6 +291,7 @@ export function atelier(root, material, models=[]) {
     bend(brass,[[-.562,1.065,-.26],[-.558,1.107,-.26],[-.522,1.127,-.26],[-.308,1.19,-.26],[-.308,1.151,-.26]],.008);
     disc(brass,-.308,1.15,-.26,.026,.042);
     lathe(opal,-.308,1.062,-.26,[[0,0],[.097,0],[.098,.006],[.089,.039],[.069,.066],[.035,.081],[0,.083]]);
+    placeLaptop({put,rod,check},models[2],top,mat,notebook);
   });
   local(-.52,0,.152,0,()=>{
     for(const s of sides) {
