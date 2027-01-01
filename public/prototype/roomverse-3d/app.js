@@ -15,6 +15,7 @@ import { landing } from "/music-lounge/lights-at-the-landing.js?v=auto";
 // Built and checked in a local trial first (Desktop CC_3D軟裝房間試作_2026-10-16, README trials 1-8).
 import * as THREE from "./vendor/three.module.min.js"; // three.js r160 (MIT), self-hosted: the site loads nothing from other hosts
 import { filmTone } from "./film-tone.js?v=auto";
+import { steamWisp } from "./steam-wisp.js?v=auto";
 import { OrbitControls } from "./vendor/OrbitControls.js";
 import { GLTFLoader } from "./vendor/GLTFLoader.js";
 import { mergeGeometries, mergeVertices } from "./vendor/BufferGeometryUtils.js";
@@ -2763,26 +2764,11 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     }
     return mugMaterials.get(key);
   });
-  let coffeeMugSteam = null, sideboardMugSteam = null;
+  let coffeeMugSteam = null, sideboardMugSteam = null, nightWisp = null;
   // The coffee is hot: let a quiet wisp drift from its open surface using the same particle motion as the red side-table mug.
   {
-    const COUNT = 22, bounds = new THREE.Box3().setFromObject(mugObj), center = bounds.getCenter(new THREE.Vector3());
-    const data = { pos: new Float32Array(COUNT * 3), col: new Float32Array(COUNT * 3), seed: new Float32Array(COUNT) };
-    for (let i = 0; i < COUNT; i++) data.seed[i] = (i * .618034 + .07 * Math.sin(i * 5.3)) % 1;
-    const geometry = new THREE.BufferGeometry(); geometry.setAttribute("position", new THREE.BufferAttribute(data.pos, 3)); geometry.setAttribute("color", new THREE.BufferAttribute(data.col, 3));
-    const puff = canvasTex(64, 64, (ctx, w, h) => { const gr = ctx.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, "rgba(255,255,255,.85)"); gr.addColorStop(.5, "rgba(255,255,255,.3)"); gr.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h); });
-    const points = new THREE.Points(geometry, new THREE.PointsMaterial({ map: puff, size: .058, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: .2, blending: THREE.AdditiveBlending, depthWrite: false }));
-    points.name = "coffee-table-mug-steam"; points.frustumCulled = false; points.raycast = () => {}; scene.add(points);
-    const rim = { x: center.x, y: bounds.max.y + .003, z: center.z };
-    const update = (t) => {
-      for (let i = 0; i < COUNT; i++) {
-        const life = (t * .26 + data.seed[i]) % 1, widen = .25 + life * 1.6, sway = Math.sin(t * .9 + life * 5.2 + data.seed[i] * 6) * .012 * widen, spread = Math.sin(data.seed[i] * 40) * .008 * widen;
-        data.pos[i * 3] = rim.x + sway + spread + life * .014; data.pos[i * 3 + 1] = rim.y + life * .16; data.pos[i * 3 + 2] = rim.z + Math.cos(t * .7 + life * 4.1 + data.seed[i] * 7) * .009 * widen + Math.cos(data.seed[i] * 31) * .006 * widen;
-        const fade = Math.sin(Math.PI * Math.min(1, life * 1.05)) * (1 - life * .5); data.col[i * 3] = fade; data.col[i * 3 + 1] = fade; data.col[i * 3 + 2] = fade * .97;
-      }
-      geometry.attributes.position.needsUpdate = true; geometry.attributes.color.needsUpdate = true;
-    };
-    update(7.3); coffeeMugSteam = { points, update };
+    const bounds = new THREE.Box3().setFromObject(mugObj), center = bounds.getCenter(new THREE.Vector3());
+    coffeeMugSteam = steamWisp(THREE, "coffee-table-mug-steam", [{ x: center.x, y: bounds.max.y - .004, z: center.z }]); scene.add(coffeeMugSteam.points);
   }
   // A clothbound book: cream fore-edge, olive boards and quiet gilt tooling, batched as one mesh.
   const coffeeBook = (() => {
@@ -3005,22 +2991,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
       const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .3 })); m.name = "side-table-red-mug"; m.castShadow = true; m.receiveShadow = true; scene.add(m); PROPS.mug = m;
     }
     {
-      const COUNT = 22, data = { pos: new Float32Array(COUNT * 3), col: new Float32Array(COUNT * 3), seed: new Float32Array(COUNT) };
-      for (let i = 0; i < COUNT; i++) data.seed[i] = (i * .618034 + .07 * Math.sin(i * 5.3)) % 1;
-      const geometry = new THREE.BufferGeometry(); geometry.setAttribute("position", new THREE.BufferAttribute(data.pos, 3)); geometry.setAttribute("color", new THREE.BufferAttribute(data.col, 3));
-      const puff = canvasTex(64, 64, (ctx, w, h) => { const gr = ctx.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, "rgba(255,255,255,.85)"); gr.addColorStop(.5, "rgba(255,255,255,.3)"); gr.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h); });
-      const points = new THREE.Points(geometry, new THREE.PointsMaterial({ map: puff, size: .058, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: .2, blending: THREE.AdditiveBlending, depthWrite: false }));
-      points.name = "side-table-mug-steam"; points.frustumCulled = false; points.raycast = () => {}; scene.add(points);
-      const RIM = { x: MUG.x, y: mugY + .098, z: MUG.z };
-      const update = (t) => {
-        for (let i = 0; i < COUNT; i++) {
-          const life = (t * .26 + data.seed[i]) % 1, widen = .25 + life * 1.6, sway = Math.sin(t * .9 + life * 5.2 + data.seed[i] * 6) * .012 * widen, spread = Math.sin(data.seed[i] * 40) * .008 * widen;
-          data.pos[i * 3] = RIM.x + sway + spread + life * .014; data.pos[i * 3 + 1] = RIM.y + life * .16; data.pos[i * 3 + 2] = RIM.z + Math.cos(t * .7 + life * 4.1 + data.seed[i] * 7) * .009 * widen + Math.cos(data.seed[i] * 31) * .006 * widen;
-          const fade = Math.sin(Math.PI * Math.min(1, life * 1.05)) * (1 - life * .5); data.col[i * 3] = fade; data.col[i * 3 + 1] = fade; data.col[i * 3 + 2] = fade * .97;
-        }
-        geometry.attributes.position.needsUpdate = true; geometry.attributes.color.needsUpdate = true;
-      };
-      update(7.3); PROPS.mugSteam = { points, update };
+      PROPS.mugSteam = steamWisp(THREE, "side-table-mug-steam", [{ x: MUG.x, y: mugY + .09, z: MUG.z, seed: .37 }]); scene.add(PROPS.mugSteam.points);
     }
     // The notebook (Paul 2026-11-20: take Room 04's Lounge notebook, recoloured if need be): a saddle-brown cover with a dark elastic band, cream pages, and the window-seat pen lying across it
     // (dark lacquer body, steel cap with a gold ring and clip, steel point). Its long side runs along the table's edge so it stays inside the ring.
@@ -3345,11 +3316,8 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     }
     PROPS.night = solid(nightParts, "series-night-props"); PROPS.night.visible = false;
     // steam off the mug (series night): a soft rising wisp, a Points object
-    const steamTex = canvasTex(64, 64, (ctx, w, h) => { const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,255,255,.55)"); g.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); });
-    const MUGC = { x: .10, z: -.40, rim: .497 };
-    const steamPts = []; for (let i = 0; i < 16; i++) { const t = i / 15; steamPts.push(MUGC.x + Math.sin(t * 5.2) * .014 * t + (rand() - .5) * .006, MUGC.rim + .012 + t * .12, MUGC.z + Math.cos(t * 4.1) * .012 * t + (rand() - .5) * .006); }
-    const steam = new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(steamPts, 3)), new THREE.PointsMaterial({ map: steamTex, size: .06, sizeAttenuation: true, transparent: true, opacity: .5, depthWrite: false, color: 0xffffff }));
-    steam.name = "series-night-mug-steam"; steam.visible = false; steam.frustumCulled = false; steam.raycast = () => {}; scene.add(steam); PROPS.steam = steam;
+    const MUGC = { x: .10, z: -.40, rim: .497 }, nightSteam = steamWisp(THREE, "series-night-mug-steam", [{ x: MUGC.x, y: MUGC.rim, z: MUGC.z, seed: .74 }]), steam = nightSteam.points;
+    steam.visible = false; scene.add(steam); PROPS.steam = steam; nightWisp = nightSteam;
     PROPS.popcorn = new THREE.Group(); PROPS.popcorn.name = "series-night-popcorn"; PROPS.popcorn.visible = false; PROPS.popcorn.position.set(PB.x, coffeeTop, PB.z); scene.add(PROPS.popcorn);
     loader.loadAsync(new URL("./models/room01-popcorn-bowl-v2.glb", import.meta.url).href).then((asset) => { // Paul 2026-11-21: the procedural popcorn looked like a heap of balls; this is Codex's bowl with real popcorn (recoloured by material name in sRGB)
       const colours = { bowl: "#efe6d2", rim: "#a5633a", popcorn: "#f3e7c6", butter: "#efd9a0", husk: "#6b4a2b" };
@@ -4107,23 +4075,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
       propParts.push(cremaRim);
       // Rising steam wisp matching Room 01's coffee-table and side-table mugs.
       {
-        const COUNT = 22;
-        const data = { pos: new Float32Array(COUNT * 3), col: new Float32Array(COUNT * 3), seed: new Float32Array(COUNT) };
-        for (let i = 0; i < COUNT; i++) data.seed[i] = (i * .618034 + .13 * Math.sin(i * 4.7)) % 1;
-        const geometry = new THREE.BufferGeometry(); geometry.setAttribute("position", new THREE.BufferAttribute(data.pos, 3)); geometry.setAttribute("color", new THREE.BufferAttribute(data.col, 3));
-        const puff = canvasTex(64, 64, (ctx, w, h) => { const gr = ctx.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, "rgba(255,255,255,.85)"); gr.addColorStop(.5, "rgba(255,255,255,.3)"); gr.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h); });
-        const points = new THREE.Points(geometry, new THREE.PointsMaterial({ map: puff, size: .058, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false }));
-        points.name = "sideboard-mug-steam"; points.frustumCulled = false; points.raycast = () => {}; scene.add(points);
-        const rim = { x: mugAt.x, y: mugY + .095, z: mugAt.z };
-        const update = (t) => {
-          for (let i = 0; i < COUNT; i++) {
-            const life = (t * .26 + data.seed[i]) % 1, widen = .25 + life * 1.6, sway = Math.sin(t * .9 + life * 5.2 + data.seed[i] * 6) * .012 * widen, spread = Math.sin(data.seed[i] * 40) * .008 * widen;
-            data.pos[i * 3] = rim.x + sway + spread + life * .014; data.pos[i * 3 + 1] = rim.y + life * .16; data.pos[i * 3 + 2] = rim.z + Math.cos(t * .7 + life * 4.1 + data.seed[i] * 7) * .009 * widen + Math.cos(data.seed[i] * 31) * .006 * widen;
-            const fade = Math.sin(Math.PI * Math.min(1, life * 1.05)) * (1 - life * .5); data.col[i * 3] = fade; data.col[i * 3 + 1] = fade; data.col[i * 3 + 2] = fade * .97;
-          }
-          geometry.attributes.position.needsUpdate = true; geometry.attributes.color.needsUpdate = true;
-        };
-        update(3.7); sideboardMugSteam = { points, update };
+        sideboardMugSteam = steamWisp(THREE, "sideboard-mug-steam", [{ x: mugAt.x, y: mugY + .09, z: mugAt.z, seed: .55 }]); scene.add(sideboardMugSteam.points);
       }
     }
     // Paper-napkin pack: a cream wrapper over a 190 x 105 mm stack, a muted clay band and a folded sheet.
@@ -5299,7 +5251,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
       if (ambientFrozen || document.hidden || still || now - lastTouch > 30000) dustLast = 0;
       else {
         const dt = dustLast ? Math.min(.25, (now - dustLast) / 1000) : .1; dustLast = now;
-        if (dustPoints.visible) { stepDust(dt); if (shown) windowLight.intensity = shown.win * (1 + .04 * Math.sin(dustTime * .5)); } PROPS.mugSteam.update(now / 1000); coffeeMugSteam.update(now / 1000); sideboardMugSteam?.update(now / 1000); /* mugs' steam drifts while the visitor is in the room */ render(); cost = performance.now() - now;
+        if (dustPoints.visible) { stepDust(dt); if (shown) windowLight.intensity = shown.win * (1 + .04 * Math.sin(dustTime * .5)); } PROPS.mugSteam.update(now / 1000); nightWisp?.update(now / 1000); coffeeMugSteam.update(now / 1000); sideboardMugSteam?.update(now / 1000); /* mugs' steam drifts while the visitor is in the room */ render(); cost = performance.now() - now;
       }
     } catch { /* the room is still starting up */ }
     setTimeout(ambientTick, Math.max(100, cost * 3)); // a slow device draws less often (at most a third of the time spent drawing), so the ambient motion never starves the rest of the page
@@ -6668,7 +6620,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
       });
       return { meshes, vertices, triangles, drawCalls: renderer.info.render.calls, robotLoaded: robotObj.children.length > 0 }; // drawCalls: the last rendered frame (QA, for the Room 01 ledger)
     },
-    coffeeMugSteamSample() { const points = coffeeMugSteam.points; return { visible: points.visible, position: Array.from(points.geometry.attributes.position.array.slice(0, 3)) }; }, // local QA: confirm the hot coffee's steam is present and drifting
+    coffeeMugSteamSample() { const points = coffeeMugSteam.points; return { visible: points.visible, position: Array.from(points.geometry.attributes.position.array.slice(0, 3)), time: coffeeMugSteam.time() }; }, // local QA: confirm the hot coffee's steam is present and drifting
     setLang(l) { state.lang = l; showBoardLanguage(l); renderer.domElement.setAttribute("aria-label", TEXT[l].canvas); if (!robotBubble.hidden) robotBubble.querySelector("[data-bubble-copy]").textContent = bubbleTarget === guidePivot ? GUIDE_LINE[l] : robotCustomLine ? (robotCustomLine[l] || robotCustomLine.zh) : ROBOT_MOOD_LINES[state.mood][l]; showDirectorStop(); drawPanel(); },
     set(k, v) { choose(k, v); }, // used by tests
     musicState: () => roomMusic.state(), musicNext: () => roomMusic.next(), playMusicTrack: (n) => roomMusic.start(n, playOptions()), /* QA: start a given record */ musicTracks: () => roomMusic.tracks(), tapRecordPlayer: () => { recordFound = true; recordRing.hidden = true; return toggleMusic(true); }, recordRingInfo: () => { placeRecordRing(); return { visible: !recordRing.hidden, found: recordFound, w: recordRing.offsetWidth }; }, recordCard: () => ({ shown: !robotBubble.hidden && bubbleTarget === sideboard.recordPlayer.group, text: robotBubble.querySelector("[data-bubble-copy]").textContent, cover: robotBubble.querySelector("[data-cover]")?.hidden === false ? robotBubble.querySelector("[data-cover]").src : null }), playMusic: () => toggleMusic(), stopMusic: () => { roomMusic.stop(); clearTimeout(musicTimer); },

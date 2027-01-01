@@ -11,6 +11,7 @@ import { createLightLeftOn } from "/music-lounge/a-light-left-on.js?v=auto";
 import * as THREE from "../vendor/three.module.min.js"; // same self-hosted three.js r160 as the living room
 import { mergeGeometries, mergeVertices } from "../vendor/BufferGeometryUtils.js";
 import { finishListeningCorner, finishMoonCup, moonScreen, glassesShell } from "./listening-corner.js?v=auto";
+import { filmTone } from "../film-tone.js?v=auto";
 import { createSneakers } from "./sneakers.js?v=auto";
 import { createCoffeeMachine } from "./coffee-machine.js?v=auto";
 import { buildDeskChair, evaMaterials, soleShadow, fitSoles, linenFinish, bedsideWisp } from "./brooklyn-finishes.js?v=auto";
@@ -354,7 +355,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   renderer.setPixelRatio(Math.min(devicePixelRatio, compact ? 1.5 : 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  filmTone(THREE, renderer, { mix: .45, gain: 1.46, contrast: 1.2, saturation: 1.2 }); // the same film-like look as Rooms 01 and 04
   renderer.toneMappingExposure = 1.18;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   stage.append(renderer.domElement);
