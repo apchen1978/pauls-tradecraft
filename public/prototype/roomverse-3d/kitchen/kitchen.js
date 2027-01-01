@@ -10289,6 +10289,41 @@ export async function start({ stage, arrivalMood = "daylight", onShortView = () 
         const a = i * Math.PI * 2 / 10 + 0.2, r = 0.048 + (i % 2) * 0.018;
         addSP(new THREE.SphereGeometry(0.028, 7, 5).scale(1.25, 0.26, 0.85).rotateX(0.35).rotateY(a).translate(px + Math.cos(a) * r, py + 0.132 + (i % 3) * 0.014, pz + Math.sin(a) * r), i % 3 === 0 ? "#6b9652" : "#4f7c42");
       }
+      // Preserve each old leaf's silhouette envelope, seed-marked asymmetry and stem attachment.
+      // The facing outline uses the full existing width/height, with a small notch between two lobes.
+      const vineLeafGeometry = (p,s,side,seed) => {
+        const old = new THREE.SphereGeometry(s,6,4).scale(1.15,0.25,0.92).rotateX(0.85)
+          .rotateZ(side*0.35).translate(p.x+side*0.012,p.y,p.z+0.012);
+        old.computeBoundingBox();
+        const oldBox=old.boundingBox.clone();old.dispose();
+        const base=p.clone();base.z=Math.max(base.z,oldBox.min.z+0.00010);
+        const outward=side>0?oldBox.max.x-base.x:base.x-oldBox.min.x;
+        const inward=side>0?base.x-oldBox.min.x:oldBox.max.x-base.x;
+        const up=oldBox.max.y-base.y,down=base.y-oldBox.min.y,depth=oldBox.max.z-base.z;
+        const asym=0.08*Math.sin(seed*1.91);
+        // Coordinates: outward from the vine, upward, shallow relief toward the camera.
+        // The notch is on the strand, and the slightly offset tip points down/outward.
+        const outline=[[0,0,0],[-.66,.40,.28],[-.43,.80,.42],[.20,.97+asym*.2,.52],
+          [.58,.78,.40],[.83,.33,.31],[.98,-.30+asym,.62],
+          [.52,-.71,.40],[.14,-.96+asym*.2,.48],[-.33,-.86,.37],[-.72,-.50,.28],[-.63,-.15,.15]];
+        const map=([u,v,z])=>new THREE.Vector3(base.x+side*(u>=0?outward:inward)*u,base.y+(v>=0?up:down)*v,base.z+depth*z);
+        const border=outline.map(map),centers=[map([.28,-.04,.84]),map([.28,-.04,.77])];
+        const positions=[],indices=[],count=border.length;
+        for(let face=0;face<2;face++){
+          const start=face*(count+1);
+          for(const point of [...border,centers[face]])positions.push(...point.toArray());
+          for(let i=0;i<count;i++){
+            const next=(i+1)%count;
+            const reverse=(side>0)===(face===0);
+            if(reverse)indices.push(start+count,start+next,start+i);
+            else indices.push(start+count,start+i,start+next);
+          }
+        }
+        const leaf=new THREE.BufferGeometry();
+        leaf.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));leaf.setIndex(indices);leaf.computeVertexNormals();
+        return leaf;
+      };
+
       // Three cascading pothos vines draping forward over the cabinet front edge (z = -1.91)
       for (const [vxOff, vLen, vDrop] of [[-0.048, 0.22, 0.36], [0.008, 0.26, 0.44], [0.056, 0.18, 0.29]]) {
         const pts = [
@@ -10302,7 +10337,7 @@ export async function start({ stage, arrivalMood = "daylight", onShortView = () 
         for (let k = 1; k <= 6; k++) {
           const p = curve.getPointAt(k / 6.3);
           const s = 0.022 + (k % 2) * 0.006;
-          addSP(new THREE.SphereGeometry(s, 6, 4).scale(1.15, 0.25, 0.92).rotateX(0.85).rotateZ((k % 2 ? 1 : -1) * 0.35).translate(p.x + (k % 2 ? 0.012 : -0.012), p.y, p.z + 0.012), k % 3 === 0 ? "#7aa45e" : "#538243");
+          addSP(vineLeafGeometry(p, s, k % 2 ? 1 : -1, k + (vxOff + 0.05) * 100), k % 3 === 0 ? "#7aa45e" : "#538243");
         }
       }
     }
