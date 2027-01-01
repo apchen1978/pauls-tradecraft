@@ -85,6 +85,15 @@ function chalkMenuTexture(image, copy) {
   canvas.width = 1024; canvas.height = 512;
   const ctx = canvas.getContext("2d");
   ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  if (copy.heading === "Coffee") {
+    // Remove the baked left-edge chalk cup sketch on board A so it never sits underneath "Cappuccino".
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(62, 202, 108, 86, 16);
+    ctx.clip();
+    ctx.drawImage(image, image.width * 0.24, image.height * (202 / 512), image.width * (108 / 1024), image.height * (86 / 512), 62, 202, 108, 86);
+    ctx.restore();
+  }
   ctx.save();
   ctx.globalCompositeOperation = "source-over";
   ctx.textAlign = "left"; ctx.textBaseline = "middle";
@@ -885,22 +894,24 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     sconceGlow: (() => {
       const mat = new THREE.MeshStandardMaterial({ color: 0xf3e2c2, map: makeLinenShadeTexture(), roughness: 0.88, emissive: 0xffc77a, emissiveIntensity: 0, side: THREE.DoubleSide });
       mat.onBeforeCompile = (sh) => {
-        sh.vertexShader = "varying vec3 vSconceWP;\n" + sh.vertexShader
-          .replace("#include <project_vertex>", "#include <project_vertex>\nvSconceWP = (modelMatrix * vec4(transformed, 1.)).xyz;");
-        sh.fragmentShader = "varying vec3 vSconceWP;\n" + sh.fragmentShader
+        sh.vertexShader = "varying vec3 vSconceWP;\nvarying vec3 vSconceWN;\n" + sh.vertexShader
+          .replace("#include <project_vertex>", "#include <project_vertex>\nvSconceWP = (modelMatrix * vec4(transformed, 1.)).xyz;\nvSconceWN = normalize(mat3(modelMatrix) * objectNormal);");
+        sh.fragmentShader = "varying vec3 vSconceWP;\nvarying vec3 vSconceWN;\n" + sh.fragmentShader
           .replace("#include <color_fragment>", `#include <color_fragment>
             float _sh = clamp((vSconceWP.y - 1.782) / .236, 0., 1.);
             float _hem = smoothstep(0., .12, _sh) * (1. - smoothstep(.88, 1., _sh));
-            diffuseColor.rgb *= mix(vec3(.86, .78, .68), vec3(1., .97, .92), _hem);`)
+            float _fold = mix(.76, 1.05, smoothstep(.22, .94, abs(vSconceWN.x)));
+            diffuseColor.rgb *= mix(vec3(.84, .76, .66), vec3(1., .97, .92), _hem) * _fold;`)
           .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
             float _bh = clamp((vSconceWP.y - 1.782) / .236, 0., 1.);
             float _d = (_bh - .46) * 2.2;
             float _bulb = exp(-_d * _d);
+            float _pleatGlow = mix(.66, 1.04, smoothstep(.22, .94, abs(vSconceWN.x)));
             float _slub = .95 + .05 * sin(vSconceWP.y * 300. + vSconceWP.z * 180.);
-            vec3 _hue = mix(vec3(.46, .30, .16), vec3(.90, .74, .52), _bulb);
-            totalEmissiveRadiance *= _hue * (.26 + .62 * _bulb) * _slub;`);
+            vec3 _hue = mix(vec3(.44, .28, .15), vec3(.90, .73, .50), _bulb);
+            totalEmissiveRadiance *= _hue * (.24 + .62 * _bulb) * _pleatGlow * _slub;`);
       };
-      mat.customProgramCacheKey = () => "room04-linen-sconce-shade-v2";
+      mat.customProgramCacheKey = () => "room04-linen-sconce-shade-v3";
       return mat;
     })(),
     leather: new THREE.MeshStandardMaterial({ color: 0xb5583a, roughness: 0.5 }),
@@ -1514,24 +1525,40 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
       const lift = new THREE.Vector3(0, Math.sin(Math.PI / 9), Math.cos(Math.PI / 9)).multiplyScalar(0.0145);
       add("machine-panel-face", new THREE.PlaneGeometry(0.225, 0.094).rotateX(screenTilt).translate(mx + lift.x, screenY + lift.y, screenZ + lift.z), new THREE.MeshStandardMaterial({ map: texture, emissiveMap: texture, emissive: 0xffffff, emissiveIntensity: 0.8, roughness: 0.25, color: 0x888888 }), 0, 0, 0, { cast: false });
     }
-    for (const dx of [-0.17, 0.17]) part("warm", new THREE.SphereGeometry(0.008, 8, 6).translate(mx + dx, y0 + H - 0.025, front + 0.011), { tile: 1 });
-    // Front face: two group heads with portafilters (turned walnut handles pointing at the room), a cream-dial gauge and chrome-ringed brew buttons.
+    // Recessed pilot lamps flanking the upper front steel face (dark housing collar + chrome bezel + compact warm jewel lens).
+    for (const dx of [-0.17, 0.17]) {
+      part("black", new THREE.CylinderGeometry(0.0066, 0.0066, 0.004, 14).rotateX(Math.PI / 2).translate(mx + dx, y0 + H - 0.048, front - 0.008), { tile: 1 });
+      part("steel", new THREE.TorusGeometry(0.0064, 0.0014, 6, 16).translate(mx + dx, y0 + H - 0.048, front - 0.0056), { tile: 1 });
+      part("warm", new THREE.SphereGeometry(0.0042, 10, 8).scale(1, 1, 0.55).translate(mx + dx, y0 + H - 0.048, front - 0.0056), { tile: 1 });
+    }
+    // Front face: left group holds a locked portafilter with connected double-spout splitter; right group shows an open dispersion head while its portafilter rests on the side cradle.
     const portafilterHandle = (from, to) => {
       const dir = new THREE.Vector3(...to).sub(new THREE.Vector3(...from)), len = dir.length();
       const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
       const grip = weldSmooth(new THREE.LatheGeometry([
-        [0.007, 0], [0.011, 0.014], [0.0125, 0.036], [0.0155, len * 0.76], [0.015, len * 0.92], [0.010, len], [0.0005, len],
-      ].map(([r, h]) => new THREE.Vector2(r, h)), 16)).applyQuaternion(q).translate(...from);
+        [0.007, 0], [0.011, 0.014], [0.0125, 0.036], [0.0155, len * 0.76], [0.015, len * 0.92], [0.0132, len * 0.94], [0.0005, len * 0.94],
+      ].map(([r, h]) => new THREE.Vector2(r, h)), 18)).applyQuaternion(q).translate(...from);
       part("oakDark", grip, { tile: 1 });
       part("steel", new THREE.CylinderGeometry(0.012, 0.010, 0.016, 14).translate(0, 0.008, 0).applyQuaternion(q).translate(...from), { tile: 1 });
-      part("gold", new THREE.CylinderGeometry(0.011, 0.0125, 0.006, 14).translate(0, len - 0.004, 0).applyQuaternion(q).translate(...from), { tile: 1 });
+      const pommel = weldSmooth(new THREE.LatheGeometry([
+        [0.0005, len * 0.938], [0.0138, len * 0.938], [0.0142, len * 0.965], [0.0124, len * 0.992], [0.007, len + 0.003], [0.0005, len + 0.004],
+      ].map(([r, h]) => new THREE.Vector2(r, h)), 18)).applyQuaternion(q).translate(...from);
+      part("gold", pommel, { tile: 1 });
     };
     for (const dx of [-0.17, 0.17]) {
       part("steel", new THREE.CylinderGeometry(0.036, 0.036, 0.052, 24).rotateX(Math.PI / 2).translate(mx + dx, y0 + 0.27, front + 0.02), { tile: 1 });
       part("steel", new THREE.TorusGeometry(0.036, 0.003, 6, 24).translate(mx + dx, y0 + 0.27, front + 0.046), { tile: 1 });
-      part("black", new THREE.CylinderGeometry(0.031, 0.027, 0.03, 20).rotateX(Math.PI / 2).translate(mx + dx, y0 + 0.265, front + 0.06), { tile: 1 });
-      if (dx < 0) portafilterHandle([mx + dx, y0 + 0.265, front + 0.072], [mx + dx - 0.048, y0 + 0.218, front + 0.205]);
-      for (const sx of [-0.019, 0.019]) part("steel", rodGeometry([mx + dx + sx, y0 + 0.222, front + 0.058], [mx + dx + sx, y0 + 0.195, front + 0.078], 0.0042, 6), { tile: 1 });
+      if (dx < 0) {
+        part("black", new THREE.CylinderGeometry(0.031, 0.027, 0.03, 20).rotateX(Math.PI / 2).translate(mx + dx, y0 + 0.265, front + 0.06), { tile: 1 });
+        portafilterHandle([mx + dx, y0 + 0.265, front + 0.072], [mx + dx - 0.048, y0 + 0.218, front + 0.205]);
+        // Connected double-spout body: central stem rises cleanly into the portafilter underside, crossbar feeds both downward nozzles.
+        part("steel", new THREE.CylinderGeometry(0.0068, 0.0056, 0.024, 10).translate(mx + dx, y0 + 0.230, front + 0.060), { tile: 1 });
+        part("steel", rodGeometry([mx + dx - 0.020, y0 + 0.219, front + 0.060], [mx + dx + 0.020, y0 + 0.219, front + 0.060], 0.0046, 8), { tile: 1 });
+        for (const sx of [-0.019, 0.019]) part("steel", rodGeometry([mx + dx + sx, y0 + 0.220, front + 0.060], [mx + dx + sx * 1.05, y0 + 0.194, front + 0.069], 0.0042, 8), { tile: 1 });
+      } else {
+        part("black", new THREE.CylinderGeometry(0.029, 0.029, 0.008, 20).rotateX(Math.PI / 2).translate(mx + dx, y0 + 0.27, front + 0.046), { tile: 1 });
+        part("steel", new THREE.CylinderGeometry(0.024, 0.024, 0.004, 20).rotateX(Math.PI / 2).translate(mx + dx, y0 + 0.27, front + 0.050), { tile: 1 });
+      }
     }
     // The second portafilter rests on a side cradle, with a matching turned walnut handle.
     slab("steel", [mx + 0.24, mx + 0.34], [y0 + 0.13, y0 + 0.138], [front + 0.04, front + 0.11], { tile: 1 });
@@ -3324,18 +3351,18 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
       part("black", rodGeometry([wx, cy, sz], [wx - .014, cy, sz], .042, 14));
       part("brassRail", rodGeometry([wx - .014, cy, sz], [cx, cy, sz], .007));
       slab("brassRail", [cx - .002, cx + .002], [cy - .12, cy + .12], [sz - .009, sz + .009]);
-      const shade = new THREE.CylinderGeometry(r, r, .236, pleats * 4, 1, true, Math.PI, Math.PI);
+      const shade = new THREE.CylinderGeometry(r, r, .236, pleats * 6, 1, true, Math.PI, Math.PI);
       const pos = shade.attributes.position;
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i), z = pos.getZ(i);
-        const fold = 1 + .075 * Math.cos(pleats * 2 * Math.atan2(x, z));
+        const fold = 1 + .105 * Math.cos(pleats * 2 * Math.atan2(x, z));
         pos.setXYZ(i, x * fold, pos.getY(i), z * fold);
       }
       shade.computeVertexNormals();
       part("sconceGlow", shade.translate(cx, cy, sz), { tile: 1 });
       for (const sign of [-1, 1]) {
-        const hem = new THREE.CylinderGeometry(.082, .082, .006, 16, 1, false, Math.PI, Math.PI);
-        part("brassRail", hem.translate(cx, cy + sign * .12, sz));
+        const hem = new THREE.CylinderGeometry(.085, .085, .011, 20, 1, false, Math.PI, Math.PI);
+        part("brassRail", hem.translate(cx, cy + sign * .118, sz));
       }
     }
     // (the wall clock is built below, in three designs)
@@ -6955,10 +6982,11 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
   // It comes and goes with the sign (the same opacity, a little lower).
   const neonHalo = (() => {
     const canvas = document.createElement("canvas"); canvas.width = 256; canvas.height = 128; const g = canvas.getContext("2d");
-    g.translate(128, 64); g.scale(1, 0.5); const wash = g.createRadialGradient(0, 0, 0, 0, 0, 128);
-    wash.addColorStop(0, "rgba(255,110,150,0.55)"); wash.addColorStop(0.4, "rgba(255,80,125,0.24)"); wash.addColorStop(1, "rgba(255,60,110,0)"); g.fillStyle = wash; g.fillRect(-128, -128, 256, 256);
+    // Center the radial glow vertically around y = 2.68 on a plane capped strictly below ROOM.height (y = 2.03..2.99).
+    g.translate(128, 44); g.scale(1, 0.34); const wash = g.createRadialGradient(0, 0, 0, 0, 0, 128);
+    wash.addColorStop(0, "rgba(255,110,150,0.46)"); wash.addColorStop(0.42, "rgba(255,80,125,0.20)"); wash.addColorStop(1, "rgba(255,60,110,0)"); g.fillStyle = wash; g.fillRect(-128, -128, 256, 256);
     const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
-    const mesh = add("neon-halo", new THREE.PlaneGeometry(3.4, 1.7), new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }), 1.1, 2.68, BACK + 0.028, { cast: false, receive: false });
+    const mesh = add("neon-halo", new THREE.PlaneGeometry(3.2, 0.96), new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }), 1.1, 2.51, BACK + 0.028, { cast: false, receive: false });
     mesh.visible = false; mesh.renderOrder = 2; mesh.raycast = () => {}; /* a light wash never catches a tap meant for the menu boards behind it */ return mesh;
   })();
   const neonSign = (() => {

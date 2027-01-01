@@ -24,7 +24,7 @@ for (const [width, lang] of [[1440, "zh"], [390, "en"]]) {
     expect(initial.audit.batches).toHaveLength(2);
     const machine = initial.audit.batches.find((batch) => batch.name === "polish-steel");
     const clock = initial.audit.batches.find((batch) => batch.name !== "polish-steel");
-    expect(machine).toMatchObject({ vertices: 10583, colorVertices: 10583, white: 9299, shell: 1284, invalid: 0, outside: 0 });
+    expect(machine).toMatchObject({ vertices: 11005, colorVertices: 11005, white: 9721, shell: 1284, invalid: 0, outside: 0 });
     expect(clock).toMatchObject({ vertices: 340, colorVertices: 340, white: 340, shell: 0, invalid: 0, outside: 0 });
     for (const [mood, warmth] of [["rain", .0775], ["golden", .035], ["closing", .12]]) {
       await page.locator(`#moods button[data-mood="${mood}"]`).click();

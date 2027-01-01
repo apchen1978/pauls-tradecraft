@@ -8,7 +8,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured with everything loaded (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 299988, meshes: 160 }),
+  scene: Object.freeze({ vertices: 300950, meshes: 160 }),
   // Draw calls in the opening view (entry, golden hour), with the deferred gallery loaded.
   openingDrawCalls: Object.freeze({ desktop: 82, phone: 68 }),
   // Card 54 opening draw-call caps; keep a separate regression guard for scene size.
@@ -17,7 +17,8 @@ export const LEDGER = Object.freeze({
   // Paul, 2026-12-21: the vertex cap may rise when a change needs it; raised 260,000 to 263,000 for the kettle hob (mesh and draw-call caps unchanged).
   // Paul, 2026-12-26: loosen the budget (the scene sat at 262,500 of 263,000 vertices and 146 of 150 meshes). Vertices 263,000 -> 290,000 and meshes 150 -> 160 (about +10%); the draw-call caps stay (opening 75 / 65 against 115 / 105).
   // Allow the full-size woven commuter and the open 16 cm bowl. Keep rendering and mesh limits unchanged.
-  caps: Object.freeze({ vertices: 300000, meshes: 160, desktopCalls: 115, phoneCalls: 105 }),
+  // Paul, 2027-01-01: allow espresso machine & sconce craft polish (+962 vertices); keep mesh and draw-call caps unchanged.
+  caps: Object.freeze({ vertices: 305000, meshes: 160, desktopCalls: 115, phoneCalls: 105 }),
   // Newest last. One line per change; the numbers are the measured totals AFTER the change.
   history: Object.freeze([
     { date: "2026-11-13", change: "blockout: shell, window, counter, back bar, shelves, menus, plain stand-ins for the machine, grinder, pastry case, robot and plant", vertices: 3419, meshes: 51, desktopCalls: 49, phoneCalls: 48 },
@@ -182,5 +183,6 @@ export const LEDGER = Object.freeze({
   { date: "2026-12-29", change: "Bound volumes on the sill and upper shelf, nested plates and glazed canisters. Same batches and caps.", vertices: 299948, meshes: 159, desktopCalls: 81, phoneCalls: 67 },
   { date: "2027-01-01", change: "A more real look: film-like tone response, older brick, waxed floor, straight lamp cords, one steam wisp per cup and printed newsprint in the rack. Same meshes and caps.", vertices: 299996, meshes: 159, desktopCalls: 81, phoneCalls: 67 },
   { date: "2027-01-01", change: "The seat by the window: one mesh holds the drawn notebook pages, a second cup and an umbrella, shown by mood. Drawn pages replace twelve line boxes.", vertices: 299988, meshes: 160, desktopCalls: 82, phoneCalls: 68 },
+  { date: "2027-01-01", change: "Room 04 craft & lighting polish (Paul): connect left espresso double-spout splitter cleanly to portafilter underside, remove floating right-group spout rods & add recessed dispersion plate, replace bare indicator dots with dark/chrome pilot bezels, smooth turned walnut portafilter pommel, clear Coffee chalkboard sketch overlap behind Cappuccino, deepen pleated Lounge sconces with shade-valley lighting & taller brass trims, and clamp brick neon halo cleanly under the 3.0 m ceiling (+962 vertices, same 160 meshes and 82/68 opening draw calls).", vertices: 300950, meshes: 160, desktopCalls: 82, phoneCalls: 68 },
 ]),
 });
