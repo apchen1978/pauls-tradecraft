@@ -37,6 +37,7 @@ for(const [lang,width] of [['zh',390],['en',1440],['en',320],['zh',1440]]){
       const biz=sample(id,(a,b)=>lang==='zh'?a:b).lead.firm
       await expect(page.locator('#dealJourney')).toContainText(biz)
       await expect(page.locator('#dealJourney .dj-rail [role=listitem]')).toHaveCount(6)
+      await press('#dealJourney .tp-more summary')
       await press('#dealJourney [data-dj-preview]')
       await expect(page.locator('.dj-preview .eb-buyer')).toContainText(biz)
       await press('.dj-preview [data-language]')

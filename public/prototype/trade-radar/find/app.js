@@ -97,6 +97,7 @@ function refreshGuide(){
   $('.work').classList.toggle('gd-order',entry==='quote')
   for(const button of document.querySelectorAll('[data-start]:not([data-start=tour])'))button.setAttribute('aria-pressed',String(entry===button.dataset.start))
   const taskbar=$('#gd-task')
+  $('#dr-tip').textContent=entry==='quote'?t('兩份報價怎麼選？','Compare two quotes'):maker?t('哪些工序要再查？','Verify production steps'):entry==='buy'?t('誰能核准採購？','Check buying authority'):t('進階工具','Advanced')
   taskbar.hidden=!entry
   taskbar.querySelector('b').textContent=entry==='quote'?t('核對品名和市場，下一步貼詢價或報價。','Check the product and market, then paste your enquiry or quote.'):maker?t('填入需求和製造地，先查誰能做。','Describe what you need and where it can be made.'):t('填入產品和市場，先看誰有機會買。','Enter a product and market to identify buyers.')
   $('#gd-continue').textContent=entry==='quote'?t('帶入條件 →','Enter terms →'):maker?t('看工廠建議 ↓','Factory brief ↓'):t('看買家建議 ↓','Buyer brief ↓')
@@ -143,9 +144,11 @@ function draw(){
     <div class="passage" aria-hidden="true"><i></i><span id="route-name"></span></div>
   </header>
   ${starts(t)}
+  <section id="room63" aria-label="My Deal Room"></section>
+  <details class="dr-tools"><summary><b>${t('產業研究與決策室','Industry research & deal review')}</b><span id="dr-tip"></span></summary>
   <div class="dr-doors"><button id="ii-launch" aria-haspopup="dialog"><span><small>INDUSTRY INTELLIGENCE</small><b>Think Like an Insider</b></span><span>${t('試試自己的產品。哪個細節會讓你改選工廠？','What could make you switch suppliers? Try your product.')}</span><i>↗</i></button>
   <button id="dr-open" aria-haspopup="dialog"><small>LONDON　/　D30</small><b>${t('我的產品決策室','My Product Decision Room')} ↗</b><span>${t('省 250 美元，卻晚四天。這筆單怎麼救？','Save US$250 but arrive four days late. What’s the move?')}</span></button></div>
-  <section id="room63"  aria-label="My Deal Room"></section>
+  </details>
   ${demoBar(t)}
   <section class="work">${rail(t)}<form autocomplete="off">
     <div id="gd-task" hidden><b></b><button type="button" id="gd-continue"></button></div>

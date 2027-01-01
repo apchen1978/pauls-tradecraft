@@ -12,7 +12,7 @@ export function starts(t){
   ['tour',t('我想先看示範','Show me how'),t('走完一筆生意','Walk through a deal')]
  ]
  return `<section class="gd-start" aria-labelledby="gd-title">
-  <div><h2 id="gd-title">${t('你手上有什麼？','What do you have today?')}</h2><small>${t('帶你走一次','THE GUIDED DEAL')}</small></div>
+  <div><h2 id="gd-title">${t('你手上有什麼？','What do you have today?')}</h2><small>${t('選個起點','CHOOSE A START')}</small></div>
   <div class="gd-routes">${items.map(([key,name,action],i)=>`<button data-start="${key}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[i]}"/></svg><span>${name}<b>${action}</b></span><i aria-hidden="true">↗</i></button>`).join('')}</div></section>`
 }
 

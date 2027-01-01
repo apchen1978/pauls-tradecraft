@@ -34,6 +34,9 @@ for (const lang of ["zh", "en"]) {
       const stages = page.locator("#trade-radar details");
       await expect(stages).not.toHaveAttribute("open", "");
       await expect(page.locator("#trade-radar a")).toContainText("The Art of the Deal");
+      for (const label of lang === "zh" ? ["我來決定", "先看示範"] : ["Your call", "See example"]) {
+        await expect(page.locator("#trade-radar a")).toContainText(label);
+      }
       await stages.locator("summary").click();
       await expect(stages.locator("div")).toBeVisible();
       const feature = (await page.locator("#trade-radar").innerText()).replaceAll("\u200b", "");

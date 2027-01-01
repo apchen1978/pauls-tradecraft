@@ -1,4 +1,5 @@
 import {supported,signature,example} from './turn-model.js?v=auto'
+import {gate} from './beyond-model.js?v=auto'
 import {turnView,modes} from './turn-view.js?v=auto'
 import {note} from './evidence-notes.js?v=auto'
 import {caseNote,metricLabel} from './deal-guide.js?v=auto'
@@ -54,15 +55,20 @@ export function corridorEntry(host,zh,id,rows,held,lens){
     if(supported(id)){
       const box=root.querySelector('.dj-invite')
       if(!box.querySelector('.tp-modes')){
-        box.insertAdjacentHTML('beforeend',modes((a,b)=>zh?a:b,''))
-        const row=box.querySelector('.tp-modes'),more=document.createElement('details'),rest=document.createElement('div')
-        more.className='tp-more'
-        more.innerHTML=`<summary>${zh?'其他走法':'Other ways in'}</summary>`
-        rest.className='tp-more-list'
-        row.insertAdjacentHTML('afterbegin',`<button type="button" data-tp="director">${zh?'三分鐘，做一次業務總監':'Run a deal in 3 minutes'} →</button>`)
-        for(const key of ['own','story'])rest.append(row.querySelector(`[data-tp=${key}]`))
-        more.append(rest)
-        row.append(more)
+        const go=box.querySelector('[data-dj-go]'),preview=box.querySelector('[data-dj-preview]')
+        const actions=box.querySelector('.dj-actions')
+        const row=document.createElement('div')
+        row.className='tp-modes'
+        row.innerHTML=`<details class="tp-more"><summary>${zh?'完整實戰、決策會議與簡報':'Full deal, review & brief'}</summary>
+          <div class="tp-more-list"><button type="button" data-tp="beyond">${zh?'本案決策會議':'Deal review'}</button>
+          <button type="button" data-tp="story">${zh?'交易復盤':'Deal story'}</button></div></details>`
+        const list=row.querySelector('.tp-more-list')
+        list.prepend(go)
+        list.lastElementChild.before(preview)
+        actions.innerHTML=`<button type="button" data-tp="director">${zh?'我來決定 · 約 3 分鐘':'Your call · 3 min'} →</button>
+          <button type="button" data-tp="guide">${zh?'先看示範':'See example'}</button>`
+        box.append(row)
+        for(const entry of box.querySelectorAll('[data-tp]'))entry.setAttribute('aria-haspopup','dialog')
         const kicker=box.querySelector('.dj-kicker span')
         if(kicker)kicker.textContent=zh?'交易實戰':'THE GUIDED DEAL'
       }
@@ -281,14 +287,14 @@ function openRoom(zh,route,held,id,lens,mode) {
   }
 
   let history=[s],cache={},loading=false
-  async function decision(demo=false,pick){
+  async function decision(demo=false,pick,showOptions=false){
     if(loading)return
     loading=true
     try{
       const {beyond}=await import('./beyond.js?v=auto')
       if(room.open){
         const route=demo?example(id):null
-        beyond({id,zh,lens,held,current:route?route.at(-1):s,pinned:route?(pick??route[0]):pinned,cache:demo?(cache.demo??={}):cache,demo})
+        beyond({id,zh,lens,held,showOptions,current:route?route.at(-1):s,pinned:route?(pick??route[0]):pinned,cache:demo?(cache.demo??={}):cache,demo})
       }
     }catch(e){console.error(e);alert(t('請重新開啟決策會議。','Please reopen the decision room.'))}
     finally{loading=false}
@@ -369,6 +375,14 @@ function openRoom(zh,route,held,id,lens,mode) {
         <a class="dg-studio" href="negotiation/?lang=${t('zh','en')}&case=${id}" target="_blank" rel="noopener">${t('到《談判的第二步》另練一輪','Open a separate counteroffer drill')} ↗</a></div>
       </div></div>`
     const route=step===0?1:step===1?2:3
+    // Keep the same meeting entry. If terms fail, lead with the obstruction and a route to alternatives.
+    const obstacle=enabled&&step>0&&gate(id,s,t)
+    if(obstacle){
+      const button=$('[data-tp=beyond]')
+      button.dataset.blocked='true'
+      button.textContent=t('另找出路 →','Find another way →')
+      button.title=obstacle
+    }
     const host=document.createElement('div')
     $('.dj-room').append(host)
     const now=world?.summary??summary(s)
@@ -419,7 +433,7 @@ function openRoom(zh,route,held,id,lens,mode) {
     const b=e.target.closest('button')
     if(!b)return
     const d=b.dataset
-    if(d.tp==='beyond')return decision()
+    if(d.tp==='beyond')return decision(false,undefined,!!d.blocked)
     if(d.tp==='own')return go(1)
     if(d.tp)return play(d.tp)
     if('compareUk' in d){

@@ -89,22 +89,26 @@ export function direct(id,lens,zh,meeting,guide){
   ${!step?`<p>${setup}</p><small>${t('你會先談哪一案？','Which would you negotiate first?')}</small>
   <div class="ad-picks">${pair.map((x,i)=>btn('pick'+i,`<small>${'0'+(i+1)}　/　${x.label}</small><b>${x.title}</b><strong>${x.metric}</strong><span>${t('試這案','Try this')} →</span>`)).join('')}</div>
   <p class="ad-status">${v.title} · ${v.note} ${id==='ae'?v.rule:''}</p>`:`<div class="ad-line"><small>${t('我的選擇','MY PICK')} · ${'0'+(choice+1)}</small><b>${decision.title}　${decision.metric}</b></div>
-  <p>${choice?right:left}</p><aside><small>${t('新消息','UPDATE')}</small>${event}</aside>
+  ${step===1?`<p>${choice?right:left}</p>`:''}<aside><small>${t('新消息','UPDATE')}</small>${event}</aside>
   ${step===1?`<h3>${t('現在你會怎麼做？','Your next move?')}</h3><div class="ad-next">${calls.map((x,i)=>btn('call'+i,x)).join('')}</div>`:
-  `<p><b>${calls[call]}</b> · ${call?t('先問對方哪個條件能換，再重算。','Find a negotiable term and rerun the numbers.'):t('原案先留作比較，文件未齊不放行。','Keep the baseline for comparison. Hold release pending proof.')}</p>
+  `<p class="ad-call"><b>${calls[call]}</b> · ${call?t('先談交換條件','Compare concessions'):t('文件待核','Proof pending')}</p>
   <div class="ad-rule"><small>MY TRADE PLAYBOOK</small><h3>${rule}</h3>
-  ${btn('save',t('收藏這條準則','Save this rule'))}<span role="status"></span><details><summary>${t('查看已存準則','Saved rules')}</summary><div></div></details></div>
+  <div class="ad-next">${btn('save',t('收藏這條準則','Save this rule'))}${btn('meet',t('接受主管挑戰 →','Defend my choice →'))}</div><span role="status"></span></div>
+  <p class="ad-status">${t('開會時，你選的方案作為基準 A，B 是示範終局。原試算保留。','Meeting A is your pick. B is the worked ending. Your worksheet stays intact.')}</p>
+  <details class="ad-extra"><summary>${t('完整推演、已存準則與 AI 追問','Walkthrough, saved rules & AI prompts')}</summary>
+  <p>${choice?right:left} ${call?t('先問對方哪個條件能換，再重算。','Find a negotiable term and rerun the numbers.'):t('原案先留作比較，文件未齊不放行。','Keep the baseline for comparison. Hold release pending proof.')}</p>
+  ${btn('guide',t('看完整推演','See the full story'))}
+  <details><summary>${t('查看已存準則','Saved rules')}</summary><div class="ad-saved"></div></details>
   <details class="ad-team"><summary>${t('AI 能幫到哪裡？','Where can AI help?')}</summary>
   <p>${t('請 AI 比較兩案，列出還缺哪份文件。這裡用示範試算，不會送出資料。','Ask AI to compare both offers and identify missing records. This demo uses local calculations.')}</p>
   <p>${t('你來追問','You ask')} · ${question}</p><p>${t('主管複核示範終局','Review the worked ending')} · ${issue.action}</p>
   <label>${t('給自己的 AI · 只含示範條件','For your AI · demo terms only')}<textarea readonly rows="4"></textarea></label>
   ${btn('copy',t('複製追問指令','Copy prompt'))}</details>
-  <div class="ad-next">${btn('meet',t('召開本案決策會議 →','Open deal review →'))}${btn('guide',t('看完整推演','See the full story'))}</div>
-  <p class="ad-status">${t('開會時，你選的方案作為基準 A，B 是示範終局。原試算保留。','Meeting A is your pick. B is the worked ending. Your worksheet stays intact.')}</p>
+  </details>
   <blockquote>${t('AI 能給你更多選擇，經驗讓你知道該追問什麼。','AI can give you options. Experience tells you which questions to ask.')}</blockquote>`}`}
   <footer>${step?btn('back',t('← 上一步','← Back')):''}${t('獨立示範 · 未承諾 · 成效未驗證','Practice only · No commitment or verified results')}</footer></section></div>`
   if(step===2){
-   showLessons(d.querySelector('.ad-rule details div'),t)
+   showLessons(d.querySelector('.ad-saved'),t)
    d.querySelector('.ad-team textarea').value=[probe,setup,decision.title,decision.label+' '+decision.metric,event,calls[call],question].join('\n')
   }
   d.scrollTop=0
@@ -124,7 +128,7 @@ export function direct(id,lens,zh,meeting,guide){
   }
   if(k==='save'){
    d.querySelector('[role=status]').textContent=saveLesson(d.querySelector('.ad-rule h3').textContent,t)
-   showLessons(d.querySelector('.ad-rule details div'),t)
+   showLessons(d.querySelector('.ad-saved'),t)
    return
   }
   if(k==='lang')zh=!zh

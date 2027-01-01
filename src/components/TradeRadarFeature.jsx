@@ -46,7 +46,7 @@ export default function TradeRadarFeature() {
               {en ? "The buyer wants 300 rolls. The cheaper mill makes you buy 350. Which offer would you take?" : "客戶要 300 卷壁紙，報價更低的工廠卻要你買 350 卷。你會選哪一家？"}
             </p>
             <p className="text-sm leading-relaxed text-sky-100/85">
-              {en ? "The Art of the Deal · Run a deal in three minutes. Make a choice, face a surprise and see what an experienced trader checks. Save your rule in My Trade Playbook or try your own product." : "The Art of the Deal · 三分鐘，做一次業務總監。選一案，遇到變數，再看老手會追問什麼。把準則收進 My Trade Playbook，也能換成自己的產品。"}
+              {en ? "The Art of the Deal · Choose “Your call” for a three-minute challenge or “See example” to follow the numbers. See what an experienced trader checks and save a rule in My Trade Playbook." : "The Art of the Deal · 選「我來決定」，用三分鐘做一次業務總監。或點「先看示範」，跟著算一遍，看看老手會追問什麼。把準則收進 My Trade Playbook。"}
             </p>
           </div>
           <ResultStrip
@@ -65,7 +65,7 @@ export default function TradeRadarFeature() {
         <summary className="cursor-pointer py-3 text-sm font-semibold">{en ? "Explore all six stages, from buyer search to the executive brief" : "展開完整六站，從找買家到主管簡報"}</summary>
         <div className="space-y-3 pb-4">
             <p className="text-pretty text-sm leading-relaxed text-ondark lg:text-base">
-              {en ? "Both offers miss the deadline. What would you change? Open Deal review in the Decision Room to try Beyond the Obvious. Propose a way forward and defend it to procurement, finance and quality. Compare two quotes against one order in Industry Intelligence and ask your AI about hidden costs." : "兩個方案都趕不上交期，你會改談什麼？點「本案決策會議」體驗 Beyond the Obvious，另找出路，回應採購、財務與品管三位主管的質疑。也能換成自己的產品，用 Industry Intelligence 拿同一筆訂單比兩份報價，請 AI 找出隱藏成本。"}
+              {en ? "Both offers miss the deadline. What would you change? Open “Full deal, review & brief” and choose “Deal review” to try Beyond the Obvious. Defend an alternative to procurement, finance and quality. Trying your own product? Compare two quotes against one order in Industry Intelligence, check for hidden costs and explore My Product Decision Room." : "兩個方案都趕不上交期，你會改談什麼？展開「完整實戰、決策會議與簡報」，點「本案決策會議」體驗 Beyond the Obvious，另找出路，回應採購、財務與品管三位主管的質疑。也能換成自己的產品，用 Industry Intelligence 拿同一筆訂單比兩份報價，請 AI 找出隱藏成本，再進「我的產品決策室」推演。"}
             </p>
             <p className="text-balance text-sm leading-relaxed text-sky-100/85">
               {en ? "Try The Guided Deal or find buyers and factories with Product DNA. Change one condition in any of eight deals at The Turning Point. Trace it in The Deal Story. Take an offer from Challenge the Deal to The Counteroffer Lab. Save it in My Deal Room. Try One More Move before The Final Decision." : "跟著 The Guided Deal 試一遍，或用 Product DNA 找買家與工廠。八場交易都有 The Turning Point，改一個條件，在 The Deal Story 看結果。從 Challenge the Deal 選備案，到 The Counteroffer Lab 回談，用 My Deal Room 保留各版條件。進入 The Final Decision 前，用 One More Move 再談一次。"}
