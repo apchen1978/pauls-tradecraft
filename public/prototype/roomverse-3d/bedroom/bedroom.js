@@ -3280,7 +3280,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const frameBlack = new THREE.MeshStandardMaterial({ color: "#1d1f22", roughness: .5 });
   const printMats = [0, 1, 2].map((i) => {
     const x = (i - 1) * (POSTER.w + POSTER.gap);
-    const f = new THREE.Mesh(box(POSTER.w + .04, POSTER.h + .04, .022), frameBlack); f.name = "poster-frame"; f.position.set(x, POSTER.y, .011); f.castShadow = true; posters.add(f);
+    const f = new THREE.Mesh(box(POSTER.w + .04, POSTER.h + .04, .022), frameBlack); f.name = "poster-frame"; f.position.set(x, POSTER.y, .011); f.castShadow = f.receiveShadow = true; posters.add(f);
     const mat = new THREE.MeshStandardMaterial({ color: "#e9e4da", roughness: .6 });
     const art = new THREE.Mesh(new THREE.PlaneGeometry(POSTER.w, POSTER.h), mat); art.name = "poster-print"; art.position.set(x, POSTER.y, .0225); art.receiveShadow = true; posters.add(art); // without it the Sunday beam washed out pictures it never reaches
     return mat;
