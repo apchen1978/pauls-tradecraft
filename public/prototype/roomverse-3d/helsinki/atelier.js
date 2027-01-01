@@ -1,3 +1,4 @@
+import { fittings } from "./fittings.js?v=auto";
 import * as T from "../vendor/three.module.min.js";
 import { workshop, randomSequence, tau } from "./workshop.js?v=auto";
 
@@ -9,7 +10,7 @@ const sides = [-1,1], pile=.016;
 export const desk = [-.52,0,-.517], nook = [1.79,pile,-.827], table = [1.989,pile,-.042];
 export const lamps = [[-.828,1.057,-.777],[-.99,2.08,-.38],[2.36,1.49,-1.03]];
 
-export function atelier(root, material) {
+export function atelier(root, material, models=[]) {
   const { put,local,box,disc,ball,lathe,bend,rod,check,checks,finish }=workshop(root,material);
   const random=randomSequence(725);
   const pick=()=>books[Math.floor(random()*books.length)];
@@ -186,6 +187,7 @@ export function atelier(root, material) {
     check("plaque above door",slab.boundingBox.min.y-2.284,.115,.125);
     check("plaque inlay",slab.boundingBox.min.z-inlay.boundingBox.max.z,0,.001);
   });
+  fittings({box,rod,disc,put,ball,local,lathe,check},models);
   finish("Envelope and entry");
 
   // Left elevation. The player faces into the room and sits on four

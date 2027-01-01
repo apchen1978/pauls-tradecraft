@@ -1,3 +1,4 @@
+import { loadProps } from "./fittings.js?v=auto";
 import * as T from "../vendor/three.module.min.js";
 import { atelier } from "./atelier.js?v=auto";
 import { harbour, loadHarbour } from "./harbour.js?v=auto";
@@ -18,13 +19,13 @@ const views={
 };
 
 export async function start(canvas,initial,onRecord,onDoor) {
-  const maps=loadHarbour();
+  const maps=loadHarbour(), models=loadProps();
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"low-power"});
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(48,1,.018,270);
   const mood={value:initial}, lights=lighting(mood);
-  const checks=atelier(scene,lights.material);
+  const [panoramas,props]=await Promise.all([maps,models,lights.printReady]);
+  const checks=atelier(scene,lights.material,props);
   lights.bake(renderer,scene);
-  const [panoramas]=await Promise.all([maps,lights.printReady]);
   const exterior=harbour(scene,mood,panoramas);
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   let view="entry",yaw=views.entry[3],pitch=views.entry[4],zoom=1,frame=0,last=0,dirty=true;

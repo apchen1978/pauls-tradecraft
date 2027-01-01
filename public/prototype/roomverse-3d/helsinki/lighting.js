@@ -44,6 +44,7 @@ function contact() {
   pool(nook[0],nook[2],.84,.8,.66);
   pool(2.633,-1.296,.245,.245,.9);
   pool(table[0],table[2],.38,.36,.4);
+  pool(-2.349,-1.51,.20,.20,1.);
   pool(-2.99,-.395,.54,2.28,.88);
   pool(-1.27,2.27,1.77,.58,.92);
   pool(-.52,.152,.46,.42,.41);
@@ -141,6 +142,12 @@ const fragmentShader=`
       ao*=1.-.54*exp(-420.*dot(p-vec2(.672,.172),p-vec2(.672,.172)));
       ao*=1.-.62*exp(-150.*dot(p-vec2(-.766,-.262),p-vec2(-.766,-.262)));
       ao*=1.-.65*exp(-140.*dot(p-vec2(-.562,-.26),p-vec2(-.562,-.26)));
+    }
+    if(abs(at.y-.715)<.001 && N.y>.85){
+      vec2 p=at.xz-vec2(-1.297,2.25);
+      ao*=1.-.65*exp(-130.*dot(p,p));
+      p.x+=.888;
+      ao*=1.-.65*exp(-240.*dot(p,p));
     }
     if(abs(at.y-.486)<.001) ao*=1.-.54*exp(-420.*dot(at.xz-vec2(1.933,-.064),at.xz-vec2(1.933,-.064)));
     // The contact field belongs to the upward floor/rug surfaces. Applying

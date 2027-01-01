@@ -43,15 +43,22 @@ for(const lang of ["zh","en"]) for(const width of [390,1440]){
       const checks=await page.evaluate(()=>window.__room05.physicsAudit());
       expect(checks.filter(x=>!x.pass)).toEqual([]);
       // Preserve the 76 original contacts and all new mounting measurements.
-      expect(checks.length).toBeGreaterThanOrEqual(92);
+      expect(checks.length).toBeGreaterThanOrEqual(115);
       for(const tag of ["standard to rug","standard footprint","post socket depth",
         "post concentricity","post collar engagement","arm to collar","arm to holder",
         "opal shoulder to holder","picture flush back","picture above hooks","picture to door trim",
-        "plaque flush back","plaque above door"]){
+        "plaque flush back","plaque above door","robot to sideboard","robot shelf margin",
+        "snake plant to sideboard","panel below sill","panel behind work desk",
+        "bracket to wall","bracket to panel","plant to floor","slip pot to floor",
+        "foliage clear of curtains","snake plant gravel clearance","floor plant gravel clearance"]){
         expect(checks.find(c=>c.tag===tag)?.pass,tag).toBe(true);
       }
       expect(await page.evaluate(()=>performance.getEntriesByType("resource")
         .filter(r=>new URL(r.name).pathname==="/gallery/assets/bay-foggy-harbor.webp").length)).toBe(1);
+      expect(checks.filter(c=>c.tag==="robot sole")).toHaveLength(2);
+      const props=await page.evaluate(()=>performance.getEntriesByType("resource")
+        .map(r=>new URL(r.name).pathname.split("/").pop()).filter(n=>n.endsWith(".glb")));
+      expect(props.sort()).toEqual(["plant.glb","robot.glb"]);
       for(const [name,count] of [["desk",4],["desk chair",4],["side table",3],["lounge",4],["cabinet",8]]){
         for(const kind of ["sole","joint"]) expect(checks.filter(c=>c.tag===name+" "+kind)).toHaveLength(count);
       }
