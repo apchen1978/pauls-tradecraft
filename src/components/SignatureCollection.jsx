@@ -1,5 +1,6 @@
 import { ArrowUpRight, ArrowRight } from "@phosphor-icons/react";
 import { useState, useEffect, useRef } from "react";
+import {artImage,storyLinks} from "../../public/prototype/trade-radar/object-stories.js";
 import { pageUrl } from "../portfolioPages.js";
 
 import { objects, initial, study, conversations, stories } from "../data/tradeObjects.js";
@@ -37,11 +38,6 @@ export function SignatureCollection({ lang }) {
 
 const radar="/prototype/trade-radar/";
 const productImage=o=>radar+o.photo+"-800.webp";
-function artImage(key){
-  const small=["ws-souk","ws-joochiat","ws-daikanyama","ws-bondi"].includes(key)?"":"-mobile";
-  return "/gallery/assets/"+key+small+".webp"+(key.endsWith("-harbor")?"?v=2":"");
-}
-
 function Choices({label,values,selected,onPick}){
   return <div className="sig-choice" role="group" aria-label={label}>
     <b>{label}</b>
@@ -52,8 +48,15 @@ function Choices({label,values,selected,onPick}){
 export function Expressions({lang}) {
   const en=lang==="en";
   const t=(zh,english)=>en?english:zh;
-  const [resume]=useState(()=>location.hash==="#signature-story"?readDeal():null);
-  const [index,pick]=useState(()=>Math.max(0,objects.findIndex(o=>o.id===resume?.id)));
+  const [entry]=useState(()=>{
+    if(location.hash!=="#signature-story")return {};
+    const query=new URLSearchParams(location.search);
+    const object=objects.find(o=>o.id===query.get("object"));
+    const resume=query.has("object")&&!object?null:readDeal(object?.id);
+    return {id:object?.id||resume?.id,scene:object&&query.get("lens")==="art"?2:0,resume};
+  });
+  const {resume}=entry;
+  const [index,pick]=useState(()=>Math.max(0,objects.findIndex(o=>o.id===entry.id)));
   const stop=useRef(null);
   useEffect(()=>()=>stop.current?.(),[]);
   const [status,report]=useState("");
@@ -63,7 +66,7 @@ export function Expressions({lang}) {
     report("");
     pick(i);
   }
-  const [scene,select]=useState(0);
+  const [scene,select]=useState(entry.scene||0);
   const [book,save]=useState(()=>resume?{[resume.id]:{knobs:resume.now,before:resume.before}}:{});
   function navigate(event,index,count,choose){
     const next={ArrowRight:(index+1)%count,ArrowLeft:(index+count-1)%count,Home:0,End:count-1}[event.key];
@@ -104,7 +107,8 @@ export function Expressions({lang}) {
     location.assign(href+"&table=1");
   }
   const talk=conversations[id];
-  const [track,frames]=stories[id];
+  const [,frames]=stories[id];
+  const links=storyLinks(obj,!en);
   const [key,zh,eng,caption,english]=frames[frame];
   const image=[productImage(obj),radar+face+"-neutral-800.webp",artImage(key)][scene];
   const artLink=id==="de"?"/prototype/roomverse-3d/?from=home&lang="+lang:"/gallery/?lang="+lang+"#"+key;
@@ -153,7 +157,7 @@ export function Expressions({lang}) {
             {scene===0?<><strong>{trial.metric}</strong><p>{trial.note}</p></>:scene===1?
               <><q lang="en">{id==="de"||!tone?talk[2+tone*2]:trial.reply}</q>{!en&&<p>{id==="de"||!tone?talk[3+tone*2]:trial.tip}</p>}</>:<p>{t(caption,english)}</p>}
           </div>
-          {scene!==2&&<div className="sig-memory">
+          {scene!==2&&(scene===1||status||proposal||!samePick(comparison,knobs))&&<div className="sig-memory">
             <small>THE DEAL MEMORY</small>　{trial.line}
             {!samePick(comparison,knobs)&&<p>{proposal?t("試談提案","Proposal"):t("前案","Before")} · {other.metric}
               {proposal?" ← ":" → "}{trial.metric}</p>}
@@ -167,19 +171,21 @@ export function Expressions({lang}) {
             <a href={href} onClick={scene===0?visitRadar:scene===1?rehearse:undefined} {...(scene===1?outside:{})}>{action}{scene===1?<ArrowUpRight/>:<ArrowRight/>}</a>
             <button type="button" onClick={()=>select((scene+1)%3)}>{t(["接著說英文","接著看故事","回到試算"][scene],["Try English","See the story","Back to trade"][scene])} →</button>
           </div>
-          {scene===2&&<a className="sig-walks" href={"/music-lounge/?lang="+lang+"#"+track}>♫　{t("聽這一景的選曲","Hear the paired track")}</a>}
+          {scene===2&&<div className="sig-pairing">
+            <a className="sig-walks" href={links.music}>♫　{links.song}</a>
+            {entry.scene===2&&<a className="sig-walks" href={radar+"?lang="+lang+"&product="+id}>{t("回雷達看"+name,"Explore "+name+" in Radar")} →</a>}
+          </div>}
         </div>
           {scene===0&&<div className="sig-next">
             <img src={radar+face+"-neutral-800.webp"} alt="" loading="lazy"/>
             <div><small>THE BUYER’S NEXT QUESTION　/　{buyer.split(" ")[0]}</small>
               <p lang="en">“{trial.ask.en}”</p>{!en&&<span>{trial.ask.zh}</span>}
-            {scene===0&&<a className="sig-direct" href={buyerLink(id,lang)} {...outside} onClick={rehearse}>{t("與 ","Meet ")+buyer.split(" ")[0]+t(" 試談","")} ↗</a>}
+              <a className="sig-direct" href={buyerLink(id,lang)} {...outside} onClick={rehearse}>{t("與 ","Meet ")+buyer.split(" ")[0]+t(" 試談","")} ↗</a>
             </div>
           </div>}
       </div>
       <p className="sig-epilogue"><small>TAKE IT TO THE TABLE</small> {t("想得透，談得清，也看得見另一種可能。","Think it through. Talk it through. See it differently.")}</p>
-      <p className="sig-credit">{t("每一件物品背後，都有一筆生意、一場對話，以及一個故事。","Every object has a business, a conversation, and a story.")}</p>
-      <p className="sig-credit">{t("點選後只帶入示範選項，試談不構成報價或核准。","Only demo choices travel on request. No quote or approval.")}</p>
+      <p className="sig-credit">{scene===2?t("每一件物品背後，都有一筆生意、一場對話，以及一個故事。","Every object has a business, a conversation, and a story."):t("只帶入示範選項，試談不構成報價或核准。","Demo choices only. No quote or approval.")}</p>
     </div>
   </section>;
 }

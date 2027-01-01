@@ -66,6 +66,12 @@ jobs:
         run: npx playwright test tests/portfolio-return.spec.js --grep 'primary entries explicitly|standalone Xiuqin' --workers=1 --retries=0 --trace=retain-on-failure --reporter=line
       - name: AI Lab LINE field test evidence and review exercise
         run: npx playwright test tests/ai-lab-tea-review.spec.js --workers=1 --retries=0 --trace=retain-on-failure --reporter=line
+      - name: Helsinki Gallery asset and visitor checks
+        run: >-
+          npx playwright test tests/human-ai-gallery.spec.js --grep 'collection: bilingual records|Helsinki'
+          --workers=1 --retries=0 --reporter=line
+      - name: Gallery count in the collection
+        run: npx playwright test tests/showcase-collection.spec.js --grep 'paintings and music collection' --workers=1 --retries=0 --reporter=line
       - name: Save failed navigation traces
         if: failure()
         uses: actions/upload-artifact@v4

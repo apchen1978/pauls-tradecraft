@@ -15,6 +15,7 @@ for (const [lang, width, first, last] of [["zh", 1440, "便條 1/3：「出門�
     await page.waitForTimeout(2000);
     const view = page.locator(".camera-note:visible, [data-view=note]:visible");
     if (!(await view.count())) await page.locator("#panelToggle").click(); // on a desktop the view buttons live in the Restyle panel
+    const before = await page.evaluate(() => [...window.__room.cam(), window.__room.fov()]);
     await page.locator(".camera-note:visible, [data-view=note]:visible").first().click();
     const card = page.locator("#noteStory"), next = page.locator("[data-note-next]");
     await expect(card).toBeVisible();
@@ -34,6 +35,8 @@ for (const [lang, width, first, last] of [["zh", 1440, "便條 1/3：「出門�
     await page.locator("[data-note-close]").click();
     await expect(card).toBeHidden();
     expect((await page.evaluate(() => window.__room.plantNoteInfo())).open).toBe(false);
+    const after = await page.evaluate(() => [...window.__room.cam(), window.__room.fov()]);
+    after.forEach((value, i) => expect(value, "the camera is back where it stood before the notes").toBeCloseTo(before[i], 2));
     expect(errors).toEqual([]);
   });
 }

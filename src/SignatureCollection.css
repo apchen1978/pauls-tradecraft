@@ -193,3 +193,8 @@
  .sig-epilogue small{display:block;margin:4px 0}
  .sig-next .sig-direct{padding-left:0}
 }
+
+.sig-pairing{display:flex;gap:6px 24px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.sig-pairing .sig-walks{font-size:14px;color:#f6d296}
+.sig-study[data-scene="0"] .sig-go{margin-top:10px}
+.sig-next .sig-direct{padding-left:0}

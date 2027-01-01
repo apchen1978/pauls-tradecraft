@@ -1,15 +1,15 @@
-import { COLLECTION, LYRICS_COVERS, PIECES, validatePieces } from "./pieces.js?v=citywalks19";
+import { COLLECTION, LYRICS_COVERS, PIECES, validatePieces } from "./pieces.js?v=citywalks20-helsinki02";
 
 validatePieces(PIECES);
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
 const copy = COLLECTION[lang];
-const pairKeys = { taipei: "tp", bay: "bay", shanghai: "sh" };
+const pairKeys = { taipei: "tp", bay: "bay", shanghai: "sh", helsinki: "helsinki" };
 const roomPair = piece => piece.id.startsWith("roomverse-") && pairKeys[piece.id.split("-")[1]];
 const roomCollectionIds = new Set(["room01-taipei-blue-hour-20261229", "room01-taipei-golden-hour-rain", "room01-taipei-window-101", "room02-la-coast-collection", "room01-corner-watercolour", "room02-city-new-york", "room02-city-san-francisco", "room02-city-brooklyn", "room03-bay-cable-car", "room03-ferry-building", "room03-marin-hills", "room01-amber-fig", "room02-blue-hour", "room03-lemons", "room04-rain-lane", "room01-alishan-forest-train", "room01-taipei-xiangshan", "room01-alishan-tea-mist", "room01-alishan-tea-garden", "room03-golden-gate-mist", "room04-shanghai-river-evening"]);
 const $ = (id) => document.getElementById(id);
 document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
 document.title = `${copy.title} · Paul’s Tradecraft`;
-for (const [id, key] of Object.entries({ "sound-title": "soundTitle", "sound-note": "soundNote", "lyrics-title": "lyricsTitle", "lyrics-note": "lyricsNote", title: "title", subtitle: "subtitle", "about-note": "aboutNote", skip: "skip", hint: "hint", "pair-title": "pairTitle", "pair-note": "pairNote", "doors-title": "doorsTitle", "doors-note": "doorsNote", "sh-pair-title": "shPairTitle", "tp-pair-title": "tpPairTitle", "bay-pair-title": "bayPairTitle", "roomverse-title": "roomverseTitle", "roomverse-note": "roomverseNote", "room-collection-title": "roomCollectionTitle", "bay-title": "bayTitle", "bay-note": "bayNote", "more-title": "moreTitle", "more-note": "moreNote", "move-title": "moveTitle", "move-note": "moveNote", "sh-title": "shTitle", "sh-note": "shNote", "tv-title": "tvTitle", "tv-note": "tvNote", back: "back", close: "close", previous: "previous", next: "next", "made-label": "made" })) $(id).textContent = copy[key];
+for (const [id, key] of Object.entries({ "sound-title": "soundTitle", "sound-note": "soundNote", "lyrics-title": "lyricsTitle", "lyrics-note": "lyricsNote", title: "title", subtitle: "subtitle", "about-note": "aboutNote", skip: "skip", hint: "hint", "pair-title": "pairTitle", "pair-note": "pairNote", "doors-title": "doorsTitle", "doors-note": "doorsNote", "sh-pair-title": "shPairTitle", "helsinki-pair-title": "helsinkiPairTitle", "helsinki-pair-note": "helsinkiPairNote", "tp-pair-title": "tpPairTitle", "bay-pair-title": "bayPairTitle", "roomverse-title": "roomverseTitle", "roomverse-note": "roomverseNote", "room-collection-title": "roomCollectionTitle", "bay-title": "bayTitle", "bay-note": "bayNote", "more-title": "moreTitle", "more-note": "moreNote", "move-title": "moveTitle", "move-note": "moveNote", "sh-title": "shTitle", "sh-note": "shNote", "tv-title": "tvTitle", "tv-note": "tvNote", back: "back", close: "close", previous: "previous", next: "next", "made-label": "made" })) $(id).textContent = copy[key];
 $("home").href = `/?lang=${lang}`;
 $("home").ariaLabel = copy.home;
 $("back").href = `/ai-lab/?lang=${lang}#gallery-front`;
@@ -144,6 +144,7 @@ $("zoom-hint").textContent = copy.zoomHint;
 let selected = 0;
 let trigger;
 let focusBeforeViewer;
+let viewerOpenedHash = "";
 function showPainting(index) {
   selected = (index + PIECES.length) % PIECES.length;
   const piece = PIECES[selected];
@@ -204,6 +205,7 @@ function showPainting(index) {
 function openPainting(index, button) {
   trigger = button;
   focusBeforeViewer = document.activeElement;
+  viewerOpenedHash = location.hash.slice(1) === PIECES[index].id ? location.hash : "";
   showPainting(index);
   dialog.showModal();
   document.body.classList.add("viewing");
@@ -284,10 +286,10 @@ function makePainting(piece, index) {
 // Group by city, keeping one catalogue index and the existing lightbox order.
 const cityGroups = new Map();
 const cityWorks = PIECES.filter(p => p.city);
-$("city-title").textContent = english ? "Thirty-six cities in watercolor" : "三十六城，水彩漫步";
+$("city-title").textContent = english ? "Thirty-seven cities in watercolor" : "三十七城，水彩漫步";
 $("city-note").textContent = english
-  ? "From a London café to a snowbound umbrella workshop in Kyoto. Choose a city to see its Well Said scenes."
-  : "從倫敦的咖啡館到京都雪中的修傘工坊。選一座城，看看 Well Said 會話裡的風景。";
+  ? "From a London café to a beach football match in Rio. Choose a city to see its Well Said scenes."
+  : "從倫敦的咖啡館到里約熱內盧的沙灘球場。選一座城，看看 Well Said 會話裡的風景。";
 function selectCity(name) {
   for (const [city, {wall, button}] of cityGroups) {
     wall.hidden = city !== name;
@@ -332,7 +334,7 @@ PIECES.forEach((piece, index) => {
   const slot = piece.id.startsWith("sleeve-") ? "sleeves" : ["harbor-dusk", "starry-departure"].includes(piece.id) ? "solo" : ["ai-lab-digital-room", "ai-lab-open-horizon"].includes(piece.id) ? "doors" : roomCollectionIds.has(piece.id) ? "room-collection" : piece.id.startsWith("room02-sports-") ? "move" : piece.id.startsWith("room04-shanghai-") ? "shanghai" : piece.id.startsWith("roomtv-") ? "tv" : roomPair(piece) ? roomPair(piece) + "-pair" : piece.id.startsWith("roomverse-") ? "roomverse" : piece.id.startsWith("bayarea-") ? "bayarea" : ["imagined-harbor", "modern-harbor"].includes(piece.id) ? "harbours" : "collection";
   $(slot).append(makePainting(piece, index));
 });
-selectCity("Kyoto");
+selectCity("Rio de Janeiro");
 
 // Curated 27-cover Lyrics Generator 3.0 wall (reuses 14 existing PIECES without duplicating asset files).
 // Only the 13 new covers show here; the other 14 already hang in the sections above (Paul 2026-12-25 review).
@@ -421,7 +423,7 @@ const companion = new Map([
   ["room01-alishan-forest-train", ["", "window-afternoon"]],
 ]);
 function linkedPaintingIndex(slug) {
-  return PIECES.findIndex(piece => piece.id === slug && (piece.city || piece.id.startsWith("business-cover-") || piece.market || piece.track || piece.filmRoom || piece.roomEntrance || companion.has(slug) || exhibitByPiece.has(slug) || ["sleeve-brooklyn-night-vinyl", "mg-harbour", "room01-taipei-xiangshan", "starry-departure", "harbor-dusk", "modern-harbor", "imagined-harbor"].includes(piece.id)));
+  return PIECES.findIndex(piece => piece.id === slug && (piece.city || piece.id.startsWith("business-cover-") || piece.id.startsWith("roomverse-helsinki-") || piece.market || piece.track || piece.filmRoom || piece.roomEntrance || companion.has(slug) || exhibitByPiece.has(slug) || ["sleeve-brooklyn-night-vinyl", "mg-harbour", "room01-taipei-xiangshan", "starry-departure", "harbor-dusk", "modern-harbor", "imagined-harbor"].includes(piece.id)));
 }
 
 const roomFilms = {
@@ -659,7 +661,8 @@ dialog.addEventListener("close", () => {
   clearTimeout(idleTimer);
   if (!zoom.hidden) { zoom.hidden = true; zoomImage.removeAttribute("src"); }
   document.body.classList.remove("viewing");
-  if (linkedPaintingIndex(location.hash.slice(1)) >= 0) {
+  // A queued close from an ordinary thumbnail must not clear a newly visited deep link.
+  if (viewerOpenedHash && location.hash === viewerOpenedHash && linkedPaintingIndex(location.hash.slice(1)) >= 0) {
     history.replaceState(null, "", location.pathname + location.search + (trigger.closest("#sleeves") ? "#record-sleeves" : ""));
     document.querySelectorAll(".languages a").forEach(link => { link.hash = location.hash; });
   }
