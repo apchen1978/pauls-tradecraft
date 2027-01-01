@@ -1,6 +1,5 @@
 import { ArrowRight } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
-import { pageUrl } from "../portfolioPages.js";
 
 export default function HomePaths() {
   const { lang } = useLang();
@@ -19,17 +18,6 @@ export default function HomePaths() {
         <a className="deal-entry" href={`/prototype/trade-radar/?lang=${lang}&product=uk&case=desk`}>
           <span>{en ? "The buyer needs it in 50 days and the artwork is late. What can you offer?" : "買家要 50 天交貨，圖稿卻晚了，還能怎麼談？"}</span>
           <strong>{en ? "Practise the talk" : "練習跟買家談"} <ArrowRight aria-hidden="true" /></strong>
-        </a>
-      </div>
-      <div className="paths-collection">
-        <a className="paths-arts" href={pageUrl("arts",lang)}>
-          <img src="/gallery/assets/sleeve-lights-at-the-landing-mobile.webp" width="800" height="800" alt="" loading="lazy" />
-          <div>
-            <small>The Living Collection</small>
-            <h2>{en ? "AI Arts" : "AI 藝文特區"}</h2>
-            <p>{en ? "Pick a mood. Follow one of four paths through paintings, music, short films and city rooms." : "跟著心情逛。從上海的午後到星夜的港口，沿四條路線看畫、聽曲、看短片，走進城市房間。"}</p>
-            <b>{en ? "Explore the collection" : "走進藝文特區"} <ArrowRight aria-hidden="true"/></b>
-          </div>
         </a>
       </div>
       <div className="paths-next">

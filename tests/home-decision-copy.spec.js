@@ -13,6 +13,7 @@ for (const lang of ["zh", "en"]) {
     test(`home ${lang} ${width}px: five distinct decisions, readable results and one link per choice`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 });
       await page.goto(`/?lang=${lang}`, { waitUntil: "networkidle" });
+      await page.locator("#trade-radar summary").click();
       const feature = (await page.locator("#trade-radar").innerText()).replaceAll("\u200b", "");
       expect(feature).toContain(lang === "zh" ? "先找哪位買家？對方開的條件，你接得下來嗎？" : "Who buys your product, and can you meet their terms?");
       expect(feature).toContain(lang === "zh" ? "保留方案 A" : "Pin plan A");
@@ -72,7 +73,7 @@ for (const lang of ["zh", "en"]) {
   test(`home ${lang}: keyboard goes from the interactive case to each decision exactly once`, async ({ page }) => {
     await page.goto(`/?lang=${lang}#before-sailing`);
     for (const [view, selector, count] of [
-      ["home", "#business-stories a", 10],
+      ["home", "#business-stories a", 9],
       ["business", "#one-deal ol a", 4],
     ]) {
       if (view === "business") await page.goto(`/?lang=${lang}&view=business`);
@@ -80,11 +81,11 @@ for (const lang of ["zh", "en"]) {
       await expect(links).toHaveCount(count);
       if (view === "home") {
         const destinations = await links.evaluateAll(nodes => nodes.map(node => node.getAttribute("href")));
-        expect(destinations.slice(1, 8)).toEqual([
+        expect(destinations.slice(1, 7)).toEqual([
           `/prototype/trade-radar/find/?lang=${lang}`,
           `/prototype/trade-radar/?lang=${lang}&product=ae&sourcing=factory`,
           `/prototype/trade-radar/?lang=${lang}&product=uk&case=desk`,
-          `/?lang=${lang}&view=arts`,
+
           "#multi-agent-run", "#four-decisions", "#before-sailing",
         ]);
         await expect(page.locator("#business-stories > section a")).toHaveCount(3);
@@ -92,6 +93,10 @@ for (const lang of ["zh", "en"]) {
       }
       await links.first().focus();
       for (let i = 1; i < count; i++) {
+        if (view === "home" && i === 1) {
+          await page.keyboard.press("Tab");
+          await expect(page.locator("#trade-radar summary")).toBeFocused();
+        }
         await page.keyboard.press("Tab");
         await expect(links.nth(i)).toBeFocused();
       }

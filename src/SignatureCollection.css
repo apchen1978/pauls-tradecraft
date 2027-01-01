@@ -1,0 +1,110 @@
+.sig-walks{display:inline-flex;align-items:center;min-height:44px;gap:8px;color:#f6d29c;text-underline-offset:5px}
+.sig-walks:hover{text-decoration:underline}
+.signature-link{display:flex;justify-content:center;text-align:center;padding:0 16px 10px}
+.signature-link a{display:inline-flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;min-height:44px;font-size:14px;color:#f1d29d;line-height:1.45}
+.signature-link em{font:italic 19px Georgia,serif;color:#fdf3e1}
+.signature-link a:hover{text-decoration:underline;text-underline-offset:4px}
+.sig-intro h2 span{white-space:nowrap}
+.sig-intro h2 em{white-space:nowrap}
+.sig-choice+.sig-choice{margin-top:8px}
+.sig-choice b{min-width:4.5em}
+#signature,.sig-inner{width:min(1232px,calc(100% - 48px));margin-inline:auto}
+#signature{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:22px 0}
+#signature a{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:clamp(213px,27vh,290px);padding:clamp(16px,1.7vw,26px);border-radius:15px;border:1px solid #ebcf954d;background:#122535;color:#fff9ef;text-decoration:none}
+#signature a:after,#signature img,.sig-lot img,.sig-lot:after,.sig-picture img,.sig-picture:after{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;z-index:-2}
+#signature a:after,.sig-lot:after,.sig-picture:after{content:"";z-index:-1;background:linear-gradient(0deg,#081521 0%,#081521e8 16%,#08152196 42%,transparent 83%)}
+#signature .sig-trade img{object-position:50% 76%}
+#signature .sig-voice img{object-position:50% 41%}
+#signature small,.sig-lot small,.sig-intro small,.sig-panel small{font:600 12px/1.45 system-ui;letter-spacing:.1em;color:#ffdda2}
+#signature small>span:first-child{font:italic 17px Georgia;margin-right:11px}
+#signature strong{font:italic clamp(22px,2.1vw,33px)/1.22 Georgia,serif;margin:5px 0 7px;color:#fff7e9;letter-spacing:-.015em}
+#signature a>span{font-size:15px;line-height:1.4}
+#signature svg{position:absolute;right:14px;top:14px;height:27px;width:27px;padding:5px;border-radius:50%;background:#0a1a279e;color:white}
+#signature a:hover{border-color:#eac589}
+#signature a:focus-visible,.sig-inner :is(a,button):focus-visible{outline:3px solid #eabb6c;outline-offset:3px}
+.sig-lot,.sig-picture{position:relative;isolation:isolate;overflow:hidden;min-height:260px;display:flex;align-items:flex-end;padding:26px}
+.sig-lot strong{font:44px Georgia;color:#fff5dc;display:block}
+.sig-lot strong i{font-size:23px}
+.sig-lot div>span{font-size:15px;color:#ffe8c3}
+.sig-lot:after{background:linear-gradient(30deg,#09192e 2%,#0a2138d9 17%,transparent 72%)}
+#signature-story{padding:clamp(36px,5vw,75px) 0;background:linear-gradient(120deg,#0d2030,#102d32);border-block:1px solid #e5c88b33;scroll-margin-top:90px}
+.sig-intro h2{font:clamp(35px,3.9vw,58px)/1.24 Georgia,serif;letter-spacing:-.025em;margin:14px 0 8px;color:#fcf5e9;text-wrap:balance}
+.sig-intro em,.sig-intro p{color:#eec78b}
+.sig-intro p{font:22px/1.6 "Songti TC",serif}
+.sig-tabs,.sig-choice,.sig-go,.sig-go a{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sig-tabs{margin:27px 0 15px;gap:0;border-bottom:1px solid #d4c2a14a}
+.sig-inner button{cursor:pointer;min-height:46px;padding:10px 18px}
+.sig-tabs button{font-size:17px;color:#c3d3d2;border-bottom:2px solid transparent;padding-inline:26px}
+.sig-tabs button span{font:italic 16px Georgia;margin-right:12px;color:#ecce9a}
+.sig-tabs button[aria-pressed=true]{border-color:#eac584;color:#ffdfa5;background:linear-gradient(transparent,#eac58414)}
+.sig-study{display:grid;grid-template-columns:1fr 1fr;border:1px solid #f6deab47;border-radius:18px;background:#112333;overflow:hidden}
+.sig-picture span{font:italic clamp(28px,2.6vw,42px) Georgia;color:white}
+.sig-panel{padding:clamp(23px,2.35vw,38px);min-width:0;align-self:center}
+.sig-panel h3{font:clamp(24px,2.2vw,34px)/1.35 Georgia,"Songti TC",serif;color:#fff7e9;margin:8px 0}
+.sig-panel p,.sig-credit{font-size:16px;line-height:1.65;color:#d6e0e7}
+.sig-choice{gap:8px;margin-top:20px}
+.sig-choice b{font-weight:500;color:#eee0ce;font-size:14px;margin-right:4px}
+.sig-choice button{border:1px solid #93b1ad;border-radius:24px;color:#fff;min-width:56px}
+.sig-choice [aria-pressed=true],.sig-go a{background:#f3d4a2;color:#122d38;border-color:transparent}
+.sig-outcome{padding:13px 17px;margin:19px 0;background:#193846;border-left:3px solid #ddad63}
+.sig-outcome strong,.sig-outcome q{font:italic 23px/1.35 Georgia;color:#ffedc9}
+.sig-outcome p{margin-top:4px}
+.sig-go a{padding:11px 15px;min-height:46px;font-weight:650;border-radius:10px}
+.sig-go button{color:#f3d4a2}
+.sig-go a:hover{background:#ffe6c0}
+.sig-inner button:hover{text-decoration:underline;text-underline-offset:4px}
+.sig-credit{font-size:14px;color:#bdcecd;margin-top:16px}
+@media(min-width:1024px){
+ #signature-story{scroll-margin-top:0;padding-block:32px}
+ .sig-intro h2{font-size:clamp(34px,3.5vw,52px)}
+ .sig-panel{padding:26px 34px}
+ .sig-tabs{margin-top:18px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #signature img{transition:transform .55s ease}
+ #signature a:hover img{transform:scale(1.04)}
+ .sig-picture img{animation:sig-in .45s ease}
+ @keyframes sig-in{from{opacity:.6}to{opacity:1}}
+}
+@media(max-width:930px){#signature{gap:9px}#signature strong{font-size:20px}.sig-panel{padding:20px}.sig-study{grid-template-columns:42% 58%}}
+@media(max-width:767px){
+ .sig-walks{display:inline-flex;align-items:center;min-height:44px;gap:8px;color:#f6d29c;text-underline-offset:5px}
+.sig-walks:hover{text-decoration:underline}
+.signature-link{display:flex;justify-content:center;text-align:center;padding:0 16px 10px}
+.signature-link a{display:inline-flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;min-height:44px;font-size:14px;color:#f1d29d;line-height:1.45}
+.signature-link em{font:italic 19px Georgia,serif;color:#fdf3e1}
+.signature-link a:hover{text-decoration:underline;text-underline-offset:4px}
+.sig-intro h2 span{white-space:nowrap}
+.sig-intro h2 em{white-space:nowrap}
+.sig-choice+.sig-choice{margin-top:8px}
+.sig-choice b{min-width:4.5em}
+#signature,.sig-inner{width:calc(100% - 32px)}
+ #signature{grid-template-columns:1fr;gap:6px;padding:7px 0 10px}
+ #signature a{justify-content:center;padding:6px 12px;min-height:72px;border-radius:12px}
+ #signature a.sig-trade{min-height:122px}
+ #signature .sig-trade img{width:56%;object-position:center}
+ #signature img{left:auto;width:43%}
+ #signature a:after{background:linear-gradient(90deg,#132638 50%,#132638ee 58%,transparent 95%)}
+ #signature a.sig-trade:after{background:linear-gradient(90deg,#132638 40%,#132638ce 52%,transparent 83%)}
+ #signature small{font-size:11px;letter-spacing:.055em}
+ #signature small>span:first-child{font-size:12px}
+ #signature strong{font-size:clamp(17px,5.4vw,24px);margin:2px 0;line-height:1.14}
+ #signature a>span{font-size:13px;text-shadow:0 1px 3px #0b1b28}
+ #signature svg{width:22px;height:22px;right:6px;top:6px;padding:4px}
+ #signature a.sig-trade strong{font-size:26px;margin-block:6px}
+ .sig-lot{min-height:135px;padding:15px 20px}.sig-lot img{width:60%;left:auto}.sig-lot:after{background:linear-gradient(90deg,#112535 40%,transparent 76%)}
+ .sig-study{display:block}.sig-picture{min-height:clamp(115px,15svh,155px);padding:16px}
+ #signature-story{padding-block:18px;scroll-margin-top:68px}
+ .sig-intro small{font-size:10px;letter-spacing:.065em}
+ .sig-intro h2{font-size:clamp(24px,6.8vw,32px);line-height:1.1;margin:7px 0;text-wrap:initial}
+ .signature-link a{display:block;padding:9px 0}.signature-link em{display:block;margin-bottom:3px}
+ .sig-intro h2 em{display:block}.sig-intro p{font-size:17px}
+ .sig-tabs{display:grid;grid-template-columns:repeat(3,1fr);margin:8px 0}
+ .sig-tabs button{font-size:15px;padding:8px 0}
+ .sig-tabs button span{margin-right:5px;font-size:13px}
+ .sig-panel{padding:12px 16px}.sig-panel h3{margin:3px 0;font-size:22px}.sig-picture span{font-size:24px}.sig-panel .sig-choice{margin-top:6px}.sig-panel p{font-size:15px}
+ .sig-choice{margin-top:12px;gap:6px}.sig-choice button{padding:8px 11px;min-width:49px;font-size:15px}
+ .sig-go{gap:4px;justify-content:space-between}.sig-go a,.sig-go button{font-size:14px;padding:10px 8px}
+ .sig-outcome{padding:7px 11px;margin:8px 0}.sig-outcome p{line-height:1.4}.sig-outcome strong{font-size:21px}
+}
+@media(max-width:370px){#signature a>span{font-size:12px}.sig-tabs button span{display:none}.sig-panel{padding:13px}}

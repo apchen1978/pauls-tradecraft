@@ -69,7 +69,7 @@ function useHashReveal(belowReady) {
     const usesLenis = () => document.documentElement.classList.contains("lenis");
     const isHomeTop = (hash) => currentPage === "home" && hash === "#top";
     const needsHomeAlignment = (hash) => isHomeTop(hash) || (
-      currentPage === "home" && usesLenis() && (hash === "#about" || hash === "#selected-works")
+      currentPage === "home" && usesLenis() && (hash === "#about" || hash === "#selected-works" || hash === "#signature-story")
     );
     const alignIfCurrent = (target, hash) => {
       if (window.location.hash !== hash) return;

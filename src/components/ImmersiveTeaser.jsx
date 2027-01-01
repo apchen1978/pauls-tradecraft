@@ -40,9 +40,12 @@ export default function ImmersiveTeaser() {
       <div className="mx-auto max-w-[1232px]">
         <div className="home-immersive-intro">
           <div>
-            <p className="home-immersive-eyebrow">ROOMVERSE · 01–04</p>
+            <p className="home-immersive-eyebrow">THE LIVING COLLECTION　/　ROOMVERSE 01–04</p>
             <h2 id="home-immersive-heading">{c.title}</h2>
             <p className="home-immersive-lead">{c.intro}</p>
+            <a className="sig-walks" href={`/?lang=${lang}&view=arts#showcase-moods`}>
+              {lang === "zh" ? "跟著心情逛四條路線" : "Explore four paths by mood"} <ArrowUpRight size={17} aria-hidden />
+            </a>
           </div>
           <p className="home-immersive-note">{c.note}</p>
         </div>

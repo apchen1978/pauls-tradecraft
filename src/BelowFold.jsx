@@ -7,7 +7,9 @@ import TradeRadarFeature from "./components/TradeRadarFeature.jsx";
 import HomeDecisions from "./components/HomeDecisions.jsx";
 import HomeGarage, { HomePlayLine } from "./components/HomeGarage.jsx";
 import HomePaths from "./components/HomePaths.jsx";
+import { SignatureCollection } from "./components/SignatureCollection.jsx";
 import "./HomePaths.css";
+import "./SignatureCollection.css";
 import "./BelowFold.css";
 
 // Keep all featured links in the initial render. Load the rest immediately
@@ -23,6 +25,8 @@ export default function BelowFold({ onReady }) {
     <>
       {home && (
         <div id="selected-works" className="scroll-mt-24 bg-[#0B101B]">
+          <SignatureCollection lang={lang} />
+          <div className="signature-link"><a href="#signature-story"><em>One Mind. Three Expressions.</em>　{lang === "zh" ? "一面窗簾，三個角度" : "One curtain, three perspectives"} ↓</a></div>
           <HomePlayLine />
           <div id="business-stories" className="scroll-mt-24">
             <TradeRadarFeature />
