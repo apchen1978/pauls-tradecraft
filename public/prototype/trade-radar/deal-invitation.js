@@ -32,8 +32,9 @@ export function invitation(id,lens,zh){
     'tools-us':t('本案從 500 組、DDP 每組 US$28、關稅對半開始。稅率只供示範。','Start with 500 sets at US$28 DDP and split duty. The rate is illustrative.')
   }[id]
   const radar=lens.lead?safe(lens.lead):t('尚無合適對象','No current match')
-  const note=lens.held?t('這家公司已暫緩，練習不會解除。','This firm stays on hold.'):different?t('這是練習題，雷達排名不變。','A practice enquiry. Your ranking stays the same.'):t('模擬詢單不改原試算。','Practice does not change your screening.')
-  return {...buyer,radar,title,note,rule,question:t(...values[id]),different,term:safe(lens.terms[zh?1:0])}
+  const mismatch=id==='ae'&&lens.terms[0]==='53 cm only'
+  const note=lens.held?t('這家公司已暫緩，練習不會解除。','This firm stays on hold.'):mismatch?t('你供 53 公分，這案要 106 公分。可留在原名單，或另找工廠試接此案。原排名不變。','You supply 53 cm. This case needs 106 cm. Stay with your list or explore another mill. Rankings stay unchanged.'):different?t('這是練習題，雷達排名不變。','A practice enquiry. Your ranking stays the same.'):t('模擬詢單不改原試算。','Practice does not change your screening.')
+  return {...buyer,radar,title,note,rule,mismatch,question:t(...values[id]),different,term:safe(lens.terms[zh?1:0])}
 }
 
 export function caseOrigin(id,lens,zh){
@@ -52,7 +53,7 @@ export function nextCard(id,lens,zh,compact=false){
       <div><small>${compact?v.title:t('模擬詢單','Practice')} · ${v.buyer}　/　${v.firm}</small>
       <h3>${v.question}</h3></div></div>
     <p class="dj-change"><b>${v.title}</b> · ${v.note}</p>
-    <div class="dj-actions"><button type="button" data-dj-go aria-haspopup="dialog">${compact?t('接著試談','Try the deal'):t('進入交易實戰','Start the deal')} →</button>
+    <div class="dj-actions"><button type="button" data-dj-go aria-haspopup="dialog">${v.mismatch?t('另找工廠試接','Try another mill'):compact?t('接著試談','Try the deal'):t('進入交易實戰','Start the deal')} →</button>
       <button type="button" data-dj-preview aria-haspopup="dialog"><svg aria-hidden="true" width="17" height="19" viewBox="0 0 17 19" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M2 1h9l4 4v13H2zM10 1v5h5M5 9h7M5 12h7M5 15h4"/></svg>${t('先看主管簡報','Preview the brief')}
         ${compact?'':`<span aria-hidden="true" class="dj-paper"><b>${t('主管簡報','EXECUTIVE BRIEF')}</b><img loading="lazy" alt="" width="112" height="56" src="${photos[id]}-800.webp"><i>${v.firm}</i></span>`}</button></div>
   </div>`

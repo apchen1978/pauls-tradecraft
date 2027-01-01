@@ -38,7 +38,7 @@ for(const l of ['zh','en'])test('Five new stories, live graphics and reversible 
   const d=page.locator('.tp-player[open]')
   await expect(d.locator('.tp-art')).toBeVisible()
   await expect(d.locator('li')).toHaveCount(example(id).length)
-  await expect(d.locator('.tp-insight')).toContainText('THE TURNING POINT')
+  await expect(d.locator('.tp-insight')).toContainText(l==='zh'?'轉折點':'THE TURNING POINT')
   const initial=await d.locator('ol').innerText()
   await d.locator('[data-tp=what]').click()
   await expect(d.locator('[data-tp=practice]')).toHaveCount(0)

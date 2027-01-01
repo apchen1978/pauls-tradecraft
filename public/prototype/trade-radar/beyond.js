@@ -20,6 +20,7 @@ const prompts={
  au:['先把瓶身和蓋子的採購量拆開。','Separate the body and lid commitments.','買方說代存，願意在哪一天付清？','The buyer offers storage. When will they pay?','品牌改色後，哪些零件還能用？','Which components survive a rebrand?'],
  'tools-us':['採購簽回日能早於鎖價截止嗎？','Can purchasing sign before the lock expires?','匯率變動時，哪一方補差額？','Who absorbs an FX move?','改交易條件後，誰核實產地和進口文件？','Who rechecks origin and import documents under new terms?']
 }
+const weak=x=>/^(我想試試看|不知道|不清楚|試試看|隨便|不知道怎麼辦|idk|not sure|i don.t know|just try|test)[。.!？?]*$/i.test(x.trim())
 function challenge(id,t,a,focus){
  const p=prompts[id],q=t(p[focus*2],p[focus*2+1])
  return [q,t('你接受的代價是「'+a.cost+'」。如果「'+a.stop+'」，什麼證據會讓你撤回這個決定？','You accept '+a.cost+'. If this happens — '+a.stop+' — what evidence would make you withdraw?')]
@@ -42,14 +43,18 @@ export function beyond({id,zh,lens,held,current,pinned,cache,demo}){
    const n=data(),test=explore(id,p,cache.idx,n.v,t)
    const stop=gate(id,p,t)|| (test.stop?t('壓測未通過','Stress failed'):'')||(n.held?t('主管暫緩','Held'):'')
    const calc=impact(n.fees)
-   const status=held?t('名單暫緩','Radar hold'):stop?t('暫緩承諾','Hold'):!n.confirmed?t('待驗證','Verify'):!calc?t('待詢價','Quote needed'):calc.net<0?t('重談成本','Reprice'):!n.reason.trim()||!n.reply.trim()?t('待答辯','Defence pending'):t('送審候選','For review')
-   return {o,p,r,test,stop,calc,status,n,a:ask()}
+   const basis=signature(p)===signature(original)
+   const scope=basis?t('原案壓測 · 新提案效果待核','Baseline stress · proposal unverified'):t('局部試算 · 其餘條件待核','Partial estimate · other terms unverified')
+   const follow=basis&&id==='uk'&&cache.idx===2?t('等兩批到倉日、當地工時和運費報價，才能算新交期。','Await both warehouse dates, assembly time and freight quotes before estimating a new date.'):basis?t('先核對','Verify first')+' · '+ask().proof:t('另核成本與履約條件。','Verify costs and fulfilment separately.')
+   const status=held?t('名單暫緩','Radar hold'):stop?t('暫緩承諾','Hold'):basis?t('新提案待核','Proposal unverified'):!n.confirmed?t('待驗證','Verify'):!calc?t('待詢價','Quote needed'):calc.net<0?t('重談成本','Reprice'):!n.reason.trim()||!n.reply.trim()||weak(n.reason)||weak(n.reply)?t('待答辯','Defence pending'):t('送審候選','For review')
+   return {o,p,r,test,stop,calc,status,n,basis,scope,follow,a:ask()}
  }
  function card(f){
    const {r,p,test,n}=f
    const controls=detail(id,p,cache.idx,t)
    return `<section class="bo-panel"><small>${t('產業壓測','INDUSTRY TEST')} · ${controls.name}</small>
    <div class="bo-switch">${controls.values.map(v=>`<button data-val="${v}" aria-pressed="${n.v===v}">${v} ${controls.unit}</button>`).join('')}</div>
+   <div class="ad-basis">${f.scope}<br>${f.follow}</div>
    ${art(id,p,r,test.data,t)}
    <div class="bo-value"><strong>${test.figure}</strong><p>${test.note}</p></div>
    <p class="bo-hint">${t('單項壓測不含新提案的未報費用。','One-factor test. Unquoted alternative costs excluded.')}</p></section>`
@@ -63,7 +68,7 @@ export function beyond({id,zh,lens,held,current,pinned,cache,demo}){
      const z=assess(id,base[k],t)
      return `<button data-base="${k}" aria-pressed="${cache.lane===k}"><span>${k}　${z.title}</span><b>${z.metric}</b><em>${z.note}</em></button>`
    }).join('')}</div>
-   <p class="bo-hint">${pinned?t('A 為你保留的方案，B 為目前條件。','A is pinned. B is current.'):t('A 是目前條件。B 只換供應路線，用作對照。','A is current. B tests the other supply route.')}</p>
+   <p class="bo-hint">${demo?t('A 是比較起點，B 是示範終局。','A is the reference. B is the worked ending.'):pinned?t('A 為你保留的方案，B 為目前條件。','A is pinned. B is current.'):t('A 是目前條件。B 只換供應路線，用作對照。','A is current. B tests the other supply route.')}</p>
    <div class="bo-people">${roles().map((role,i)=>`<section><div><i class="bo-face face${i}"></i><b>${role}</b></div>
    <p>${t(p[2*i],p[2*i+1])}</p><em>${[o.title,o.label+' · '+o.metric,gate(id,state(),t)||t('證據待核','Evidence due')][i]}</em></section>`).join('')}</div>
    <div class="bo-question"><small>${t('第二輪 · 交叉質疑','ROUND TWO · CHALLENGE')}</small><p>${t('財務問採購：為了「'+f.a.gain+'」，值得承擔「'+f.a.cost+'」嗎？','Finance to procurement · Does “'+f.a.gain+'” justify “'+f.a.cost+'”?')}</p>
@@ -82,6 +87,7 @@ export function beyond({id,zh,lens,held,current,pinned,cache,demo}){
    const {a,n}=f
    const prompt=challenge(id,t,a,n.focus)
    return `<div class="bo-cols"><section class="bo-panel"><small>SELECTED PROPOSAL　 /　${cache.lane} + ALT ${code(cache.idx)}</small><h3>${a.name}</h3>
+    <div class="ad-basis">${f.scope} · ${f.test.figure}<br>${f.test.note}</div>
     <label>${t('為什麼值得？請寫下你的理由。','Why is the trade-off worthwhile?')}<textarea id="bo-reason" maxlength="220" rows="3">${esc(n.reason)}</textarea></label>
     <div class="bo-switch">${roles().map((title,i)=>`<button data-role-bo="${i}" aria-pressed="${i===n.focus}">${title}</button>`).join('')}</div>
     <div class="bo-question"><b>${prompt[0]}</b><p>${prompt[1]}</p><p id="bo-objection"></p></div>
@@ -106,12 +112,12 @@ export function beyond({id,zh,lens,held,current,pinned,cache,demo}){
  function update(){
    const {n,status,calc}=facts()
    const ready=!!(n.reason.trim()&&n.reply.trim())
-   one('#bo-objection').textContent=objection(id,n.reason,t)
+   one('#bo-objection').textContent=weak(n.reason)||weak(n.reply)?t('請再說具體一點。誰要在何時拿出哪份證據？拿不到，哪個承諾先停？','Be specific. Who owes what evidence by when? Which commitment stops without it?'):objection(id,n.reason,t)
    one('#bo-round').textContent=n.reviewed?t('已回談，仍須重核文件。','Rehearsal returned. Recheck the evidence.'):''
    one('#bo-result').innerHTML=`<strong>${status}</strong> · ${calc?t('扣息後變化 ','After interest ')+money(calc.net):t('缺少試算條件','Inputs pending')}<p>${calc?t('需借 ','Gap ')+money(calc.gap)+' · '+t('利息 ','Interest ')+money(calc.interest)+' · '+t('損平回收 ','Break-even ')+money(calc.limit):t('只想試談？寫完理由和撤回條件即可。','You can rehearse with a rationale and a stop condition.')}</p>`
    one('[data-bo=save]').disabled=!ready
    one('[data-bo=talk]').disabled=!ready||n.held||held
-   one('#bo-msg').textContent=held?t('雷達已暫緩，僅作內部比較。','Radar hold. Internal comparison only.'):!ready?t('請先填理由和撤回條件。','Add your rationale and withdrawal condition.'):''
+   one('#bo-msg').textContent=held?t('雷達已暫緩，僅作內部比較。','Radar hold. Internal comparison only.'):!ready?t('請先填理由和撤回條件。','Add your rationale and withdrawal condition.'):weak(n.reason)||weak(n.reply)?t('可繼續練習。補上具體證據前，答辯仍待完成。','Rehearsal is open. Add specific evidence before submitting.'):''
  }
  function paint(){
    const f=facts(),v=invitation(id,lens,zh)
@@ -167,7 +173,7 @@ export function beyond({id,zh,lens,held,current,pinned,cache,demo}){
    else if(k==='print')return memo(facts())
    else if(k==='talk'){
      const f=facts()
-     prepare(d,id,zh,f.p,state(),{held,source:lens.lead,proposal:rule(f),onReview:()=>{n.reviewed=true;update();one('#bo-msg').textContent=t('已收到練習復盤。請重核條件，尚未承諾。','Rehearsal reviewed. Recheck terms. No commitment.')}})
+     prepare(d,id,zh,f.p,state(),{held,source:lens.lead,proposal:rule(f),scope:f.scope,stress:f.test.figure,onReview:()=>{n.reviewed=true;update();one('#bo-msg').textContent=t('已收到練習復盤。請重核條件，尚未承諾。','Rehearsal reviewed. Recheck terms. No commitment.')}})
      return
    }
    else if(b.dataset.pageBo!==undefined)cache.step=+b.dataset.pageBo
@@ -189,7 +195,7 @@ export function beyond({id,zh,lens,held,current,pinned,cache,demo}){
    paper.innerHTML=`<div class="bo-cap"><small>TRADE RADAR　 /　 BEYOND THE OBVIOUS</small><h1>${a.name}</h1>
    ${v.buyer} · ${v.firm}　/　${cache.lane} → ALT ${code(cache.idx)}　·　${status}</div>
    <div class="bo-print-grid"><div>${art(id,f.p,r,test.data,t)}<strong>${test.figure}</strong><p>${test.note}</p></div>
-   <div><h3>01　The Deal Story</h3>${item(t('基準','Base'),o.title+' · '+o.metric)}${item(t('試談條件','Scenario'),r.title+' · '+r.metric)}
+   <div><h3>01　The Deal Story</h3>${item(t('基準','Base'),o.title+' · '+o.metric)}${item(f.scope,r.title+' · '+r.metric)}
    ${item(t('爭取','Gain'),a.gain)}${item(t('代價','Trade-off'),a.cost)}${item(t('暫緩條件','Hold if'),a.stop)}</div></div>
    <div class="bo-decision"><b>${t('決策依據','Decision check')}</b>　${held?t('名單暫緩','Radar hold'):f.stop||t('目前試算未觸及停損條件','Scenario within model limits')} · ${n.confirmed?t('假設文件齊全，仍待核准','Evidence assumed, approval pending'):t('文件尚待核實','Evidence unverified')}</div>
    <h3>02　${t('主管質疑與答辯','Challenge and defence')}</h3>

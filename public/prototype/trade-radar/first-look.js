@@ -7,10 +7,12 @@ const put=(host,html)=>{if(host.dataset.html===html) return false;host.dataset.h
 
 export function renderPitch(host,zh,many){
   const t=(en,cn)=>zh?cn:en
-  if(!put(host,`<div><h2 id="pitchTitle">${t('Who should you sell to next?','手上的產品，下一步該賣給誰？')}</h2>
+  if(!put(host,`<div><h2 id="pitchTitle">${t('Who buys this?','先找哪位買家？')}</h2>
     <p>${t('Try one case or bring your product. Compare quotes, negotiate and take away a one-page decision.','先試一筆，或帶自己的產品來。找買家、比廠價、談條件，帶走一頁主管簡報。')}</p></div>
-    <div class="fl-ways"><button type="button">${t(`Try ${many} sample products`,`先用 ${many} 款產品試試`)}</button><a href="find/?lang=${zh?'zh':'en'}">${t('Use my own product','換成我的產品')} →</a></div>`)) return
-  host.querySelector('button').onclick=()=>{
+    <button class="director-open" type="button" aria-haspopup="dialog">${t('3 min · Run a deal','3 分鐘當業務總監')} →</button>
+    <div class="fl-ways"><button type="button">${t(`Find buyers`,`找海外買家`)}</button><a href="find/?lang=${zh?'zh':'en'}">${t('Use my own product','換成我的產品')} →</a></div>`)) return
+  host.querySelector('.director-open').onclick=()=>document.querySelector('#dealJourney [data-tp=director]')?.click()
+  host.querySelector('.fl-ways button').onclick=()=>{
     const strip=document.getElementById('markets')
     strip.scrollIntoView({block:'start',behavior:glide()})
     strip.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})

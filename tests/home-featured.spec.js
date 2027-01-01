@@ -31,6 +31,11 @@ for (const lang of ["zh", "en"]) {
       const example = (await page.locator(".deal-entry").innerText()).replaceAll("\u200b", "");
       expect(example).toMatch(lang === "zh" ? /50\s天/ : /50 days/);
       await expect(page.locator(".own-entry")).toHaveAttribute("href", "/prototype/trade-radar/find/?lang=" + lang);
+      const stages = page.locator("#trade-radar details");
+      await expect(stages).not.toHaveAttribute("open", "");
+      await expect(page.locator("#trade-radar a")).toContainText("The Art of the Deal");
+      await stages.locator("summary").click();
+      await expect(stages.locator("div")).toBeVisible();
       const feature = (await page.locator("#trade-radar").innerText()).replaceAll("\u200b", "");
       expect(feature).toContain(lang === "zh" ? "方案 C" : "plan C");
       expect(feature).toContain(lang === "zh" ? "資金缺口" : "cash runs short");
