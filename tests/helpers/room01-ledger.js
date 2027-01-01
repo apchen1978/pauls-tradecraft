@@ -11,7 +11,7 @@
 
 export const LEDGER = Object.freeze({
   // Measured settled, desktop 1440 px (the phone shares the same geometry).
-  scene: Object.freeze({ vertices: 304318, meshes: 408 }),
+  scene: Object.freeze({ vertices: 309620, meshes: 408 }),
   // Draw calls of the last rendered frame after settling: desktop 1440 px and phone 390 px, default (arrival) mood.
   openingDrawCalls: Object.freeze({ desktop: 141, phone: 111 }),
   // Draw calls after switching to each mood (1.2 s later). The "tech" mood lights one more thing than the others; the sunny moods (family, chic, slow, golden) draw the dust motes and the sunbeam (two more calls: the beam is double-sided, so it is drawn in two passes).
@@ -86,6 +86,7 @@ export const LEDGER = Object.freeze({
     { date: "2026-12-29", change: "Recount after the tea service, TV console laptop removal and bronze picture light. The short reuses the screen. No new lights or draw calls for playback.", vertices: 300114, meshes: 419, desktopCalls: 144, phoneCalls: 112 },
   { date: "2026-12-29", change: "Recount with the hall scarf. A bound cane basket, folded wool and hollow paper rolls replace the former single basket mesh.", vertices: 307836, meshes: 420, desktopCalls: 145, phoneCalls: 113 },
     { date: "2027-01-02", change: "a calmer, more Taipei room (Paul): a full-height window onto a balcony with flowered ironwork, tiles and two planters (+6 meshes); the moving box, the blue backpack, the napkin pack, the pineapple-cake plate, two books and the window sill are gone; the cat and the postcard moved to the TV console", vertices: 304318, meshes: 408, desktopCalls: 141, phoneCalls: 111 },
+    { date: "2027-01-02", change: "Taipei balcony ironwork & planters craft pass (Paul): weathered red quarry tile mottling and beveled stone kerb coping; molded flat handrail cap, major structural posts anchored down to kerb collars, connected top frieze rings (zero air gaps), plum-blossom warm brass buds & filigree scrolls in varied sage-ivory wrought iron; three tiered terracotta vessels on saucers (left flowering hibiscus shrub, right arching architectural foliage, companion mini rosette succulent) with soil beds and river pebbles (+5,302 vertices, 0 meshes, 0 draw calls).", vertices: 309620, meshes: 408, desktopCalls: 141, phoneCalls: 111 },
 ]),
 });
 
