@@ -6,7 +6,7 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
   test.describe(`main nav ${lang} at ${width}px`, () => {
     test.use({ viewport: { width, height: width === 390 ? 844 : 900 }, hasTouch: width === 390 });
 
-    test("Well Said opens the localized collection with both original external links", async ({ page }) => {
+    test("Well Said opens the localized collection with City Tours and both original external links", async ({ page }) => {
       await page.goto(`/?lang=${lang}`);
       const path = `/?lang=${lang}&view=english`;
       await expect(page.locator('#explore-work a[href*="view=english"]')).toHaveAttribute("href", path);
@@ -22,11 +22,21 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
       await link.click();
       await expect(page).toHaveURL(path);
       await expect(menu).toBeHidden();
-      const feature = page.locator("#well-said a");
-      await expect(feature.first()).toHaveAttribute("href", WELL_SAID + "negotiation.html");
-      await expect(feature.first()).toContainText("Time Out");
-      await expect(feature.last()).toHaveAttribute("href", WELL_SAID);
-      await expect(feature.last()).toContainText(lang === "en" ? "Chinese interface" : "完整英文學習站");
+      const feature = page.locator("#well-said");
+      const links = feature.getByRole("link");
+      await expect(links).toHaveCount(3);
+      await expect(links.nth(0)).toHaveAttribute("href", WELL_SAID + "#explore");
+      await expect(links.nth(0)).toContainText("City Tours");
+      await expect(links.nth(1)).toHaveAttribute("href", WELL_SAID);
+      await expect(links.nth(1)).toContainText(lang === "en" ? "Full learning site" : "完整英文學習站");
+      await expect(links.nth(2)).toHaveAttribute("href", WELL_SAID + "negotiation.html");
+      await expect(links.nth(2)).toContainText(lang === "en" ? "Negotiation Studio" : "談判實戰室");
+      await expect(feature).toContainText("Time Out");
+      if (lang === "en") await expect(feature).toContainText("Chinese interface");
+      for (const link of await links.all()) await expect(link).toBeInViewport({ ratio: 1 });
+      const [learn, negotiate] = await links.evaluateAll(nodes => nodes.slice(1).map(a => a.getBoundingClientRect().toJSON()));
+      expect(learn.top).toBe(negotiate.top);
+      expect(learn.right).toBeLessThan(negotiate.left);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       await page.goBack();
       await expect(page.locator(".hero-start")).toBeVisible();
