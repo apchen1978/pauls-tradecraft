@@ -734,7 +734,7 @@ test("Helsinki source provenance and responsive assets", () => {
   for (const id of HELSINKI_IDS) {
     const piece = PIECES.find(p => p.id === id);
     expect(piece).toBeDefined();
-    expect(piece.roomHref).toBeUndefined();
+    expect(piece.roomHref).toBe("/prototype/roomverse-3d/helsinki/?mood=" + (id === HELSINKI_IDS[0] ? "blue" : "day"));
     expect(piece.filmRoom).toBeUndefined();
     const record = records.find(p => p.id === id);
     expect(records.filter(p => p.id === id)).toHaveLength(1);
@@ -765,7 +765,8 @@ for (const lang of ["zh","en"]) for (const width of [390,1440]) {
       await loaded(page);
       await expect(page.locator("#viewer-title")).toHaveText(PIECES.find(p=>p.id===id).title[lang]);
       expect(await page.locator("#viewer-image").evaluate(img=>img.naturalWidth/img.naturalHeight)).toBeCloseTo(16/9,2);
-      await expect(page.locator("#viewer-room-link")).toBeHidden();
+      await expect(page.locator("#viewer-room-link")).toHaveAttribute("href", "/prototype/roomverse-3d/helsinki/?mood=" + (id === HELSINKI_IDS[0] ? "blue" : "day") + "&lang=" + lang);
+      await expect(page.locator("#viewer-room-link")).toBeVisible();
       await page.keyboard.press("Escape");
     }
     await noOverflow(page);
@@ -773,6 +774,9 @@ for (const lang of ["zh","en"]) for (const width of [390,1440]) {
     await expect(page.getByRole("dialog")).toBeVisible();
     await loaded(page);
     await expect(page.locator("#viewer-title")).toHaveText(PIECES.find(p=>p.id===HELSINKI_IDS[0]).title[lang]);
+    await page.locator("#viewer-room-link").click();
+    await expect(page).toHaveURL("/prototype/roomverse-3d/helsinki/?mood=blue&lang=" + lang);
+    await expect(page.locator("#enter")).toBeVisible();
     expect(errors).toEqual([]);
   });
 }

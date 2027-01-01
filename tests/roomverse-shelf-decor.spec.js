@@ -73,7 +73,7 @@ test("framed pictures stay distinct across feelings, walls and prints", async ({
   const moods = ["rain", "family", "tech", "chic", "slow", "tv"];
   const walls = ["original", "sand", "olive", "blush", "mist", "pine", "dusk", "wine", "stripe", "botanical"];
   const prints = ["hills", "moon", "rain"];
-  const windowFile = { rain: "taipei-rain-v1.webp", family: "taipei-day-v1.webp", tech: "taipei-night-v1.webp", chic: "taipei-day-v1.webp", slow: "taipei-day-v1.webp", tv: "taipei-night-v1.webp" };
+  const windowFile = { rain: "taipei-rain-v2.webp", family: "taipei-day-v2.webp", tech: "taipei-night-v2.webp", chic: "taipei-day-v2.webp", slow: "taipei-day-v2.webp", tv: "taipei-night-v2.webp" };
   for (const mood of moods) {
     for (const wall of walls) {
       for (const print of prints) {
@@ -82,7 +82,7 @@ test("framed pictures stay distinct across feelings, walls and prints", async ({
           __room.set("mood", m); __room.set("wall", w); __room.set("print", p);
           const deadline = performance.now() + 8000;
           let pics = __room.framedPictures();
-          const ready = (pics) => pics.sofa && pics.console && pics.shelf && pics.left && pics.right && pics.window === file;
+          const ready = (pics) => pics.sofa && pics.console && pics.shelf && pics.left && pics.right && pics.window?.replace("-m.", ".") === file; // a small screen takes the smaller copy
           while (!ready(pics) && performance.now() < deadline) {
             await new Promise((resolve) => setTimeout(resolve, 40));
             pics = __room.framedPictures();
@@ -97,7 +97,7 @@ test("framed pictures stay distinct across feelings, walls and prints", async ({
         expect(pics.sofa, where).toBe(`wall-print-${print}-v1.webp`);
         expect(pics.plaque, where).toBe("wall-plaque-text-v1.webp");
         expect(shown, where).not.toContain(pics.plaque);
-        expect(pics.window, where).toBe(windowFile[mood]);
+        expect(pics.window?.replace("-m.", "."), where).toBe(windowFile[mood]);
         expect(shown, where).not.toContain(pics.window);
       }
     }

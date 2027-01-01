@@ -13,8 +13,8 @@ export const COLLECTION = {
     tpPairTitle: "Room 01・台北客廳，從午後到日落", tpPairLink: "走進台北客廳 →",
     bayPairTitle: "Room 03・灣區的早晨", bayPairLink: "走進灣區餐廚 →",
     roomverseTitle: "ROOMVERSE：房間概念畫作",
-    roomverseNote: "從台北、布魯克林、灣區與上海的四間房，走向赫爾辛基。Room 05 是新房間的前期設計，目前展示概念畫作。",
-    helsinkiPairTitle: "Room 05・赫爾辛基的藍色時光",
+    roomverseNote: "從台北、布魯克林、灣區、上海到赫爾辛基，五間城市房間的設計概念與光影。現在也能從赫爾辛基的概念畫走進互動工作室。",
+    helsinkiPairTitle: "Room 05・赫爾辛基的藍色時光", helsinkiPairLink: "走進赫爾辛基工作室 →",
     helsinkiPairNote: "同一間北歐港灣設計工作室，從冬日晨光到藍調暮色。兩幅為 AI 協作的設計概念圖，並非完工 3D 截圖或實景照片。",
     roomCollectionTitle: "從房間延伸的畫作",
     bayTitle: "灣區的光",
@@ -37,8 +37,8 @@ export const COLLECTION = {
     tpPairTitle: "Room 01 · Taipei, Afternoon to Dusk", tpPairLink: "Step into the living room →",
     bayPairTitle: "Room 03 · Morning by the Bay", bayPairLink: "Step into the kitchen →",
     roomverseTitle: "ROOMVERSE: Room Concepts",
-    roomverseNote: "From four rooms in Taipei, Brooklyn, the Bay Area and Shanghai, looking toward Helsinki. Room 05 is in development; its concept artworks are shown here.",
-    helsinkiPairTitle: "Room 05 · Helsinki Blue Hour",
+    roomverseNote: "Concepts and lighting studies from five rooms in Taipei, Brooklyn, the Bay Area, Shanghai and Helsinki. Step from Helsinki’s design studies into its interactive studio.",
+    helsinkiPairTitle: "Room 05 · Helsinki Blue Hour", helsinkiPairLink: "Step into the Helsinki studio →",
     helsinkiPairNote: "The same Nordic waterfront atelier, from winter morning to blue-hour dusk. AI-assisted design concepts, not photos or screenshots of a completed 3D room.",
     roomCollectionTitle: "Pictures from the rooms",
     bayTitle: "Light of the Bay Area",
@@ -150,6 +150,7 @@ export const PIECES = [
     "image": "assets/roomverse-helsinki-blue-hour.webp",
     "imageSmall": "assets/roomverse-helsinki-blue-hour-mobile.webp",
     "thumbnail": "assets/roomverse-helsinki-blue-hour-thumb.webp",
+    "roomHref": "/prototype/roomverse-3d/helsinki/?mood=blue",
     "title": {
       "zh": "赫爾辛基的藍色時光",
       "en": "Helsinki Blue Hour"
@@ -176,6 +177,7 @@ export const PIECES = [
     "image": "assets/roomverse-helsinki-winter-morning.webp",
     "imageSmall": "assets/roomverse-helsinki-winter-morning-mobile.webp",
     "thumbnail": "assets/roomverse-helsinki-winter-morning-thumb.webp",
+    "roomHref": "/prototype/roomverse-3d/helsinki/?mood=day",
     "title": {
       "zh": "港灣冬日晨光",
       "en": "Winter Morning by the Harbour"

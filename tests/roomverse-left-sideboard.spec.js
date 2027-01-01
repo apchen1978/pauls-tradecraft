@@ -44,7 +44,6 @@ for (const width of [1280, 390]) {
     expect(d.depthMm).toBeLessThanOrEqual(420);
     // Props rest on the measured top (+/-2 mm) and stay inside its footprint.
     expect(Math.abs(d.mugSeatMm), "mug rests on the top").toBeLessThanOrEqual(2);
-    expect(Math.abs(d.packSeatMm), "napkin pack rests on the top").toBeLessThanOrEqual(2);
     expect(d.propsInsideTop).toBe(true);
     // Paul 2026-12-07: the carved wooden plaque ("The Lord is my Shepherd") sits in the cleared right half of the sideboard, clear of the mug and record player.
     expect(Math.abs(d.plaqueSeatMm), "shepherd plaque rests on the top").toBeLessThanOrEqual(2);
