@@ -252,7 +252,8 @@ for (const width of [390, 1440]) {
       await page.evaluate((value) => window.__room.set("wall", value), wall);
       expect((await page.evaluate(() => window.__room.roomDoor())).textureLoaded).toBe(true);
     }
-    expect(await page.evaluate(() => window.__room.tableLampLighting().lightCount)).toBe(7);
+    const lights = await page.evaluate(() => window.__room.tableLampLighting().lightCount); // seven, plus the left-wall picture light once its prints have arrived in idle time
+    expect(lights).toBeGreaterThanOrEqual(7); expect(lights).toBeLessThanOrEqual(8);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     if (await page.locator("#panelToggle").isVisible()) await page.locator("#panelToggle").click();
     const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "存成明信片", exact: true }).click()]);
@@ -426,8 +427,8 @@ for (const width of [390, 1440]) {
       await expect(page.locator("#stage canvas")).toBeVisible();
       await expect(page.locator("#lead")).toContainText(lang === "zh" ? "點窗邊的小機器人" : "Tap the robot by the window");
       await expect(page.locator("#title")).toHaveText(lang === "zh" ? "大安的客廳" : "A living room in Da’an");
-      // Twelve models on entry: the nine of the first rooms, the coffee mug (#517), the campus backpack and the popcorn bowl. The beige clogs (336 KB) are fetched only when the camera turns to the door wall (roomverse-entry-props.spec.js). Named, so the next one is a deliberate edit here and not a surprise count.
-      expect(glb.filter((u) => u.endsWith(".glb")).map((u) => u.split("/").pop()).sort()).toEqual(["campus-backpack-v2", "coffee-table", "floor-lamp", "laptop", "low-chair", "mug-v1", "plant", "robot", "room01-popcorn-bowl-v2", "side-table", "sofa", "table-lamp"].map((n) => `${n}.glb`));
+      // Eleven models on entry: the nine of the first rooms, the coffee mug (#517) and the popcorn bowl (the blue campus backpack left on 2027-01-02, when Paul asked for a calmer room). The beige clogs (336 KB) are fetched only when the camera turns to the door wall (roomverse-entry-props.spec.js). Named, so the next one is a deliberate edit here and not a surprise count.
+      expect(glb.filter((u) => u.endsWith(".glb")).map((u) => u.split("/").pop()).sort()).toEqual(["coffee-table", "floor-lamp", "laptop", "low-chair", "mug-v1", "plant", "robot", "room01-popcorn-bowl-v2", "side-table", "sofa", "table-lamp"].map((n) => `${n}.glb`));
       expect(glb.some((url) => url.endsWith("/low-chair.glb"))).toBe(true);
       expect(glb.some((url) => url.endsWith("/low-chair-hy21.glb"))).toBe(false);
 
@@ -1506,7 +1507,7 @@ test("Room 01 enters at golden hour from the home cover and still lets visitors 
 
 test("Room 01 retries the missing night view on the next tour", async ({ page }) => {
   let requests = 0;
-  await page.route("**/window/taipei-night-v1.webp", route => ++requests === 1 ? route.abort() : route.continue());
+  await page.route("**/window/taipei-night-v2*.webp", route => ++requests === 1 ? route.abort() : route.continue());
   await page.goto(`${PAGE}?lang=zh&mood=golden`);
   await page.locator("#enter").click();
   await page.waitForFunction(() => window.__room);
@@ -1547,19 +1548,11 @@ test("a direct Room 01 visit opens at golden hour", async ({ page }) => {
   await page.evaluate(() => window.__room.stopMusic());
 });
 
-test("the two coffee-table books sit on the table and the red suitcase stands on its wheels in front of the painting", async ({ page }) => {
+test("the red suitcase stands on its wheels in front of the painting", async ({ page }) => {
   await page.goto(`${PAGE}?lang=zh`);
   if (await page.locator("#enter").isVisible()) await page.locator("#enter").click();
   await page.waitForFunction(() => window.__room && window.__room.softDetails, null, { timeout: 90000 });
   const d = await page.evaluate(() => window.__room.softDetails());
-  // Two books only: Paul removed the bowl and the remote because they were too small to read.
-  expect(d.props.items).toHaveLength(2);
-  for (const item of d.props.items) {
-    expect(Math.abs(item.supportGapMm), "each volume bears on the table or the book below").toBeLessThan(1);
-    expect(item.bottomGapMm, "no book is sunk into the table").toBeGreaterThanOrEqual(-1);
-    expect(item.insideTable, "both books sit inside the table top").toBe(true);
-    expect(item.overlapsExisting, "neither book collides with what was already there").toBe(false);
-  }
   // The case: upright on its wheels, lacquered shell, contact shadow, in front of the wall painting.
   expect(d.suitcase, "the suitcase is built").not.toBeNull();
   expect(Math.abs(d.suitcase.floorGapMm), "wheels touch the floor within 2 mm").toBeLessThanOrEqual(2);

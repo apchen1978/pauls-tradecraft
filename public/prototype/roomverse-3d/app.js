@@ -19,7 +19,7 @@ import { steamWisp } from "./steam-wisp.js?v=auto";
 import { OrbitControls } from "./vendor/OrbitControls.js";
 import { GLTFLoader } from "./vendor/GLTFLoader.js";
 import { mergeGeometries, mergeVertices } from "./vendor/BufferGeometryUtils.js";
-import { createRoomMusic } from "./sound.js?v=auto"; import { createStoryCard } from "./story-card.js?v=auto"; import { ORDER as NOTE_ORDER, PAGES as NOTE_PAGES, UI as NOTE_UI, paintNote } from "./home-notes.js?v=auto"; import { softLampShadow } from "./soft-lamp-shadow.js?v=auto";
+import { createRoomMusic } from "./sound.js?v=auto"; import { createStoryCard } from "./story-card.js?v=auto"; import { ORDER as NOTE_ORDER, PAGES as NOTE_PAGES, UI as NOTE_UI, paintNote } from "./home-notes.js?v=auto"; import { createBalcony } from "./taipei-balcony.js?v=auto"; import { softLampShadow } from "./soft-lamp-shadow.js?v=auto";
 import { paintTaiwanTerrazzo, TAIWAN_TERRAZZO_TILE_M, TAIWAN_TERRAZZO_ROUGHNESS, TAIWAN_TERRAZZO_METALNESS, TAIWAN_TERRAZZO_SIZE } from "./taiwan-terrazzo.js?v=1";
 import { buildShepherdPlaque } from "./shepherd-plaque.js?v=1";
 import { buildRobotDetail, makeRobotVisor, showExpression, robotPin } from "./robot-detail.js?v=auto"; // the little robot's finer parts, shared by Rooms 01, 02 and 03
@@ -255,7 +255,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   const floor = add(new THREE.PlaneGeometry(W, D), floorMat, 0, 0, BACK + D / 2, false);
   floor.rotation.x = -Math.PI / 2;
   // back wall = one shape with the window cut out, so a wallpaper covers the whole wall, around the window too
-  const win = { x0: -2.1, x1: -0.95, y0: 0.75, y1: 2.25 };
+  const win = { x0: -2.2, x1: -0.85, y0: 0.05, y1: 2.28 };
   const windowFrameParts = [], curtainParts = [];
   const wallShape = new THREE.Shape([new THREE.Vector2(-W / 2, 0), new THREE.Vector2(W / 2, 0), new THREE.Vector2(W / 2, H), new THREE.Vector2(-W / 2, H)]);
   wallShape.holes.push(new THREE.Path([new THREE.Vector2(win.x0, win.y0), new THREE.Vector2(win.x1, win.y0), new THREE.Vector2(win.x1, win.y1), new THREE.Vector2(win.x0, win.y1)]));
@@ -320,10 +320,12 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     const crown = new THREE.Mesh(mergeGeometries(g, false), cm); crown.name = "ceiling-crown"; crown.castShadow = false; crown.receiveShadow = true; scene.add(crown); }
   const wood = new THREE.MeshStandardMaterial({ color: "#624738", roughness: .48 });
   const skirting = new THREE.MeshStandardMaterial({ color: "#f3efe6", roughness: .7 });
-  add(new THREE.BoxGeometry(W, .09, .02), skirting, 0, .045, BACK + .01, false);
+  // the skirting stops at the full-height window
+  const besideWindow = (h, d) => mergeGeometries([[-W / 2, win.x0 - .05], [win.x1 + .05, W / 2]].map(([a, b]) => new THREE.BoxGeometry(b - a, h, d).translate((a + b) / 2, 0, 0)));
+  add(besideWindow(.09, .02), skirting, 0, .045, BACK + .01, false);
   add(new THREE.BoxGeometry(W, .09, .02), skirting, 0, .045, FRONT - .015, false).name = "front-skirting";
   // Skirting cap rail (a thin lip on top) and soft contact shading: the wall base, floor edge and corners read as built, not as flat planes meeting.
-  const skirtCap = add(new THREE.BoxGeometry(W, .014, .03), skirting, 0, .097, BACK + .015, false); skirtCap.name = "skirting-cap";
+  const skirtCap = add(besideWindow(.014, .03), skirting, 0, .097, BACK + .015, false); skirtCap.name = "skirting-cap";
   const contactTex = canvasTex(8, 128, (ctx, w, h) => { const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "rgba(40,28,20,.55)"); g.addColorStop(1, "rgba(40,28,20,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); });
   const contactMat = new THREE.MeshBasicMaterial({ map: contactTex, transparent: true, opacity: .5, depthWrite: false });
   const contactFloor = (len, x, z, rotY) => new THREE.PlaneGeometry(len, .16).rotateZ(rotY).rotateX(-Math.PI / 2).translate(x, .004, z);
@@ -1577,7 +1579,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   // runs are about three times life size: at true size (3-8 mm) they would be smaller than one screen pixel. Same drops every visit (fixed seed).
   const rainOnGlass = (image) => {
     const canvas = document.createElement("canvas"); canvas.width = image.width; canvas.height = image.height;
-    const g = canvas.getContext("2d"), w = canvas.width, h = canvas.height;
+    const k = image.width / 508, g = canvas.getContext("2d"), w = 508, h = canvas.height / k; g.scale(k, k); // drops keep their size on the glass whatever the picture's resolution
     g.drawImage(image, 0, 0, w, h);
     g.fillStyle = "rgba(198,210,218,.08)"; g.fillRect(0, 0, w, h); // a wet pane is slightly milky
     let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -1612,7 +1614,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     if (!streetViews[f]) {
       let settle;
       const ready = new Promise(resolve => { settle = resolve; });
-      const file = `taipei-${f}-v1.webp`;
+      const file = `taipei-${f}-v2${compactRender ? "-m" : ""}.webp`;
       const texture = viewLoader.load(new URL("./window/" + file, import.meta.url).href, () => {
         if (f === "rain") {
           texture.userData.file = file;
@@ -1625,20 +1627,21 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
         delete streetViews[f]; // A later mood change or film replay can retry this file.
         settle(false);
       });
-      texture.colorSpace = THREE.SRGBColorSpace;
-      texture.repeat.set(1, .87);
-      texture.offset.set(0, .095);
+      texture.colorSpace = THREE.SRGBColorSpace; texture.wrapS = texture.wrapT = THREE.MirroredRepeatWrapping; texture.anisotropy = 8;
       streetViews[f] = { texture, ready };
     }
     return streetViews[f];
   };
   const outMat = new THREE.MeshBasicMaterial({ toneMapped: false });
   const wx = (win.x0 + win.x1) / 2, wy = (win.y0 + win.y1) / 2, ww = win.x1 - win.x0, wh = win.y1 - win.y0;
-  add(new THREE.PlaneGeometry(ww, wh), outMat, wx, wy, BACK - .06, false);
+  // The street hangs beyond the balcony, its skyline at eye height. The picture is 2.10 x 3.16 m; past its edges it carries on mirrored, so a slanting look from the door never finds where it ends.
+  const streetGeo = new THREE.PlaneGeometry(7.2, 4.8); { const uv = streetGeo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, .5 + (uv.getX(i) - .5) * 7.2 / 2.1, .5 + (uv.getY(i) - .5) * 4.8 / 3.16); }
+  const streetPlane = add(streetGeo, outMat, wx, 1.22, BACK - .72, false);
+  scene.add(createBalcony({ win, back: BACK, canvasTex, compact: compactRender }));
   // The six frame members and the rail are fixed and share one finish.
   const joinery = [];
   const frame = (x, y, w, h) => joinery.push(new THREE.BoxGeometry(w, h, .08).translate(x, y, BACK - .02));
-  frame(wx, win.y0, ww + .1, .06); frame(wx, win.y1, ww + .1, .06); frame(win.x0, wy, .06, wh); frame(win.x1, wy, .06, wh); frame(wx, wy, .04, wh); frame(wx, wy - .13, ww, .026);
+  frame(wx, win.y0, ww + .1, .06); frame(wx, win.y1, ww + .1, .06); frame(win.x0, wy, .06, wh); frame(win.x1, wy, .06, wh); frame(wx, wy, .05, wh);
   joinery.push(new THREE.CylinderGeometry(.015, .015, ww + .9, 12).rotateZ(Math.PI / 2).translate(wx, win.y1 + .2, BACK + .12));
   windowFrameParts.push(add(mergeGeometries(joinery), wood, 0, 0, 0));
   joinery.forEach(g => g.dispose());
@@ -1703,7 +1706,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
     g.setAttribute("color", new THREE.Float32BufferAttribute(colours, 3));
     g.setIndex(idx); g.computeVertexNormals(); return g;
   };
-  [[win.x0 - .14, .4], [win.x1 + .14, 2.1]].forEach(([x, phase]) => curtainParts.push(add(curtainGeo(phase), linen, x, 0, BACK + .12)));
+  [[win.x0 - .04, .4], [win.x1 + .14, 2.1]].forEach(([x, phase]) => curtainParts.push(add(curtainGeo(phase), linen, x, 0, BACK + .12)));
   const SX = .35, SZ = BACK + .55, TX = SX + 1.35, TZ = SZ - .1;
   // the coffee table, the table lamp and the plant are AI-made models too (loaded with the others below);
   // the table lamp's light lives here, and is moved onto the lamp once the side table is placed
@@ -1938,7 +1941,6 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   downHalos.frustumCulled = false; downHalos.raycast = () => {}; downHalos.visible = false; scene.add(downHalos);
   // A folded bronze picture light. The continuous lens sits behind the rising
   // edge of the reflector, leaving an uninterrupted wash below both prints.
-  const movingBoxHolder = {};
   const SCONCE = { x: -W / 2, y: 2.05, z: -1.4 };
   const sconceMat = new THREE.MeshStandardMaterial({
     color: "#f8e2c1", roughness: .36, emissive: "#ffca83", emissiveIntensity: .3,
@@ -2002,37 +2004,6 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     glass.name = "wall-sconce-shade"; sconceGroup.add(glass);
   }
 
-  // Paul 2026-11-21: "the room feels just moved into". A corrugated moving box stands against the left wall under the sconce, in front of the plant with the Post-it, half unpacked: flaps open, a rolled
-  // cream blanket and books peek out, a strip of tape, kraft board with a fine corrugated grain, and in black marker "# ROOM 01 / LIVING ROOM" on the side facing the room. 46 cm wide
-  // (along the wall), 30 cm deep, 36 cm tall, on the floor 3 cm off the wall. Four meshes (kraft board, contents, tape and holes, label) so it costs four draw calls.
-  {
-    const BX = { x: -W / 2 + .03 + .15, z: -.8, w: .46, d: .30, h: .36 }, group = new THREE.Group(); group.name = "moving-box"; group.position.set(BX.x, 0, BX.z); group.rotation.y = .035; scene.add(group);
-    const kraftTex = canvasTex(256, 256, (ctx, w, h) => { ctx.fillStyle = "#c19b68"; ctx.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 4) { ctx.fillStyle = x % 8 === 0 ? "rgba(120,84,44,.16)" : "rgba(255,230,180,.12)"; ctx.fillRect(x, 0, 2, h); } for (let i = 0; i < 120; i++) { ctx.fillStyle = `rgba(90,60,30,${.04 + (i % 5) * .012})`; ctx.fillRect((i * 53) % w, (i * 97) % h, 12 + (i % 7), 1); } });
-    kraftTex.wrapS = kraftTex.wrapT = THREE.RepeatWrapping; kraftTex.repeat.set(2, 2);
-    const kraft = new THREE.MeshStandardMaterial({ map: kraftTex, color: "#ffffff", roughness: .95 });
-    const wallT = .006, kraftParts = [], contentParts = [], tapeParts = [];
-    const colorize = (geo, hex) => { const g = geo.index ? geo.toNonIndexed() : geo.clone(); g.deleteAttribute("uv"); const c = new THREE.Color(hex), n = g.attributes.position.count, a2 = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.toArray(a2, i * 3); g.setAttribute("color", new THREE.Float32BufferAttribute(a2, 3)); return g; };
-    const mk = (sx, sy, sz, x, y, z) => { kraftParts.push(new THREE.BoxGeometry(sx, sy, sz).translate(x, y, z)); };
-    mk(BX.d, wallT, BX.w, 0, wallT / 2, 0); // the base
-    mk(wallT, BX.h, BX.w, BX.d / 2 - wallT / 2, BX.h / 2, 0); mk(wallT, BX.h, BX.w, -BX.d / 2 + wallT / 2, BX.h / 2, 0); // the room-facing side and the wall side (x is the depth, towards the room)
-    mk(BX.d - 2 * wallT, BX.h, wallT, 0, BX.h / 2, BX.w / 2 - wallT / 2); mk(BX.d - 2 * wallT, BX.h, wallT, 0, BX.h / 2, -BX.w / 2 + wallT / 2);
-    // the flaps: two long flaps folded back (hinged on the long edges), one short flap standing up leaning back over the contents
-    const flap = (len, wid, hx, hz, offX, offZ, rx, rz) => { const pivot = new THREE.Object3D(); pivot.position.set(hx, BX.h, hz); pivot.rotation.set(rx, 0, rz); pivot.updateMatrix(); const g = new THREE.BoxGeometry(len, .004, wid).translate(offX, 0, offZ); g.applyMatrix4(pivot.matrix); kraftParts.push(g); };
-    flap(BX.d, BX.w / 2 - .01, 0, BX.w / 2, 0, (BX.w / 2 - .01) / 2, (Math.PI / 2 - .35), 0);
-    flap(BX.d, BX.w / 2 - .01, 0, -BX.w / 2, 0, -(BX.w / 2 - .01) / 2, -(Math.PI / 2 - .5), 0);
-    flap(.15, BX.w - .02, BX.d / 2, 0, .075, 0, 0, Math.PI / 2 - .3); // the room-facing flap stands up leaning back over the contents, clear of the writing
-    // contents peeking out: a rolled cream blanket and three books
-    contentParts.push(colorize(new THREE.CylinderGeometry(.075, .075, .3, 20).rotateX(Math.PI / 2).rotateY(.1).translate(-.03, BX.h - .06, -.1), "#e8dcc5"));
-    [["#6b3a2e", .04, .26], ["#3f5a6a", .035, .24], ["#a3643a", .03, .27]].forEach(([c, t, hgt], i) => { const g = new THREE.BoxGeometry(.16, hgt, t); if (i === 2) g.rotateZ(.14); g.translate(.03, BX.h - .12 + hgt / 2 - .1 + .02, .09 + i * (t + .002)); contentParts.push(colorize(g, c)); });
-    // the tape across the room-facing side near the top
-    tapeParts.push(colorize(new THREE.BoxGeometry(.006, .002, BX.w * .5).translate(BX.d / 2 + .0006, BX.h - .1, 0), "#8a5a34"));
-    // (Paul 2026-11-22: the two black oval hand holes read as a pair of eyes and a Taiwanese carton does not have them; they are gone)
-    const addMerged = (parts, material, name) => { const g = mergeGeometries(parts, false); g.computeVertexNormals(); const m = new THREE.Mesh(g, material); m.name = name; m.castShadow = true; m.receiveShadow = true; group.add(m); };
-    addMerged(kraftParts, kraft, "moving-box-kraft"); addMerged(contentParts, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9 }), "moving-box-contents"); addMerged(tapeParts, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7 }), "moving-box-tape");
-    const label = canvasTex(512, 320, (ctx, w, h) => { ctx.clearRect(0, 0, w, h); ctx.fillStyle = "#1c1814"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "800 78px 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive"; ctx.save(); ctx.translate(w / 2, h * .36); ctx.rotate(-.03); ctx.fillText("# ROOM 01", 0, 0); ctx.restore(); ctx.font = "700 54px 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive"; ctx.save(); ctx.translate(w / 2, h * .66); ctx.rotate(.02); ctx.fillText("LIVING ROOM", 0, 0); ctx.restore(); ctx.fillStyle = "rgba(28,24,20,.8)"; ctx.fillRect(w * .18, h * .87, w * .64, 4); });
-    const lm = new THREE.Mesh(new THREE.PlaneGeometry(BX.w * .74, BX.w * .74 * 320 / 512), new THREE.MeshBasicMaterial({ map: label, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); lm.rotation.y = Math.PI / 2; lm.position.set(BX.d / 2 + .0013, BX.h * .47, 0); lm.name = "moving-box-label"; group.add(lm);
-    movingBoxHolder.group = group; movingBoxHolder.info = BX; // PROPS is declared further down; the holder is not
-  }
   // Paul 2026-11-21: the two billboard sprites were cut by the wall (a hard-edged patch, bright on one side only). The light is now two soft pools lying ON the wall (planes parallel to it, 4 mm off, additive): a wide fan up and down + a small core round the shade, symmetric left and right, fading to nothing before any edge.
   const sconceWallGlow = (tex, w, h, cy) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateY(Math.PI / 2).translate(SCONCE.x + .004, cy, SCONCE.z), new THREE.MeshBasicMaterial({ map: tex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, color: new THREE.Color(2.4, 2.05, 1.7), toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.name = "wall-sconce-pool"; m.renderOrder = 2; scene.add(m); return m; };
   // Two pools open away from the shade, washing down cleanly across the two framed prints underneath.
@@ -2612,7 +2583,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
       diffuseColor.rgb *= .8 + .4 * g;`);
   };
   prepare(tableObj, () => oakMat);
-  const lampObj = place(floorLamp, { height: 1.55, x: SX - 1.3, z: SZ - .05 });
+  const lampObj = place(floorLamp, { height: 1.55, x: SX - 1.06, z: SZ - .28 });
   const lb = new THREE.Box3().setFromObject(lampObj);
   const floorShadeRange = new THREE.Vector2(lb.min.y + (lb.max.y - lb.min.y) * .7, lb.max.y);
   const applyLinenShadeShader = (material, glowUniform, yRangeUniform, glowTint, { brassPole = false, cacheKey }) => {
@@ -2811,15 +2782,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
       teaParts.push(q);
     };
     const px = SX - .05, pz = SZ + 1.31;
-    const platePts = [[0, .001], [.048, .001], [.054, 0], [.058, .003], [.078, .011], [.080, .014], [.076, .0145], [.054, .007], [.044, .0055], [0, .0055]].map(([r, y]) => new THREE.Vector2(r, y));
-    addT(new THREE.LatheGeometry(platePts, 16).translate(px, coffeeTop, pz), 0xdce4da);
-    addT(new THREE.TorusGeometry(.078, .0013, 4, 18).rotateX(Math.PI / 2).translate(px, coffeeTop + .014, pz), 0xd8b46e);
-    // Two golden rectangular pineapple cakes resting on the celadon plate
-    for (const [dx, dz, yaw] of [[-.022, -.008, .22], [.024, .010, -.18]]) {
-      addT(new THREE.BoxGeometry(.040, .018, .028).rotateY(yaw).translate(px + dx, coffeeTop + .0145, pz + dz), 0xd9a046);
-      addT(new THREE.BoxGeometry(.034, .003, .022).rotateY(yaw).translate(px + dx, coffeeTop + .024, pz + dz), 0xe8bc68);
-    }
-    // Tiny matching celadon Oolong teacup right beside the plate
+    // Tiny celadon Oolong teacup
     const tx = px - .095, tz = pz - .055;
     const cupPts = [[0, 0], [.018, 0], [.024, .008], [.028, .036], [.026, .042], [.023, .042], [.021, .008], [0, .008]].map(([r, y]) => new THREE.Vector2(r, y));
     addT(new THREE.LatheGeometry(cupPts, 12).translate(tx, coffeeTop, tz), 0xcfdcd0);
@@ -2831,7 +2794,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     addT(new THREE.CylinderGeometry(.0462, .0462, .0012, 24).translate(potX, coffeeTop + .0050, potZ), 0xc3d1c4);
     addT(new THREE.TorusGeometry(.0472, .0007, 6, 28).rotateX(Math.PI / 2).translate(potX, coffeeTop + .0060, potZ), 0xd8b46e);
     const teaMesh = add(mergeGeometries(teaParts, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42 }), 0, 0, 0);
-    teaMesh.name = "coffee-table-tea-plate";
+    teaMesh.name = "coffee-table-tea-set";
     teaMesh.castShadow = true; teaMesh.receiveShadow = true;
     teaParts.forEach((g) => g.dispose());
 
@@ -3341,32 +3304,11 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
       };
     };
 
-    // ---- Window-sill corner (GrokBot 2026-12-14, Paul: "find where Room 01 can be more refined, free rein") ----
-    // The window had no sill. A slim oak sill now sits under the frame, between the two curtains (it ends 15 mm inside each curtain's inner edge, so no
-    // pleat passes through it), and four small finds stand on it: a postcard home to Taipei leaning on the frame, a terracotta pot with a succulent
-    // rosette, a round cream ceramic cat with a big soft belly, and a tea light in amber glass that is lit in the evening and night moods
-    // (rain, golden hour, light-tech, series night) and unlit by day. Every piece stands on the sill top; the numbers are in PROPS.fit().sill.
+    // ---- Keepsakes on the TV console (from the old window sill, GrokBot 2026-12-14; Paul 2027-01-02: the window now reaches the floor, so the sill is gone) ----
+    // The round ceramic cat and the postcard home to Taipei stand on the clear middle of the console and look into the room.
     {
-      const SILL = Object.freeze({ x0: -1.995, x1: -1.055, top: win.y0 - .03, th: .028, z0: BACK - .005, z1: BACK + .15, frameFront: BACK + .02, frameTop: win.y0 + .03 });
-      const sy = SILL.top;
-      // the sill, the pot and succulent, the cat and the tea light's wax share one vertex-coloured mesh (one draw call, one shadow pass)
-      const POT = { x: -1.62, z: BACK + .085 }, CAT = { x: -1.38, z: BACK + .085, yaw: .35, k: 1.3 }, CANDLE = { x: -1.18, z: BACK + .09 };
-      const parts = [], groupBox = {}, mark = (key, from) => { const b = new THREE.Box3(); for (let i = from; i < parts.length; i++) { parts[i][0].computeBoundingBox(); b.union(parts[i][0].boundingBox); } groupBox[key] = b; };
-      parts.push([new THREE.BoxGeometry(SILL.x1 - SILL.x0, SILL.th, SILL.z1 - SILL.z0).translate((SILL.x0 + SILL.x1) / 2, SILL.top - SILL.th / 2, (SILL.z0 + SILL.z1) / 2), 0xc89a66]); mark("sill", 0);
-      const potStart = parts.length;
-      const potProfile = [[0, 0], [.026, 0], [.028, .003], [.034, .05], [.037, .05], [.037, .058], [.0335, .058], [.0335, .054], [.03, .054], [0, .054]].map(([r, y]) => new THREE.Vector2(r, y));
-      parts.push([new THREE.LatheGeometry(potProfile, 28).translate(POT.x, sy, POT.z), 0xb8653f]);
-      parts.push([new THREE.CircleGeometry(.0302, 24).rotateX(-Math.PI / 2).translate(POT.x, sy + .0545, POT.z), 0x4a3424]); // soil
-      for (let ring = 0; ring < 3; ring++) { // a rosette: three rings of plump leaves, smaller and more upright toward the centre
-        const n = [8, 6, 4][ring], len = [.03, .022, .014][ring], tilt = [1.05, .7, .35][ring], green = [0x7fa37a, 0x8fb38a, 0xa3c49c][ring];
-        for (let i = 0; i < n; i++) {
-          const a = (i + ring * .5) / n * Math.PI * 2;
-          const leaf = new THREE.SphereGeometry(1, 8, 6).scale(.009 - ring * .0015, len / 2, .0055).translate(0, len / 2, 0).rotateX(tilt).rotateY(a).translate(POT.x, sy + .054, POT.z);
-          parts.push([leaf, green]);
-        }
-      }
-      mark("pot", potStart);
-      const catStart = parts.length;
+      const console_ = scene.getObjectByName("tv-console"), sy = new THREE.Box3().setFromObject(console_).max.y, CAT = { x: -.07, z: 2.05, yaw: Math.PI + .3, k: 1.5 }, PC = { x: .11, z: 2.12, w: .14, h: .095, t: .002, tilt: .2 };
+      const parts = [];
       { // the cat: a round sitting body (the belly is the widest part), a head, two ears, a tail curled around the front paws
         const cream = 0xf1e6d2, ginger = 0xd59a5e, dir = (dx, dz) => [CAT.x + dx * Math.cos(CAT.yaw) + dz * Math.sin(CAT.yaw), CAT.z - dx * Math.sin(CAT.yaw) + dz * Math.cos(CAT.yaw)];
         const body = new THREE.SphereGeometry(1, 20, 14).scale(.03, .028, .027); body.translate(CAT.x, sy + .028, CAT.z); parts.push([body, cream]);
@@ -3378,22 +3320,10 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
         for (const s of [-1, 1]) { const [ex, ez] = dir(s * .0075, .0165); parts.push([new THREE.SphereGeometry(.0022, 8, 6).translate(ex, sy + .071, ez), 0x2a211b]); }
         const [bx2, bz2] = dir(0, .006); parts.push([new THREE.SphereGeometry(1, 12, 8).scale(.017, .015, .004).translate(bx2, sy + .03, bz2 + .022 * Math.cos(CAT.yaw)), 0xfaf3e6]); // a paler belly patch
       }
-      for (let i = catStart; i < parts.length; i++) parts[i][0].translate(-CAT.x, -sy, -CAT.z).scale(CAT.k, CAT.k, CAT.k).translate(CAT.x, sy, CAT.z); // scaled up about its base so it reads on a phone
-      mark("cat", catStart);
-      const waxStart = parts.length;
-      parts.push([new THREE.CylinderGeometry(.019, .019, .016, 24).translate(CANDLE.x, sy + .006 + .008, CANDLE.z), 0xf4ecdc], [new THREE.CylinderGeometry(.0009, .0009, .006, 6).translate(CANDLE.x, sy + .025, CANDLE.z), 0x2b2219]); mark("wax", waxStart);
-      const finds = solid(parts, "window-sill-corner"); finds.material.roughness = .55;
-      // tea light in an amber glass cup: the metal cup and wax are opaque, the glass is see-through, the flame and halo show only in the lit moods
-      const cup = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [.027, 0], [.03, .004], [.031, .046], [.0285, .046], [.0275, .006], [0, .006]].map(([r, y]) => new THREE.Vector2(r, y)), 28).translate(CANDLE.x, sy, CANDLE.z),
-        new THREE.MeshPhysicalMaterial({ color: 0xd08a3a, roughness: .15, transparent: true, opacity: .55, depthWrite: false, side: THREE.DoubleSide }));
-      cup.name = "window-sill-tealight-glass"; cup.renderOrder = 2; cup.castShadow = false; scene.add(cup);
-      const flame = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8).scale(.0045, .011, .0045).translate(CANDLE.x, sy + .036, CANDLE.z), new THREE.MeshBasicMaterial({ color: 0xffc46b }));
-      flame.name = "window-sill-tealight-flame"; flame.raycast = () => {};
-      const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color: 0xffb35c, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .85 }));
-      glow.position.set(CANDLE.x, sy + .036, CANDLE.z); glow.scale.setScalar(.22); glow.name = "window-sill-tealight-glow"; glow.raycast = () => {};
-      const lit = new THREE.Group(); lit.name = "window-sill-tealight-lit"; lit.add(flame, glow); scene.add(lit);
-      // the postcard: a little painted Taipei evening on the front (no real brand), cream back; it leans on the frame's front-top edge
-      const PC = { x: -1.80, w: .14, h: .095, t: .002, tilt: .32 };
+      for (let i = 0; i < parts.length; i++) parts[i][0].translate(-CAT.x, -sy, -CAT.z).scale(CAT.k, CAT.k, CAT.k).translate(CAT.x, sy, CAT.z); // scaled up about its base so it reads on a phone
+      // a small oak block with a slot holds the card upright
+      parts.push([new THREE.BoxGeometry(.08, .014, .034).translate(PC.x, sy + .007, PC.z), 0xb98a58]);
+      const keep = solid(parts, "console-keepsakes"); keep.material.roughness = .55;
       const cardTex = canvasTex(256, 174, (ctx, w, h) => {
         const sky = ctx.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, "#f2a66b"); sky.addColorStop(.55, "#f6d39a"); sky.addColorStop(1, "#7aa6b8"); ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = "#6f7f8e"; ctx.beginPath(); ctx.moveTo(0, h * .62); ctx.quadraticCurveTo(w * .25, h * .42, w * .5, h * .58); ctx.quadraticCurveTo(w * .78, h * .44, w, h * .6); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.fill();
@@ -3403,35 +3333,14 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
         ctx.strokeStyle = "#fffaf0"; ctx.lineWidth = 6; ctx.strokeRect(3, 3, w - 6, h - 6);
         ctx.fillStyle = "#fffaf0"; ctx.font = "italic 700 26px Georgia, serif"; ctx.fillText("Taipei", 16, 36); ctx.font = "600 16px sans-serif"; ctx.fillText("回家真好", 18, 58);
       });
-      const cardFront = new THREE.MeshStandardMaterial({ map: cardTex, roughness: .7 });
-      const card = new THREE.Mesh(new THREE.BoxGeometry(PC.w, PC.h, PC.t), cardFront); // one material, one draw call: its back faces the window glass, where no one sees it
-      const st = Math.sin(PC.tilt), ct = Math.cos(PC.tilt);
-      const cy = sy + ct * PC.h / 2 + st * PC.t / 2; // the bottom-back edge rests on the sill
-      const cz = SILL.frameFront + (st * (SILL.frameTop - cy) + PC.t / 2) / ct; // the back face touches the frame's front-top edge
-      card.position.set(PC.x, cy, cz); card.rotation.x = -PC.tilt; card.name = "window-sill-postcard"; card.castShadow = false; card.receiveShadow = true; scene.add(card);
-      PROPS.sill = { finds, cup, lit, card, groupBox, SILL, POT, CAT, CANDLE, PC };
-      PROPS.sillLitMoods = ["rain", "golden", "tech", "tv"];
-      const baseApply = PROPS.apply; PROPS.apply = (mood) => { baseApply(mood); lit.visible = PROPS.sillLitMoods.includes(mood); };
-      lit.visible = false;
+      const card = new THREE.Mesh(new THREE.BoxGeometry(PC.w, PC.h, PC.t), new THREE.MeshStandardMaterial({ map: cardTex, roughness: .7 }));
+      card.rotation.set(-PC.tilt, Math.PI, 0, "YXZ"); card.position.set(PC.x, sy + .008 + Math.cos(PC.tilt) * PC.h / 2, PC.z + Math.sin(PC.tilt) * PC.h / 2 - .004); card.name = "console-postcard"; card.castShadow = true; card.receiveShadow = true; scene.add(card);
       const baseFit = PROPS.fit;
       PROPS.fit = () => {
         const out = baseFit(); scene.updateMatrixWorld(true);
-        const box = (o) => new THREE.Box3().setFromObject(o, true), mm = (v) => Math.round(v * 10000) / 10;
-        const gb = groupBox, cb = box(cup), kb = box(card), sb = gb.sill;
-        const n = new THREE.Vector3(0, st, ct); // the card's back-face normal points into the room; distance from the frame edge to the back face
-        const back = card.position.clone().addScaledVector(n, -PC.t / 2), corner = new THREE.Vector3(PC.x, SILL.frameTop, SILL.frameFront);
-        const curtainInner = [win.x0 - .14 + .23, win.x1 + .14 - .23]; // the curtain panels are 46 cm wide, hung 14 cm outside the frame
-        const inside = (b) => b.min.x >= SILL.x0 + .005 && b.max.x <= SILL.x1 - .005 && b.min.z >= SILL.frameFront && b.max.z <= SILL.z1 - .005;
-        let plantGap = null; try { const pb = box(plantObj); plantGap = Math.round(Math.max(sb.min.x - pb.max.x, sb.min.z - pb.max.z, pb.min.y - sb.max.y, 0) * 1000); } catch { /* plant not yet placed */ }
-        return { ...out, sill: {
-          topY: +SILL.top.toFixed(3), embedInWallMm: mm(BACK - sb.min.z), underFrameMm: mm(SILL.frameTop - .06 - sb.max.y),
-          curtainClearMm: { left: Math.round((sb.min.x - curtainInner[0]) * 1000), right: Math.round((curtainInner[1] - sb.max.x) * 1000) },
-          seatMm: { pot: mm(gb.pot.min.y - SILL.top), cat: mm(gb.cat.min.y - SILL.top), teaGlass: mm(cb.min.y - SILL.top), teaLight: mm(gb.wax.min.y - (SILL.top + .006)), postcard: mm(kb.min.y - SILL.top) },
-          inside: { pot: inside(gb.pot), cat: inside(gb.cat), teaGlass: inside(cb), postcard: kb.min.x >= SILL.x0 + .005 && kb.max.x <= SILL.x1 - .005 && kb.max.z <= SILL.z1 },
-          postcardLeanMm: mm(Math.abs(corner.sub(back).dot(n))), postcardFootFromFrameMm: mm(card.position.z + st * PC.h / 2 - ct * PC.t / 2 - SILL.frameFront), postcardTopFromGlassMm: mm(card.position.z - st * PC.h / 2 - ct * PC.t / 2 - (BACK - .06)),
-          gapsMm: { potToCat: Math.round(((CAT.x - .031 * CAT.k) - (POT.x + .037)) * 1000), catToTeaLight: Math.round(((CANDLE.x - .031) - (CAT.x + .031 * CAT.k)) * 1000), postcardToPot: Math.round(((POT.x - .037) - (PC.x + PC.w / 2)) * 1000) },
-          lit: lit.visible, plantGapMm: plantGap, meshes: [finds, cup, card, flame, glow].filter((o) => o.parent).map((o) => o.name),
-        } };
+        const box = (o) => new THREE.Box3().setFromObject(o, true), mm = (v) => Math.round(v * 10000) / 10, top = box(console_), k = box(keep), c = box(card), both = k.clone().union(c);
+        return { ...out, keepsakes: { seatMm: mm(k.min.y - top.max.y), cardInBlockMm: mm(top.max.y + .014 - c.min.y), insideTop: both.min.x > top.min.x && both.max.x < top.max.x && both.min.z > top.min.z && both.max.z < top.max.z,
+          hits: consoleDecor.children.filter((o) => o.visible && (o.userData.unitBoxes ? o.userData.unitBoxes.some((b) => b.clone().applyMatrix4(o.matrixWorld).intersectsBox(both)) : box(o).intersectsBox(both))).map((o) => o.name) } };
       };
     }
   }
@@ -3529,98 +3438,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     merged.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
     return merged;
   };
-  const soft = { throwMesh: null, fringeMesh: null, propMesh: null, suitcaseShell: null, suitcaseHard: null, throwInfo: null, propBounds: [], propInfo: null, suitcaseInfo: null };
-  {
-    // 2) Two clothbound volumes on the coffee table.
-    const coffeeBox = new THREE.Box3().setFromObject(coffeeObj);
-    const occupied = [laptopObj, mugObj, coffeeBook].map((obj) => new THREE.Box3().setFromObject(obj));
-    const pad = .012;
-    const freeAt = (x, z, hx, hz) => {
-      const probe = new THREE.Box3(new THREE.Vector3(x - hx - pad, coffeeTop, z - hz - pad), new THREE.Vector3(x + hx + pad, coffeeTop + .09, z + hz + pad));
-      const inside = x - hx > coffeeBox.min.x + .03 && x + hx < coffeeBox.max.x - .03 && z - hz > coffeeBox.min.z + .03 && z + hz < coffeeBox.max.z - .03;
-      return inside && !occupied.some((b) => b.intersectsBox(probe)) && onTop(x, z, hx, hz);
-    };
-    // Paul 2026-12-23 (a corner of the books hung in the air): the top is an oval, so its bounding box is not enough. Rays down at the footprint's corners and edges (plus 1 cm) must all meet the table top.
-    const topRay = new THREE.Raycaster(), onTop = (x, z, hx, hz) => [-1, 0, 1].every((i) => [-1, 0, 1].every((j) => {
-      topRay.set(new THREE.Vector3(x + i * (hx + .01), coffeeTop + .5, z + j * (hz + .01)), new THREE.Vector3(0, -1, 0));
-      const hit = topRay.intersectObject(coffeeObj, true)[0]; return !!hit && Math.abs(hit.point.y - coffeeTop) < .006;
-    }));
-    const corners = [
-      [coffeeBox.max.x - .12, coffeeBox.max.z - .12], [coffeeBox.max.x - .12, coffeeBox.min.z + .12],
-      [coffeeBox.min.x + .12, coffeeBox.max.z - .12], [coffeeBox.min.x + .12, coffeeBox.min.z + .12],
-      [coffeeBox.max.x - .12, (coffeeBox.min.z + coffeeBox.max.z) / 2], [(coffeeBox.min.x + coffeeBox.max.x) / 2, coffeeBox.max.z - .12],
-      [(coffeeBox.min.x + coffeeBox.max.x) / 2, coffeeBox.min.z + .12], [coffeeBox.min.x + .12, (coffeeBox.min.z + coffeeBox.max.z) / 2],
-    ];
-    const take = (hx, hz) => {
-      // every spot on a 2 cm grid, nearest to the front right end first (the pile's old corner), so the paper-napkin pack keeps its own place at the back
-      const spots = []; for (let x = coffeeBox.min.x + .1; x < coffeeBox.max.x - .1; x += .02) for (let z = coffeeBox.min.z + .1; z < coffeeBox.max.z - .1; z += .02) spots.push([x, z]);
-      const [ox, oz] = corners[0]; spots.sort((p, q) => Math.hypot(p[0] - ox, p[1] - oz) - Math.hypot(q[0] - ox, q[1] - oz));
-      for (const [x, z] of spots) if (freeAt(x, z, hx, hz)) {
-        occupied.push(new THREE.Box3(new THREE.Vector3(x - hx, coffeeTop, z - hz), new THREE.Vector3(x + hx, coffeeTop + .09, z + hz)));
-        return [x, z];
-      }
-      return null;
-    };
-    const bookSpot = take(.094, .076);
-    if (bookSpot) {
-      const [bx, bz] = bookSpot, parts = [];
-      // A small cloth atlas. The fern is stamped only on the upper board.
-      // The ruled strip on the right serves both cream fore-edges.
-      const cover = canvasTex(512, 384, (ctx, w, h) => {
-        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = "#efe6d8"; ctx.fillRect(0, 0, 448, h);
-        for (let i = 0; i < 448; i += 2) {
-          ctx.fillStyle = i % 6 ? "#51311614" : "#fff5dc64"; ctx.fillRect(i, 0, 1, h);
-        }
-        for (let i = 0; i < h; i += 3) {
-          ctx.fillStyle = "#55402910"; ctx.fillRect(0, i, 448, 1);
-          ctx.fillStyle = i % 12 ? "#a58b6a30" : "#79604555"; ctx.fillRect(468, i, 44, 1);
-        }
-        ctx.strokeStyle = "#79552f"; ctx.lineWidth = 3;
-        ctx.strokeRect(28, 24, 390, 325);
-        ctx.lineWidth = 1.5; ctx.strokeRect(35, 31, 376, 311);
-        ctx.beginPath(); ctx.moveTo(165, 276); ctx.quadraticCurveTo(214, 203, 271, 105); ctx.stroke();
-        ctx.fillStyle = "#75512c";
-        for (let i = 0; i < 7; i++) for (const side of [-1, 1]) {
-          ctx.save(); ctx.translate(182 + i * 13, 251 - i * 21); ctx.rotate(side > 0 ? -.52 : -1.63);
-          ctx.beginPath(); ctx.ellipse(23 - i, 0, 25 - i, 6 - .35 * i, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-        }
-      });
-      const volume = (thickness, length, depth, tint, yaw, x, z, bottom, stamped) => {
-        const g = bookGeometry(thickness, length, depth, tint, 0xd4b582, true);
-        const { position, normal } = g.attributes, uv = [];
-        for (let i = 0; i < position.count; i++) {
-          const across = position.getX(i), y = position.getY(i), edge = position.getZ(i);
-          if (stamped && normal.getX(i) > .999 && across > thickness / 2 - .0001) {
-            uv.push(.865 * (1 - y / length), .5 - edge / depth);
-          } else if (Math.abs(across) < thickness / 2 - .002 && y > .001 && y < length - .001 && edge > -depth / 2 + thickness * .26) {
-            uv.push(.955, .5 + across / thickness);
-          } else uv.push(.894, .5);
-        }
-        g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-        g.rotateZ(Math.PI / 2).translate(length / 2, thickness / 2, 0).rotateY(yaw).translate(x, bottom, z);
-        g.computeBoundingBox(); soft.propBounds.push(g.boundingBox.clone()); parts.push(g);
-        return g.boundingBox.max.y;
-      };
-      topRay.set(new THREE.Vector3(bx, coffeeTop + .5, bz), new THREE.Vector3(0, -1, 0));
-      const base = topRay.intersectObject(coffeeObj, true)[0].point.y;
-      soft.propBase = base;
-      const top = volume(.031, .175, .134, 0x5d705b, .10, bx, bz, base, false);
-      volume(.024, .165, .127, 0xad7650, -.06, bx + .004, bz + .004, top, true);
-      const propMesh = new THREE.Mesh(mergeGeometries(parts), new THREE.MeshStandardMaterial({ vertexColors: true, map: cover, roughness: .87 }));
-      parts.forEach(g => g.dispose());
-      propMesh.name = "coffee-table-props"; propMesh.castShadow = true; propMesh.receiveShadow = true;
-      scene.add(propMesh); soft.propMesh = propMesh;
-    }
-    soft.propInfo = {
-      coffeeTop: Number(coffeeTop.toFixed(3)),
-      bookSpot: bookSpot ? bookSpot.map((v) => Number(v.toFixed(3))) : null,
-      bowlSpot: null, remoteSpot: null,
-      coffeeBounds: { min: coffeeBox.min.toArray().map((v) => Number(v.toFixed(3))), max: coffeeBox.max.toArray().map((v) => Number(v.toFixed(3))) },
-      vertices: soft.propMesh?.geometry.attributes.position.count ?? 0,
-    };
-  }
-
+  const soft = { throwMesh: null, fringeMesh: null, suitcaseShell: null, suitcaseHard: null, throwInfo: null, suitcaseInfo: null };
   // the robot turns around its own centre: hang it on a pivot at its footprint centre
   const rb = new THREE.Box3().setFromObject(robotObj), robotPivot = new THREE.Group();
   robotPivot.position.set((rb.min.x + rb.max.x) / 2, 0, (rb.min.z + rb.max.z) / 2); scene.add(robotPivot); robotPivot.attach(robotObj);
@@ -4068,88 +3886,6 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
         sideboardMugSteam = steamWisp(THREE, "sideboard-mug-steam", [{ x: mugAt.x, y: mugY + .09, z: mugAt.z, seed: .55 }]); scene.add(sideboardMugSteam.points);
       }
     }
-    // Paper-napkin pack: a cream wrapper over a 190 x 105 mm stack, a muted clay band and a folded sheet.
-    // Paul 2026-11-18: the record player takes this end of the sideboard, so the pack moves to the coffee table: the first free spot (clear of the laptop, mug,
-    // book and the book stack by 15 mm, inside the top by 4 cm) where five rays down find the table top level within 1 mm. It is its own small mesh there.
-    const coffeeHits = [laptopObj, mugObj, coffeeBook].map((obj) => new THREE.Box3().setFromObject(obj)).concat(soft.propBounds);
-    const coffeeBox = new THREE.Box3().setFromObject(coffeeObj), coffeeRay = new THREE.Raycaster();
-    const coffeeTopAt = (x, z) => { coffeeRay.set(new THREE.Vector3(x, 2, z), new THREE.Vector3(0, -1, 0)); return coffeeRay.intersectObject(coffeeObj, true)[0]?.point.y ?? null; };
-    const packSpot = (() => {
-      const yaw = .38, hx = (.19 * Math.abs(Math.cos(yaw)) + .105 * Math.abs(Math.sin(yaw))) / 2, hz = (.19 * Math.abs(Math.sin(yaw)) + .105 * Math.abs(Math.cos(yaw))) / 2;
-      for (let fz = .2; fz <= .8; fz += .05) for (let fx = .15; fx <= .85; fx += .05) {
-        const x = coffeeBox.min.x + (coffeeBox.max.x - coffeeBox.min.x) * fx, z = coffeeBox.min.z + (coffeeBox.max.z - coffeeBox.min.z) * fz;
-        if (x - hx < coffeeBox.min.x + .04 || x + hx > coffeeBox.max.x - .04 || z - hz < coffeeBox.min.z + .04 || z + hz > coffeeBox.max.z - .04) continue;
-        const probe = new THREE.Box3(new THREE.Vector3(x - hx - .015, coffeeBox.max.y - .05, z - hz - .015), new THREE.Vector3(x + hx + .015, coffeeBox.max.y + .2, z + hz + .015));
-        if (coffeeHits.some((b) => b.intersectsBox(probe))) continue;
-        const ys = [[0, 0], [-hx, -hz], [hx, -hz], [-hx, hz], [hx, hz]].map(([dx, dz]) => coffeeTopAt(x + dx * .9, z + dz * .9));
-        if (ys.some((y) => y === null) || Math.max(...ys) - Math.min(...ys) > .001) continue;
-        return { x, z, yaw, y: Math.max(...ys) };
-      }
-      return null;
-    })();
-    const packAt = packSpot ? { x: packSpot.x, z: packSpot.z, yaw: packSpot.yaw } : { x: -2.45, z: 1.15, yaw: .38 };
-    const packY = packSpot ? packSpot.y : topAt(packAt.x, packAt.z);
-    const packGeometry = (() => {
-      const height = .058;
-      const pack = new THREE.BoxGeometry(.19, height, .105, 16, 6, 10);
-      const position = pack.attributes.position, colors = new Float32Array(position.count * 3);
-      const paper = new THREE.Color(0xeae0ca), band = new THREE.Color(0xa65e48), tint = new THREE.Color();
-      for (let i = 0; i < position.count; i++) {
-        const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
-        const u = x / .095, v = (y + height / 2) / height, w = z / .0525;
-        const pinch = Math.max(0, Math.abs(u) - .79) / .21;
-        const shoulder = Math.sin(Math.PI * v) * (1 - .6 * u * u);
-        const top = v * height - (.004 * w ** 4 + .009 * pinch) * v;
-        const fold = .0009 * Math.sin(u * 29 + w * 6) * (pinch + Math.abs(w) ** 6) * v;
-        position.setXYZ(i, x, top + fold, z * (1 + .045 * shoulder - .1 * pinch));
-        const stripe = 1 - THREE.MathUtils.smoothstep(Math.abs(x), .023, .036);
-        tint.copy(paper).lerp(band, stripe).multiplyScalar(.94 + .06 * v + .025 * Math.sin(u * 23 - w * 6));
-        tint.toArray(colors, i * 3);
-      }
-      pack.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-      pack.computeVertexNormals();
-
-      // A dark opening lies against the top, with the paper folded out from its centre.
-      const opening = new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2).scale(.038, 1, .010).translate(0, height + .0004, 0);
-      const sheetPositions = [], sheetColors = [], sheetUVs = [], sheetIndices = [];
-      const sheetTint = new THREE.Color();
-      const columns = 9, rows = 6;
-      for (let row = 0; row < rows; row++) {
-        const rise = row / (rows - 1);
-        for (let col = 0; col < columns; col++) {
-          const across = 2 * col / (columns - 1) - 1;
-          const crease = Math.cos(across * Math.PI * 1.7);
-          sheetPositions.push(across * (.030 + .005 * rise), height - .0008 + rise * (.034 - .008 * across * across + .004 * crease),
-            rise * rise * (.012 + .004 * crease) + across * rise * .003);
-          sheetUVs.push((across + 1) / 2, rise);
-          sheetTint.setHex(0xf6efdd).multiplyScalar(.88 + .12 * rise + .055 * crease).toArray(sheetColors, sheetColors.length);
-        }
-      }
-      for (let row = 0; row < rows - 1; row++) for (let col = 0; col < columns - 1; col++) {
-        const a = row * columns + col, b = a + columns;
-        sheetIndices.push(a, a + 1, b, a + 1, b + 1, b);
-      }
-      const makeSheet = (back) => {
-        const sheet = new THREE.BufferGeometry();
-        sheet.setAttribute("position", new THREE.Float32BufferAttribute(sheetPositions, 3));
-        sheet.setAttribute("color", new THREE.Float32BufferAttribute(sheetColors, 3));
-        sheet.setAttribute("uv", new THREE.Float32BufferAttribute(sheetUVs, 2));
-        sheet.setIndex(back ? sheetIndices.slice().reverse() : sheetIndices);
-        sheet.computeVertexNormals();
-        if (back) sheet.translate(0, 0, -.00025);
-        return sheet;
-      };
-      const openingColors = new Float32Array(opening.attributes.position.count * 3);
-      const ink = new THREE.Color(0x51382c);
-      for (let i = 0; i < opening.attributes.position.count; i++) ink.toArray(openingColors, i * 3);
-      opening.setAttribute("color", new THREE.BufferAttribute(openingColors, 3));
-
-      const result = mergeGeometries([pack, opening, makeSheet(false), makeSheet(true)]);
-      result.rotateY(Math.PI / 2 + packAt.yaw);
-      result.computeBoundingBox();
-      result.translate(packAt.x, packY - result.boundingBox.min.y, packAt.z);
-      return result;
-    })();
     // Paul 2026-12-07: clear the two supplement bottles and place Paul's wooden carving plaque
     // ("The Lord is my Shepherd") in the prime spot immediately right of the record player, with zero
     // foreground occlusion on both desktop and phone record views.
@@ -4177,8 +3913,6 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     propGeometry.computeVertexNormals();
     const props = new THREE.Mesh(propGeometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5 }));
     props.name = "left-sideboard-props"; props.castShadow = true; props.receiveShadow = true; scene.add(props);
-    const pack = new THREE.Mesh(packGeometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .75 }));
-    pack.name = "coffee-table-napkin-pack"; pack.castShadow = true; pack.receiveShadow = true; scene.add(pack);
     // The record player stands on the far end of the top (toward the coat stand), its front and gold pinstripe toward the room, its feet 2.5 mm into the oak.
     const recordAt = { x: -2.405, z: 1.19 }, recordPlayer = buildRoom01RecordPlayer(scene, { ...recordAt, top: topAt(recordAt.x, recordAt.z), yaw: Math.PI });
     // Paul 2026-11-18: a record player needs power. The sideboard top runs right to the plaster, so the cord cannot drop behind it: a white outlet sits on the wall just
@@ -4258,7 +3992,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     const clear = makeWater({ at: waterAt, sR: .8, sV: .88, fillColor: 0x4ca2be, fillOpacity: .78, label: [{ y: .13, h: .034, color: CREAM, grow: -.0007 }, { y: .13, h: .075, map: clearLabel }], capColor: 0xe1ddd2, tag: "", meniscus: true });
     const cola = makeWater({ at: water2At, sR: .88, sV: .78, fillColor: 0x3a1c10, fillOpacity: .9, label: [{ y: .125, h: .115, map: colaLabel }], capColor: 0x3a2418, tag: "-2" });
     const water = { glass: clear.glass, fill: clear.fill, labelCap: clear.labelCap, at: waterAt, y: clear.y, radius: clear.radius, labelMm: clear.labelMm, second: { glass: cola.glass, water: cola.fill, labelCap: cola.labelCap, label: cola.labelMesh, at: water2At, radius: cola.radius, labelMm: cola.labelMm } };
-    return { oak, pulls, props, shepherdPlaque, plaqueAt, mugAt, mugY, pack, packAt, packY, packSpot, coffeeObj, recordPlayer, recordAt, mugRadius: MUG.radius, cord, cordCurve, cordRadius: CORD_R, outlet, water, topY: top };
+    return { oak, pulls, props, shepherdPlaque, plaqueAt, mugAt, mugY, recordPlayer, recordAt, mugRadius: MUG.radius, cord, cordCurve, cordRadius: CORD_R, outlet, water, topY: top };
   })();
 
   // ---------- state + panel ----------
@@ -6497,37 +6231,6 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     const tex=canvasTex(128,128,(ctx,w,h)=>{const g=ctx.createRadialGradient(w/2,h/2,w*.06,w/2,h/2,w*.48);g.addColorStop(0,'rgba(24,18,16,.42)');g.addColorStop(1,'rgba(24,18,16,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);});
     const shadow=new THREE.Mesh(new THREE.PlaneGeometry(.42,.38),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));shadow.name='room01-backpack-contact';shadow.rotation.x=-Math.PI/2;shadow.position.set(bagX,.0025,bagZ);scene.add(shadow);render();
   }).catch(e=>{casualBackpackError=String(e);console.warn('Optional backpack unavailable',e);});
-  // Paul 2026-11-18: the floor under the 福杯滿溢 scroll and the home board was empty. A second copy of Room 02's campus backpack (the same model, 1.15x its
-  // 46 cm, so about 53 cm tall) stands there, back to the left wall, front to the room, set on the floor by its measured lowest point (0.5 mm in) and its back
-  // 2 mm off the skirting face, in a cobalt-and-cream colourway since 2026-11-22 (the bag by the door is orange; Room 02 has the olive colourway). A small mint bear charm hangs on its front,
-  // touching the fabric. The bag is one vertex-coloured mesh; the charm another.
-  let wallBackpack = null, wallBackpackError = null;
-  loader.loadAsync(new URL("./bedroom/models/campus-backpack-v2.glb", import.meta.url).href).then((asset) => {
-    const bag = asset.scene, S = 1.15, palette = { body: "#3d63b8", strap: "#ece4d2", zip: "#f2c14e", base: "#2b3f78" }; // Paul 2026-11-22: the room already has plenty of browns and tans, so this bag turns cobalt blue (a 2026 colour in Taiwan, East Asia and the US), cream straps, butter-yellow zips; it echoes the blue stripes of the rug
-    bag.scale.setScalar(S); bag.rotation.y = Math.PI / 2 - .28; bag.updateMatrixWorld(true);
-    const inverse = new THREE.Matrix4(), parts = [];
-    bag.traverse((o) => { if (!o.isMesh) return; const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); geo.applyMatrix4(o.matrixWorld);
-      const col = new THREE.Color(palette[o.material.name] || palette.body), n = geo.attributes.position.count, values = new Float32Array(n * 3);
-      geo.computeBoundingBox(); const bb = geo.boundingBox;
-      for (let i = 0; i < n; i++) { const t = (geo.attributes.position.getY(i) - bb.min.y) / Math.max(.001, bb.max.y - bb.min.y), k = o.material.name === "body" ? .9 + .08 * t : .96; values[i * 3] = col.r * k; values[i * 3 + 1] = col.g * k; values[i * 3 + 2] = col.b * k; }
-      geo.setAttribute("color", new THREE.BufferAttribute(values, 3)); for (const key of Object.keys(geo.attributes)) if (key !== "position" && key !== "normal" && key !== "color") geo.deleteAttribute(key); parts.push(geo); });
-    const merged = mergeGeometries(parts, false); merged.computeBoundingBox();
-    // Group the blue bag with the stool and leave a break before the record cabinet.
-    const b = merged.boundingBox, cz = -.255;
-    merged.translate(-W / 2 + .02 + .002 - b.min.x, -b.min.y - .0005, cz - (b.min.z + b.max.z) / 2);
-    const mesh = new THREE.Mesh(merged, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }));
-    mesh.name = "room01-wall-backpack"; mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh); wallBackpack = mesh;
-    // the charm: raycast the bag's front at 60% of its height, and hang the bear so its body just meets the fabric
-    merged.computeBoundingBox(); const box = merged.boundingBox, hy = box.min.y + (box.max.y - box.min.y) * .6, hz = cz + .03;
-    const hit = new THREE.Raycaster(new THREE.Vector3(box.max.x + .5, hy, hz), new THREE.Vector3(-1, 0, 0)).intersectObject(mesh, false)[0];
-    const charm = new THREE.Group(); charm.name = "room01-wall-backpack-charm";
-    const cloth = new THREE.MeshStandardMaterial({ color: 0x9fd1bf, roughness: 1 }), dark = new THREE.MeshStandardMaterial({ color: 0x3e4a44, roughness: 1 });
-    const part = (r, x, y, z, mat = cloth) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), mat); o.position.set(x, y, z); charm.add(o); };
-    part(.025, 0, 0, 0); part(.020, 0, .036, 0); part(.009, 0, .052, -.014); part(.009, 0, .052, .014); part(.010, 0, -.024, -.016); part(.010, 0, -.024, .016);
-    part(.003, .019, .039, -.007, dark); part(.003, .019, .039, .007, dark);
-    const cord = new THREE.Mesh(new THREE.CylinderGeometry(.0015, .0015, .035, 6), dark); cord.position.set(-.012, .072, 0); cord.rotation.z = .35; charm.add(cord);
-    charm.position.set((hit ? hit.point.x : box.max.x) + .025 - .001, hy - .06, hz); scene.add(charm); // the bear's 25 mm body 1 mm into the fabric; the cord leans back to the bag
-  }).catch((e) => { wallBackpackError = String(e); console.warn("Optional backpack unavailable", e); });
   // The window-side broadleaf planter uses the same matte, faceted pebble treatment as
   // Room 03's Meyer lemon pot, spread over the larger opening without moving the plant.
   const broadleafGravel = (() => {
@@ -6677,7 +6380,6 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
       const lowest = (geometry, test) => { const p = geometry.attributes.position; let y = Infinity; for (let k = 0; k < p.count; k++) if (test(p.getX(k), p.getZ(k))) y = Math.min(y, p.getY(k)); return y; };
       const g = sideboard.props.geometry;
       const mugBase = lowest(g, (x, z) => Math.hypot(x - sideboard.mugAt.x, z - sideboard.mugAt.z) < sideboard.mugRadius + .001);
-      const packBase = new THREE.Box3().setFromObject(sideboard.pack).min.y; // the pack now stands on the coffee table (Paul 2026-11-18)
       const mm = (v) => Number((v * 1000).toFixed(2));
       const boxGap = (a, b) => Math.hypot(Math.max(b.min.x - a.max.x, a.min.x - b.max.x, 0), Math.max(b.min.z - a.max.z, a.min.z - b.max.z, 0));
       const mugBox = bb(sideboard.props), recordBox = bb(sideboard.recordPlayer.group);
@@ -6688,7 +6390,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
         bounds: { min: oakBox.min.toArray(), max: oakBox.max.toArray() }, props: { min: propBox.min.toArray(), max: propBox.max.toArray() },
         floorEmbedMm: mm(-oakBox.min.y), plasterEmbedMm: mm(S.wallX - oakBox.min.x), carcassToSkirtingMm: mm(S.backX - (S.wallX + .02)),
         heightMm: mm(oakBox.max.y), lengthMm: mm(oakBox.max.z - oakBox.min.z), depthMm: mm(oakBox.max.x - S.wallX),
-        mugSeatMm: mm(mugBase - topY(sideboard.mugAt.x, sideboard.mugAt.z)), packSeatMm: mm(packBase - (sideboard.packSpot ? sideboard.packSpot.y : topY(sideboard.packAt.x, sideboard.packAt.z))),
+        mugSeatMm: mm(mugBase - topY(sideboard.mugAt.x, sideboard.mugAt.z)),
         plaqueSeatMm: plaqueInfo.seatMm, plaqueSizeMm: plaqueInfo.dimensionsMm, plaqueMugGapMm: mm(boxGap(plaqueBox, mugBox)), plaqueRecordGapMm: mm(boxGap(plaqueBox, recordBox)), plaque: plaqueInfo,
         pulls: { color: `#${sideboard.pulls.material.color.getHexString()}`, metalness: sideboard.pulls.material.metalness, roughness: sideboard.pulls.material.roughness },
         propsInsideTop: propBox.min.x > oakBox.min.x && propBox.max.x < oakBox.max.x && propBox.min.z > oakBox.min.z && propBox.max.z < oakBox.max.z,
@@ -6758,12 +6460,18 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
         const y = yaw0 + turn, pc = pitch0 + dp; camera.position.copy(eye); camera.lookAt(eye.clone().add(new THREE.Vector3(Math.sin(y) * Math.cos(pc), Math.sin(pc), Math.cos(y) * Math.cos(pc)))); camera.updateMatrixWorld(true);
         out[name] = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)).intersectsBox(box); }
       camera.position.copy(saved.p); camera.quaternion.copy(saved.q); camera.fov = saved.f; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); return { ...out, halfRangeDeg: Math.round(half * 180 / Math.PI), downDeg: Math.round(down * 180 / Math.PI), fov: doorFov() }; },
-    coffeeStoolFit() { if (!scene.getObjectByName('room01-wall-backpack')) return null; const bx = (o) => new THREE.Box3().setFromObject(o), mm = (v) => Math.round(v * 1000), s = bx(PROPS.coffeeStool).union(bx(PROPS.coffeeStoolPouf)), bag = bx(scene.getObjectByName('room01-wall-backpack')), oak = bx(sideboard.oak), info = PROPS.coffeeStoolInfo; const gapZ = (a, b) => Math.max(a.min.z - b.max.z, b.min.z - a.max.z); return { floorMm: mm(s.min.y), topM: +s.max.y.toFixed(3), wallGapMm: mm(s.min.x - (-W / 2)), toSideboardMm: mm(gapZ(s, oak)), toBagMm: mm(gapZ(s, bag)), info }; },
+    balconyFit() { // local QA: the full-height window and what lies beyond it
+      scene.updateMatrixWorld(true); const bx = (o) => new THREE.Box3().setFromObject(o, true), part = (n) => bx(scene.getObjectByName(n)), iron = part("balcony-ironwork"), pots = part("balcony-pots"), floorY = part("balcony-floor").max.y, street = bx(streetPlane), lamp = bx(lampObj);
+      const eyes = [doorShot().eye, recordShot().eye, noteShot().eye]; for (let a = 0; a < 24; a++) { const e = cameraAt(a * Math.PI / 12, orbitRadius, orbitPhi); const look = orbitCenter.clone().sub(e).setY(0).normalize(), to = new THREE.Vector3((win.x0 + win.x1) / 2 - e.x, 0, BACK - e.z).normalize(); if (look.dot(to) > .55) eyes.push(e); } // only the turns that have the window in the picture
+      const z = street.min.z, misses = [];
+      for (const e of eyes) for (const x of [win.x0, win.x1]) for (const y of [win.y0, win.y1]) { const t = (z - e.z) / (BACK - e.z), px = e.x + (x - e.x) * t, py = e.y + (y - e.y) * t; if (px < street.min.x || px > street.max.x || py < street.min.y || py > street.max.y) misses.push([...e.toArray(), px, py].map((v) => +v.toFixed(2))); }
+      return { openingM: [win.x1 - win.x0, win.y1 - win.y0], railTopM: iron.max.y, railBehindWallMm: Math.round((BACK - iron.max.z) * 1000), picturePastRailMm: Math.round((iron.min.z - z) * 1000), potSeatMm: [Math.round((pots.min.y - floorY) * 10000) / 10], pictureCovers: misses.length === 0, misses: misses.slice(0, 6), lampClearOfGlassMm: Math.round(((lamp.min.x + lamp.max.x) / 2 - (win.x0 + win.x1) / 2) * 1000) };
+    },
+    coffeeStoolFit() { const bx = (o) => new THREE.Box3().setFromObject(o), mm = (v) => Math.round(v * 1000), s = bx(PROPS.coffeeStool).union(bx(PROPS.coffeeStoolPouf)), oak = bx(sideboard.oak), info = PROPS.coffeeStoolInfo; const gapZ = (a, b) => Math.max(a.min.z - b.max.z, b.min.z - a.max.z); return { floorMm: mm(s.min.y), topM: +s.max.y.toFixed(3), wallGapMm: mm(s.min.x - (-W / 2)), toSideboardMm: mm(gapZ(s, oak)), info }; },
     nightInfo: () => ({ popcorn: PROPS.popcorn.visible, night: PROPS.night.visible, popcornReady: !!PROPS.popcorn.userData.ready }),
     phoneFit() { const b = new THREE.Box3().setFromObject(PROPS.phone), m = (v) => Math.round(v * 1000), side = new THREE.Box3().setFromObject(tableObj), others = { lamp: tableLampObj, mug: PROPS.mug, notebook: PROPS.notebook, coaster: PROPS.sideTable.coaster }, gaps = {}; for (const [k, o] of Object.entries(others)) { const ob = new THREE.Box3().setFromObject(o); if (k === 'lamp') { /* the shade overhangs the table, the phone lies under it: judge by the lamp's foot (111 mm radius) */ const lc = ob.getCenter(new THREE.Vector3()), dx = Math.max(b.min.x - lc.x, 0, lc.x - b.max.x), dz = Math.max(b.min.z - lc.z, 0, lc.z - b.max.z); gaps[k] = m(Math.hypot(dx, dz) - .111); continue; } gaps[k] = ob.intersectsBox(b) ? -1 : m(Math.max(ob.min.x - b.max.x, b.min.x - ob.max.x, ob.min.z - b.max.z, b.min.z - ob.max.z)); } const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2; return { seatMm: m(b.min.y - sideTop), radialMm: m(Math.max(Math.hypot(b.min.x - TX, b.min.z - TZ), Math.hypot(b.max.x - TX, b.max.z - TZ), Math.hypot(b.min.x - TX, b.max.z - TZ), Math.hypot(b.max.x - TX, b.min.z - TZ))), tableRadiusMm: 330, gaps, at: [+cx.toFixed(3), +cz.toFixed(3)] }; },
     sconceInfo: () => ({ wallGapMm: (new THREE.Box3().setFromObject(sconceGroup, true).min.x - SCONCE.x) * 1000, x: SCONCE.x, y: SCONCE.y, z: SCONCE.z, globeX: new THREE.Box3().setFromObject(sconceGroup.getObjectByName("wall-sconce-shade"), true).max.x, glow: +sconceMat.emissiveIntensity.toFixed(2), halo: +sconceHalo.material.opacity.toFixed(2) }),
     wallItems() { scene.updateMatrixWorld(true); const out = []; scene.children.forEach((o) => { const b = new THREE.Box3().setFromObject(o); if (b.isEmpty()) return; const c = b.getCenter(new THREE.Vector3()); if (c.y > .2 && c.y < 2.6 && b.min.x < -2.3 && b.max.x < -2.0) out.push([o.name || o.type, b.min.toArray().map((v) => +v.toFixed(2)), b.max.toArray().map((v) => +v.toFixed(2))]); }); return out; },
-    movingBoxFit() { if (!movingBoxHolder.group) return null; const b = new THREE.Box3().setFromObject(movingBoxHolder.group), m = (v) => Math.round(v * 1000), soilObj = scene.getObjectByName('room01-plant-soil'), bagObj = scene.getObjectByName('room01-wall-backpack'); if (!soilObj || !bagObj) return null; /* both load a little after the room */ const plant = new THREE.Box3().setFromObject(soilObj), bag = new THREE.Box3().setFromObject(bagObj), gz = (a, c) => Math.max(a.min.z - c.max.z, c.min.z - a.max.z); return { floorMm: m(b.min.y), wallGapMm: m(b.min.x - (-W / 2)), heightMm: m(b.max.y - b.min.y), toPlantMm: m(gz(b, plant)), toBagMm: m(gz(b, bag)), z: [+b.min.z.toFixed(2), +b.max.z.toFixed(2)], x: [+b.min.x.toFixed(3), +b.max.x.toFixed(3)] }; },
     entryShoes: () => PROPS.shoesInfo || null,
     entryShoeMaterials: () => { const out = []; PROPS.shoes.traverse((o) => { if (o.isMesh) { const m = o.material; out.push({ name: m.name, color: m.color.getHexString(), emissive: m.emissive?.getHexString(), emissiveIntensity: m.emissiveIntensity, map: !!m.map, vertexColors: m.vertexColors, rough: m.roughness, metal: m.metalness, attrs: Object.keys(o.geometry.attributes) }); } }); return out; },
     tapKeycard: (opts) => tapKeycard(opts),
@@ -6824,11 +6532,10 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     },
     recordPlayerDetails() { // local QA only: Room 01's record player on the sideboard and the napkin pack on the coffee table (mm)
       scene.updateMatrixWorld(true);
-      const rp = sideboard.recordPlayer, box = new THREE.Box3().setFromObject(rp.group), oakBox = new THREE.Box3().setFromObject(sideboard.oak), packBox = new THREE.Box3().setFromObject(sideboard.pack);
+      const rp = sideboard.recordPlayer, box = new THREE.Box3().setFromObject(rp.group), oakBox = new THREE.Box3().setFromObject(sideboard.oak);
       const ray = new THREE.Raycaster(), down = (obj, x, z) => { ray.set(new THREE.Vector3(x, 2, z), new THREE.Vector3(0, -1, 0)); return ray.intersectObject(obj, true)[0]?.point.y ?? null; };
       const others = [sideboard.props, sideboard.shepherdPlaque.group].map((o) => new THREE.Box3().setFromObject(o));
       const mm = (v) => Math.round(v * 10000) / 10;
-      const packOverlaps = Object.entries({ laptop: laptopObj, mug: mugObj, book: coffeeBook }).filter(([, o]) => new THREE.Box3().setFromObject(o).intersectsBox(packBox)).map(([k]) => k).concat(soft.propBounds.some((b) => b.intersectsBox(packBox)) ? ["bookStack"] : []);
       return { ...rp.info(), footIntoSideboardMm: mm(down(sideboard.oak, sideboard.recordAt.x, sideboard.recordAt.z) - box.min.y), insideTop: box.min.x > oakBox.min.x && box.max.x < oakBox.max.x && box.min.z > oakBox.min.z && box.max.z < oakBox.max.z,
         cord: (() => { const pts = sideboard.cordCurve.getSpacedPoints(200), oak = new THREE.Box3().setFromObject(sideboard.oak), r = sideboard.cordRadius;
           const overTop = pts.filter((q) => q.x > oak.min.x + .001 && q.z > oak.min.z && q.z < oak.max.z && q.y < sideboard.topY + .05);
@@ -6839,7 +6546,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
             gapToMugMm: Math.round((Math.hypot(sideboard.water.at.x - sideboard.mugAt.x, sideboard.water.at.z - sideboard.mugAt.z) - sideboard.water.radius - sideboard.mugRadius) * 1000),
             gapToPlayerBoxMm: gap(box), gapToVitaminsMm: Math.min(gap(new THREE.Box3().setFromObject(sideboard.bottle)), gap(new THREE.Box3().setFromObject(scene.getObjectByName("orange-cap-vitamin-body")))),
             hitsMugBox: new THREE.Box3().setFromObject(sideboard.props).intersectsBox(wb) }; })(),
-        clearOfOtherProps: !others.some((b) => b.intersectsBox(box)), packOnCoffeeTable: !!sideboard.packSpot, packSeatMm: sideboard.packSpot ? mm(packBox.min.y - sideboard.packSpot.y) : null, packOverlaps, packAt: sideboard.packAt };
+        clearOfOtherProps: !others.some((b) => b.intersectsBox(box)) };
     },
     rugMugDetails() { // local QA only: geometry, rug footprint, tabletop support and clearances
       scene.updateMatrixWorld(true);
@@ -7077,12 +6784,6 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
           .filter(([, obj]) => box.intersectsBox(new THREE.Box3().setFromObject(obj))).map(([name]) => name),
       };
     },
-    wallBackpackInfo() { // local QA: the second backpack against the left wall and its charm
-      if (!wallBackpack) return { ready: false, error: wallBackpackError };
-      scene.updateMatrixWorld(true); const bag = new THREE.Box3().setFromObject(wallBackpack), charm = scene.getObjectByName("room01-wall-backpack-charm"), cb = charm ? new THREE.Box3().setFromObject(charm) : null;
-      const hits = Object.entries({ plant: plantObj, board: homeBoard, couplet: scene.getObjectByName("blessing-couplet"), sideboard: sideboard.oak, plaque }).filter(([, o]) => o && new THREE.Box3().setFromObject(o).intersectsBox(bag)).map(([k]) => k);
-      return { ready: true, floorGapMm: Math.round(bag.min.y * 10000) / 10, wallGapMm: Math.round((bag.min.x + W / 2) * 10000) / 10, heightMm: Math.round((bag.max.y - bag.min.y) * 1000), hits, charmTouches: !!cb && cb.intersectsBox(bag), charmFloorMm: cb ? Math.round(cb.min.y * 1000) : null };
-    },
     casualBackpackInfo() {
       if (!casualBackpack) return {ready:false,error:casualBackpackError};
       scene.updateMatrixWorld(true);const bag=new THREE.Box3().setFromObject(casualBackpack,true),suit=new THREE.Box3().setFromObject(soft.suitcaseGroup),plant=new THREE.Box3().setFromObject(autumnPlant.group);
@@ -7136,19 +6837,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     },
     softDetails() { // local QA only: the coffee-table props' support and the flat suitcase's floor contact
       scene.updateMatrixWorld(true);
-      const rounded = (v) => Number(v.toFixed(4));
-      const bounds = (obj) => { if (!obj) return null; const b = new THREE.Box3().setFromObject(obj); return { min: b.min.toArray().map(rounded), max: b.max.toArray().map(rounded) }; };
-      const already = [laptopObj, mugObj, coffeeBook].map((obj) => new THREE.Box3().setFromObject(obj));
-      const items = soft.propBounds.map((b, i) => ({
-        index: i,
-        min: b.min.toArray().map(rounded), max: b.max.toArray().map(rounded),
-        bottomGapMm: Number(((b.min.y - soft.propInfo.coffeeTop) * 1000).toFixed(2)),
-        supportGapMm: (b.min.y - (i ? soft.propBounds[i - 1].max.y : soft.propBase)) * 1000,
-        overlapsExisting: already.some((other) => other.intersectsBox(b)),
-        insideTable: b.min.x > soft.propInfo.coffeeBounds.min[0] && b.max.x < soft.propInfo.coffeeBounds.max[0] && b.min.z > soft.propInfo.coffeeBounds.min[2] && b.max.z < soft.propInfo.coffeeBounds.max[2],
-      }));
       return {
-        props: { bounds: bounds(soft.propMesh), vertices: soft.propInfo.vertices, items, coffeeTable: soft.propInfo.coffeeBounds, coffeeTop: soft.propInfo.coffeeTop, spots: { book: soft.propInfo.bookSpot, bowl: soft.propInfo.bowlSpot, remote: soft.propInfo.remoteSpot } },
         suitcase: soft.suitcaseInfo,
         lights: scene.children.filter((child) => child.isLight).length,
       };
