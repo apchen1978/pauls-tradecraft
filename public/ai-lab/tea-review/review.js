@@ -4,6 +4,7 @@ import { PRODUCTS, KNOWLEDGE_BASE } from "../../prototype/alishan-tea-concierge/
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 let lang = params.get("lang") === "en" ? "en" : "zh";
+const fromPilot = params.get("from") === "line-pilot" || location.hash === "#line-pilot";
 let active = 0;
 let option = 0;
 let reviewed = false;
@@ -142,7 +143,7 @@ function render() {
   const heading = t("測試都過了，這封回覆能寄嗎？", "The tests passed. Would you send this reply?");
   document.documentElement.lang = t("zh-Hant", "en");
   document.title = heading + " · AI Lab";
-  $("back").href = "../?lang=" + lang + (params.get("from") === "course" ? "#c24" : "#tea-review-entry");
+  $("back").href = "../?lang=" + lang + (params.get("from") === "course" ? "#c24" : fromPilot ? "#line-pilot-entry" : "#tea-review-entry");
   $("tea").href = "/prototype/alishan-tea-concierge/?lang=" + lang;
   $("kit").href = "../?lang=" + lang + "#company-context-kit";
   for (const code of ["zh", "en"]) $(code).setAttribute("aria-pressed", String(lang === code));
@@ -150,6 +151,16 @@ function render() {
     series:t("AI Lab　／　雲霧茶室實作篇", "AI LAB　/　CLOUD MIST TEA HOUSE"),
     title:t("測試都過了，\n這封回覆能寄嗎？", heading),
     lead:t("今天換你值班。客人在等報價，AI 寫好了回覆。你會讓同事把這句話寄出去嗎？", "You’re on duty. A customer is waiting and AI has drafted a reply. Check one sentence before a colleague sends it."),
+    pilotKicker:t("FIELD TEST　／　2027.01.01", "FIELD TEST　/　2027.01.01"),
+    pilotTitle:t("從模擬茶室，到手機上的真人接手", "From a tea shop demo to a real LINE handoff"),
+    pilotLead:t("這次不是網頁模擬。透過實際 LINE 官方帳號、Cloudflare Workers 與隔離的測試資料，我們在手機上驗證了四個核心環節。", "This was not a browser simulation. Using a real LINE Official Account, Cloudflare Workers and isolated test data, we verified four core steps on a phone."),
+    pilotTranscript:t("實測對話摘錄・重新排版", "Test transcript excerpt · translated and re-typeset"),
+    pilotQuestion:t("金萱兩罐", "Two tins of Jin Xuan"),
+    pilotAnswer:t("【測試】・阿里山金萱 150g × 2：NT$1,760\n合計 NT$1,760（已免運）", "[TEST] Alishan Jin Xuan 150g × 2: NT$1,760\nTotal NT$1,760 (free shipping)"),
+    pilotTime:t("19:22　手機實收", "19:22 · received on phone"),
+    pilotChecksTitle:t("四個核心環節 · 實測通過", "Four core checks · passed"),
+    pilotBoundary:t("驗證範圍：同一位測試者扮演客人與負責人，使用合成商品資料及固定規則，未接入 LLM、未接真實訂單、未驗證多客戶同時使用。不代表商用成效或正式上線；測試後已關閉 Webhook，保留真人聊天。", "Scope: one tester played both customer and decision-maker, using synthetic product data and deterministic rules. No LLM, real orders or multi-customer concurrency were tested. This is not proof of commercial performance or a live service; the webhook was disabled after testing, with manual chat retained."),
+    pilotDemo:t("接著試做：你會放行這封回覆嗎？ ↓", "Try the review exercise below ↓"),
     reviewTitle:t("你想先核對哪一項？", "What will you check first?"),
     from:t("客人詢問", "Customer"),
     question:item.question,
@@ -174,6 +185,21 @@ function render() {
     tea:t("到雲霧茶室試改庫存 →", "Change stock in the tea shop →"),
     kit:t("用公司上下文範本試做 →", "Try the company context kit →")
   });
+  const pilotChecks = [
+    [t("正確計價", "Correct pricing"), t("兩罐金萱 NT$1,760，已免運，回覆標示【測試】。", "Two tins: NT$1,760, free shipping, clearly marked [TEST].")],
+    [t("辨識真人接手", "Escalation to staff"), t("含「真人」的測試訊息觸發轉交，通知負責人，並設定暫停自動回覆兩小時。", "A test message containing the human-handoff keyword notified the owner and set a two-hour automated-reply pause.")],
+    [t("暫停期間保持沉默", "Silence during handoff"), t("連續三則訊息均抵達管理端，機器人沒有繼續回覆。", "Three subsequent messages reached the management inbox without another bot reply.")],
+    [t("真人回覆抵達手機", "Manual reply delivered"), t("負責人從管理端送出測試訊息，手機確認收到。", "A manual test message was sent from the management inbox and confirmed on the phone.")]
+  ];
+  $("pilotChecks").replaceChildren(...pilotChecks.map(([title, description]) => {
+    const li = document.createElement("li");
+    const heading = document.createElement("strong");
+    const body = document.createElement("p");
+    heading.textContent = title;
+    body.textContent = description;
+    li.append(heading, body);
+    return li;
+  }));
   const rounds = [
     t("售完，卻還算免運。冬片和青心原本合計 NT$2,560。冬片售完，茶盤和詢單都該只算 NT$1,180，距免運還差 NT$320。", "Sold out, yet counted. A NT$2,560 tray fell to NT$1,180 when Winter Sprout sold out. Both tray and inquiry should show a NT$320 gap."),
     t("換個問法。商品卡已經正確，文字卻還能把金萱的價格報給青心。於是我們把商品、單價和交接草稿放在一起查。", "A different question. The product card was right, yet the reply could quote Jin Xuan’s price for Qing Xin. We checked the item, unit price and staff draft together."),

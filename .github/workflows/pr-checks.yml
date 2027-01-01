@@ -64,6 +64,8 @@ jobs:
           --workers=1 --retries=0 --trace=retain-on-failure --reporter=line
       - name: Check primary portfolio labels and deep-page exits
         run: npx playwright test tests/portfolio-return.spec.js --grep 'primary entries explicitly|standalone Xiuqin' --workers=1 --retries=0 --trace=retain-on-failure --reporter=line
+      - name: AI Lab LINE field test evidence and review exercise
+        run: npx playwright test tests/ai-lab-tea-review.spec.js --workers=1 --retries=0 --trace=retain-on-failure --reporter=line
       - name: Save failed navigation traces
         if: failure()
         uses: actions/upload-artifact@v4
