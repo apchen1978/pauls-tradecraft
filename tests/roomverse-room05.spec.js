@@ -43,14 +43,17 @@ for(const lang of ["zh","en"]) for(const width of [390,1440]){
       const checks=await page.evaluate(()=>window.__room05.physicsAudit());
       expect(checks.filter(x=>!x.pass)).toEqual([]);
       // Preserve the 76 original contacts and all new mounting measurements.
-      expect(checks.length).toBeGreaterThanOrEqual(115);
+      expect(checks.length).toBeGreaterThanOrEqual(122);
       for(const tag of ["standard to rug","standard footprint","post socket depth",
         "post concentricity","post collar engagement","arm to collar","arm to holder",
         "opal shoulder to holder","picture flush back","picture above hooks","picture to door trim",
         "plaque flush back","plaque above door","robot to sideboard","robot shelf margin",
         "snake plant to sideboard","panel below sill","panel behind work desk",
         "bracket to wall","bracket to panel","plant to floor","slip pot to floor",
-        "foliage clear of curtains","snake plant gravel clearance","floor plant gravel clearance"]){
+        "foliage clear of curtains","snake plant gravel clearance","floor plant gravel clearance",
+        "flower vase to floor","flower stems seated","flower stems inside neck",
+        "flower vase to side wall","flower vase to rear wall","flower vase to sideboard",
+        "flower vase to record console"]){
         expect(checks.find(c=>c.tag===tag)?.pass,tag).toBe(true);
       }
       expect(await page.evaluate(()=>performance.getEntriesByType("resource")

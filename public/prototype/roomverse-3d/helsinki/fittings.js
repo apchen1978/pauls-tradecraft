@@ -172,9 +172,108 @@ function radiator({box,rod,check}){
   for(let i=-20;i<=20;i++)box(0xdadcd6,i*.06,.32,-2.359,.008,.208,.002);
 }
 
+// Room 01 app.js / buildFlowerVase (taipei-flower-vase). Use its turned
+// profile, stem paths and petal poses locally so Taipei never boots here.
+// Bake the colours and transforms into Helsinki's existing static batch.
+function buildFlowerVase({local,put,check}){
+  const sx=.95, sy=.88; // original Taipei scale
+  local(-2.75,0,2.085,0,()=>{
+    // A turned foot, full shoulder, short neck and a rolled lip with a dark return.
+    const neck = .044, mouthY = .465;
+    const curve = new T.SplineCurve([[.082, .012], [.102, .055], [.127, .16], [.14, .29],
+      [.131, .355], [.109, .392], [.063, .416], [.05, .435]].map(p => new T.Vector2(...p)));
+    const profile = [[0, .006], [.07, .006], [.072, 0], [.079, 0]].map(p => new T.Vector2(...p));
+    profile.push(...curve.getPoints(24), ...[[.05, .451], [.054, .46], [.053, mouthY], [.046, mouthY],
+      [neck, .46], [neck, .426], [.066, .401], [.078, .38], [0, .38]].map(p => new T.Vector2(...p)));
+    const clay = new T.LatheGeometry(profile, 48), colours = [];
+    for (let i = 0; i < clay.attributes.position.count; i++) {
+      const j = i % profile.length, y = profile[j].y;
+      const colour = j > profile.length - 6 ? 0x52301c : y > .45 ? 0xd19444 : y < .014 ? 0x946038 : 0xffdc9b;
+      new T.Color(colour).multiplyScalar(.76 + y * .51).toArray(colours, i * 3);
+    }
+    clay.setAttribute("color", new T.Float32BufferAttribute(colours, 3));
+    // gold-stoneware uses the room's speckled ceramic finish.
+    const pot=painted(put,clay.scale(sx,sy,sx));
+    const grain=clay.attributes.grain;
+    for(let i=0;i<grain.count;i++) grain.setZ(i,5);
+    check("flower vase to floor",pot.min.y);
+    const bounds=pot.clone();
+
+    // All branch junctions and petal origins come from the stem paths.
+    const stems = [], tips = [], leafSites = [];
+    const twig = (points, radius, steps) => {
+      const path = new T.CatmullRomCurve3(points);
+      stems.push(new T.TubeGeometry(path, steps, radius, 5, false));
+      return path;
+    };
+    const shoots = [[-.16, .884, .055], [.045, 1.115, -.095], [.171, .945, .063], [-.082, 1.037, -.062], [.102, .814, .159]];
+    let neckClearance = Infinity;
+    shoots.forEach(([x, y, z], i) => {
+      const stem = twig([new T.Vector3(x * .07, .374, z * .07), new T.Vector3(x * .10, mouthY, z * .10),
+        new T.Vector3(x * .43, .49 + .38 * (y - .49), z * .40), new T.Vector3(x, y, z)], .0034, 14);
+      const p = stems.at(-1).attributes.position;
+      for (let j = 0; j < p.count; j++) if (p.getY(j) < mouthY + .035) {
+        neckClearance = Math.min(neckClearance, neck - Math.hypot(p.getX(j), p.getZ(j)));
+      }
+      tips.push(stem.getPoint(1));
+      for (let j = 0; j < 6; j++) {
+        const a = i * 2.4 + j * 2.25, start = stem.getPoint(.48 + .084 * j);
+        const end = start.clone().add(new T.Vector3(.083 * Math.cos(a), .046 + .009 * (j % 3), .069 * Math.sin(a)));
+        const branch = twig([start, start.clone().lerp(end, .6).add(new T.Vector3(0, -.009, 0)), end], .00185, 4);
+        tips.push(end);
+        for (const t of [.37, .71]) leafSites.push({ origin: branch.getPoint(t), angle: a + (t > .5 ? 1 : -1) });
+      }
+    });
+    const wood=mergeGeometries(stems).scale(sx,sy,sx);
+    bounds.union(put(0x69452d,wood).boundingBox);
+    check("flower stems inside neck",neckClearance*sx,.002,.04);
+    check("flower stems seated",.38*sy-wood.boundingBox.min.y,.003,.01);
+
+    // A cupped petal with a luminous edge and a slight midrib. Its origin
+    // is the stem end. Folded blades and blooms share the original geometry.
+    const petal = new T.PlaneGeometry(1, 1, 4, 6), p = petal.attributes.position, tint = [];
+    for (let i = 0; i < p.count; i++) {
+      const u = p.getX(i) * 2, t = p.getY(i) + .5;
+      const width = .013 * Math.sin(t ** 1.35 * Math.PI) ** .64;
+      p.setXYZ(i, width * u, .034 * t, .009 * t * t + width * (.26 * u * u + .08 * Math.sin(t * 6)));
+      const f = .56 + t * .53 + .08 * u * u;
+      tint.push(f, f, f);
+    }
+    petal.setAttribute("color", new T.Float32BufferAttribute(tint, 3)); petal.computeVertexNormals();
+    // tangerine-sprays: apply the original per-instance colour and pose.
+    const blades=[];
+    const pose=new T.Object3D(), up=new T.Vector3(0,1,0);
+    const blade = (origin, angle, pitch, scale, colour) => {
+      pose.position.copy(origin);
+      pose.quaternion.setFromUnitVectors(up, new T.Vector3(Math.cos(angle), pitch, Math.sin(angle)).normalize());
+      pose.rotateY(-angle + .45); pose.scale.set(scale, scale, scale);
+      pose.updateMatrix();
+      const g=petal.clone().applyMatrix4(pose.matrix), c=new T.Color(colour);
+      const rgb=g.attributes.color;
+      for(let i=0;i<rgb.count;i++){
+        const f=rgb.getX(i);
+        rgb.setXYZ(i,c.r*f,c.g*f,c.b*f);
+      }
+      blades.push(g);
+    };
+    leafSites.forEach(({origin, angle}, i) => blade(origin, angle, .33, 1.35, [0xb45923, 0xb7832f, 0x92512c][i % 3]));
+    tips.forEach((tip, i) => {
+      const size = .66 + .13 * (i % 4);
+      for (let j = 0; j < 6; j++) blade(tip, i * 2.4 + j * Math.PI / 3, .52 + .21 * (j % 3), size,
+        [0xe56627, 0xf2983b, 0xb8371e, 0xe45420, 0xfeae4c][(i + j) % 5]);
+    });
+    bounds.union(painted(put,mergeGeometries(blades).scale(sx,sy,sx)));
+    check("flower vase to side wall",bounds.min.x+3.2,.1,.4);
+    check("flower vase to rear wall",2.5-bounds.max.z,.1,.4);
+    check("flower vase to sideboard",-2.35-bounds.max.x,.08,.4);
+    check("flower vase to record console",bounds.min.z-1.035,.55,1.1);
+  });
+}
+
 export function fittings(shop,[robot,plant]){
   radiator(shop);
   snakePlant(shop);
   if(robot)companion(shop,robot);
   if(plant)floorPlant(shop,plant);
+  buildFlowerVase(shop);
 }
