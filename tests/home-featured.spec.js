@@ -25,6 +25,13 @@ for (const lang of ["zh", "en"]) {
       await expect(page.locator("#home-well-said")).toContainText("TradeRadar");
       await expect(page.locator("#home-well-said")).toContainText("Time Out");
       await expect(page.locator("#home-well-said")).toContainText("Eleanor");
+      const wellCard = page.locator("#home-well-said");
+      await expect(wellCard.locator("details")).not.toHaveAttribute("open", "");
+      const firstLook = (await wellCard.innerText()).replaceAll("\u200b", "");
+      expect(firstLook).toContain("Say It Better");
+      expect(firstLook).toContain("My English Voice");
+      await wellCard.locator("summary").click();
+      await expect(wellCard.locator("details p")).toBeVisible();
       const lesson = (await page.locator("#home-well-said").innerText()).replaceAll("\u200b", "");
       expect(lesson).toContain(lang === "zh" ? "八位模擬買家" : "eight buyers");
       expect(lesson).toContain(lang === "zh" ? "五回合" : "five rounds");
