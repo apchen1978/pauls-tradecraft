@@ -216,6 +216,16 @@ const scenes = [
   ["ws-kamoreturn","京都","Kyoto",756,504,"橋燈亮起時","When the Bridge Lights Come On","鴨川邊，父女倆和 Mei 商量，傘修好後要在哪裡見面。","As dusk falls on the Kamo River, Mei, Hana and her father discuss where to meet once the umbrella is ready.","kamoreturn"],
   ["ws-kyoto-together","京都","Kyoto",1194,796,"她站的那一側","Her Side of the Umbrella","那年下雪，他把傘往她那邊偏。她看見他肩上的雪，把他拉近了一點。","He tilted the umbrella her way. Seeing the snow on his shoulder, she pulled him a little closer.","city-kyoto"],
   ["ws-kyoto-stools","京都","Kyoto",1200,800,"另一張凳子","The Other Stool","Mei 正要擦掉畫裡的空凳子。森師傅輕聲說：「那張也畫進去吧。」","Mei was about to erase the empty stool from her sketch. “Leave that one in, too,” Mr Mori said softly.","city-kyoto"],
+  ["ws-rio-dawn","里約熱內盧","Rio de Janeiro",1200,800,"海灣醒來以前","First Light over Rio","海岸還籠在薄霧裡，一線晨光已經越過海面，落在科帕卡巴納的沙灘上。","A line of sunlight crosses the water and touches Copacabana while the hills are still in mist.","city-rio"],
+  ["ws-rio","里約熱內盧","Rio de Janeiro",740,494,"先把相機收起來","Off Camera","Sofia 拿起麥克風，Ethan 放低了相機。三個人的故事從一聲招呼開始。","Sofia raises her microphone as Ethan lowers his camera. Their story begins with a hello.","rio"],
+  ["ws-bondinho","里約熱內盧","Rio de Janeiro",744,496,"轉角的鈴聲","The Bell around the Bend","黃電車沿著聖特蕾莎的坡道駛來。Ethan 說完方向，停下來讓鈴聲說話。","A yellow tram climbs the hill in Santa Teresa. Ethan gives the direction, then leaves room for the bell.","bondinho"],
+  ["ws-ipanemalive","里約熱內盧","Rio de Janeiro",744,496,"離邊線這麼近","Back on the Touchline","Sofia 戴上耳機。退役後第一次坐得離球場這麼近，Lucas 不自覺地往前傾。","Sofia slips on her headphones. This close to the pitch for the first time since retiring, Lucas leans forward.","ipanemalive"],
+  ["ws-rio-pass","里約熱內盧","Rio de Janeiro",1044,696,"左路來球","Down the Left Wing","支撐腳陷進細沙，球已離開腳邊，滾向等在前方的黃衫隊友。","One foot sinks into the sand as the ball rolls towards a teammate in yellow.","ipanemalive"],
+  ["ws-rio-goal","里約熱內盧","Rio de Janeiro",1044,696,"球進了！","It’s In!","守門員回望網裡的球，射門的隊友已舉起雙臂。麥克風前，Lucas 靜了一秒。","The keeper looks back at the ball in the net. The scorer lifts both arms. For a second, Lucas falls silent.","ipanemalive"],
+  ["ws-sugarloaf","里約熱內盧","Rio de Janeiro",744,496,"關機以後","After the Recorder Stops","纜車滑向糖麵包山。Sofia 關掉錄音機，問了一個訪綱上沒有的問題。","A cable car glides towards Sugarloaf. Sofia switches off the recorder and asks a question that wasn’t in her notes.","sugarloaf"],
+  ["ws-rio-mic","里約熱內盧","Rio de Janeiro",1080,720,"紅燈亮了","On Air","離開播還有十秒。Lucas 說，他緊張得像第一次上場。","Ten seconds to air. Lucas says he’s as nervous as he was before his first match.","city-rio"],
+  ["ws-rio-coach","里約熱內盧","Rio de Janeiro",1080,720,"轉過身，我還在","When You Turn Around","孩子問，沒踢進怎麼辦？Lucas 蹲下來，讓孩子一回頭就看得見他。","A child asks what happens if he misses. Lucas kneels so the boy will see him when he turns around.","city-rio"],
+  ["ws-rio-sand","里約熱內盧","Rio de Janeiro",1200,800,"等到燈亮","Until the Lights Come On","海岸亮起第一盞燈。相機和錄音機都收好了，誰也沒有起身。","The first light comes on along the shore. The camera and recorder are packed away. Nobody gets up.","city-rio"],
 ];
 
 export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titleEn, sceneZh, sceneEn, lesson]) => {
@@ -225,7 +235,7 @@ export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titl
   const image = base + ".webp";
   const study = id.startsWith("ws-room-") || id.startsWith("ws-rug-");
   return {
-    id, city: {zh, en}, lesson: route, date: ["Vancouver","Beijing","Naha","New Taipei City","Barcelona","Makati","Cusco & Machu Picchu","Bali","Kyoto"].includes(en) ? "2027-01-01" : ["New Orleans", "Mexico City", "Venice", "Marrakech", "Prague"].includes(en) ? "2026-12-31" : ["Rovaniemi", "Kuala Lumpur", "Buenos Aires", "Lisbon", "Istanbul"].includes(en) ? "2026-12-30" : "2026-12-27", width, height,
+    id, city: {zh, en}, lesson: route, date: en === "Rio de Janeiro" ? "2027-01-02" : ["Vancouver","Beijing","Naha","New Taipei City","Barcelona","Makati","Cusco & Machu Picchu","Bali","Kyoto"].includes(en) ? "2027-01-01" : ["New Orleans", "Mexico City", "Venice", "Marrakech", "Prague"].includes(en) ? "2026-12-31" : ["Rovaniemi", "Kuala Lumpur", "Buenos Aires", "Lisbon", "Istanbul"].includes(en) ? "2026-12-30" : "2026-12-27", width, height,
     frame: study ? "walnut-gold" : "pale-oak",
     image,
     imageSmall: width > 800 ? base + "-mobile.webp" : image,

@@ -2,7 +2,9 @@
 
 獨立雙語靜態頁 `/gallery/?lang=zh|en`；入口只在 AI Lab「最後」末尾。首頁作品資料、OnePager、ROOMVERSE 與其他互動作品不變。
 
-## Well Said 三十六城
+## Well Said 三十七城
+
+2027-01-02 里約熱內盧《那場你看不見的球賽》新增十幅，含海岸晨光、四幕對話、傳球與進球、錄音室、教練及海邊三種尾聲。共 225 幅城市作品，涵蓋 Well Said v307 的 37 站、148 堂課。入口為 /gallery/?lang=zh#ws-rio-dawn。尾聲連回城市頁，保留學員原先的選擇。
 
 2027-01-01 京都《那把送錯的傘》新增七幅，含東山雪晨、祇園、錦市場、白梅和傘、鴨川、共傘回憶與空凳尾聲。共 215 幅城市作品，涵蓋 Well Said v305 的 36 站、144 堂課。入口為 /gallery/?lang=zh#ws-kyoto-snow。白梅和傘沿用 kyoto-plum.webp，課程版 city-plumrib.webp 為相同構圖。
 
