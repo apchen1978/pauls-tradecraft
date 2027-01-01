@@ -7339,5 +7339,180 @@
         "sha256": "4567defbf5be994fe64cabd2e6ec05186e8b6a7c0cfd263f13e6dd3d4ee23357"
       }
     ]
+  },
+  {
+    "id": "ws-kyoto-snow",
+    "source": "well-said/codex/images/kyoto-snow.webp",
+    "sourceSha256": "ba83d6aee9d4aa08ba352c71fbdf7f0b28b7e65f4c2cf0a8333b3a003792d8b5",
+    "derivatives": [
+      {
+        "file": "ws-kyoto-snow.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 225850,
+        "sha256": "ba83d6aee9d4aa08ba352c71fbdf7f0b28b7e65f4c2cf0a8333b3a003792d8b5"
+      },
+      {
+        "file": "ws-kyoto-snow-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 101472,
+        "sha256": "ffefde86d3450f5f54645df4297f0d96392c97623a83b0bfee6b57c7027b2cdb"
+      },
+      {
+        "file": "ws-kyoto-snow-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 47648,
+        "sha256": "50586ef3f8c60cf4943adf79224c627215fedcaf4e00f032c72ce8b0638cd034"
+      }
+    ]
+  },
+  {
+    "id": "ws-kyoto",
+    "source": "well-said/codex/images/life-kyoto.webp",
+    "sourceSha256": "cb9df5df9dbf282a28f75ab4709e33ac979be0b6a96e8bcc09167162bb0cad7e",
+    "derivatives": [
+      {
+        "file": "ws-kyoto.webp",
+        "width": 744,
+        "height": 496,
+        "bytes": 85712,
+        "sha256": "cb9df5df9dbf282a28f75ab4709e33ac979be0b6a96e8bcc09167162bb0cad7e"
+      },
+      {
+        "file": "ws-kyoto-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 42610,
+        "sha256": "e667f06771109efa75a20146153500c9da3b67be57971c9887bb4562710a3596"
+      }
+    ]
+  },
+  {
+    "id": "ws-nishikiegg",
+    "source": "well-said/codex/images/city-nishikiegg.webp",
+    "sourceSha256": "cbc710c10998bd08ed6fcc26cbb272aa5cfd18ab68b340125cef87f90fe905d2",
+    "derivatives": [
+      {
+        "file": "ws-nishikiegg.webp",
+        "width": 744,
+        "height": 496,
+        "bytes": 97614,
+        "sha256": "cbc710c10998bd08ed6fcc26cbb272aa5cfd18ab68b340125cef87f90fe905d2"
+      },
+      {
+        "file": "ws-nishikiegg-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 38270,
+        "sha256": "159c02bbc0a731104858ac6b810b248188d908b3c811c958cb18dcacb1f9ec93"
+      }
+    ]
+  },
+  {
+    "id": "ws-kyoto-plum",
+    "source": "well-said/codex/images/kyoto-plum.webp",
+    "sourceSha256": "ef425738bb66c998a2775804c1672b3a423228865f87f3f6d6510101549fa366",
+    "derivatives": [
+      {
+        "file": "ws-kyoto-plum.webp",
+        "width": 1320,
+        "height": 880,
+        "bytes": 212914,
+        "sha256": "ef425738bb66c998a2775804c1672b3a423228865f87f3f6d6510101549fa366"
+      },
+      {
+        "file": "ws-kyoto-plum-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 84148,
+        "sha256": "905a84f53c9e38756ea448ce3e41697f43a25edb32db2f16a3d914062838fbd2"
+      },
+      {
+        "file": "ws-kyoto-plum-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 35054,
+        "sha256": "31d0fba3330540426f893cb477c05337befa005e879fecd50718a250d23e5579"
+      }
+    ]
+  },
+  {
+    "id": "ws-kamoreturn",
+    "source": "well-said/codex/images/city-kamoreturn.webp",
+    "sourceSha256": "d6b041e4037a40e8ea22eb32391f9b40b06bffb2d1796769eb2a42411c010027",
+    "derivatives": [
+      {
+        "file": "ws-kamoreturn.webp",
+        "width": 756,
+        "height": 504,
+        "bytes": 78506,
+        "sha256": "d6b041e4037a40e8ea22eb32391f9b40b06bffb2d1796769eb2a42411c010027"
+      },
+      {
+        "file": "ws-kamoreturn-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 35726,
+        "sha256": "a30926a296264473823c2b404d6909c16410b3fea31ff6cd1a2c4b2af43e88b9"
+      }
+    ]
+  },
+  {
+    "id": "ws-kyoto-together",
+    "source": "well-said/codex/images/kyoto-together.webp",
+    "sourceSha256": "65fe27d1e118e958bf894452b9f533e5fa8c5815056a811dd69a325c65450940",
+    "derivatives": [
+      {
+        "file": "ws-kyoto-together.webp",
+        "width": 1194,
+        "height": 796,
+        "bytes": 243214,
+        "sha256": "65fe27d1e118e958bf894452b9f533e5fa8c5815056a811dd69a325c65450940"
+      },
+      {
+        "file": "ws-kyoto-together-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 102116,
+        "sha256": "cb5151672da18e72cb8ce7db11b15034add99981435f63017b34c27fa8a70104"
+      },
+      {
+        "file": "ws-kyoto-together-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 49196,
+        "sha256": "183518ca8bd795a7d878edb33625ca85ae91dc391956fb12e4ab8431a970f5d4"
+      }
+    ]
+  },
+  {
+    "id": "ws-kyoto-stools",
+    "source": "well-said/codex/images/kyoto-stools.webp",
+    "sourceSha256": "788690d60242b13a501a6187383fc0a3b0fc3d1ca0dc8585ce37a21e65bdb9a3",
+    "derivatives": [
+      {
+        "file": "ws-kyoto-stools.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 209402,
+        "sha256": "788690d60242b13a501a6187383fc0a3b0fc3d1ca0dc8585ce37a21e65bdb9a3"
+      },
+      {
+        "file": "ws-kyoto-stools-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 91244,
+        "sha256": "5f3986b432d1895ad837f1fa5df51286ae67c48a9849a51747e00dfa94e421e5"
+      },
+      {
+        "file": "ws-kyoto-stools-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 37692,
+        "sha256": "e9f61820a3edbe07c7a5fbb1d21faa19c966864a3b4ba9d3378631065156400e"
+      }
+    ]
   }
 ]
