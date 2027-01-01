@@ -24,7 +24,8 @@ export async function start(canvas,initial,onRecord,onDoor) {
   const mood={value:initial}, lights=lighting(mood);
   const checks=atelier(scene,lights.material);
   lights.bake(renderer,scene);
-  const exterior=harbour(scene,mood,await maps);
+  const [panoramas]=await Promise.all([maps,lights.printReady]);
+  const exterior=harbour(scene,mood,panoramas);
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   let view="entry",yaw=views.entry[3],pitch=views.entry[4],zoom=1,frame=0,last=0,dirty=true;
   let spinning=false;

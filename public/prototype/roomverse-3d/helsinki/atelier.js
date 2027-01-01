@@ -156,6 +156,36 @@ export function atelier(root, material) {
     for(let i=0;i<3;i++) book(-.66,.715+i*.03,0,.32,.245,pick());
     lathe(blue,.624,.715,0,[[0,0],[.065,0],[.125,.066],[.121,.074],[.055,.014],[0,.014]]);
   });
+  // Artwork faces into the room. Preserve its UVs through the static merge.
+  function print(kind,w,h,depth) {
+    const g=put([0xffffff,kind],new T.PlaneGeometry(w,h),0,0,depth);
+    const {grain,uv}=g.attributes;
+    for(let i=0;i<uv.count;i++)grain.setXY(i,uv.getX(i),uv.getY(i));
+    return g;
+  }
+  // 4:3 exhibition print, above the existing pegs. Flush back, ivory mat
+  // and four solid 18 mm birch rails with a recessed print surface.
+  local(.57,2.118,2.5,Math.PI,()=>{
+    const back=box(birch,0,0,.008,.916,.716,.016);
+    const mat=box(0xf3ede0,0,0,.017,.88,.68,.002);
+    const image=print(8,.8,.6,.0184);
+    for(const s of sides){
+      box(ash,s*.449,0,.029,.018,.716,.026,.002);
+      box(ash,0,s*.349,.029,.88,.018,.026,.002);
+    }
+    check("picture flush back",back.boundingBox.max.z-2.5);
+    check("picture to mat",mat.boundingBox.min.z-image.boundingBox.max.z,0,.001);
+    check("picture above hooks",back.boundingBox.min.y-1.69,.06,.08);
+    check("picture to door trim",1.92-.542-.069/2-back.boundingBox.max.x,.25,.35);
+  });
+  // A gilded inscription on a radiused walnut plaque above the lintel.
+  local(1.92,2.59,2.5,Math.PI,()=>{
+    const slab=box([0x72452a,1],0,0,.016,1.072,.372,.032,.009,undefined,5);
+    const inlay=print(9,1.048,.348,.0325);
+    check("plaque flush back",slab.boundingBox.max.z-2.5);
+    check("plaque above door",slab.boundingBox.min.y-2.284,.115,.125);
+    check("plaque inlay",slab.boundingBox.min.z-inlay.boundingBox.max.z,0,.001);
+  });
   finish("Envelope and entry");
 
   // Left elevation. The player faces into the room and sits on four
@@ -317,11 +347,47 @@ export function atelier(root, material) {
     put(honey,new T.TorusGeometry(.224,.002,6,56),0,.461,0,[Math.PI/2,0,0]);
     mug(-.056,.47,-.022,.47);
   });
-  disc(brass,2.633,pile+.019,-1.296,.166,.038);
-  disc(brass,2.633,.82,-1.296,.012,1.55);
-  bend(brass,[[2.633,1.582,-1.296],[2.633,1.718,-1.296],[2.601,1.75,-1.273],[2.373,1.841,-1.041],[2.36,1.77,-1.03]],.01);
-  disc(brass,2.36,1.783,-1.03,.044,.079,.026);
-  lathe(opal,2.36,1.53,-1.03,[[0,0],[.163,0],[.164,.008],[.071,.196],[.044,.222],[0,.222]]);
+  // Weighted brass standard. Both turned fittings have blind bores so the
+  // post and the return sit inside sockets, with no coincident outer skins.
+  const bx=2.633,bz=-1.296,[sx,,sz]=lamps[2];
+  const bronze=[0x906936,3];
+  const plinth=lathe(bronze,bx,pile,bz,[
+    [0,0],[.171,0],[.177,.003],[.18,.008],[.18,.023],[.178,.027],
+    [.173,.03],[.067,.034],[.047,.034],[.041,.037],[.03,.042],
+    [.023,.052],[.023,.067],[.021,.07],[.011,.07],[.011,.028],[0,.028]
+  ],64);
+  const post=rod(brass,[bx,pile+.028,bz],[bx,1.68,bz],.011,.011,32);
+  const collar=lathe(bronze,bx,1.68,bz,[
+    [.011,-.023],[.014,-.023],[.016,-.02],[.016,.018],[.014,.021],
+    [.009,.021],[.009,0],[.011,0],[.011,-.023]
+  ]);
+  const horizontal=new T.Vector3(sx-bx,0,sz-bz);
+  const point=(f,y)=>new T.Vector3(bx+horizontal.x*f,y,bz+horizontal.z*f);
+  const arc=new T.CurvePath();
+  arc.add(new T.CubicBezierCurve3(point(0,1.68),point(0,1.831),point(.08,1.89),point(.45,1.89)));
+  arc.add(new T.CubicBezierCurve3(point(.45,1.89),point(.88,1.89),point(1,1.89),point(1,1.80)));
+  const arm=put(brass,new T.TubeGeometry(arc,48,.009,16));
+  const holder=lathe(bronze,sx,1.752,sz,[
+    [0,0],[.044,0],[.044,.006],[.042,.01],[.031,.015],[.024,.045],
+    [.017,.05],[.017,.065],[.015,.067],[.009,.067],[.009,.048],[0,.048]
+  ]);
+  const shade=lathe(opal,sx,1.53,sz,[[0,0],[.163,0],[.164,.008],[.071,.196],[.044,.222],[0,.222]],64);
+  const base=plinth.boundingBox,shaft=post.boundingBox;
+  check("standard to rug",base.min.y-pile);
+  check("standard footprint",base.max.x-base.min.x,.35,.37);
+  check("standard rear rug margin",base.min.z-(-.368-1.18),.05,.15);
+  check("post socket depth",base.max.y-shaft.min.y,.04,.044);
+  check("post concentricity",Math.hypot(shaft.getCenter(new T.Vector3()).x-bx,shaft.getCenter(new T.Vector3()).z-bz));
+  check("post collar engagement",shaft.max.y-collar.boundingBox.min.y,.021,.025);
+  // Measure the actual first/last tube rings, not just the spline endpoints.
+  function ringCentre(i){
+    const ring=new T.Vector3(),p=arm.attributes.position;
+    for(let k=0;k<16;k++)ring.add(new T.Vector3().fromBufferAttribute(p,i*17+k));
+    return ring.divideScalar(16);
+  }
+  check("arm to collar",ringCentre(0).distanceTo(point(0,shaft.max.y)));
+  check("arm to holder",ringCentre(48).distanceTo(point(1,holder.boundingBox.max.y-.019)));
+  check("opal shoulder to holder",shade.boundingBox.max.y-holder.boundingBox.min.y);
   disc(brass,-.99,2.987,-.38,.09,.026);
   disc(brass,-.99,2.676,-.38,.006,.62);
   disc(brass,-.99,2.365,-.38,.045,.096);

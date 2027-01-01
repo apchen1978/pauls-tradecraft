@@ -42,6 +42,7 @@ function contact() {
   }
   pool(desk[0],desk[2],1.56,1.03,.37);
   pool(nook[0],nook[2],.84,.8,.66);
+  pool(2.633,-1.296,.245,.245,.9);
   pool(table[0],table[2],.38,.36,.4);
   pool(-2.99,-.395,.54,2.28,.88);
   pool(-1.27,2.27,1.77,.58,.92);
@@ -57,6 +58,25 @@ function contact() {
   return map;
 }
 
+// Room 05 uses “the House”. The older shared plaque says “this House”.
+const inscription="Christ is the Head of the House";
+function lettering(){
+  const canvas=document.createElement("canvas");
+  canvas.width=1200; canvas.height=400;
+  const ctx=canvas.getContext("2d");
+  ctx.strokeStyle=ctx.fillStyle="#fff";
+  ctx.lineWidth=5;
+  ctx.strokeRect(12,12,1176,376);
+  ctx.font="bold 133px Georgia, 'Times New Roman', serif";
+  ctx.textAlign="center";
+  const split=inscription.indexOf(" of ");
+  ctx.fillText(inscription.slice(0,split),600,174,1090);
+  ctx.fillText(inscription.slice(split+1),600,322,1090);
+  const texture=new T.CanvasTexture(canvas);
+  texture.anisotropy=4;
+  return texture;
+}
+
 const vertexShader=`
   attribute vec3 grain;
   varying vec3 at, N, dye, weave;
@@ -68,7 +88,7 @@ const vertexShader=`
 const fragmentShader=`
   varying vec3 at, N, dye, weave;
   uniform float timeOfDay, rotationAngle;
-  uniform sampler2D pattern, floorAO, shadows[4];
+  uniform sampler2D pattern, floorAO, painting, letters, shadows[4];
   uniform mat4 project[4];
   uniform vec3 sources[3];
 
@@ -123,7 +143,9 @@ const fragmentShader=`
       ao*=1.-.65*exp(-140.*dot(p-vec2(-.562,-.26),p-vec2(-.562,-.26)));
     }
     if(abs(at.y-.486)<.001) ao*=1.-.54*exp(-420.*dot(at.xz-vec2(1.933,-.064),at.xz-vec2(1.933,-.064)));
-    if(at.y<.03) ao*=texture2D(floorAO,at.xz/vec2(6.4,5.)+.5).x;
+    // The contact field belongs to the upward floor/rug surfaces. Applying
+    // it to vertical wood created a hard black band around every foot.
+    if(at.y<.03 && N.y>.85 && (wood || wool)) ao*=texture2D(floorAO,at.xz/vec2(6.4,5.)+.5).x;
     vec3 windowRay=vec3(0.,1.92,-2.66)-at;
     float windowLight=max(dot(n,normalize(windowRay)),0.);
     float sky=visibility(shadows[0],project[0],n,.016);
@@ -146,7 +168,14 @@ const fragmentShader=`
     colour+=mix(vec3(.32,.184,.082),vec3(.26,.237,.195),day)*bounce;
     colour+=vec3(.085,.062,.042)*max(0.,n.y)*exp(-.49*abs(at.z));
     vec3 rgb=dye*(1.+fibre)*sqrt(max(colour*ao,vec3(0.)));
-    if(kind>5.5){
+    if(kind>8.5){
+      if(texture2D(letters,weave.xy).a<.45) discard;
+      rgb=vec3(1.,.847,.573)*mix(.93,1.,day);
+    } else if(kind>7.5){
+      vec4 printColour=texture2D(painting,weave.xy);
+      if(printColour.a<.5) discard;
+      rgb=printColour.rgb*mix(vec3(.81,.771,.735)-.073*night,vec3(.98),day);
+    } else if(kind>5.5){
       vec2 delta=at.xz-vec2(-2.975,-1.029);
       float a=atan(delta.x,delta.y);
       float radius=length(delta);
@@ -168,6 +197,7 @@ const fragmentShader=`
 export function lighting(mood) {
   const uniforms={
     rotationAngle:{value:0}, timeOfDay:mood, pattern:{value:finishes()}, floorAO:{value:contact()},
+    painting:{value:null}, letters:{value:lettering()},
     shadows:{value:[]}, project:{value:[]}, sources:{value:lamps.map(vec)}
   };
   const material=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms,vertexColors:true,side:T.DoubleSide});
@@ -196,5 +226,12 @@ export function lighting(mood) {
     room.overrideMaterial=null;
     caster.dispose();
   }
-  return { material,bake };
+  const printReady=new T.TextureLoader().loadAsync("/gallery/assets/bay-foggy-harbor.webp")
+    .then(map=>{ map.anisotropy=4; uniforms.painting.value=map; },()=>{
+      // A missing print should expose the mat, never disable the room.
+      const blank=new T.DataTexture(new Uint8Array(4),1,1);
+      blank.needsUpdate=true;
+      uniforms.painting.value=blank;
+    });
+  return { material,bake,printReady };
 }
