@@ -6219,5 +6219,957 @@
         "sha256": "e45b4911d13947636756cd2803794e3a802c72328f9efffcc47b9bbdd1f90080"
       }
     ]
+  },
+  {
+    "id": "ws-vancouver-harbour",
+    "source": "well-said/codex/images/vancouver-harbour.webp",
+    "sourceSha256": "4f66f91ece1b0598089745198f502985c2c71588117b22d51a8d5c55e9bc1a17",
+    "derivatives": [
+      {
+        "file": "ws-vancouver-harbour.webp",
+        "width": 1200,
+        "height": 675,
+        "bytes": 117794,
+        "sha256": "4f66f91ece1b0598089745198f502985c2c71588117b22d51a8d5c55e9bc1a17"
+      },
+      {
+        "file": "ws-vancouver-harbour-mobile.webp",
+        "width": 800,
+        "height": 450,
+        "bytes": 95482,
+        "sha256": "3e73283e14e5196e9528db894f50542b5fd9ed547462b29dbc1fe470fb97fb30"
+      },
+      {
+        "file": "ws-vancouver-harbour-thumb.webp",
+        "width": 480,
+        "height": 270,
+        "bytes": 36650,
+        "sha256": "7c1466b0189a956e718bb9afbb2a6208938502db70c631a2723b3a006665ffc2"
+      }
+    ]
+  },
+  {
+    "id": "ws-vancouver",
+    "source": "well-said/codex/images/life-vancouver.webp",
+    "sourceSha256": "ce56302ad172a35112c30a99489f8afa61394c66a1b47dbda27273774f621eb3",
+    "derivatives": [
+      {
+        "file": "ws-vancouver.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 115802,
+        "sha256": "ce56302ad172a35112c30a99489f8afa61394c66a1b47dbda27273774f621eb3"
+      },
+      {
+        "file": "ws-vancouver-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 38106,
+        "sha256": "90d392e583e3f50e22a58c17a4f230721680be0aa162456c80747f006464a3a0"
+      }
+    ]
+  },
+  {
+    "id": "ws-granvillemarket",
+    "source": "well-said/codex/images/city-granvillemarket.webp",
+    "sourceSha256": "494238312090ab7905c82b2ea2a8a9412cda5e02007dc02c4c8b957776b101fe",
+    "derivatives": [
+      {
+        "file": "ws-granvillemarket.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 76262,
+        "sha256": "494238312090ab7905c82b2ea2a8a9412cda5e02007dc02c4c8b957776b101fe"
+      },
+      {
+        "file": "ws-granvillemarket-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 37170,
+        "sha256": "91078673243ea5e203e8f485f3a0470209c015ba8cde75732a2ca1a2d3e19ec3"
+      }
+    ]
+  },
+  {
+    "id": "ws-seawallwalk",
+    "source": "well-said/codex/images/city-seawallwalk.webp",
+    "sourceSha256": "510eb38da980b5a49768d4d1d1302b6c975686ba46ea314aa84823faa26e683a",
+    "derivatives": [
+      {
+        "file": "ws-seawallwalk.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 94396,
+        "sha256": "510eb38da980b5a49768d4d1d1302b6c975686ba46ea314aa84823faa26e683a"
+      },
+      {
+        "file": "ws-seawallwalk-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 48134,
+        "sha256": "90c4336c7321cb21e4747d00a13ff6a7cddca36d5d590e9e90a0564e434b70fd"
+      }
+    ]
+  },
+  {
+    "id": "ws-gastowntrial",
+    "source": "well-said/codex/images/city-gastowntrial.webp",
+    "sourceSha256": "ea8f2c9abaa82bc5b73271e2ab9e64c94af6bb144a05204a0446cdd5183f88cd",
+    "derivatives": [
+      {
+        "file": "ws-gastowntrial.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 85352,
+        "sha256": "ea8f2c9abaa82bc5b73271e2ab9e64c94af6bb144a05204a0446cdd5183f88cd"
+      },
+      {
+        "file": "ws-gastowntrial-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 38364,
+        "sha256": "6b9ba8a9d52a942047ae4679683ecb98a0ade59abe8366f79e660646b9f453a0"
+      }
+    ]
+  },
+  {
+    "id": "ws-beijing-twilight",
+    "source": "well-said/codex/images/beijing-twilight.webp",
+    "sourceSha256": "f6a29052046d52be891f53cef233eafcbb98a9f790c2710030c05eb62404e760",
+    "derivatives": [
+      {
+        "file": "ws-beijing-twilight.webp",
+        "width": 1024,
+        "height": 682,
+        "bytes": 170668,
+        "sha256": "f6a29052046d52be891f53cef233eafcbb98a9f790c2710030c05eb62404e760"
+      },
+      {
+        "file": "ws-beijing-twilight-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 107554,
+        "sha256": "71f5b8873149dd1c4381082927bfb301262373c4a7b283fae2d438cb10bbaba4"
+      },
+      {
+        "file": "ws-beijing-twilight-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 49788,
+        "sha256": "7374357029f709793c375aea0f7118ec1cb3266563373f08ffe17b1687a5362b"
+      }
+    ]
+  },
+  {
+    "id": "ws-beijing",
+    "source": "well-said/codex/images/life-beijing.webp",
+    "sourceSha256": "78976fa1d54cadd4330dc60658954b5540ec2868491dc3fa22d579ccfa34f7fe",
+    "derivatives": [
+      {
+        "file": "ws-beijing.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 103744,
+        "sha256": "78976fa1d54cadd4330dc60658954b5540ec2868491dc3fa22d579ccfa34f7fe"
+      },
+      {
+        "file": "ws-beijing-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 41432,
+        "sha256": "90eb67d3e9f982131b032c33d92cc2b0ed872697f2fb6b0adc95e4e09737cabe"
+      }
+    ]
+  },
+  {
+    "id": "ws-paperlight",
+    "source": "well-said/codex/images/city-paperlight.webp",
+    "sourceSha256": "cf57d9715e8418dc9e8632acfd276f92817e850d86e70c4f200362554fd575a5",
+    "derivatives": [
+      {
+        "file": "ws-paperlight.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 94746,
+        "sha256": "cf57d9715e8418dc9e8632acfd276f92817e850d86e70c4f200362554fd575a5"
+      },
+      {
+        "file": "ws-paperlight-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 48602,
+        "sha256": "ed3f1fdbceeec529b2e6794454a5bf78f0f39b7e3eedacf324f4b70cc2af9085"
+      }
+    ]
+  },
+  {
+    "id": "ws-paperbird",
+    "source": "well-said/codex/images/city-paperbird.webp",
+    "sourceSha256": "c850fd97dc79c354f38c3723392612cdaf588be32568d6e634a9eb36829b7b63",
+    "derivatives": [
+      {
+        "file": "ws-paperbird.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 80910,
+        "sha256": "c850fd97dc79c354f38c3723392612cdaf588be32568d6e634a9eb36829b7b63"
+      },
+      {
+        "file": "ws-paperbird-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 38348,
+        "sha256": "e7f6b62948ff2a593f1ef0ffe1fcc3172b60bbc433a9666bb590eb810d1482dd"
+      }
+    ]
+  },
+  {
+    "id": "ws-inkedition",
+    "source": "well-said/codex/images/city-inkedition.webp",
+    "sourceSha256": "c405632d1d1b1edb34992460534a5bb7a48a862094e8b4888e2417e60f4d26e1",
+    "derivatives": [
+      {
+        "file": "ws-inkedition.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 87852,
+        "sha256": "c405632d1d1b1edb34992460534a5bb7a48a862094e8b4888e2417e60f4d26e1"
+      },
+      {
+        "file": "ws-inkedition-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 42552,
+        "sha256": "17509657e1120770118b199c888f23a344e8e1b8ba0bf21a8c1a8bbe27ee87d6"
+      }
+    ]
+  },
+  {
+    "id": "ws-beijing-wall",
+    "source": "well-said/codex/images/beijing-wall.webp",
+    "sourceSha256": "b66844b1dd4e692b13dad542b7d403e09888636d3350ea1dd6bda9f05b99712f",
+    "derivatives": [
+      {
+        "file": "ws-beijing-wall.webp",
+        "width": 1536,
+        "height": 1024,
+        "bytes": 496420,
+        "sha256": "b66844b1dd4e692b13dad542b7d403e09888636d3350ea1dd6bda9f05b99712f"
+      },
+      {
+        "file": "ws-beijing-wall-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 99822,
+        "sha256": "f5056a2fcce037b95365bb52156922434cacf961265256d4c2d1d95b16601049"
+      },
+      {
+        "file": "ws-beijing-wall-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 46950,
+        "sha256": "dd0f2616c490297ae0be6e883e4078699e189bc964ee6a4e050588564d8a31d6"
+      }
+    ]
+  },
+  {
+    "id": "ws-naha-lane",
+    "source": "well-said/codex/images/naha-lane.webp",
+    "sourceSha256": "1242784e721776462ec4a7b31da327c61a98ac372a3c7a7b94634ef6846ccabc",
+    "derivatives": [
+      {
+        "file": "ws-naha-lane.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 242976,
+        "sha256": "1242784e721776462ec4a7b31da327c61a98ac372a3c7a7b94634ef6846ccabc"
+      },
+      {
+        "file": "ws-naha-lane-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 103784,
+        "sha256": "416bc1515560f92128087321c70cdc42f4dd8e108937f1104fcc2502810d0f96"
+      },
+      {
+        "file": "ws-naha-lane-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 54582,
+        "sha256": "ac3626396a2bbe8b71edc7c4c18e8a9eff744644804f9b3631ec65bdc3e39267"
+      }
+    ]
+  },
+  {
+    "id": "ws-naha",
+    "source": "well-said/codex/images/life-naha.webp",
+    "sourceSha256": "f2709b0a41d8b848dbd3687062e04bdee3ebdd30b43f9737c6f49cf2620fba1b",
+    "derivatives": [
+      {
+        "file": "ws-naha.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 109090,
+        "sha256": "f2709b0a41d8b848dbd3687062e04bdee3ebdd30b43f9737c6f49cf2620fba1b"
+      },
+      {
+        "file": "ws-naha-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 43022,
+        "sha256": "9a7906c37b02cb8fa87b5b191588486b42f5b6fa9e7675286b12fdb62c0e1ae8"
+      }
+    ]
+  },
+  {
+    "id": "ws-tsuboya",
+    "source": "well-said/codex/images/city-tsuboya.webp",
+    "sourceSha256": "e1baf236e9d56c58cb232d7954c2687e220c75eae2f6e061411183a592baef0d",
+    "derivatives": [
+      {
+        "file": "ws-tsuboya.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 82736,
+        "sha256": "e1baf236e9d56c58cb232d7954c2687e220c75eae2f6e061411183a592baef0d"
+      },
+      {
+        "file": "ws-tsuboya-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 45816,
+        "sha256": "02956150aeda4f37bcc9a84e05f3dfff18d329ec1651fd2c529a9baaff8418dc"
+      }
+    ]
+  },
+  {
+    "id": "ws-naminoue",
+    "source": "well-said/codex/images/city-naminoue.webp",
+    "sourceSha256": "945721594c8828bd3470fdf97567d9c5449f2150338faa0ea2b3164ef98c0872",
+    "derivatives": [
+      {
+        "file": "ws-naminoue.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 90294,
+        "sha256": "945721594c8828bd3470fdf97567d9c5449f2150338faa0ea2b3164ef98c0872"
+      },
+      {
+        "file": "ws-naminoue-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 45394,
+        "sha256": "d45a5b2f13c09ced44cf5d5ca47a32f5f86235a1b339d9087228736e24ee48f0"
+      }
+    ]
+  },
+  {
+    "id": "ws-ninthbowl",
+    "source": "well-said/codex/images/city-ninthbowl.webp",
+    "sourceSha256": "07171889d43db5a1cb30f852c30f3a1f33da4465dbf0b73797258c55a5559cc7",
+    "derivatives": [
+      {
+        "file": "ws-ninthbowl.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 94378,
+        "sha256": "07171889d43db5a1cb30f852c30f3a1f33da4465dbf0b73797258c55a5559cc7"
+      },
+      {
+        "file": "ws-ninthbowl-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 43604,
+        "sha256": "436ba67ca8d668ef697be2179f25fad75b73d275abbd7d8e28382871f1355f29"
+      }
+    ]
+  },
+  {
+    "id": "ws-naha-counter",
+    "source": "well-said/codex/images/naha-counter.webp",
+    "sourceSha256": "6e7ccb619658cbae50b91539489a29ab38a2149b9f43be414e0bfc777d282998",
+    "derivatives": [
+      {
+        "file": "ws-naha-counter.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 141426,
+        "sha256": "6e7ccb619658cbae50b91539489a29ab38a2149b9f43be414e0bfc777d282998"
+      },
+      {
+        "file": "ws-naha-counter-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 86398,
+        "sha256": "e43740bc6f3a501d9d02eb4b6bf10b15daa5472c77de4363401e93ef7f3522c5"
+      },
+      {
+        "file": "ws-naha-counter-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 36666,
+        "sha256": "2c85e26adb897ecf99078bce7941300c708e9b459267744c451d82feee6e893c"
+      }
+    ]
+  },
+  {
+    "id": "ws-banqiao-dusk",
+    "source": "well-said/codex/images/banqiao-dusk.webp",
+    "sourceSha256": "46d1dacc42857d45f8c1a62877f22bc94b1ee977e2d72aacbbba4394cf1705a2",
+    "derivatives": [
+      {
+        "file": "ws-banqiao-dusk.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 299202,
+        "sha256": "46d1dacc42857d45f8c1a62877f22bc94b1ee977e2d72aacbbba4394cf1705a2"
+      },
+      {
+        "file": "ws-banqiao-dusk-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 108384,
+        "sha256": "beeca46dc83fb29a0c79abb1d8bf75ca3ff21115994bd43375e8270949805815"
+      },
+      {
+        "file": "ws-banqiao-dusk-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 57638,
+        "sha256": "8379966c8a38c25209ce1fea025aa8838c0f3be5e3aa2e63aed374f3a9d7d3fc"
+      }
+    ]
+  },
+  {
+    "id": "ws-banqiao-lights",
+    "source": "well-said/codex/images/banqiao-lights.webp",
+    "sourceSha256": "551fcd9ca6a6d324a8c207c17d49bef382077f2b1b5b4fa2f4bbed1dfda607b0",
+    "derivatives": [
+      {
+        "file": "ws-banqiao-lights.webp",
+        "width": 1450,
+        "height": 966,
+        "bytes": 448576,
+        "sha256": "551fcd9ca6a6d324a8c207c17d49bef382077f2b1b5b4fa2f4bbed1dfda607b0"
+      },
+      {
+        "file": "ws-banqiao-lights-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 105382,
+        "sha256": "3a4f4be7b5c172169b98aeaf8a10e9b836b89f2ca56e2a9402b9ccc5f7141324"
+      },
+      {
+        "file": "ws-banqiao-lights-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 55022,
+        "sha256": "0a33c032e36bfd89c5906ed2ca5f4294c808ceb00c14b75c4d2adc50d5c4e68f"
+      }
+    ]
+  },
+  {
+    "id": "ws-newtaipei",
+    "source": "well-said/codex/images/life-newtaipei.webp",
+    "sourceSha256": "0b0f8e65c0b56ed05802d106d1820af5d82c832e163ca8bc27a8ec6a30496258",
+    "derivatives": [
+      {
+        "file": "ws-newtaipei.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 112986,
+        "sha256": "0b0f8e65c0b56ed05802d106d1820af5d82c832e163ca8bc27a8ec6a30496258"
+      },
+      {
+        "file": "ws-newtaipei-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 44692,
+        "sha256": "bce82e20652f8ea723c90c695342bc70bf09d3eebabc81b13687daeb27b3f2c9"
+      }
+    ]
+  },
+  {
+    "id": "ws-linwindow",
+    "source": "well-said/codex/images/city-linwindow.webp",
+    "sourceSha256": "0e7290c55ac3f2813afd617952c318ae84eb90ea85aca5c12e8a0d537b3b1b4f",
+    "derivatives": [
+      {
+        "file": "ws-linwindow.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 94642,
+        "sha256": "0e7290c55ac3f2813afd617952c318ae84eb90ea85aca5c12e8a0d537b3b1b4f"
+      },
+      {
+        "file": "ws-linwindow-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 54740,
+        "sha256": "c7fa95cdaaa9026fc3c08b57d968909ed00071650dfa1f1a2e69a8292dd9a721"
+      }
+    ]
+  },
+  {
+    "id": "ws-sanchong",
+    "source": "well-said/codex/images/city-sanchong.webp",
+    "sourceSha256": "c780963c788ab6e1b62952726a76ec3bab3c5dcd444fcf35bb263e37edb0826b",
+    "derivatives": [
+      {
+        "file": "ws-sanchong.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 98604,
+        "sha256": "c780963c788ab6e1b62952726a76ec3bab3c5dcd444fcf35bb263e37edb0826b"
+      },
+      {
+        "file": "ws-sanchong-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 53684,
+        "sha256": "21f79b3a7d87663c7beb1b948cdb76ad4297254d316dad4ef6f92573615c6bb6"
+      }
+    ]
+  },
+  {
+    "id": "ws-jiufentape",
+    "source": "well-said/codex/images/city-jiufentape.webp",
+    "sourceSha256": "d28c3a3873ab9280d53aa1f437a9e9176b3f307ac41160b57379e842fc41a6dd",
+    "derivatives": [
+      {
+        "file": "ws-jiufentape.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 94630,
+        "sha256": "d28c3a3873ab9280d53aa1f437a9e9176b3f307ac41160b57379e842fc41a6dd"
+      },
+      {
+        "file": "ws-jiufentape-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 42930,
+        "sha256": "affc23f427563839295e2771e5a9db2b752a68b09910872f98e2d0e698964dce"
+      }
+    ]
+  },
+  {
+    "id": "ws-jiufen-laststop",
+    "source": "well-said/codex/images/jiufen-laststop.webp",
+    "sourceSha256": "f23afad28c75ffed035a7fd0d5e262a198d010dec2ca77805bb3fc91e14d074a",
+    "derivatives": [
+      {
+        "file": "ws-jiufen-laststop.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 149414,
+        "sha256": "f23afad28c75ffed035a7fd0d5e262a198d010dec2ca77805bb3fc91e14d074a"
+      },
+      {
+        "file": "ws-jiufen-laststop-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 89954,
+        "sha256": "a4887088dc3e994aa3839895cc6cd6bb65bde1b99ba285912fef9a4ea4b2da7d"
+      },
+      {
+        "file": "ws-jiufen-laststop-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 37142,
+        "sha256": "b6c62e7c70e3f991181dacfe3564e6cc06a3070206dc69f365434ef30b458f92"
+      }
+    ]
+  },
+  {
+    "id": "ws-barcelona-balconies",
+    "source": "well-said/codex/images/barcelona-balconies.webp",
+    "sourceSha256": "b2466f0e01e791142a7e9e3309e35379a1396af1a311b93e93ff36745e8f23ca",
+    "derivatives": [
+      {
+        "file": "ws-barcelona-balconies.webp",
+        "width": 810,
+        "height": 886,
+        "bytes": 245772,
+        "sha256": "b2466f0e01e791142a7e9e3309e35379a1396af1a311b93e93ff36745e8f23ca"
+      },
+      {
+        "file": "ws-barcelona-balconies-mobile.webp",
+        "width": 800,
+        "height": 875,
+        "bytes": 143038,
+        "sha256": "54ba1fe5efd081abe0c5dd36dc492f95bb785786b130d31d5e87f682860488af"
+      },
+      {
+        "file": "ws-barcelona-balconies-thumb.webp",
+        "width": 480,
+        "height": 525,
+        "bytes": 62274,
+        "sha256": "c1cf3fb0f66fc7423dfedabdffd3bf6d67e390cbd83eec41ae162faf0f8e5b46"
+      }
+    ]
+  },
+  {
+    "id": "ws-barcelona",
+    "source": "well-said/codex/images/life-barcelona.webp",
+    "sourceSha256": "e60ae17bc5171ea4e64ff2ef74fcd402ce3a52a6afa5445f11c595381849f180",
+    "derivatives": [
+      {
+        "file": "ws-barcelona.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 108404,
+        "sha256": "e60ae17bc5171ea4e64ff2ef74fcd402ce3a52a6afa5445f11c595381849f180"
+      },
+      {
+        "file": "ws-barcelona-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 50106,
+        "sha256": "f8da084767bdb1f6c41b4b4f55523903a8870d97ce643f3f4ee17b2db61ec9da"
+      }
+    ]
+  },
+  {
+    "id": "ws-gothiclane",
+    "source": "well-said/codex/images/city-gothiclane.webp",
+    "sourceSha256": "b88199ec1cc555dda0134219633d0237004560ca484451cd00517712d5fa4a4c",
+    "derivatives": [
+      {
+        "file": "ws-gothiclane.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 97438,
+        "sha256": "b88199ec1cc555dda0134219633d0237004560ca484451cd00517712d5fa4a4c"
+      },
+      {
+        "file": "ws-gothiclane-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 51444,
+        "sha256": "4c70799036682aa4a57ba2fb4695e4f85b5804d8a18da2c25610e92af0f6c858"
+      }
+    ]
+  },
+  {
+    "id": "ws-barcelona-glass",
+    "source": "well-said/codex/images/barcelona-glass.webp",
+    "sourceSha256": "f108c423b3e0ff2cd5e586fffda176aa0c8ec64f43588d64d31605dabcfb4b91",
+    "derivatives": [
+      {
+        "file": "ws-barcelona-glass.webp",
+        "width": 810,
+        "height": 886,
+        "bytes": 158476,
+        "sha256": "f108c423b3e0ff2cd5e586fffda176aa0c8ec64f43588d64d31605dabcfb4b91"
+      },
+      {
+        "file": "ws-barcelona-glass-mobile.webp",
+        "width": 800,
+        "height": 875,
+        "bytes": 99184,
+        "sha256": "0698df527cb54d75546ba859429431f2103dda2e605f6660bd249a0e0ac0c63a"
+      },
+      {
+        "file": "ws-barcelona-glass-thumb.webp",
+        "width": 480,
+        "height": 525,
+        "bytes": 52660,
+        "sha256": "c75c8cbfd59d96fb1b4c298f095da825527379c47267509d2552c3acfee71fb0"
+      }
+    ]
+  },
+  {
+    "id": "ws-mosaicseat",
+    "source": "well-said/codex/images/city-mosaicseat.webp",
+    "sourceSha256": "439360a0597ac5b118f43f6685525dbd203e5de4af4c9b094df6a86861b7e8c4",
+    "derivatives": [
+      {
+        "file": "ws-mosaicseat.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 93096,
+        "sha256": "439360a0597ac5b118f43f6685525dbd203e5de4af4c9b094df6a86861b7e8c4"
+      },
+      {
+        "file": "ws-mosaicseat-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 55666,
+        "sha256": "f26a073d83d05f0cc1038c7751211cd3ecd0fa580544bca25e327437d2f25e00"
+      }
+    ]
+  },
+  {
+    "id": "ws-rosebooks",
+    "source": "well-said/codex/images/city-rosebooks.webp",
+    "sourceSha256": "17ad3682d74d484d8e8fb0196500dcb62ec2a9c0497e41f603190e22a583a28a",
+    "derivatives": [
+      {
+        "file": "ws-rosebooks.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 96448,
+        "sha256": "17ad3682d74d484d8e8fb0196500dcb62ec2a9c0497e41f603190e22a583a28a"
+      },
+      {
+        "file": "ws-rosebooks-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 52042,
+        "sha256": "111a2a297a16b7f6b04c52d4654098d62e38ffa3ef7ce642da7ebcacd1ac70a5"
+      }
+    ]
+  },
+  {
+    "id": "ws-barcelona-flowers",
+    "source": "well-said/codex/images/barcelona-flowers.webp",
+    "sourceSha256": "dcd1d527c12cd59280347e17132fb202d5d4fc32e40c5a3be1385aec4101f876",
+    "derivatives": [
+      {
+        "file": "ws-barcelona-flowers.webp",
+        "width": 900,
+        "height": 600,
+        "bytes": 174306,
+        "sha256": "dcd1d527c12cd59280347e17132fb202d5d4fc32e40c5a3be1385aec4101f876"
+      },
+      {
+        "file": "ws-barcelona-flowers-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 105898,
+        "sha256": "24220fddd4dec76196b5d30735ef3d87efafb02d6525877a0e935b9285c90db3"
+      },
+      {
+        "file": "ws-barcelona-flowers-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 53120,
+        "sha256": "c872af32152908a5c47fb4d856fd1036e72fcb3513b0d4ec96357ac07f04ebf6"
+      }
+    ]
+  },
+  {
+    "id": "ws-barcelona-letter",
+    "source": "well-said/codex/images/barcelona-letter.webp",
+    "sourceSha256": "9da665422ca03a88d642ecc09d223cabfd14690bf28d4602363b937378572caf",
+    "derivatives": [
+      {
+        "file": "ws-barcelona-letter.webp",
+        "width": 1100,
+        "height": 734,
+        "bytes": 201370,
+        "sha256": "9da665422ca03a88d642ecc09d223cabfd14690bf28d4602363b937378572caf"
+      },
+      {
+        "file": "ws-barcelona-letter-mobile.webp",
+        "width": 800,
+        "height": 534,
+        "bytes": 101416,
+        "sha256": "ae88e3c203dd2771a90e4864c626c49216be24fc8a64a7ca053c47591f5c1f3e"
+      },
+      {
+        "file": "ws-barcelona-letter-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 41264,
+        "sha256": "ce798b0f91ff272cd16fcc9261fb2a7720e557c5a8fb6f632d399a4eddc80c75"
+      }
+    ]
+  },
+  {
+    "id": "ws-makati-night",
+    "source": "well-said/codex/images/makati-night.webp",
+    "sourceSha256": "8bac510c9e77cb76bece72990f5c002d6b6ea3de96b7805d105685bd651bcf29",
+    "derivatives": [
+      {
+        "file": "ws-makati-night.webp",
+        "width": 1320,
+        "height": 880,
+        "bytes": 399378,
+        "sha256": "8bac510c9e77cb76bece72990f5c002d6b6ea3de96b7805d105685bd651bcf29"
+      },
+      {
+        "file": "ws-makati-night-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 107730,
+        "sha256": "e4f98cedf7e7e3f8dc93c4a4c87286e33ea3d8f6d72bd332c416fa4f0d381615"
+      },
+      {
+        "file": "ws-makati-night-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 56602,
+        "sha256": "4a993b04eb3a52bad9c6404fe8a7c0eeadbca032230aeb3987542177bdf035ac"
+      }
+    ]
+  },
+  {
+    "id": "ws-makati",
+    "source": "well-said/codex/images/life-makati.webp",
+    "sourceSha256": "e86411874b8cf9c2099f375938450cce1cc8bd7716097cda9d9c2dd41376b289",
+    "derivatives": [
+      {
+        "file": "ws-makati.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 108068,
+        "sha256": "e86411874b8cf9c2099f375938450cce1cc8bd7716097cda9d9c2dd41376b289"
+      },
+      {
+        "file": "ws-makati-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 42004,
+        "sha256": "5215e5dd5d47c284e03f7cbb6c0a430e859ef14af6593ee5cffe179899a6e0d5"
+      }
+    ]
+  },
+  {
+    "id": "ws-makati-jeep",
+    "source": "well-said/codex/images/makati-jeep.webp",
+    "sourceSha256": "9a44b8e7bf8e7522ff940d757741cce54727e1b935dc884ee72f20329f0e1908",
+    "derivatives": [
+      {
+        "file": "ws-makati-jeep.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 178010,
+        "sha256": "9a44b8e7bf8e7522ff940d757741cce54727e1b935dc884ee72f20329f0e1908"
+      },
+      {
+        "file": "ws-makati-jeep-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 107462,
+        "sha256": "45948bfc3c13266895f8a903aa3ccc65c77f7b7912e9104e78b0a3c5cb441156"
+      },
+      {
+        "file": "ws-makati-jeep-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 56136,
+        "sha256": "47d49243bb594706aff2736ab5a5981eaf512d54acd77abb524551c961d18c62"
+      }
+    ]
+  },
+  {
+    "id": "ws-greenbelt",
+    "source": "well-said/codex/images/city-greenbelt.webp",
+    "sourceSha256": "6bf94fba45da2ac47a5f6d1cd070dfcf00b0f799ae8f18f1628e396d64a86558",
+    "derivatives": [
+      {
+        "file": "ws-greenbelt.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 98264,
+        "sha256": "6bf94fba45da2ac47a5f6d1cd070dfcf00b0f799ae8f18f1628e396d64a86558"
+      },
+      {
+        "file": "ws-greenbelt-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 52936,
+        "sha256": "e9fe5997d92288975f0ad4924d5388002c727e46ee2d653b8556a1424c3f8959"
+      }
+    ]
+  },
+  {
+    "id": "ws-makatimeeting",
+    "source": "well-said/codex/images/city-makatimeeting.webp",
+    "sourceSha256": "be259a1f4266dcc526c7061dd5040f3d7e04a159c55d5d6c3716017ab16b19df",
+    "derivatives": [
+      {
+        "file": "ws-makatimeeting.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 87512,
+        "sha256": "be259a1f4266dcc526c7061dd5040f3d7e04a159c55d5d6c3716017ab16b19df"
+      },
+      {
+        "file": "ws-makatimeeting-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 32546,
+        "sha256": "379c3fdbfee4d21b491980468bececb7f23c78fdc1a59a1af8b21723d2558936"
+      }
+    ]
+  },
+  {
+    "id": "ws-makati-sisig",
+    "source": "well-said/codex/images/makati-sisig.webp",
+    "sourceSha256": "a7fd37089ac4abffda3a707669ada5c1e0fc01033dc0e28befe519ea8015b04e",
+    "derivatives": [
+      {
+        "file": "ws-makati-sisig.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 181492,
+        "sha256": "a7fd37089ac4abffda3a707669ada5c1e0fc01033dc0e28befe519ea8015b04e"
+      },
+      {
+        "file": "ws-makati-sisig-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 99192,
+        "sha256": "7fc836fbb32e89c47ccd4ed4a64334d279277fd2bcec8bc34cc0a200460864af"
+      },
+      {
+        "file": "ws-makati-sisig-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 46470,
+        "sha256": "f5cf2d1cfc1c94aa4240da48bab6d7e123783eba552665069c85d5fcb5bc9ded"
+      }
+    ]
+  },
+  {
+    "id": "ws-poblacion",
+    "source": "well-said/codex/images/city-poblacion.webp",
+    "sourceSha256": "cb6d3f695a8950b6d47d95e975fe8ef8da87a8bf3ad5ef9e942cf556c8bfb4a7",
+    "derivatives": [
+      {
+        "file": "ws-poblacion.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 96498,
+        "sha256": "cb6d3f695a8950b6d47d95e975fe8ef8da87a8bf3ad5ef9e942cf556c8bfb4a7"
+      },
+      {
+        "file": "ws-poblacion-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 45806,
+        "sha256": "d0d51922b5ee02a1bbd001de4135a113875acef6e09744ffb6d3a95a6d95daec"
+      }
+    ]
+  },
+  {
+    "id": "ws-makati-taxi",
+    "source": "well-said/codex/images/makati-taxi.webp",
+    "sourceSha256": "1b847c732b019c21608884265f79bd0515d5c0cf56973944aa570f1134a47590",
+    "derivatives": [
+      {
+        "file": "ws-makati-taxi.webp",
+        "width": 1100,
+        "height": 734,
+        "bytes": 224196,
+        "sha256": "1b847c732b019c21608884265f79bd0515d5c0cf56973944aa570f1134a47590"
+      },
+      {
+        "file": "ws-makati-taxi-mobile.webp",
+        "width": 800,
+        "height": 534,
+        "bytes": 107836,
+        "sha256": "0aaea816ddee580680a676d3a8ad1076c18c966f4203da5ef74962b062ce4717"
+      },
+      {
+        "file": "ws-makati-taxi-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 54586,
+        "sha256": "5b239c062f993cef15e92d56f396b6b4d115360e953c67396d7e8bbcc1a09587"
+      }
+    ]
   }
 ]
