@@ -13,7 +13,7 @@ const TITLES = {
   room03: "Room 03｜Bay Area Kitchen",
 };
 const ROOM04_TITLE = "Room 04｜上海·慢板"; // Room 04 joined the shared chooser: every one of these three rooms now offers the other two AND Room 04 (it is listed, but it is not one of the three rooms this spec drives)
-const CHOOSER_CARDS = 3;
+const CHOOSER_CARDS = 4;
 const QA = process.env.ROOMVERSE_QA_DIR || null;
 
 async function enterRoom(page, room, { from = null, width = 1440 } = {}) {
@@ -74,7 +74,7 @@ async function waitForArrival(page, room, from) {
   }
 }
 
-test("each room offers the other two rooms and Room 04 from a shared chooser", async ({ page }) => {
+test("each room offers the other four rooms from a shared chooser", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const current of ["room01", "room02", "room03"]) {
     await enterRoom(page, current);
@@ -86,6 +86,7 @@ test("each room offers the other two rooms and Room 04 from a shared chooser", a
       await expect(dialog.locator(".travel-door-card").filter({ hasText: TITLES[destination] })).toBeVisible();
     }
     await expect(dialog.locator(".travel-door-card").filter({ hasText: ROOM04_TITLE })).toBeVisible();
+    await expect(dialog.locator(".travel-door-card").filter({ hasText: "Room 05" })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).not.toBeVisible();
   }

@@ -452,7 +452,7 @@ const dict = {
         {
           title: "一間房，一種光。",
           lens: "情境行銷：先讓人感受房間的氣氛，再談裡面的東西。",
-          tag: "ROOMVERSE · 四間房",
+          tag: "ROOMVERSE · 五間房",
           hook: "光一轉，房間就換了心情！",
           bridge: "看一筆生意，和做一個房間，是同一個習慣：先看清楚，再動手。",
           how: "親手做的 3D 網頁 ・ AI 協作 ・ 雙語",
@@ -499,8 +499,16 @@ const dict = {
               imageAlt: "上海咖啡館窗邊的橘貓睡在咖啡杯旁，電車駛過雨後的石庫門。",
               imageWidth: 800, imageHeight: 1112, imageRatio: "4 / 5", objectPosition: "center",
             },
+            {
+              no: "Room 05", name: "赫爾辛基的藍色時光", light: "冬港暮藍",
+              desc: "在港邊的設計工作室裡，從雪晨坐到夜裡。轉身看看書架，讓唱機陪你等渡輪。",
+              cta: "走進去看", href: "/prototype/roomverse-3d/helsinki/?from=home&lang=zh",
+              image: "/prototype/roomverse-3d/helsinki/poster-mobile.webp",
+              imageAlt: "工作室概念畫，窗前有樺木桌和藍色扶手椅。",
+              imageWidth: 800, imageHeight: 450, imageRatio: "4 / 5", objectPosition: "center",
+            },
           ],
-          roomsNote: "目前開放四間房，歡迎進來看看；更多房間陸續打開。",
+          roomsNote: "目前開放五間房，歡迎進來看看。",
           collection: {
             zoneLabel: "AI 藝文特區",
             filmLabel: "光影短章",
@@ -1620,7 +1628,7 @@ const dict = {
         {
           title: "One room, one light.",
           lens: "Scene-led marketing: let people feel the room first, then talk about what is in it.",
-          tag: "ROOMVERSE · Four rooms",
+          tag: "ROOMVERSE · Five rooms",
           hook: "Turn the light, and the room changes its mood!",
           bridge: "Reading a deal and building a room come from the same habit: look closely first, then build.",
           how: "Hand-built 3D in the browser · AI collaboration · Bilingual",
@@ -1667,8 +1675,16 @@ const dict = {
               imageAlt: "A ginger cat naps beside a cup of coffee as a tram passes the rain-washed shikumen houses in Shanghai.",
               imageWidth: 800, imageHeight: 1112, imageRatio: "4 / 5", objectPosition: "center",
             },
+            {
+              no: "Room 05", name: "Helsinki Blue Hour", light: "Winter harbour",
+              desc: "Watch the harbour turn blue from a birch desk. Turn towards the shelves and put on a record while you wait for the ferry.",
+              cta: "Step inside", href: "/prototype/roomverse-3d/helsinki/?from=home&lang=en",
+              image: "/prototype/roomverse-3d/helsinki/poster-mobile.webp",
+              imageAlt: "Studio concept with a birch desk and blue chair by the harbour.",
+              imageWidth: 800, imageHeight: 450, imageRatio: "4 / 5", objectPosition: "center",
+            },
           ],
-          roomsNote: "Four rooms are open for now; more will open.",
+          roomsNote: "Five rooms are open. Come on in.",
           collection: {
             zoneLabel: "AI Arts",
             filmLabel: "Light & Sound Shorts",

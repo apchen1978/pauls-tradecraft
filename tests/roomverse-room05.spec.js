@@ -1,0 +1,119 @@
+import { expect, test } from "@playwright/test";
+import { LEDGER } from "./helpers/room04-ledger.js";
+
+const room="/prototype/roomverse-3d/helsinki/";
+const info=page=>page.evaluate(()=>window.__room05.info());
+const fits=async page=>expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(0);
+const ready=page=>page.waitForFunction(()=>!!window.__room05,null,{timeout:90000});
+const errors=new WeakMap();
+test.beforeEach(async ({page})=>{
+  const issues=[];
+  errors.set(page,issues);
+  page.on("pageerror",e=>issues.push(e.message));
+  page.on("console",m=>{ if(m.type()==="error" || /GL_INVALID|WebGL: INVALID/.test(m.text())) issues.push(m.text()); });
+  page.on("response",r=>{ if(r.status()>=400) issues.push(r.url()); });
+  await page.emulateMedia({reducedMotion:"reduce"});
+});
+test.afterEach(({page})=>{expect(errors.get(page)).toEqual([]);});
+
+for(const lang of ["zh","en"]) for(const width of [390,1440]){
+  test.describe(lang+" "+width,()=>{
+    test.use({viewport:{width,height:width===390?844:900},hasTouch:width===390});
+    test("home to Helsinki, three lights, views, travel, return",async({page})=>{
+      test.setTimeout(180000);
+      const hit=l=>width===390?l.tap():l.click();
+      await page.goto("/?lang="+lang+"#home-immersive-collection");
+      const card=page.locator('.home-immersive-room[href*="/helsinki/"]');
+      await hit(card);
+      await expect(page).toHaveURL(room+"?from=home&lang="+lang);
+      await expect(page.locator("#enter")).toBeInViewport({ratio:1});
+      await expect(page.locator("#title")).toHaveText(lang==="en"?"Helsinki Blue Hour":"赫爾辛基的藍色時光");
+      await fits(page);
+      await hit(page.locator("#enter"));
+      await ready(page);
+      const initial=await info(page);
+      expect(initial.mood).toBe(1);
+      const assets=await page.evaluate(()=>performance.getEntriesByType("resource")
+        .map(r=>new URL(r.name).pathname.split("/").pop()).filter(n=>n.startsWith("harbour-")).sort());
+      expect(assets).toEqual(["blue","day","night"].map(k=>"harbour-"+k+(width===390?"-mobile":"")+".webp"));
+      expect(initial.vertices).toBeLessThan(LEDGER.scene.vertices);
+      expect(initial.drawCalls).toBeLessThan(LEDGER.openingDrawCalls.phone);
+      expect(initial.triangles).toBeGreaterThan(50000);
+      await expect(page.locator("audio")).not.toHaveAttribute("src",/.+/);
+      const checks=await page.evaluate(()=>window.__room05.physicsAudit());
+      expect(checks.filter(x=>!x.pass)).toEqual([]);
+      for(const [name,count] of [["desk",4],["desk chair",4],["side table",3],["lounge",4],["cabinet",8]]){
+        for(const kind of ["sole","joint"]) expect(checks.filter(c=>c.tag===name+" "+kind)).toHaveLength(count);
+      }
+      for(const [i,key] of ["day","blue","snow"].entries()){
+        const button=page.locator('[data-key="'+key+'"]');
+        await hit(button);
+        await expect(button).toHaveAttribute("aria-pressed","true");
+        const current=await info(page);
+        expect(current).toMatchObject({mood:i,yaw:initial.yaw,pitch:initial.pitch,vertices:initial.vertices});
+      }
+      for(const key of ["chair","records","harbour","rear","joinery","desk","middle"]){
+        await hit(page.locator('[data-key="'+key+'"]'));
+        expect((await info(page)).view).toBe(key);
+      }
+      const canvas=page.locator("#room");
+      await canvas.focus();
+      for(let i=0;i<8;i++){
+        for(let k=0;k<3;k++)await page.keyboard.press("ArrowRight");
+        expect((await info(page)).yaw).toBe((i+1)*45%360);
+      }
+      await hit(page.locator("#plus"));
+      expect((await info(page)).zoom).toBeGreaterThan(1);
+      await hit(page.locator("#immersiveEnter"));
+      if(width===390)await page.setViewportSize({width:844,height:390});
+      await fits(page);
+      await page.keyboard.press("Escape");
+      if(width===390)await page.setViewportSize({width:390,height:844});
+      await hit(page.locator("#lang"));
+      await hit(page.locator("#travelDoorBtn"));
+      await expect(page.locator(".travel-door-card")).toHaveCount(4);
+      await page.keyboard.press("Escape");
+      await expect(page.locator("#travelDoorBtn")).toBeFocused();
+      await fits(page);
+      await hit(page.locator("#portfolioHome"));
+      await expect(page).toHaveURL("/?lang="+(lang==="en"?"zh":"en"));
+    });
+  });
+}
+
+test("320px fallback keeps language, travel and portfolio available",async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=()=>null;});
+  await page.goto(room);
+  await page.locator("#enter").click();
+  await expect(page.locator("#poster")).toBeVisible();
+  await expect(page.locator("#room")).toBeHidden();
+  await page.locator("#lang").click();
+  await expect(page.locator("#status")).toContainText("3D is unavailable");
+  await fits(page);
+  await page.locator("#travelDoorBtn").click();
+  await expect(page.locator(".travel-door-card")).toHaveCount(4);
+  await fits(page);
+});
+
+test("Room 04 door to 05 and back, record controls use the original catalogue entry",async({page})=>{
+  test.setTimeout(180000);
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/prototype/roomverse-3d/cafe/?lang=en");
+  await page.locator("#otherRooms").click();
+  await page.locator(".travel-door-card").filter({hasText:"Room 05"}).getByRole("button").click();
+  await ready(page);
+  await expect(page).toHaveURL(room+"?lang=en&from=room04");
+  await page.locator("#sleep").selectOption("15");
+  await page.locator("#play").click();
+  if(await page.locator("audio").evaluate(a=>!!a.canPlayType("audio/mp4"))){
+    await expect(page.locator("audio")).toHaveAttribute("src",/lights-at-the-landing\.m4a/);
+    await expect.poll(()=>page.locator("audio").evaluate(a=>a.currentTime),{timeout:30000}).toBeGreaterThan(0);
+    await page.locator("#play").click();
+    await expect(page.locator("#play")).toHaveAttribute("aria-pressed","false");
+  }else await expect(page.locator("#audioError")).toContainText("unavailable");
+  await page.locator("#travelDoorBtn").click();
+  await page.locator(".travel-door-card").filter({hasText:"Room 04"}).getByRole("button").click();
+  await expect(page).toHaveURL("/prototype/roomverse-3d/cafe/?lang=en&from=room05");
+  await page.waitForFunction(()=>!!window.__room04,null,{timeout:90000});
+});

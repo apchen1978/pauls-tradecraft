@@ -584,7 +584,7 @@ function openingLook() {
   for (const type of ["pointerdown", "keydown"]) addEventListener(type, stop, true);
 }
 $("enter").addEventListener("click", enterRoom);
-if (["room01", "room02", "room03"].includes(params.get("from"))) enterRoom();
+if (["room01", "room02", "room03", "room05"].includes(params.get("from"))) enterRoom();
 
 // ?perf=1 shows a small panel with real frame times, so a phone can report numbers: the average and the slowest 5% of the last 120 frames
 // (frames are drawn on demand, so only frames close together while turning count), the counts of the last frame, and the time from "enter" to the first render.

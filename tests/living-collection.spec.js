@@ -13,7 +13,7 @@ for(const [lang,width] of [["zh",390],["en",1440],["en",390],["zh",1440],["zh",3
     const decode=async s=>page.locator(s).evaluateAll(images=>Promise.all(images.map(async img=>{img.loading="eager";await img.decode()})));
     await expect(page.locator(".lc-scene img")).toBeInViewport();
     await expect(page.locator(".lc-gold")).toBeInViewport();
-    for(let i=0;i<4;i++){
+    for(let i=0;i<5;i++){
       await hit(".lc-cities button",i);
       await decode(".lc-scene img");
       await expect(page.locator(".lc-gold")).toHaveAttribute("href",await page.locator(".room-entry-pill").nth(i).getAttribute("href"));
@@ -54,7 +54,7 @@ for(const lang of ["zh","en"])test("Open the selected painting and song · "+lan
   test.setTimeout(120000);
   await page.goto("/?lang="+lang+"&view=arts");
   const entries=page.locator("#showcase-gallery li a,#showcase-music li a,.lc-pair a");
-  await expect(entries).toHaveCount(18);
+  await expect(entries).toHaveCount(19);
   const links=await entries.evaluateAll(as=>[...new Set(as.map(a=>a.href))]);
   expect(links.length).toBeGreaterThanOrEqual(10);
   for(const link of links){

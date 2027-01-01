@@ -21,13 +21,14 @@ const pairs = [
   ["roomverse-taipei-101","first-train","雨霽首班車","First Train After Rain"],
   [paintingIds.bluehour,"brooklyn-windowsill","布魯克林窗台","Brooklyn Windowsill"],
   [paintingIds.lemons,"bay-area-afternoon","灣區晴日","West Coast Sun"],
-  [interior,"adagio","慢板","Adagio"]
+  [interior,"adagio","慢板","Adagio"],
+  [null,"lights-at-the-landing","渡口的燈","Lights at the Landing"]
 ];
 
 export function RoomPair({index,lang}){
   const [id,song,zh,en]=pairs[index];
   return <div className="lc-pair">
-    <a href={gallery(lang,id)} {...external}>{lang==="zh"?"看原畫":"Painting"}{arrow}</a>
+    {id && <a href={gallery(lang,id)} {...external}>{lang==="zh"?"看原畫":"Painting"}{arrow}</a>}
     <a href={music(lang,song)} {...external}>{lang==="zh"?"聽"+zh:en}{arrow}</a>
   </div>;
 }
@@ -76,7 +77,8 @@ export function LivingOpening({lang,s,rooms}){
   ["Taipei Living Room","台北客廳","夕陽照在電視牆上。坐一會兒，等台北亮燈。","Sunlight reaches the television wall. Sit awhile as Taipei lights up.",pairs[0][0]],
   ["Brooklyn Studio","布魯克林","從屋頂水塔看到窗邊的床。天還留著最後一點藍。","From the rooftop tower to the bedside, the last blue of the day lingers.",paintingIds.bluehour],
   ["Bay Area Kitchen","灣區廚房","一盤檸檬，一張橡木桌。門外的早晨剛剛開始。","Lemons on a plate, an oak table. Morning is just beginning beyond the door.",paintingIds.lemons],
-  ["Shanghai, Slowly","上海・慢板","窗邊有光，吧台有兩位機器人。挑個位子，聽一段《慢板》。","Two robots tend the counter. Take the window seat and listen to Adagio.",interior]
+  ["Shanghai, Slowly","上海・慢板","窗邊有光，吧台有兩位機器人。挑個位子，聽一段《慢板》。","Two robots tend the counter. Take the window seat and listen to Adagio.",interior],
+  ["Helsinki Blue Hour","赫爾辛基的藍色時光","打開桌燈，從樺木桌前望向冬日港灣。","Look up from the birch desk as the harbour turns blue.",null]
  ];
  const [en,zh,description,english,key]=scenes[city];
  const href=withDemoLang(rooms[city].href,lang);
@@ -91,11 +93,11 @@ export function LivingOpening({lang,s,rooms}){
     <a className="lc-gold" href={href} {...external}>{city===3?s.startCta:t("走進房間","Enter the room")} {arrow}</a>
    </div>
    <a className="lc-scene" href={href} {...external} aria-hidden="true" tabIndex="-1">
-    <picture key={key}><source media="(min-width: 761px)" srcSet={"/gallery/assets/"+key+".webp"}/><img src={asset(key)} fetchPriority="high" alt=""/></picture>
+    <picture key={key}><source media="(min-width: 761px)" srcSet={key?"/gallery/assets/"+key+".webp":"/prototype/roomverse-3d/helsinki/poster.webp"}/><img src={key?asset(key):rooms[city].image} fetchPriority="high" alt=""/></picture>
    </a>
  </div>
  <div className="lc-cities" role="group" aria-label={t("切換主展","Choose a featured room")}>
- {scenes.map(([name,short],i)=><button type="button" key={name} aria-pressed={city===i} onClick={()=>setCity(i)}><i>0{i+1}</i>{t(short,["Taipei","Brooklyn","Bay Area","Shanghai"][i])}</button>)}
+ {scenes.map(([name,short],i)=><button type="button" key={name} aria-pressed={city===i} onClick={()=>setCity(i)}><i>0{i+1}</i>{t(i===4?"赫爾辛基":short,["Taipei","Brooklyn","Bay Area","Shanghai","Helsinki"][i])}</button>)}
  </div>
  <nav className="lc-doors" aria-label={t("AI 藝文特區導覽","AI Arts directory")}>
  {["immersive-teaser","showcase-short-film","showcase-gallery","showcase-music"].map((id,i)=><a key={id} href={"#"+id}>{t(["走進一間房","看一部短片","欣賞一幅畫","聽一首曲子"][i],["Enter a room","Watch a short","View a painting","Listen to music"][i])}<ArrowDown size={15}/></a>)}

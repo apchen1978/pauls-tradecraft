@@ -8,6 +8,7 @@ const paths = [
   "/prototype/roomverse-3d/bedroom/",
   "/prototype/roomverse-3d/kitchen/",
   "/prototype/roomverse-3d/cafe/",
+  "/prototype/roomverse-3d/helsinki/",
 ];
 
 for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
@@ -49,7 +50,7 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
     await expect(page.locator("#explore-work a")).toHaveCount(6);
     await expect(page.locator("#showcase")).toHaveCount(0); // full collection stays on its own page
     const roomLinks = collection.locator(".home-immersive-room");
-    await expect(roomLinks).toHaveCount(4);
+    await expect(roomLinks).toHaveCount(5);
     for (const [i, path] of paths.entries()) {
       await expect(roomLinks.nth(i)).toHaveAttribute("href", `${path}?from=home&lang=${lang}`);
       await expect(roomLinks.nth(i).locator("img")).toHaveAttribute("loading", "lazy");
@@ -61,7 +62,7 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
     await expect.poll(() => collection.locator("img").evaluateAll(images => images.every(im => im.complete && im.naturalWidth > 100))).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     const y = await roomLinks.evaluateAll(links => links.map(link => Math.round(link.getBoundingClientRect().top)));
-    expect(new Set(y).size).toBe(width === 390 ? 2 : 1);
+    expect(new Set(y).size).toBe(width === 390 ? 3 : 1);
     expect(requests.filter(path => /\/roomverse-3d\/.*\.(js|glb|mp3|m4a|ogg)$|\/music-lounge\//i.test(path))).toEqual([]);
     expect(errors).toEqual([]);
     if (out) await collection.screenshot({ path: `${out}/home-${lang}-${width}-collection.png` });
@@ -81,7 +82,7 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
   });
 }
 
-test("homepage links lead to all four room opening pages and Music Lounge", async ({ page }) => {
+test("homepage links lead to all five room opening pages and Music Lounge", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const [i, path] of paths.entries()) {
     await page.goto("/?lang=zh#home-immersive-collection");

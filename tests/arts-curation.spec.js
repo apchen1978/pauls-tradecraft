@@ -16,7 +16,7 @@ for (const lang of ["zh", "en"]) {
   }
 }
 
-const roomLinks = ["/prototype/roomverse-3d/?", "/prototype/roomverse-3d/bedroom/?", "/prototype/roomverse-3d/kitchen/?", "/prototype/roomverse-3d/cafe/?"];
+const roomLinks = ["/prototype/roomverse-3d/?", "/prototype/roomverse-3d/bedroom/?", "/prototype/roomverse-3d/kitchen/?", "/prototype/roomverse-3d/cafe/?", "/prototype/roomverse-3d/helsinki/?"];
 for (const lang of ["zh", "en"]) {
   for (const width of [390, 1440]) {
     test(`curated arts directory and lab stories ${lang} ${width}`, async ({ page }) => {
@@ -29,7 +29,7 @@ for (const lang of ["zh", "en"]) {
       await expect(directory.locator("a")).toHaveCount(4);
       const roomGallery = page.locator("#immersive-teaser");
       await expect(roomGallery).toHaveCount(1);
-      await expect(roomGallery.locator("img")).toHaveCount(4);
+      await expect(roomGallery.locator("img")).toHaveCount(5);
       await expect(page.locator("#animated-stories")).toHaveCount(0);
       for (const [i, href] of roomLinks.entries()) {
         const link = roomGallery.locator(".room-entry-pill").nth(i);

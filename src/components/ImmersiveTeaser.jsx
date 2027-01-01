@@ -9,12 +9,13 @@ const posters = [
   "/prototype/roomverse-3d/bedroom/poster-night-desktop.webp",
   "/prototype/roomverse-3d/kitchen/poster-bay-desktop.webp",
   "/prototype/roomverse-3d/cafe/poster-shanghai-desktop.webp",
+  "/prototype/roomverse-3d/helsinki/poster-mobile.webp",
 ];
 const copy = {
   zh: {
     title: "沉浸典藏",
     firstRoom: "台北客廳",
-    intro: "四間城市房間，四種生活光景。走進 3D 空間，感受光影變化，也能聆聽 Paul 與 AI 合作的原創音樂。",
+    intro: "五間城市房間，五種生活光景。走進 3D 空間，感受光影變化，也能聆聽 Paul 與 AI 合作的原創音樂。",
     entrance: "進入房間",
     music: "音樂廳",
     musicDetail: "從房間走進音樂，選一首想聽的曲子。",
@@ -23,7 +24,7 @@ const copy = {
   en: {
     title: "Immersive Collection",
     firstRoom: "Taipei Living Room",
-    intro: "Four rooms, four city rhythms. Step inside a 3D space, watch the light change, or listen to original music created by Paul and AI.",
+    intro: "Five rooms, five city rhythms. Step inside a 3D space, watch the light change, or listen to original music created by Paul and AI.",
     entrance: "Step inside",
     music: "Music Lounge",
     musicDetail: "From the rooms to the music: choose a track to listen to.",
@@ -40,7 +41,7 @@ export default function ImmersiveTeaser() {
       <div className="mx-auto max-w-[1232px]">
         <div className="home-immersive-intro">
           <div>
-            <p className="home-immersive-eyebrow">THE LIVING COLLECTION　/　ROOMVERSE 01–04</p>
+            <p className="home-immersive-eyebrow">THE LIVING COLLECTION　/　ROOMVERSE 01–05</p>
             <h2 id="home-immersive-heading">{c.title}</h2>
             <p className="home-immersive-lead">{c.intro}</p>
             <a className="sig-walks" href={`/?lang=${lang}&view=arts#showcase-moods`}>

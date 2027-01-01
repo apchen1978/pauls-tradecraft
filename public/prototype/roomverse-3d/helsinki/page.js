@@ -1,0 +1,149 @@
+import { initTravelDoor } from "../travel-door.js?v=auto";
+import { createTrackPlayer } from "../media-player.js?v=auto";
+import { landing } from "/music-lounge/lights-at-the-landing.js?v=auto";
+
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const names=["entry","desk","chair","records","harbour","rear","middle","joinery"];
+const times=["day","blue","snow"];
+const copy={
+  zh:{
+    title:"赫爾辛基的藍色時光",caption:"冬日港邊的設計工作室　／　Helsinki Blue Hour",
+    portfolioHome:"作品集首頁",travelDoorBtn:"其他房間",lang:"EN",language:"Switch to English",
+    enter:"走進工作室　→",loading:"正在準備房間…",failed:"裝置無法顯示 3D，保留工作室概念圖。",
+    guide:"拖曳或用方向鍵環顧，雙指縮放。點唱機聽音樂，點門去別的房間。",
+    credit:"以赫爾辛基南港為靈感的空間習作。封面為概念畫。Paul × AI 共同創作。",
+    room:"港邊工作室 360° 互動場景",poster:"三扇窗外的冬日港灣，室內燈光照著木桌與藍色閱讀椅。",
+    views:"選擇視角",moods:"選擇光線",view:["入口","工作桌","閱讀椅","唱機","港灣","回望入口","房中央","桌腳細節"],
+    mood:["雪晨","藍色時光","雪夜"],full:"全螢幕",exit:"退出",plus:"放大",minus:"縮小",
+    play:"播放",pause:"暫停",sleep:"定時停止播放",off:"不計時",min:" 分鐘",error:"無法播放這首曲子。"
+  },
+  en:{
+    title:"Helsinki Blue Hour",caption:"A winter design studio by the harbour",
+    portfolioHome:"Portfolio home",travelDoorBtn:"Other rooms",lang:"中文",language:"切換至繁體中文",
+    enter:"Enter the studio　→",loading:"Preparing the room…",failed:"3D is unavailable. The studio concept remains on view.",
+    guide:"Drag or use the arrow keys to look around. Pinch to zoom. Tap the record player for music or the door to travel.",
+    credit:"A study inspired by Helsinki’s South Harbour. Concept artwork on the cover. Created by Paul × AI.",
+    room:"360° interactive harbour studio",poster:"Three windows overlooking a winter harbour, with a birch desk and blue reading chair.",
+    views:"Views",moods:"Light",view:["Entry","Desk","Chair","Records","Harbour","Look back","Centre","Joinery"],
+    mood:["Snow morning","Blue hour","Snow night"],full:"Full screen",exit:"Exit",plus:"Zoom in",minus:"Zoom out",
+    play:"Play",pause:"Pause",sleep:"Sleep timer",off:"Timer off",min:" min",error:"This recording is unavailable."
+  }
+};
+
+let lang=params.get("lang")==="en"?"en":"zh";
+let room, timer, view="entry", mood=times.includes(params.get("mood"))?times.indexOf(params.get("mood")):1;
+let full=false, status="";
+const door=initTravelDoor({currentRoom:"room05",getLang:()=>lang,onChoose:(_,href)=>location.assign(href)});
+const player=createTrackPlayer({
+  tracks:[{...landing,sources:[{src:landing.src,type:"audio/mp4"}],artwork:[{src:landing.cover}]}],
+  album:"ROOMVERSE · Helsinki Blue Hour",
+  onState:showPlay,
+  onError:()=>{ $("audioError").textContent=copy[lang].error; }
+});
+function showPlay({playing,pending}){
+  $("play").textContent=(playing||pending?"Ⅱ  "+copy[lang].pause:"▷  "+copy[lang].play)+" · "+(lang==="zh"?landing.title:landing.titleEn);
+  $("play").setAttribute("aria-pressed",String(playing||pending));
+}
+function toggle(){
+  $("audioError").textContent="";
+  const s=player.state();
+  if(s.playing||s.pending) player.pause();
+  else player.play(0);
+}
+$("play").onclick=toggle;
+$("sleep").onchange=()=>{
+  clearTimeout(timer);
+  if(+$("sleep").value) timer=setTimeout(()=>{
+    player.pause();
+    $("sleep").value="0";
+  },+$("sleep").value*60000);
+};
+window.addEventListener("pagehide",()=>player.stop());
+
+function url(){
+  const u=new URL(location.href);
+  u.searchParams.set("lang",lang);
+  u.searchParams.set("mood",times[mood]);
+  history.replaceState(history.state,"",u);
+}
+function group(id,keys,change){
+  for(const key of keys){
+    const b=document.createElement("button");
+    b.dataset.key=key;
+    b.onclick=()=>{change(key); sync();};
+    $(id).append(b);
+  }
+}
+group("views",names,key=>{view=key; room.go(view);});
+group("moods",times,key=>{mood=times.indexOf(key);room.change(mood);url();});
+function sync(){
+  const c=copy[lang];
+  document.documentElement.lang=lang==="zh"?"zh-Hant":"en";
+  document.title="ROOMVERSE 05 · "+c.title;
+  for(const id of ["portfolioHome","travelDoorBtn","lang","title","caption","enter","guide","credit"]) $(id).textContent=c[id];
+  $("portfolioHome").href="/?lang="+lang;
+  $("lang").setAttribute("aria-label",c.language);
+  $("poster").querySelector("img").alt=c.poster;
+  $("status").textContent=c[status]||"";
+  $("immersiveEnter").textContent=full?c.exit:c.full;
+  for(const id of ["views","moods","room","plus","minus","sleep"]) $(id).setAttribute("aria-label",c[id]);
+  for(const [id,labels,key] of [["views",c.view,view],["moods",c.mood,times[mood]]]){
+    [...$(id).children].forEach((b,i)=>{
+      b.textContent=labels[i];
+      b.setAttribute("aria-pressed",String(b.dataset.key===key));
+    });
+  }
+  const duration=$("sleep").value||"0";
+  $("sleep").replaceChildren(...[0,15,30,60].map(n=>new Option(n?n+c.min:c.off,n)));
+  $("sleep").value=duration;
+  showPlay(player.state()); player.refreshMetadata();
+}
+$("lang").onclick=()=>{lang=lang==="en"?"zh":"en";sync();url();};
+$("minus").onclick=()=>room.magnify(.88);
+$("plus").onclick=()=>room.magnify(1.14);
+function expand(on){
+  full=on;
+  $("shell").classList.toggle("full",on);
+  sync();
+  $("immersiveEnter").focus({preventScroll:true});
+  if(!on) $("stage").scrollIntoView({block:"nearest"});
+}
+$("immersiveEnter").onclick=()=>expand(!full);
+document.addEventListener("keydown",e=>{
+  if(full && e.key==="Escape" && !door.element.open) expand(false);
+});
+
+function fallback(){
+  status="failed";
+  if(full) expand(false);
+  for(const id of ["room","controls","music","tools","enter"]) $(id).hidden=true;
+  $("poster").hidden=$("welcome").hidden=false;
+  $("status").textContent=copy[lang].failed;
+  $("guide").hidden=true;
+  player.stop();
+}
+async function enter(){
+  $("enter").hidden=true;
+  status="loading";
+  $("status").textContent=copy[lang].loading;
+  const canvas=$("room");
+  try {
+    if(!canvas.getContext("webgl2",{antialias:true,powerPreference:"low-power"})) return fallback();
+    const {start}=await import("./scene.js?v=auto");
+    $("poster").hidden=true;
+    canvas.hidden=false;
+    room=await start(canvas,mood,toggle,()=>door.open(canvas));
+    canvas.addEventListener("webglcontextlost",fallback,{once:true});
+    window.__room05=room;
+    $("welcome").hidden=true;
+    for(const id of ["controls","tools","music"]) $(id).hidden=false;
+    canvas.focus({preventScroll:true});
+  } catch(error) {
+    console.error(error);
+    fallback();
+  }
+}
+$("enter").onclick=enter;
+sync();
+if(/^room0[1-4]$/.test(params.get("from"))) enter();

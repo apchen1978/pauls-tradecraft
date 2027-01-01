@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#132331">
+  <title>ROOMVERSE 05 · Helsinki Blue Hour</title>
+  <meta name="description" content="赫爾辛基的藍色時光。從港邊工作室看冬日的光線流轉。">
+  <link rel="stylesheet" href="../travel-door.css?v=auto">
+  <link rel="stylesheet" href="./room.css?v=auto">
+</head>
+<body>
+  <div id="shell">
+    <header>
+      <div class="brand">ROOMVERSE <span>／ 05</span></div>
+      <nav>
+        <a id="portfolioHome" href="/?lang=zh"></a>
+        <button id="travelDoorBtn" data-travel-door-trigger></button>
+        <button id="lang"></button>
+      </nav>
+    </header>
+    <main>
+      <div id="intro">
+        <h1 id="title"></h1>
+        <p id="caption"></p>
+      </div>
+      <div id="stage">
+        <picture id="poster">
+          <source media="(max-width:800px)" srcset="./poster-mobile.webp">
+          <img alt="" src="./poster.webp">
+        </picture>
+        <canvas id="room" tabindex="0" aria-describedby="guide" hidden></canvas>
+        <div id="welcome">
+          <button id="enter"></button>
+          <div id="status" role="status"></div>
+        </div>
+        <div id="tools" hidden>
+          <button id="minus">−</button>
+          <button id="plus">+</button>
+          <button id="immersiveEnter"></button>
+        </div>
+      </div>
+      <section id="controls" hidden>
+        <div id="moods" role="group"></div>
+        <div id="views" role="group"></div>
+      </section>
+      <footer>
+        <div><p id="guide"></p><p id="credit"></p></div>
+        <div id="music" hidden>
+          <button id="play"></button>
+          <select id="sleep"></select>
+          <span id="audioError" role="status"></span>
+        </div>
+      </footer>
+    </main>
+  </div>
+  <script type="module" src="./page.js?v=auto"></script>
+</body>
+</html>
