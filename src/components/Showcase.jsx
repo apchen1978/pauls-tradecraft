@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUpRight, CaretDown, PaintBrush } from "@phosphor-icons/react";
+import { LivingOpening, MoodWalk, StudioNotes, RoomPair, paintingIds } from "./LivingCollection.jsx";
+import { ArrowUpRight, CaretDown, PaintBrush } from "@phosphor-icons/react";
 import { useLang } from "../i18n.jsx";
 import { withDemoLang } from "../demoLinks.js";
 
@@ -99,7 +100,7 @@ function Collection({ data, lang }) {
         <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 md:grid-rows-[repeat(2,minmax(0,17rem))] md:gap-4">
           {data.paintings.map((p, i) => (
             <li key={p.id} className={`group/tile relative min-h-0 overflow-hidden rounded bg-black shadow-[0_18px_40px_rgba(0,0,0,0.45)] ${paintingCells[i]}`}>
-              <a href={galleryHref} tabIndex="-1" aria-hidden="true" className="block h-full w-full">
+              <a href={galleryHref+"#"+paintingIds[p.id]} aria-label={p.name} className="block h-full w-full">
                 <img src={p.src} width={p.w} height={p.h} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover/tile:scale-[1.03]" />
               </a>
               <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-3 pb-2.5 pt-10 text-xs text-[#f1e9da] md:text-sm" style={serif}>{p.name}</span>
@@ -127,7 +128,7 @@ function Collection({ data, lang }) {
         <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
           {data.covers.map((c) => (
             <li key={c.id} className="group/tile relative aspect-square overflow-hidden rounded bg-black shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
-              <a href={musicHref} tabIndex="-1" aria-hidden="true" className="block h-full w-full">
+              <a href={musicHref+"#"+c.id} aria-label={c.name} className="block h-full w-full">
                 <img src={c.src} width="512" height="512" alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover/tile:scale-[1.03]" />
               </a>
               <span className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-start gap-0.5 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-3 pb-2.5 pt-12 text-xs text-[#f1e9da] md:flex-row md:items-end md:justify-between md:gap-2 md:text-sm">
@@ -182,44 +183,13 @@ export default function Showcase() {
   const s = t.showcase;
   const items = s.items.map((item) => ({ ...item, href: withDemoLang(item.href, lang) }));
   const collection = items.find((item) => item.rooms)?.collection;
-  // Paul 2026-12-25 review: the rooms' marketing idea is the first sentence under the heading, not tucked inside the dark room panel.
-  const roomsLens = items.find((item) => item.rooms)?.lens;
+  const featured = items.find(item=>item.rooms);
 
   return (
-    <section id="showcase" aria-labelledby="showcase-heading" className="scroll-mt-24 border-b border-line bg-white">
-      <div className="mx-auto max-w-7xl px-5 py-16 md:px-6 md:py-28 max-[768px]:py-1">
-        {s.eyebrow ? <p className="text-xs font-semibold tracking-[0.08em] text-amber md:text-sm max-[768px]:leading-[1.3]">{s.eyebrow}</p> : null}
-        <h2 id="showcase-heading" className="mt-4 max-w-[10em] text-[2.25rem] font-semibold leading-[1.1] tracking-[-0.03em] text-amber md:text-[3.5rem] max-[768px]:mt-1 max-[768px]:text-[1.875rem] max-[768px]:leading-[1.05]">
-          {s.headline}
-        </h2>
-        {roomsLens ? <p data-lens className="mt-5 max-w-[46ch] text-base leading-snug text-ink md:text-lg max-[768px]:mt-1.5 max-[768px]:max-w-none max-[768px]:text-[0.9375rem]"><b className="mr-2 rounded-pill border border-amber/40 bg-amber/15 px-2 py-0.5 text-xs font-semibold text-gold">{s.lensLabel}</b>{roomsLens}</p> : null}
-        <p className="mt-3 max-w-[42ch] text-base leading-relaxed text-moss md:text-lg max-[768px]:mt-1 max-[768px]:max-w-none max-[768px]:text-[0.9375rem] max-[768px]:leading-[1.35]">{s.intro}</p>
-        <p className="mt-4 max-w-[42ch] text-sm leading-relaxed text-moss md:text-base max-[768px]:mt-0.5 max-[768px]:max-w-none max-[768px]:leading-[1.35]">
-          {s.startLabel}{" "}
-          <a
-            href={withDemoLang(s.startHref, lang)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-sm font-semibold text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink max-[768px]:-my-3 max-[768px]:inline-flex max-[768px]:min-h-11 max-[768px]:items-center"
-          >
-            {s.startCta}
-          </a>
-        </p>
-        {collection && (
-          <nav aria-label={lang === "en" ? "AI Arts directory" : "AI 藝文特區導覽"} className="mt-5 grid grid-cols-2 gap-3 border-y border-[#d3ad62]/30 py-3 md:flex md:flex-wrap md:gap-x-10 md:gap-y-2">
-            {[
-              // Same order as the sections below; these stay on this page, so the arrow points down (Paul 2026-12-25 review).
-              ["#immersive-teaser", "ROOMVERSE"],
-              ["#showcase-short-film", collection.filmLabel],
-              ["#showcase-gallery", lang === "en" ? "Gallery" : "畫廊"],
-              ["#showcase-music", "Music Lounge"],
-            ].map(([href, label]) => (
-              <a key={href} href={href} className="group inline-flex min-h-11 items-center justify-between gap-2 rounded-sm text-sm font-semibold text-[#f1e9da] transition-colors hover:text-[#d3ad62] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d3ad62] md:justify-start md:text-base">
-                {label}<ArrowDown size={14} aria-hidden="true" className="shrink-0 text-[#d3ad62]" />
-              </a>
-            ))}
-          </nav>
-        )}
+    <section id="showcase" aria-labelledby="showcase-heading" className="scroll-mt-24 border-b border-line">
+      <div className="lc-wrap mx-auto max-w-7xl">
+        <LivingOpening lang={lang} s={s} rooms={featured.rooms} />
+        <MoodWalk lang={lang} rooms={featured.rooms} films={collection.shortFilms} />
         <ol className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 md:mt-14 lg:gap-8 xl:grid-cols-6 max-[768px]:mt-3">
           {items.filter((item) => item.rooms).map((item) => {
             const index = items.indexOf(item);
@@ -227,7 +197,7 @@ export default function Showcase() {
             if (item.rooms) return (
             <Fragment key={item.href}>
             <li className={`flex min-w-0 flex-col ${wide.li}`}>
-              <p className="mx-auto mb-6 max-w-[34em] text-center text-base leading-relaxed text-moss md:mb-8 md:text-lg">{item.bridge}</p>
+
               {/* Gallery panel (Paul 2026-11-11): a dark warm band that breaks from the pale cards around it, covers as the main thing, museum-label captions. */}
               <article id="immersive-teaser" className="w-full scroll-mt-24 rounded-[1.25rem] bg-[#1d1915] px-5 py-12 text-[#f1e9da] md:px-12 md:py-20">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d3ad62] md:text-sm">{item.tag}</p>
@@ -287,6 +257,7 @@ export default function Showcase() {
                             <span aria-hidden="true">{room.cta}</span>
                             <ArrowUpRight size={16} weight="bold" aria-hidden="true" className="shrink-0" />
                           </a>
+                          <RoomPair index={roomIndex} lang={lang}/>
                         </div>
                       </li>
                     );
@@ -329,6 +300,9 @@ export default function Showcase() {
                 </details>
               </li>
             )}
+            <li className={wide.li}>
+              <StudioNotes lang={lang} rooms={item.rooms} films={collection.shortFilms} lens={item.lens} label={s.lensLabel} bridge={item.bridge} />
+            </li>
             </Fragment>
             );
           })}
