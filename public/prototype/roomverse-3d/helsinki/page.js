@@ -13,10 +13,10 @@ const copy={
   zh:{
     title:"赫爾辛基的藍色時光",caption:"窗外冬日港灣，室內暖燈與黑膠。從雪晨坐到藍色時光。",
     portfolioHome:"回到作品集",travelDoorBtn:"其他房間",lang:"EN",language:"Switch to English",
-    enter:"走進工作室　→",loading:"正在準備房間…",failed:"裝置無法顯示 3D，保留工作室的場景封面。",
+    enter:"走進工作室　→",loading:"正在準備房間…",failed:"裝置無法顯示 3D，保留工作室的封面插畫。",
     guide:"拖曳或用方向鍵環顧，雙指縮放。點唱機聽音樂，點門去別的房間。",
-    credit:"以赫爾辛基南港為靈感的互動空間習作。封面為實際 3D 渲染畫面，窗景為原創景觀。Paul × AI 共同創作。",
-    room:"港邊工作室 360° 互動場景",poster:"冬日港灣的藍色時光，暖燈照亮藍灰色閱讀椅與白樺木家具。",
+    credit:"以赫爾辛基南港為靈感的互動空間習作。封面為依據房間設計特別繪製的插畫，窗景為原創景觀。Paul × AI 共同創作。",
+    room:"港邊工作室 360° 互動場景",poster:"封面插畫：冬日港灣的藍色時光，暖燈照亮藍灰色閱讀椅與白樺木家具。",
     views:"選擇視角",moods:"選擇光線",view:["入口","工作桌","閱讀椅","唱機","港灣","回望入口","房中央","桌腳細節"],
     mood:["雪晨","藍色時光","雪夜"],full:"全螢幕",exit:"退出",plus:"放大",minus:"縮小",
     previous:"上一首",next:"下一首",play:"播放",pause:"暫停",sleep:"定時停止播放",off:"不計時",min:" 分鐘",error:"無法播放這首曲子。"
@@ -24,10 +24,10 @@ const copy={
   en:{
     title:"Helsinki Blue Hour",caption:"A winter harbour, warm lamplight and vinyl. Stay from snowy morning to blue hour.",
     portfolioHome:"Return to Portfolio",travelDoorBtn:"Other rooms",lang:"中文",language:"切換至繁體中文",
-    enter:"Enter the studio　→",loading:"Preparing the room…",failed:"3D is unavailable. The rendered room cover remains on view.",
+    enter:"Enter the studio　→",loading:"Preparing the room…",failed:"3D is unavailable. The studio cover illustration remains on view.",
     guide:"Drag or use the arrow keys to look around. Pinch to zoom. Tap the record player for music or the door to travel.",
-    credit:"An interactive study inspired by Helsinki’s South Harbour. Cover: an actual 3D render with an imagined harbour view. Created by Paul × AI.",
-    room:"360° interactive harbour studio",poster:"Blue hour over a winter harbour, with lamplight, a blue-grey reading chair and birch furniture.",
+    credit:"An interactive study inspired by Helsinki’s South Harbour. The cover is an original illustration inspired by the room design, and the harbour is imagined. Created by Paul × AI.",
+    room:"360° interactive harbour studio",poster:"Cover illustration: blue hour over a winter harbour, with lamplight, a blue-grey reading chair and birch furniture.",
     views:"Views",moods:"Light",view:["Entry","Desk","Chair","Records","Harbour","Look back","Centre","Joinery"],
     mood:["Snow morning","Blue hour","Snow night"],full:"Full screen",exit:"Exit",plus:"Zoom in",minus:"Zoom out",
     previous:"Previous recording",next:"Next recording",play:"Play",pause:"Pause",sleep:"Sleep timer",off:"Timer off",min:" min",error:"This recording is unavailable."

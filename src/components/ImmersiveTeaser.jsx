@@ -3,7 +3,7 @@ import { useLang } from "../i18n.jsx";
 import { withDemoLang } from "../demoLinks.js";
 
 // A homepage preview only. The full stories, artwork and music remain in Arts.
-// Reuse room covers, including the Helsinki rendered scene, without loading any 3D scene.
+// Reuse the rooms’ specially drawn cover artwork, without loading any 3D scene.
 const posters = [
   "/prototype/roomverse-3d/poster-desktop.webp",
   "/prototype/roomverse-3d/bedroom/poster-night-desktop.webp",
@@ -19,7 +19,7 @@ const copy = {
     entrance: "進入房間",
     music: "音樂廳",
     musicDetail: "從房間走進音樂，選一首想聽的曲子。",
-    note: "房間封面 · 點擊進入互動作品",
+    note: "房間封面插畫 · 點擊進入互動作品",
   },
   en: {
     title: "Immersive Collection",
@@ -28,7 +28,7 @@ const copy = {
     entrance: "Step inside",
     music: "Music Lounge",
     musicDetail: "From the rooms to the music: choose a track to listen to.",
-    note: "Room covers · Open a room to explore it",
+    note: "Room cover artwork · Open a room to explore it",
   },
 };
 
