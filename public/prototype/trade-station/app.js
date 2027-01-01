@@ -410,8 +410,20 @@ function load(x, at, name = '', keepOrder = false, context=null) {
 }
 $('#open').onclick=()=>$('#file').click()
 $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f) return
-  try{if(f.size>1e6) throw Error(t('檔案太大','the file is too big'));load(JSON.parse(await f.text()));say(t('已打開。檔案只留在這一頁，不會上傳。','Opened. The file stays on this page and is not uploaded.'))}catch(err){say(t('打不開這個案件檔：','This case file did not open: ')+(err instanceof SyntaxError?t('格式不對','wrong format'):err.message))}}
-$('#save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(c,null,1)],{type:'application/json'}));a.download=c.id+'-'+c.run.date+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+  try{if(f.size>1e6) throw Error(t('檔案太大','the file is too big'));load(JSON.parse(await f.text()));$('#backupNotice').hidden=true;say(t('已打開。檔案只留在這一頁，不會上傳。','Opened. The file stays on this page and is not uploaded.'))}catch(err){say(t('打不開這個案件檔：','This case file did not open: ')+(err instanceof SyntaxError?t('格式不對','wrong format'):err.message))}}
+function backupMessage(){
+  $('#backupMessage').textContent=t(
+    '已開始下載案件備份（.json）。這不是一般報表，而是供日後繼續操作用的檔案。下次回到本工具，點選「匯入案件備份」並選取下載的檔案。若需要閱讀或分享報表，請點「列印／PDF」，在列印視窗選擇另存 PDF。備份可能包含你輸入的資料，請妥善保管。',
+    'Your case backup (.json) is downloading. This is a file for continuing your work, not a report to read. Return to this tool, select “Import backup” and choose the downloaded file. To read or share a report, choose “Print / PDF” and save as PDF in the print dialog. Keep your backup private if it contains information you entered.'
+  )
+}
+$('#backupDismiss').onclick=()=>{$('#backupNotice').hidden=true;$('#save').focus({preventScroll:true})}
+$('#save').onclick=()=>{
+  if(!c){say(t('請先開啟一個案件。','Open a case first.'));return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(c,null,1)],{type:'application/json'}));a.download=c.id+'-'+c.run.date+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  $('#backupNotice').hidden=false
+  backupMessage()
+}
 
 const LABEL={goods:['工廠單價（美元）','factory price (US$)'],price:['你開的單價（美元）','your price (US$)'],qty:['數量','quantity'],packing:['每件包裝（美元）','packing each (US$)'],cbmPerUnit:['每件體積（立方米）','volume each (m³)'],freightPerCbm:['每立方米海運（美元）','sea freight per m³ (US$)'],papers:['文件和報關（美元）','papers and customs (US$)'],test:['檢驗（美元）','testing (US$)'],shelf:['零售價','shelf price'],tax:['當地稅（%）','local tax (%)'],shopShare:['零售商毛利（%）','shop margin (%)'],importerShare:['進口商毛利（%）','importer margin (%)'],duty:['關稅（%）','duty (%)'],fx:['匯率','exchange rate'],approveDays:['買方核准（天）','approval (days)'],seaDays:['海運（天）','sea (days)']}
 $('#print').onclick=()=>{
@@ -479,6 +491,8 @@ function words(){
   for(const e of document.querySelectorAll('[data-en]')){e.dataset.zh??=e.textContent;e.textContent=zh?e.dataset.zh:e.dataset.en}
   for(const e of document.querySelectorAll('[data-hint-en]')){e.dataset.hintZh??=e.placeholder;e.placeholder=zh?e.dataset.hintZh:e.dataset.hintEn}
   for(const e of document.querySelectorAll('[data-value-en]')){e.dataset.valueZh??=e.defaultValue;if([e.dataset.valueZh,e.dataset.valueEn].includes(e.value)) e.value=zh?e.dataset.valueZh:e.dataset.valueEn}
+  $('#file').setAttribute('aria-label',t('案件備份','Case backup'))
+  if(!$('#backupNotice').hidden) backupMessage()
   $('#annual-case').href='../five-points/?lang='+t('zh','en')
   $('#home').href='/?lang='+(zh?'zh':'en')+'&view=business'
   $('#lang').textContent=t('English','中文')

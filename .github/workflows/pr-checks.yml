@@ -92,6 +92,8 @@ jobs:
         run: npx playwright test tests/gaming-world.spec.js tests/language-url-sync.spec.js tests/jumpverse-card-copy.spec.js tests/portfolio-header.spec.js --reporter=line
       - name: Before Sailing settlement handoff
         run: npx playwright test tests/before-sailing.spec.js --grep 'poster, negotiation, replay and reservation' --reporter=line
+      - name: TradeRadar Station case backup reminder and JSON round trip
+        run: npx playwright test tests/trade-station.spec.js --grep 'case backup reminder|a saved case opens again' --workers=1 --retries=0 --reporter=line
       - name: TradeRadar Station production comparison
         run: npx playwright test tests/trade-station.spec.js --grep 'production comparison uses signed results' --reporter=line --output=trade-station-qa
       - name: Save production comparison screenshots

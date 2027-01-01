@@ -241,3 +241,33 @@ for(const width of [390,1440])for(const lang of ['zh','en'])test('approval and s
   await go('make');await expect(box).not.toBeChecked()
   await expect(page.locator('article h2')).toBeFocused()
 })
+
+for (const [width, lang] of [[1440, "zh"], [1440, "en"], [390, "zh"], [390, "en"], [320, "zh"]]) {
+  test(`case backup reminder explains JSON and PDF · ${width} ${lang}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(`${PAGE}?lang=${lang}&case=us-tools`);
+    await expect(page.locator('[data-case="us-tools"]')).toHaveAttribute("aria-pressed", "true");
+    const notice = page.locator("#backupNotice");
+    await expect(notice).toBeHidden();
+    await expect(page.locator("#open")).toHaveText(lang === "zh" ? "匯入案件備份" : "Import backup");
+    await expect(page.locator("#print")).toHaveText(lang === "zh" ? "列印／PDF" : "Print / PDF");
+    const [download] = await Promise.all([page.waitForEvent("download"), page.locator("#save").click()]);
+    expect(download.suggestedFilename()).toMatch(/^us-tools-.*\.json$/);
+    const path = await download.path();
+    const saved = JSON.parse((await import("node:fs")).readFileSync(path, "utf8"));
+    expect(saved.id).toBe("us-tools");
+    await expect(notice).toBeVisible();
+    await expect(page.locator("#backupMessage")).toContainText(".json");
+    await expect(page.locator("#backupMessage")).toContainText(lang === "zh" ? "匯入案件備份" : "Import backup");
+    await expect(page.locator("#backupMessage")).toContainText("PDF");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.locator("#lang").click();
+    await expect(page.locator("#backupMessage")).toContainText(lang === "zh" ? "Import backup" : "匯入案件備份");
+    await page.locator("#backupDismiss").click();
+    await expect(notice).toBeHidden();
+    await expect(page.locator("#save")).toBeFocused();
+    await page.locator("#file").setInputFiles({ name: download.suggestedFilename(), mimeType: "application/json", buffer: (await import("node:fs")).readFileSync(path) });
+    await expect(page.locator("#say")).toContainText(lang === "zh" ? "Opened." : "已打開");
+    await expect(notice).toBeHidden();
+  });
+}
