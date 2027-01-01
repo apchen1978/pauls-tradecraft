@@ -13,6 +13,7 @@ import { mergeGeometries, mergeVertices } from "../vendor/BufferGeometryUtils.js
 import { finishListeningCorner, finishMoonCup, moonScreen, glassesShell } from "./listening-corner.js?v=auto";
 import { filmTone } from "../film-tone.js?v=auto";
 import { createSneakers } from "./sneakers.js?v=auto";
+import { createBoard, createCard, DOOR as DOOR_LINES, NOTE as NOTE_LINES, PHONE_SUNDAY } from "./board-story.js?v=auto";
 import { createCoffeeMachine } from "./coffee-machine.js?v=auto";
 import { buildDeskChair, evaMaterials, soleShadow, fitSoles, linenFinish, bedsideWisp } from "./brooklyn-finishes.js?v=auto";
 import { measureRobotFace, addCompanion, buildRobotDetail } from "../robot-detail.js?v=auto"; // the little robot's finer parts, shared by Rooms 01, 02 and 03
@@ -323,7 +324,7 @@ function deskMouse() {
   return [mergeGeometries([shell, wheel], false), new THREE.MeshStandardMaterial({ map, roughness: .52 })];
 }
 
-export async function start({ stage, bubble = null, hitTarget = null, lang = "zh", copy = () => ({}), onShortView = () => {}, onTravelChoice = () => {}, onChoiceChange = () => {} }) {
+export async function start({ stage, bubble = null, hitTarget = null, lang = "zh", copy = () => ({}), onShortView = () => {}, onTravelChoice = () => {}, onChoiceChange = () => {}, onMoodChange = () => {}, onLookChange = () => {} }) {
   const compact = matchMedia("(max-width: 768px), (max-width: 1024px) and (max-height: 500px)").matches;
   // Painted surfaces from Codex (floor, walls, rugs, oak, fabrics, window dressings, screen, bookshelf rows). Each material starts with a
   // code-drawn stand-in and swaps to the painting when it arrives, so a slow or failed download never leaves a blank room.
@@ -347,7 +348,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     return t;
   };
   const ceil = { glow: null }; // the pool of light on the ceiling
-  const CEILING_GLOW = { focus: .55, weekend: .34, golden: .18, night: 0, sunday: .2, series: 0 };
+  const CEILING_GLOW = { focus: .2, weekend: .14, golden: .08, night: 0, sunday: 0, series: 0 }; // Paul 2027-01-01: turned down, it was a white hole above the ring; off on Sunday morning, like the lamp
+  let board = null, sneakersByDoor = null; // the whiteboard story (board-story.js)
   const live = { mood: "focus" }; // the current mood, readable before the moods block exists
   const SPRITE_TINT = { focus: 1, weekend: .88, golden: .85, night: .45, sunday: .8, series: .6 };
   const chosen = { wall: "paper", rug: "modern", window: "linen", bedding: "olive", posters: "C", tv: "auto", led: "auto", desktop: "minimal", screen: "city", sofa: "slate", shelf: "mixed" };
@@ -403,7 +405,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   // The bed look walks in from the foot of the rug: from the corner the harbour print on the near wall filled a third of the picture and squeezed the bed to one side.
   { const from = compact ? new THREE.Vector3(.35, 1.5, .75) : new THREE.Vector3(-.15, 1.5, .55), to = compact ? new THREE.Vector3(1.0, .92, -2.2) : new THREE.Vector3(.98, .86, -2.0), d = to.clone().sub(from);
     LOOKS.bed = { pos: from, yaw: Math.atan2(-d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)), zoom: compact ? .95 : 1.1 }; }
-  let lookRun = 0, lookName = "center";
+  // The whiteboard, read from arm's length: the board fills the upper part and its card sits below it.
+  LOOKS.board = compact ? { pos: new THREE.Vector3(-.62, 1.5, -.6), yaw: Math.PI / 2, pitch: -.2, zoom: 1.05 } : { pos: new THREE.Vector3(-.62, 1.52, -.6), yaw: Math.PI / 2, pitch: -.14, zoom: 1.05 };
+  let lookRun = 0, lookName = "center", boardFrom = "center";
   const setZoom = (z) => { camera.zoom = z; camera.updateProjectionMatrix(); };
   // The opening look is the centre (Paul, 2026-10-23): standing in the middle of the room facing the window wall, free to turn all the way round.
   // The corner looks (desk and window, TV wall, bed side) are one tap away.
@@ -411,12 +415,13 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const wrapPi = (a) => Math.atan2(Math.sin(a), Math.cos(a)); // the short way round
   // Like Room 03's close-up corner: the first time a look frames something tappable, a one-line hint says where to tap (Paul 2026-11-11).
   const lookHinted = new Set();
-  function hintForLook(name) { const key = name === "work" ? "hint-work" : name === "bed" ? "hint-bed" : name === "sofa" ? "hint-sofa" : null; if (!key || lookHinted.has(key)) return; lookHinted.add(key); setTimeout(() => { if (lookName === name) showPropStory(key); }, 1500); }
+  function hintForLook(name) { const key = name === "work" ? "hint-work" : name === "bed" ? "hint-bed" : name === "sofa" ? "hint-sofa" : name === "tv" ? "hint-board" : null; if (!key || lookHinted.has(key)) return; lookHinted.add(key); setTimeout(() => { if (lookName === name) showPropStory(key); }, 1500); }
   function lookTo(name, cinema = false) {
     if (!cinema) tvShort.stop();
     const to = LOOKS[name]; if (!to) return Promise.resolve(false);
     if (name !== lookName && storyKey?.startsWith("hint-")) { clearTimeout(storyTimer); storyCaption.style.opacity = "0"; storyKey = null; }
     hintForLook(name);
+    if (name === "board") { if (lookName !== "board") boardFrom = lookName; boardCard?.show(mood); if (storyKey) hidePropStory(); } else boardCard?.hide();
     lookName = name; glide++;
     const abs = cinema || !Array.isArray(to);
     // A seat opposite the screen, clear of the coffee table and the controllers.
@@ -812,6 +817,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       showPropStory(now === 9 ? "vinyl-music-dusk" : now === 8 ? "vinyl-music-bay" : now === 7 ? "vinyl-music-light" : now === 6 ? "vinyl-music-train" : now === 5 ? "vinyl-music-golden" : now === 4 ? "vinyl-music-morning" : now === 3 ? "vinyl-music-game" : now === 2 ? "vinyl-music-night" : now === 0 ? "vinyl-music" : now === 1 ? "vinyl-music-b" : "vinyl-corner");
       return;
     }
+    if (story === "whiteboard") { onLookChange("board"); lookTo("board"); return; }
     if (story === "tv-screen" || story === "tv-panel") {
       const cur = chosen.tv === "auto" ? (mood === "weekend" || mood === "series" ? "film" : mood === "night" ? "play" : "off") : chosen.tv;
       const next = ({ off: "play", play: "game", game: "film", film: "off" })[cur] ?? "play";
@@ -829,6 +835,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       showPropStory(story === "game-pad-dock" ? "game-pad-ready" : story);
       return;
     }
+    if (story === "door-mat" || story === "sneakers") { showPropStory("door-" + (DOOR_LINES[mood] ? mood : "any")); return; }
+    if (story === "desk-note" && mood === "series") { showPropStory("desk-note-series"); return; }
+    if (story === "bedside-phone" && mood === "sunday") { showPropStory("phone-sunday"); return; }
     if (story) showPropStory(story === "bedside-phone" && mood === "night" ? "phone-music" : story === "bedside-phone" && mood === "series" ? "bedside-phone-lit" : story);
   });
   el.addEventListener("pointercancel", endDrag);
@@ -871,7 +880,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     "sofa-table-book-a": { zh: "茶几上放著兩本讀到一半的精裝書與鋼筆。", en: "Two hardbacks and a fountain pen waiting on the travertine table." },
     "sofa-table-book-b": { zh: "茶几上放著兩本讀到一半的精裝書與鋼筆。", en: "Two hardbacks and a fountain pen waiting on the travertine table." },
     "bed-wall-sconce": { zh: "床頭右側補了一盞小壁燈，睡前翻幾頁書剛好不刺眼。", en: "A warm reading sconce beside the headboard for a few quiet pages before sleep." },
-    "desk-note": { zh: "便條 2/3：「今晚早點睡，明天的光更好。」", en: "Note 2/3: “Go to bed early tonight; tomorrow's light is better.”" },
+    "desk-note": NOTE_LINES.focus, "desk-note-series": NOTE_LINES.series, "phone-sunday": PHONE_SUNDAY,
+    whiteboard: true, "door-mat": true, sneakers: true, "door-golden": DOOR_LINES.golden, "door-night": DOOR_LINES.night, "door-any": DOOR_LINES.any,
+    "hint-board": { zh: "點一下白板：這個週末的五件事。", en: "Tap the whiteboard: five things for the weekend." },
     "phone-music": { zh: "手機螢幕上的月亮，和杯子上的那一輪很像。", en: "The moon on the phone looks just like the one on the cup." },
     "bedside-phone-lit": { zh: "手機亮了一下：「到家了嗎？窗邊的燈幫你開著。」", en: "The phone lights up: “Home yet? I left the window lamp on for you.”" },
     "window-sill-cluster": { zh: "窗台上有一小盆多肉、一本還沒看完的本子，和一杯水。", en: "On the sill: a small succulent, a notebook left for later, and a glass of water." },
@@ -910,8 +921,11 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     };
   })();
   let storyTimer = 0, storyKey = null, vinylFound = false, vinylHintAt = -1e9, vinylRing = null; const vinylReadyAt = performance.now(); // vinylFound: the visitor has started the music, so the hints stop
+  const hidePropStory = () => { clearTimeout(storyTimer); storyCaption.style.opacity = "0"; storyKey = null; };
+  const boardCard = createCard({ stage, getLang: () => lang, onNext: async (name) => { onMoodChange(name); await setMood(name); },
+    onClose: () => { onLookChange(boardFrom); lookTo(boardFrom); } });
   function showPropStory(key) {
-    const story = PROP_STORIES[key]; if (!story) return;
+    const story = PROP_STORIES[key]; if (!story || boardCard.open()) return; // the whiteboard card speaks alone
     storyKey = key; storyCaption.textContent = story[lang] || story.zh; storyCaption.style.opacity = "1";
     clearTimeout(storyTimer); storyTimer = setTimeout(() => { storyCaption.style.opacity = "0"; storyKey = null; }, 4600);
   }
@@ -1016,6 +1030,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const floorMat = new THREE.MeshStandardMaterial({ map: boardsTexture(), color: "#f0e7da", roughness: .66 }); // a touch less orange: natural oak, not honey
   art("room02-brooklyn-oak-floor-v1.webp", { repeat: [ROOM.w / 1.2, ROOM.d / 1.2], apply: (t) => { floorMat.map = t; floorMat.needsUpdate = true; } }); // Codex's batch 19 narrow-strip oak (17 boards a picture, about 7 cm each); one picture is about 1.2 m of boards
   const ceilMat = new THREE.MeshStandardMaterial({ color: "#f3efe6", roughness: 1 });
+  // The room's light hangs 30 cm under the ceiling, so the plaster above it went pure white over a metre wide. A soft shoulder on the ceiling alone holds the pool as light, not as a hole; the room below is unchanged.
+  ceilMat.onBeforeCompile = (shader) => { shader.fragmentShader = shader.fragmentShader.replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\nreflectedLight.directDiffuse /= 1. + 1.5 * max(reflectedLight.directDiffuse.r, max(reflectedLight.directDiffuse.g, reflectedLight.directDiffuse.b));"); };
+  ceilMat.customProgramCacheKey = () => "room02-ceiling-shoulder-v1";
   const doorMat = new THREE.MeshStandardMaterial({ color: "#f1ece3", roughness: .5 }); // a painted white interior door, the American way (was a plain tan slab)
   const metalMat = new THREE.MeshStandardMaterial({ color: "#8d8a84", roughness: .35, metalness: .6 });
 
@@ -2298,7 +2315,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     mat.name = "door-mat"; mat.position.set(DOOR.x - .02, .006, HD - .42); mat.receiveShadow = true; root.add(mat);
   }
   // Paul 2026-12-31: a new pair drawn in code (sneakers.js): a real opening with a lining and a tongue, crossed laces, a round toe and a gum sole.
-  { const g = createSneakers({ compact }); g.position.set(DOOR.x - .02, .0122, HD - .418); g.rotation.y = Math.PI + .14; root.add(g); } // toes towards the room, the way they come off at the door
+  { const g = createSneakers({ compact }); g.position.set(DOOR.x - .02, .0122, HD - .418); g.rotation.y = Math.PI + .14; root.add(g); sneakersByDoor = g; } // toes towards the room, the way they come off at the door
   // The olive TradeRadar pack carries the folded bowl on its shoulder webbing.
   const travelBagSpot = { x: -.51, z: -1.2, yaw: 2.52 };
   let travelBag = null;
@@ -3263,9 +3280,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const frameBlack = new THREE.MeshStandardMaterial({ color: "#1d1f22", roughness: .5 });
   const printMats = [0, 1, 2].map((i) => {
     const x = (i - 1) * (POSTER.w + POSTER.gap);
-    const f = new THREE.Mesh(box(POSTER.w + .04, POSTER.h + .04, .022), frameBlack); f.name = "poster-frame"; f.position.set(x, POSTER.y, .011); f.castShadow = true; posters.add(f);
+    const f = new THREE.Mesh(box(POSTER.w + .04, POSTER.h + .04, .022), frameBlack); f.name = "poster-frame"; f.position.set(x, POSTER.y, .011); f.castShadow = f.receiveShadow = true; posters.add(f);
     const mat = new THREE.MeshStandardMaterial({ color: "#e9e4da", roughness: .6 });
-    const art = new THREE.Mesh(new THREE.PlaneGeometry(POSTER.w, POSTER.h), mat); art.name = "poster-print"; art.position.set(x, POSTER.y, .0225); posters.add(art);
+    const art = new THREE.Mesh(new THREE.PlaneGeometry(POSTER.w, POSTER.h), mat); art.name = "poster-print"; art.position.set(x, POSTER.y, .0225); art.receiveShadow = true; posters.add(art); // without it the Sunday beam washed out pictures it never reaches
     return mat;
   });
   // Room 01's morning harbour over the TV (Paul: it lifts the whole wall): the same stepped gold frame, 90 x 60 cm picture, centred 1.62 m up.
@@ -3459,8 +3476,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const part = (geo, mat, x, y, z, name) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.position.set(x, y, z); m.receiveShadow = true; g.add(m); return m; };
     const brass = new THREE.MeshStandardMaterial({ color: "#c2a36a", metalness: .48, roughness: .58 });
     part(rb(BW, BH, .008), new THREE.MeshStandardMaterial({ color: "#f3f2ee", roughness: .32, metalness: .08 }), 0, 0, .022, "whiteboard-glass");
-    const faceTex = texLoader.load(new URL("../art/room02-whiteboard-v1.webp", import.meta.url).href, (t) => { t.colorSpace = THREE.SRGBColorSpace; render(); }); faceTex.anisotropy = 8;
-    part(new THREE.PlaneGeometry(BW - .01, BH - .01), new THREE.MeshStandardMaterial({ map: faceTex, roughness: .55 }), 0, 0, .0265, "whiteboard-face");
+    board = createBoard({ compact, url: (file) => new URL("../art/" + file, import.meta.url).href, redraw: () => redraw() }); // board-story.js: the same picture, plus the mood's ticks
+    part(new THREE.PlaneGeometry(BW - .01, BH - .01), new THREE.MeshStandardMaterial({ map: board.map, roughness: .55 }), 0, 0, .0265, "whiteboard-face");
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) part(new THREE.CylinderGeometry(.0042, .0042, .018, 12), brass, sx * (BW / 2 - .04), sy * (BH / 2 - .045), .009, "whiteboard-standoff").rotation.x = Math.PI / 2;
     const ledgeY = -BH / 2 - .016;
     part(new THREE.BoxGeometry(.5, .007, .04), new THREE.MeshStandardMaterial({ color: "#d4b483", roughness: .72 }), 0, ledgeY, .042, "whiteboard-ledge");
@@ -3936,8 +3953,9 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
                bedLamp: 1.6, shade: .55, screen: 0, led: .45, glow: .2, ceiling: 0, monitor: 1, tv: 0, blind: .08, deskSpot: 2.0, ledCol: "#ffb066", screenCol: "#c6cdf0" },
     night:   { time: "night", sky: "#ffffff", bg: "#1d2230", exposure: 1.05, hemi: [.44, "#7d8fb8", "#3a3442"], sun: [0, "#9db4ff", 2.3], fill: [1.5, "#ffcf9a"],
                bedLamp: .7, shade: 1.45, screen: 1.88, led: .94, glow: .25, ceiling: 0, monitor: 1.3, tv: 0, blind: .18, deskSpot: 4.2, deskPool: 3.65, ledCol: "#8f7bff", screenCol: "#8f9bff" }, // keep the violet wash local to the desk
-    sunday:  { time: "day",   sky: "#ffe6cc", bg: "#dccdb9", exposure: 1.1, hemi: [1.0, "#f8e7d5", "#d6c2a4"], sun: [1.8, "#ffcf94", 1.45], fill: [2.5, "#ffd9b0"],
-               bedLamp: 0, shade: .1, screen: 0, led: 0, glow: 0, ceiling: 0, monitor: 1, tv: 0, blind: .62, deskSpot: 1.8, ledCol: "#ffb066", screenCol: "#c6cdf0" },
+    // Sunday, just after sunrise (Paul 2027-01-01: the three daytime moods looked alike): the room is still in cool blue-grey shade and one low peach beam comes in from the right, under the blind, across the desk wall.
+    sunday:  { time: "day",   sky: "#ffe9dc", bg: "#cfcdd0", exposure: 1.1, hemi: [1.02, "#eceaf0", "#d2c2b0"], sun: [5.2, "#ffc592", 1.98], sunFrom: [2.9, -4.7], sunTo: [-.3, 1.0, 0], fill: [1.2, "#ffe2c8"],
+               bedLamp: 0, shade: .1, screen: 0, led: 0, glow: 0, ceiling: 0, monitor: 1, tv: 0, blind: .46, deskSpot: 1.8, ledCol: "#ffb066", screenCol: "#c6cdf0" },
     // Room 01's 追劇夜 (series night), now here too: ceiling light off, the TV playing, the amber strip and one warm lamp, the blind drawn most of the way
     series:  { time: "night", sky: "#ffffff", bg: "#1b2030", exposure: 1.12, hemi: [.62, "#7a86ad", "#4a4350"], sun: [0, "#9db4ff", 2.3], fill: [0, "#ffb978"], // the fill light sits at the ceiling ring; turn it off with the fixture
                bedLamp: 3, shade: .9, screen: .8, led: 1.7, glow: .6, ceiling: 0, monitor: 1, tv: 1.2, blind: .5, deskSpot: 1.7, ledCol: "#ff9a55", screenCol: "#c6cdf0" },
@@ -3988,12 +4006,12 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     stopPhonePulse();
     const phone = root.getObjectByName("bedside-phone"), mat = phone?.userData.screenMat, glowMat = phone?.userData.glowMat;
     if (!phone || !mat || !glowMat) return;
-    const lit = name === "series", music = name === "night";
-    phone.rotation.z = lit || music ? Math.PI : 0;
-    phone.userData.screenMesh.visible = lit || music;
+    const lit = name === "series", music = name === "night", sent = name === "sunday"; // Sunday: a message just sent, a steady screen
+    phone.rotation.z = lit || music || sent ? Math.PI : 0;
+    phone.userData.screenMesh.visible = lit || music || sent;
     phone.userData.glowMesh.visible = lit;
     mat.emissiveMap = music ? (phone.userData.moon ??= moonScreen()) : phone.userData.notification;
-    mat.emissiveIntensity = music ? .6 : lit ? (reducedMotion() ? PHONE_NOTIFY : PHONE_IDLE) : 0;
+    mat.emissiveIntensity = music ? .6 : sent ? .9 : lit ? (reducedMotion() ? PHONE_NOTIFY : PHONE_IDLE) : 0;
     glowMat.opacity = lit && reducedMotion() ? PHONE_GLOW * .6 : 0;
     if (!lit || reducedMotion()) return;
     const fire = () => {
@@ -4038,6 +4056,8 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     bedSconceWashMat.opacity = m.bedLamp > 0 ? Math.min(.55, .14 + m.bedLamp * .13) : 0;
     pocketGlowMat.emissiveIntensity = BEDSIDE_POCKET_GLOW[name] ?? 0;
     applyBedsidePhone(name);
+    board?.show(name); if (boardCard.open()) boardCard.turn(name);
+    if (sneakersByDoor) sneakersByDoor.visible = name !== "golden"; // golden hour: gone to the gym
     screenLight.intensity = m.screen; monitor.material.color.setScalar(m.monitor);
     ledStrip.material.emissiveIntensity = m.led * 1.4; ledGlow.material.opacity = m.glow; applyLed();
     ceilingLight.material.emissiveIntensity = m.ceiling * 3;
@@ -4235,6 +4255,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
       bedPosterBox: (() => { const b = new THREE.Box3().setFromObject(bedPoster); return { min: b.min.toArray(), max: b.max.toArray() }; })(),
       ceilingLamp: { color: "#" + ceilingLight.material.color.getHexString(), emissiveIntensity: ceilingLight.material.emissiveIntensity, glowOpacity: ceil.glow?.material.opacity ?? null },
       fillIntensity: fill.intensity,
+      boardStory: { ...board.state(), open: boardCard.open(), sneakers: (() => { let vertices = 0, meshes = 0; sneakersByDoor.traverse((o) => { if (o.isMesh) { meshes++; vertices += o.geometry.attributes.position.count; } }); return { visible: sneakersByDoor.visible, vertices, meshes }; })() },
       plaque: (() => { const b = new THREE.Box3().setFromObject(plaque); return { min: b.min.toArray(), max: b.max.toArray(), loaded: !!plaqueTex.image }; })(),
       // Series-night phone: face up (rotation.z = pi) with its screen and glow lit only while a notification pulses.
       bedsidePhone: (() => { const phone = root.getObjectByName("bedside-phone"); if (!phone) return null; return { faceUp: Math.abs(Math.abs(phone.rotation.z) - Math.PI) < .01, screenEmissive: +phone.userData.screenMat.emissiveIntensity.toFixed(3), glowOpacity: +phone.userData.glowMat.opacity.toFixed(3), meshes: 2 }; })(),
@@ -4631,6 +4652,6 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     choices: Object.fromEntries(Object.entries(CHOICES).map(([k, v]) => [k, Array.isArray(v) ? v : Object.keys(v)])),
     // average brightness of the rendered frame (0-255), so tests can prove no mood is blown out or crushed to black
     brightness() { render(); const gl = renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); let sum = 0, n = 0; for (let i = 0; i < px.length; i += 4 * 37) { sum += (px[i] + px[i + 1] + px[i + 2]) / 3; n++; } return sum / n; },
-    setLang(l) { lang = l; tvShort.setLang(l); if (storyKey) storyCaption.textContent = PROP_STORIES[storyKey][l] || PROP_STORIES[storyKey].zh; renderer.domElement.setAttribute("aria-label", TEXT[l].canvas); if(hitTarget)hitTarget.setAttribute("aria-label",copy().robotLine||"Follow me, back to the living room."); },
+    setLang(l) { lang = l; boardCard.refresh(); tvShort.setLang(l); if (storyKey) storyCaption.textContent = PROP_STORIES[storyKey][l] || PROP_STORIES[storyKey].zh; renderer.domElement.setAttribute("aria-label", TEXT[l].canvas); if(hitTarget)hitTarget.setAttribute("aria-label",copy().robotLine||"Follow me, back to the living room."); },
   };
 }

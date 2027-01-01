@@ -25,7 +25,9 @@ test("series night turns the bedside phone face up and pulses a notification; mu
   await expect.poll(async () => (await phoneState(page)).glowOpacity, { timeout: 8000, intervals: [100] }).toBe(0);
   await page.evaluate(() => window.__bedroom.setMood("night"));
   expect(await phoneState(page)).toMatchObject({ faceUp: true, screenEmissive: .6, glowOpacity: 0 });
-  for (const mood of ["focus", "golden", "sunday", "weekend"]) {
+  await page.evaluate(() => window.__bedroom.setMood("sunday"));
+  expect(await phoneState(page), "Sunday: the message just sent, a steady screen").toMatchObject({ faceUp: true, screenEmissive: .9, glowOpacity: 0 });
+  for (const mood of ["focus", "golden", "weekend"]) {
     await page.evaluate(async (m) => { await window.__bedroom.setMood(m); }, mood);
     expect(await phoneState(page), `${mood}: back to face down and dark`).toMatchObject({ faceUp: false, screenEmissive: 0, glowOpacity: 0 });
   }
