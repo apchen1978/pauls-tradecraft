@@ -153,6 +153,15 @@ const scenes = [
   ["ws-frame-river","布拉格","Prague",762,506,"等一艘船","Waiting for a Boat","船尾劃過金色水面。他等的光就在後面。","A boat crosses the gold. The light he waited for trails behind.","city-prague"],
   ["ws-frame-portrait","布拉格","Prague",762,506,"這次不加鹽","No Salt This Time","一句只有兩人懂的玩笑，讓風裡的她笑出了聲。","She laughs into the wind at a joke only two people understand.","city-prague"],
   ["ws-frame-together","布拉格","Prague",762,506,"這一次，你也入鏡","This Time, You Too","快門響起的那一秒，兩人都沒看鏡頭。","When the shutter clicked, neither of them was looking at the camera.","city-prague"],
+  ["ws-cusco-sunrise","庫斯科與馬丘比丘","Cusco & Machu Picchu",1100,734,"屋頂上的第一道光","First Light on the Rooftops","日光越過山脊，一排紅瓦先亮了起來。","The sun clears the ridge and catches a row of terracotta roofs.","city-cusco"],
+  ["ws-cusco","庫斯科與馬丘比丘","Cusco & Machu Picchu",768,512,"先坐一會兒","A Moment in the Square","Grace 手裡還握著那張紙，抬頭看見廣場上的鐘樓。","Still holding the folded page, Grace looks up at the bell towers.","cusco"],
+  ["ws-sanpedroweave","庫斯科與馬丘比丘","Cusco & Machu Picchu",768,512,"織帶的另一端","Across the Weaving","在聖佩德羅市場，Grace 順著一道紅線望向織工 Rosa。","At San Pedro Market, Grace follows a red thread across the cloth to Rosa, the weaver.","sanpedroweave"],
+  ["ws-andes-village","庫斯科與馬丘比丘","Cusco & Machu Picchu",960,640,"山裡的染線","Skeins in the Sun","一排染線在山風裡晾著，兩隻羊駝從木欄後探出頭。","Dyed yarn dries in the mountain breeze. Two alpacas peer over the fence.","sanpedroweave"],
+  ["ws-sacred-rail","庫斯科與馬丘比丘","Cusco & Machu Picchu",960,640,"沿河的藍色列車","The Blue Train","聖谷的梯田下，列車與河流在彎道上並肩。","Below the terraces of the Sacred Valley, the train follows a bend in the river.","valleytrain"],
+  ["ws-valleytrain","庫斯科與馬丘比丘","Cusco & Machu Picchu",768,512,"三十年的摺痕","Thirty Years in the Folds","窗外的山影往後退。Grace 在桌上攤開二十二歲那年剪下的一頁。","The mountains slip past the window as Grace unfolds a page she clipped at twenty-two.","valleytrain"],
+  ["ws-andes-mist","庫斯科與馬丘比丘","Cusco & Machu Picchu",1320,880,"霧裡的石階","Steps in the Mist","石階在幾步之外消失，眼前只剩岩縫裡的紅花。","The steps disappear into mist just beyond a few red flowers among the rocks.","cloudridge"],
+  ["ws-andes-clear","庫斯科與馬丘比丘","Cusco & Machu Picchu",1320,880,"雲霧散開以後","Above the Clouds","霧散了。馬丘比丘的石牆順著山勢，一層一層伸向遠方。","The mist lifts. The stone walls of Machu Picchu trace the slope, terrace by terrace.","cloudridge"],
+  ["ws-andes-sunset","庫斯科與馬丘比丘","Cusco & Machu Picchu",1100,734,"妳現在到了","You’re Here Now","太陽落進山谷，Grace 一個人在長椅上坐了很久。","As the sun sinks into the valley, Grace lingers on the bench.","city-cusco"],
 ];
 
 export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titleEn, sceneZh, sceneEn, lesson]) => {
@@ -160,7 +169,7 @@ export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titl
   const image = base + ".webp";
   const study = id.startsWith("ws-room-") || id.startsWith("ws-rug-");
   return {
-    id, city: {zh, en}, lesson, date: ["New Orleans", "Mexico City", "Venice", "Marrakech", "Prague"].includes(en) ? "2026-12-31" : ["Rovaniemi", "Kuala Lumpur", "Buenos Aires", "Lisbon", "Istanbul"].includes(en) ? "2026-12-30" : "2026-12-27", width, height,
+    id, city: {zh, en}, lesson, date: en === "Cusco & Machu Picchu" ? "2027-01-01" : ["New Orleans", "Mexico City", "Venice", "Marrakech", "Prague"].includes(en) ? "2026-12-31" : ["Rovaniemi", "Kuala Lumpur", "Buenos Aires", "Lisbon", "Istanbul"].includes(en) ? "2026-12-30" : "2026-12-27", width, height,
     frame: study ? "walnut-gold" : "pale-oak",
     image,
     imageSmall: width > 800 ? base + "-mobile.webp" : image,

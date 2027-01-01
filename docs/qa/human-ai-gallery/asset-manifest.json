@@ -5988,5 +5988,236 @@
         "sha256": "e30fa253e7a7607115869765dd0c479ef7b513bfce59040340f65ac1eb9cfe49"
       }
     ]
+  },
+  {
+    "id": "ws-cusco-sunrise",
+    "source": "well-said/codex/images/cusco-sunrise.webp",
+    "sourceSha256": "a5e123974aeeed5847fb69cf1c97f3df633e3528aaffe2e916e34ce8f3ecaf13",
+    "derivatives": [
+      {
+        "file": "ws-cusco-sunrise.webp",
+        "width": 1100,
+        "height": 734,
+        "bytes": 224650,
+        "sha256": "a5e123974aeeed5847fb69cf1c97f3df633e3528aaffe2e916e34ce8f3ecaf13"
+      },
+      {
+        "file": "ws-cusco-sunrise-mobile.webp",
+        "width": 800,
+        "height": 534,
+        "bytes": 107684,
+        "sha256": "76f1d7157c42dc42900a33923ab80168fc7db8b9f1c0bf2862b104557618dd06"
+      },
+      {
+        "file": "ws-cusco-sunrise-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 54550,
+        "sha256": "6b381a3bdea686f1a95f06c370986181dcccfe771850ddb4f4acd2507d827ee4"
+      }
+    ]
+  },
+  {
+    "id": "ws-cusco",
+    "source": "well-said/codex/images/life-cusco.webp",
+    "sourceSha256": "5faf94e1a48281cebe398350ccf56c2ce86170f0c6a722ac1cf64c8f38502590",
+    "derivatives": [
+      {
+        "file": "ws-cusco.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 99320,
+        "sha256": "5faf94e1a48281cebe398350ccf56c2ce86170f0c6a722ac1cf64c8f38502590"
+      },
+      {
+        "file": "ws-cusco-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 45510,
+        "sha256": "6bb720221202c7261b248289f800310da4996b9a1dc7e025704e059ae5089cdd"
+      }
+    ]
+  },
+  {
+    "id": "ws-sanpedroweave",
+    "source": "well-said/codex/images/city-sanpedroweave.webp",
+    "sourceSha256": "a382dc7df0bd6dc48d0ef082e5b92708f4ea8ad95b6ae6915af0ea6110648158",
+    "derivatives": [
+      {
+        "file": "ws-sanpedroweave.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 94530,
+        "sha256": "a382dc7df0bd6dc48d0ef082e5b92708f4ea8ad95b6ae6915af0ea6110648158"
+      },
+      {
+        "file": "ws-sanpedroweave-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 55702,
+        "sha256": "6408b9740ec43bc3f809d1e90353d247ac44c57efe609cdfea976ba06691495b"
+      }
+    ]
+  },
+  {
+    "id": "ws-andes-village",
+    "source": "well-said/codex/images/andes-village.webp",
+    "sourceSha256": "c13cb03761e68b864f7ee2f030f83f90d9f099e1bab270ce73e65e5b7ba9750a",
+    "derivatives": [
+      {
+        "file": "ws-andes-village.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 197532,
+        "sha256": "c13cb03761e68b864f7ee2f030f83f90d9f099e1bab270ce73e65e5b7ba9750a"
+      },
+      {
+        "file": "ws-andes-village-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 108918,
+        "sha256": "57744603f1111055e1a8dbd4657092cbcb411566dd445198261bacc9fc2c3461"
+      },
+      {
+        "file": "ws-andes-village-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 59920,
+        "sha256": "b5528c88cfc8bd48937f1d5c1c20dab36ba874ffba6c8076efa3a9d0358a27b5"
+      }
+    ]
+  },
+  {
+    "id": "ws-sacred-rail",
+    "source": "well-said/codex/images/sacred-rail.webp",
+    "sourceSha256": "b632797a501ac838cf93a10b7e20c98c2093ef8e932095a59f063657b97ff4fd",
+    "derivatives": [
+      {
+        "file": "ws-sacred-rail.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 203966,
+        "sha256": "b632797a501ac838cf93a10b7e20c98c2093ef8e932095a59f063657b97ff4fd"
+      },
+      {
+        "file": "ws-sacred-rail-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 106078,
+        "sha256": "874bf5eebd668db58db3b16cf6535366d2c2261b639d01ff16bc3db6d057c4fe"
+      },
+      {
+        "file": "ws-sacred-rail-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 58406,
+        "sha256": "c0c6782ab37c9859395ed70fe2b2f816e1ca04379f743edbead2f6b8a40b1832"
+      }
+    ]
+  },
+  {
+    "id": "ws-valleytrain",
+    "source": "well-said/codex/images/city-valleytrain.webp",
+    "sourceSha256": "ea2ac81a20f5ffbdce79511a070caaa91881917e2b30bd216b9b21b5eea216ec",
+    "derivatives": [
+      {
+        "file": "ws-valleytrain.webp",
+        "width": 768,
+        "height": 512,
+        "bytes": 97136,
+        "sha256": "ea2ac81a20f5ffbdce79511a070caaa91881917e2b30bd216b9b21b5eea216ec"
+      },
+      {
+        "file": "ws-valleytrain-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 46218,
+        "sha256": "cd53cd022fadbb33e273364bff88bda68b12f02b37e146c2ff302f1fb4f34dc6"
+      }
+    ]
+  },
+  {
+    "id": "ws-andes-mist",
+    "source": "well-said/codex/images/andes-mist.webp",
+    "sourceSha256": "f6e6f46aa318c86db14f645640bbb3dfdb8f34b7fefa945a81fc377004f41247",
+    "derivatives": [
+      {
+        "file": "ws-andes-mist.webp",
+        "width": 1320,
+        "height": 880,
+        "bytes": 75024,
+        "sha256": "f6e6f46aa318c86db14f645640bbb3dfdb8f34b7fefa945a81fc377004f41247"
+      },
+      {
+        "file": "ws-andes-mist-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 26414,
+        "sha256": "467a2ee4aba6fbe5e602017e9af11968f3ce77a8f3a089ec557fdf7ac6546f1a"
+      },
+      {
+        "file": "ws-andes-mist-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 11032,
+        "sha256": "144a3ec31a580d408667ec6f11898c0ef2f9aa29c52cbdc44801f93efaee2f88"
+      }
+    ]
+  },
+  {
+    "id": "ws-andes-clear",
+    "source": "well-said/codex/images/andes-clear.webp",
+    "sourceSha256": "d3ae749299dd010fb5585e2031ee3e26549fdd737525e8d845d437f85f00e5df",
+    "derivatives": [
+      {
+        "file": "ws-andes-clear.webp",
+        "width": 1320,
+        "height": 880,
+        "bytes": 386948,
+        "sha256": "d3ae749299dd010fb5585e2031ee3e26549fdd737525e8d845d437f85f00e5df"
+      },
+      {
+        "file": "ws-andes-clear-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 105540,
+        "sha256": "383cc3fadabe205ff803859e644c9b8e1cf92ac7e4f61928bdaa1aa1c6703e45"
+      },
+      {
+        "file": "ws-andes-clear-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 51892,
+        "sha256": "0c23c4e1f5a8dc68e9663526940eab4693bb4dd4c56a89025bf015e4d82de49f"
+      }
+    ]
+  },
+  {
+    "id": "ws-andes-sunset",
+    "source": "well-said/codex/images/andes-sunset.webp",
+    "sourceSha256": "d831321ee7309b34877ea03633c0ca10c4a758c36792bba7634479815e80bf38",
+    "derivatives": [
+      {
+        "file": "ws-andes-sunset.webp",
+        "width": 1100,
+        "height": 734,
+        "bytes": 242338,
+        "sha256": "d831321ee7309b34877ea03633c0ca10c4a758c36792bba7634479815e80bf38"
+      },
+      {
+        "file": "ws-andes-sunset-mobile.webp",
+        "width": 800,
+        "height": 534,
+        "bytes": 106710,
+        "sha256": "4ea604907ef4a1d3810aea00487e900e4e2fdbb5bc849f168174a0cb1d5c7800"
+      },
+      {
+        "file": "ws-andes-sunset-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 48400,
+        "sha256": "e45b4911d13947636756cd2803794e3a802c72328f9efffcc47b9bbdd1f90080"
+      }
+    ]
   }
 ]
