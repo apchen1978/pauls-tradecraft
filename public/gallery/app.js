@@ -144,6 +144,7 @@ $("zoom-hint").textContent = copy.zoomHint;
 let selected = 0;
 let trigger;
 let focusBeforeViewer;
+let viewerOpenedHash = "";
 function showPainting(index) {
   selected = (index + PIECES.length) % PIECES.length;
   const piece = PIECES[selected];
@@ -204,6 +205,7 @@ function showPainting(index) {
 function openPainting(index, button) {
   trigger = button;
   focusBeforeViewer = document.activeElement;
+  viewerOpenedHash = location.hash.slice(1) === PIECES[index].id ? location.hash : "";
   showPainting(index);
   dialog.showModal();
   document.body.classList.add("viewing");
@@ -659,7 +661,8 @@ dialog.addEventListener("close", () => {
   clearTimeout(idleTimer);
   if (!zoom.hidden) { zoom.hidden = true; zoomImage.removeAttribute("src"); }
   document.body.classList.remove("viewing");
-  if (linkedPaintingIndex(location.hash.slice(1)) >= 0) {
+  // A queued close from an ordinary thumbnail must not clear a newly visited deep link.
+  if (viewerOpenedHash && location.hash === viewerOpenedHash && linkedPaintingIndex(location.hash.slice(1)) >= 0) {
     history.replaceState(null, "", location.pathname + location.search + (trigger.closest("#sleeves") ? "#record-sleeves" : ""));
     document.querySelectorAll(".languages a").forEach(link => { link.hash = location.hash; });
   }
