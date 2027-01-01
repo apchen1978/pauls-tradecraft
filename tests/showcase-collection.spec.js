@@ -30,7 +30,7 @@ for (const [width, height, lang] of [[390, 844, "zh"], [1440, 1000, "zh"], [390,
     // The Arts zone label heads the block, with the same name as the hero button, and carries both counts
     const zone = collection.getByRole("link", { name: lang === "zh" ? "AI 藝文特區" : "AI Arts" });
     await expect(zone).toHaveAttribute("href", `/gallery/?lang=${lang}`);
-    await expect(collection.getByText(lang === "zh" ? "294 幅畫 · 22 首曲子，另有 3 個版本" : "294 paintings · 22 tracks plus 3 alternate versions", { exact: true })).toBeVisible();
+    await expect(collection.getByText(lang === "zh" ? "301 幅畫 · 22 首曲子，另有 3 個版本" : "301 paintings · 22 tracks plus 3 alternate versions", { exact: true })).toBeVisible();
     await expect(page.locator(`section a.btn-arts-tech`).first()).toHaveText(lang === "zh" ? "AI 藝文特區" : "AI Arts"); // the hero button
     await expect(collection.getByRole("link", { name: lang === "zh" ? "走進畫廊" : "Enter the Gallery" })).toHaveAttribute("href", `/gallery/?lang=${lang}`);
     await expect(collection.getByRole("link", { name: lang === "zh" ? "走進 Music Lounge" : "Enter the Music Lounge" })).toHaveAttribute("href", `/music-lounge/?lang=${lang}`);
