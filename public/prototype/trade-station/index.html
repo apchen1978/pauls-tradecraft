@@ -28,7 +28,12 @@
 </head>
 <body>
   <header><a id="home" href="/?lang=zh" data-en="← Back to Portfolio">← 返回作品集</a><b><span data-en="TradeRadar Station">貿易雷達站</span></b><span class="demo" data-en="Demo · Results not proven">示範 · 成效未驗證</span>
-    <div><button id="open" type="button" data-en="Open a case">打開案件檔</button><button id="save" type="button" data-en="Save case">存案件檔</button><button id="print" type="button" data-en="Print report">列印報表</button><button id="lang" type="button">English</button><input id="file" type="file" accept=".json" aria-label="案件檔" hidden></div></header>
+    <div class="case-actions"><button id="open" type="button" data-en="Import backup">匯入案件備份</button><button id="save" type="button" data-en="Download backup">下載案件備份</button><button id="print" type="button" data-en="Print / PDF">列印／PDF</button><button id="lang" type="button">English</button><input id="file" type="file" accept=".json" aria-label="案件備份" hidden></div>
+    <aside id="backupNotice" class="backup-notice" hidden>
+      <p id="backupMessage" role="status" aria-live="polite"></p>
+      <button id="backupDismiss" type="button" data-en="Got it">知道了</button>
+    </aside>
+  </header>
   <div class="cases"><p data-en="One order, six stops: see what people do and what AI does.">一個案子，六站，看人和 AI 各做什麼。</p><button type="button" id="new" disabled class="gold" aria-haspopup="dialog" data-en="+ Try your own product">＋ 帶入我的產品</button><a id="annual-case" href="../five-points/?lang=zh" target="_blank" rel="noopener noreferrer" data-en="Why the shortfall?">今年為什麼少賺？</a><div id="cases"></div></div>
   <main id="app"><p>載入中…</p></main>
   <section id="dealPath" class="deal-path" data-at="station"></section>
