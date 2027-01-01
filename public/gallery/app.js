@@ -1,4 +1,4 @@
-import { COLLECTION, LYRICS_COVERS, PIECES, validatePieces } from "./pieces.js?v=citywalks16";
+import { COLLECTION, LYRICS_COVERS, PIECES, validatePieces } from "./pieces.js?v=citywalks17";
 
 validatePieces(PIECES);
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
@@ -284,7 +284,7 @@ function makePainting(piece, index) {
 // Group by city, keeping one catalogue index and the existing lightbox order.
 const cityGroups = new Map();
 const cityWorks = PIECES.filter(p => p.city);
-$("city-title").textContent = english ? "Twenty-eight cities in watercolor" : "二十八城，水彩漫步";
+$("city-title").textContent = english ? "Thirty-four cities in watercolor" : "三十四城，水彩漫步";
 $("city-note").textContent = english
   ? "From a London café to the terraces of Machu Picchu. Choose a city to see its Well Said scenes."
   : "從倫敦的咖啡館到馬丘比丘的梯田。選一座城，看看 Well Said 會話裡的風景。";

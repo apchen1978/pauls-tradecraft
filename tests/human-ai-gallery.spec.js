@@ -65,10 +65,69 @@ for (const lang of ["zh", "en"]) {
 
 test("collection: bilingual records, local images, provenance and required-field rejection", () => {
   expect(() => validatePieces(PIECES)).not.toThrow();
-  expect(PIECES).toHaveLength(254);
+  expect(PIECES).toHaveLength(294);
   const walks = PIECES.filter(p => p.city);
-  expect(walks).toHaveLength(161);
-  expect(new Set(walks.map(p => p.city.en)).size).toBe(28);
+  expect(walks).toHaveLength(201);
+  expect(new Set(walks.map(p => p.city.en)).size).toBe(34);
+  expect(walks.every(p => p.lesson)).toBe(true);
+  expect(new Set(walks.map(p => p.lesson).filter(id => !id.startsWith("city-"))).size).toBe(136);
+  const additions = {
+    "Vancouver": [
+      "city-vancouver",
+      "vancouver",
+      "granvillemarket",
+      "seawallwalk",
+      "gastowntrial"
+    ],
+    "Beijing": [
+      "city-beijing",
+      "beijing",
+      "paperlight",
+      "paperbird",
+      "inkedition",
+      "city-beijing"
+    ],
+    "Naha": [
+      "city-naha",
+      "naha",
+      "tsuboya",
+      "naminoue",
+      "ninthbowl",
+      "city-naha"
+    ],
+    "New Taipei City": [
+      "city-new-taipei",
+      "city-new-taipei",
+      "newtaipei",
+      "linwindow",
+      "sanchong",
+      "jiufentape",
+      "city-new-taipei"
+    ],
+    "Barcelona": [
+      "city-barcelona",
+      "barcelona",
+      "gothiclane",
+      "city-barcelona",
+      "mosaicseat",
+      "rosebooks",
+      "city-barcelona",
+      "city-barcelona"
+    ],
+    "Makati": [
+      "city-makati",
+      "makati",
+      "city-makati",
+      "greenbelt",
+      "makatimeeting",
+      "city-makati",
+      "poblacion",
+      "city-makati"
+    ]
+  };
+  for (const [city, lessons] of Object.entries(additions)) {
+    expect(walks.filter(p => p.city.en === city).map(p => p.lesson)).toEqual(lessons);
+  }
   expect(walks.filter(p => p.city.en === "Cusco & Machu Picchu").map(p => p.lesson))
     .toEqual(["city-cusco", "cusco", "sanpedroweave", "sanpedroweave", "valleytrain", "valleytrain", "cloudridge", "cloudridge", "city-cusco"]);
   expect(walks.filter(p => p.city.en === "Prague").map(p => p.lesson))
