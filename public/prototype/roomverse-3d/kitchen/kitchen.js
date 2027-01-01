@@ -6,6 +6,8 @@ import { landing } from "/music-lounge/lights-at-the-landing.js?v=auto";
 import { createFirstTrain, createRecording } from "/music-lounge/first-train.js?v=auto";
 import { createLightLeftOn } from "/music-lounge/a-light-left-on.js?v=auto";
 import * as THREE from "../vendor/three.module.min.js";
+import { filmTone } from "../film-tone.js?v=auto";
+import { steamWisp } from "../steam-wisp.js?v=auto";
 import { OrbitControls } from "../vendor/OrbitControls.js";
 import { mergeGeometries, mergeVertices } from "../vendor/BufferGeometryUtils.js";
 import { measureRobotFace, buildRobotDetail, paintRobotPart, addCompanion } from "../robot-detail.js?v=auto"; // the little robot's finer parts, shared by Rooms 01, 02 and 03
@@ -9542,7 +9544,11 @@ export async function start({ stage, arrivalMood = "daylight", onShortView = () 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, compact ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  filmTone(THREE, renderer, { mix: .45, gain: 1.4, contrast: 1.2, saturation: 1.24 }); // the same film-like look as Rooms 01, 02 and 04
+  // The room's one spotlight is the strip under the upper cabinets, so it shines from the whole strip: each point is lit by the nearest part of it.
+  // (From a single point it made one bright pool in front of the toaster under a 3.45 m strip.)
+  THREE.ShaderChunk.lights_pars_begin = THREE.ShaderChunk.lights_pars_begin.replace("vec3 lVector = spotLight.position - geometryPosition;",
+    "vec3 stripAxis = viewMatrix[ 0 ].xyz; vec3 lVector = spotLight.position - geometryPosition; lVector -= stripAxis * clamp( dot( lVector, stripAxis ), -1.66, 1.66 );");
   renderer.toneMappingExposure = 1.08;
   renderer.shadowMap.enabled = true;
   // PCF instead of VSM: a 512 px VSM shadow map over an 8 x 8 m room blurred every edge into mush, so cabinets and
@@ -10418,7 +10424,7 @@ export async function start({ stage, arrivalMood = "daylight", onShortView = () 
   pendantLight.shadow.camera.near = 0.1;
   pendantLight.shadow.camera.far = 6;
   const furniture = loadFurniture(scene, materials);
-  const underLight = new THREE.SpotLight(0xffca91, 0, 2.8, Math.PI / 3.5, 0.65, 2); underLight.position.set(0, 1.42, -1.82); underLight.target.position.set(0, 0.96, -1.45); scene.add(underLight, underLight.target);
+  const underLight = new THREE.SpotLight(0xffca91, 0, 2.8, Math.PI / 2.35, 0.8, 2); underLight.position.set(0, 1.42, -1.90); underLight.target.position.set(0, 0.96, -1.78); underLight.color.multiplyScalar(0.42); /* the whole strip shines now, so each part of it is softer */ scene.add(underLight, underLight.target);
   const sideLight = [...scene.children].find((o) => o.name === "side-kitchen-warm-source");
   buildRedPot(scene, materials);
   const sunlightPatch = new THREE.Mesh(new THREE.PlaneGeometry(3.35, 1.85), materials.sunlight);
@@ -10966,15 +10972,10 @@ export async function start({ stage, arrivalMood = "daylight", onShortView = () 
     dustGeo.setAttribute("position", new THREE.BufferAttribute(dust.pos, 3)); dustGeo.setAttribute("color", new THREE.BufferAttribute(dust.col, 3));
     const dustMat = new THREE.PointsMaterial({ map: soft, size: 0.016, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false });
     dustMat.name = "morning-dust"; const dustPoints = new THREE.Points(dustGeo, dustMat); dustPoints.name = "morning-dust"; dustPoints.frustumCulled = false; dustPoints.visible = false;
-    const STEAM = 16, steam = { pos: new Float32Array(STEAM * 3), col: new Float32Array(STEAM * 3), seed: new Float32Array(STEAM) };
-    for (let i = 0; i < STEAM; i++) steam.seed[i] = rnd();
-    const steamGeo = new THREE.BufferGeometry();
-    steamGeo.setAttribute("position", new THREE.BufferAttribute(steam.pos, 3)); steamGeo.setAttribute("color", new THREE.BufferAttribute(steam.col, 3));
-    const steamMat = new THREE.PointsMaterial({ map: soft, size: 0.05, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false });
-    steamMat.name = "morning-steam"; const steamPoints = new THREE.Points(steamGeo, steamMat); steamPoints.name = "morning-steam"; steamPoints.frustumCulled = false; steamPoints.visible = false;
+    const MUG = Object.freeze({ x: -0.292 + RED_MUG_SHIFT[0], y: 1.05 + RED_MUG_SHIFT[1], z: -1.752 + RED_MUG_SHIFT[2] }); // the rim of the red mug, now on the credenza
+    const steam = steamWisp(THREE, "morning-steam", [{ x: MUG.x, y: MUG.y - 0.006, z: MUG.z, seed: 0.37 }]), steamPoints = steam.points, steamMat = steamPoints.material; steamMat.name = "morning-steam"; steamPoints.visible = false;
     dustPoints.raycast = steamPoints.raycast = () => {}; // atmosphere, not objects: taps and the plaque's visibility probe pass straight through
     scene.add(dustPoints, steamPoints);
-    const MUG = Object.freeze({ x: -0.292 + RED_MUG_SHIFT[0], y: 1.05 + RED_MUG_SHIFT[1], z: -1.752 + RED_MUG_SHIFT[2] }); // the rim of the red mug, now on the credenza
     const update = (t) => {
       for (let i = 0; i < DUST; i++) {
         const ph = dust.phase[i], tw = 0.5 + 0.5 * Math.sin(t * 0.55 + ph * 3);
@@ -10984,13 +10985,7 @@ export async function start({ stage, arrivalMood = "daylight", onShortView = () 
         const level = 0.35 + 0.65 * tw; dust.col[i * 3] = 1.0 * level; dust.col[i * 3 + 1] = 0.9 * level; dust.col[i * 3 + 2] = 0.72 * level; // warm, like the sun
       }
       dustGeo.attributes.position.needsUpdate = true; dustGeo.attributes.color.needsUpdate = true;
-      for (let i = 0; i < STEAM; i++) {
-        const life = (t * 0.32 + steam.seed[i]) % 1; // 0 at the rim, 1 gone, about three seconds
-        const sway = Math.sin(t * 1.1 + steam.seed[i] * 12) * 0.012 * (0.3 + life * 1.4);
-        steam.pos[i * 3] = MUG.x + sway + life * 0.025; steam.pos[i * 3 + 1] = MUG.y + life * 0.2; steam.pos[i * 3 + 2] = MUG.z + Math.cos(t * 0.9 + steam.seed[i] * 9) * 0.008;
-        const fade = Math.sin(Math.PI * Math.min(1, life * 1.15)) * (1 - life * 0.55); steam.col[i * 3] = fade; steam.col[i * 3 + 1] = fade; steam.col[i * 3 + 2] = fade * 0.97;
-      }
-      steamGeo.attributes.position.needsUpdate = true; steamGeo.attributes.color.needsUpdate = true;
+      steam.update(t + 7.3);
     };
     update(0);
     return { dustPoints, steamPoints, update, dustMat, steamMat };
@@ -11035,29 +11030,12 @@ export async function start({ stage, arrivalMood = "daylight", onShortView = () 
     const sx = softCanvas.getContext("2d"), sg = sx.createRadialGradient(32, 32, 0, 32, 32, 32);
     sg.addColorStop(0, "rgba(255,255,255,1)"); sg.addColorStop(0.4, "rgba(255,255,255,.5)"); sg.addColorStop(1, "rgba(255,255,255,0)");
     sx.fillStyle = sg; sx.fillRect(0, 0, 64, 64);
-    const COUNT = 22, data = { pos: new Float32Array(COUNT * 3), col: new Float32Array(COUNT * 3), seed: new Float32Array(COUNT) };
-    for (let i = 0; i < COUNT; i++) data.seed[i] = (i * 0.618034 + 0.07 * Math.sin(i * 5.3)) % 1; // spread unevenly so it never reads as a row of dots
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(data.pos, 3)); geometry.setAttribute("color", new THREE.BufferAttribute(data.col, 3));
     const material = new THREE.PointsMaterial({ map: new THREE.CanvasTexture(softCanvas), size: 0.058, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false });
     material.name = "red-mug-steam";
-    const points = new THREE.Points(geometry, material); points.name = "red-mug-steam"; points.frustumCulled = false;
-    points.raycast = () => {}; // atmosphere, not an object
-    scene.add(points);
     const RIM = { x: -0.30 + RED_MUG_SHIFT[0], y: 0.954 + RED_MUG_SHIFT[1] + 0.098, z: -1.752 + RED_MUG_SHIFT[2] };
-    const update = (t) => {
-      for (let i = 0; i < COUNT; i++) {
-        const life = (t * 0.26 + data.seed[i]) % 1; // 0 at the coffee, 1 gone, about four seconds
-        const widen = 0.25 + life * 1.6; // the curl opens out as it rises
-        const sway = Math.sin(t * 0.9 + life * 5.2 + data.seed[i] * 6) * 0.012 * widen; // an S-shaped drift
-        const spread = Math.sin(data.seed[i] * 40) * 0.008 * widen;
-        data.pos[i * 3] = RIM.x + sway + spread + life * 0.014; data.pos[i * 3 + 1] = RIM.y + life * 0.16; data.pos[i * 3 + 2] = RIM.z + Math.cos(t * 0.7 + life * 4.1 + data.seed[i] * 7) * 0.009 * widen + Math.cos(data.seed[i] * 31) * 0.006 * widen;
-        const fade = Math.sin(Math.PI * Math.min(1, life * 1.05)) * (1 - life * 0.5); data.col[i * 3] = fade; data.col[i * 3 + 1] = fade; data.col[i * 3 + 2] = fade * 0.97;
-      }
-      geometry.attributes.position.needsUpdate = true; geometry.attributes.color.needsUpdate = true;
-    };
-    update(7.3);
-    return { points, update };
+    const wisp = steamWisp(THREE, "red-mug-steam", [{ x: RIM.x, y: RIM.y - 0.008, z: RIM.z }]);
+    scene.add(wisp.points);
+    return { points: wisp.points, update: wisp.update, puff: material }; // the roast and the wok still use the wide soft puff
   })();
   const nookSteam = (() => {
     const canvas = document.createElement("canvas");
@@ -11125,7 +11103,7 @@ export async function start({ stage, arrivalMood = "daylight", onShortView = () 
     for (let i = 0; i < COUNT; i++) data.seed[i] = ((i % PER) / PER + 0.07 * Math.sin(i * 5.3) + Math.floor(i / PER) * 0.31) % 1;
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.BufferAttribute(data.pos, 3)); geometry.setAttribute("color", new THREE.BufferAttribute(data.col, 3));
-    const material = mugSteamRig.points.material.clone(); material.size = 0.085; material.opacity = 0.13; material.name = "turkey-steam";
+    const material = mugSteamRig.puff.clone(); material.size = 0.085; material.opacity = 0.13; material.name = "turkey-steam";
     const points = new THREE.Points(geometry, material); points.name = "turkey-steam"; points.frustumCulled = false; points.visible = false; points.raycast = () => {};
     scene.add(points);
     let origins = null, run = 0;
@@ -11162,7 +11140,7 @@ export async function start({ stage, arrivalMood = "daylight", onShortView = () 
     for (let i = 0; i < COUNT; i++) data.seed[i] = ((i % PER) / PER + 0.11 * Math.sin(i * 4.7) + Math.floor(i / PER) * 0.29) % 1;
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.BufferAttribute(data.pos, 3)); geometry.setAttribute("color", new THREE.BufferAttribute(data.col, 3));
-    const material = mugSteamRig.points.material.clone(); material.size = 0.046; material.opacity = 0.10; material.name = "wok-steam";
+    const material = mugSteamRig.puff.clone(); material.size = 0.046; material.opacity = 0.10; material.name = "wok-steam";
     const points = new THREE.Points(geometry, material); points.name = "wok-kitchen-steam"; points.frustumCulled = false; points.raycast = () => {};
     scene.add(points);
     const COOKING = new Set(["dinner", "thanksgiving", "night", "movie"]);
