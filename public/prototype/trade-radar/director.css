@@ -39,8 +39,20 @@
 .ad-film summary{padding:12px 0;color:#15594e}
 .ad-film blockquote{font:italic 18px/1.55 Georgia,serif;color:#794312}
 .ad-film footer{border-top:1px solid #d5ddd7;padding-top:12px}
-.dj-invite .tp-modes:has(.tp-more){display:flex;flex-wrap:wrap}
-.dj-invite .tp-modes button[data-tp=director]{flex-basis:100%;background:#114b44;color:#fff2cf}
+.dj-invite .tp-modes:has(.tp-more){display:flex;flex-wrap:wrap;padding-top:2px}
+.dj-invite .tp-more-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:490px}
+.dj-invite .tp-more-list button{white-space:normal;min-height:44px}
+.dj-invite .tp-more-list .dj-paper,.dj-invite .tp-more-list svg{display:none}
+.dj-invite .dj-actions:has([data-tp=director]){max-width:490px;flex-wrap:nowrap;gap:8px}
+:is(#dealJourney,#steps,#opportunity) .dj-actions button[data-tp]{flex:1 1 auto;padding-inline:10px;font-size:14px}
+:is(#dealJourney,#steps,#opportunity) .dj-actions button[data-tp=guide]{flex:0 0 auto}
+.tp-player .tp-top{position:sticky;top:0;background:#0c2733;z-index:4}
+.tp-player .tp-top [data-tp=next]{background:#f6d59b;color:#173633;border-color:#f6d59b;font-variant-numeric:tabular-nums}
+@media(max-width:520px){
+ .tp-player .tp-top{gap:4px;padding-inline:7px}
+ .tp-player .tp-top button{padding-inline:7px;font-size:13px}
+}
+@media(max-width:350px){.tp-player .tp-top button{font-size:12px;padding-inline:4px}}
 .dj-invite .tp-modes button[data-tp=beyond]{background:#fbebce;color:#693c0d}
 .bo .ad-basis,.pre-room .ad-basis{padding:11px 14px;background:#f9ebcf;color:#73400b;font-size:14px;line-height:1.5;border-radius:9px;margin:8px 0}
 @media(max-width:960px){
@@ -71,3 +83,25 @@
 
 .ad-team textarea{display:block;box-sizing:border-box;width:100%;padding:10px;margin:8px 0;background:white;color:#17352e;font:15px/1.5 system-ui;border:1px solid #829a90;border-radius:8px}
 .ad-film details[open] p{margin-bottom:10px}
+.ad-rule .ad-next{margin-top:14px}
+.ad-rule .ad-next [data-ad=save]{background:#fffdf7;color:#114942;border-color:#97b6a8}
+.ad-rule .ad-next [data-ad=meet]{background:#10524a;color:#fff;border-color:#10524a}
+.ad-extra{border-top:1px solid #d9ded5;overflow-wrap:anywhere}
+.ad-extra details{margin-left:10px}
+.ad-extra .ad-saved{max-height:230px;overflow:auto}
+@media(max-width:520px){.ad-rule .ad-next button{font-size:14px;padding:9px 4px}}
+
+#desk-motto{margin:30px auto 12px;max-width:72ch;text-align:center;text-wrap:balance;font:italic 18px/1.65 Georgia,"Songti TC",serif;color:#21554b}
+#desk-motto:before{content:'';display:block;width:36px;height:2px;background:#ad793b;margin:0 auto 12px}
+@media print{#desk-motto{display:none}}
+
+@media(max-width:760px){
+ .ad-film .ad-stage:has(.ad-rule) header{min-height:115px;padding-block:10px}
+ .ad-film .ad-stage:has(.ad-rule) h2{font-size:20px;line-height:1.22}
+ .ad-film section:has(.ad-rule){gap:10px;padding:12px 15px}
+ .ad-film section:has(.ad-rule) aside,.ad-film .ad-rule{padding:10px 13px}
+ .ad-film .ad-call{font-size:14px}
+ .ad-film .ad-rule h3{font-size:18px;line-height:1.4;margin:4px 0 8px}
+ .ad-film .ad-rule .ad-next{margin-top:8px}
+ .ad-extra>p{margin-bottom:12px}
+}

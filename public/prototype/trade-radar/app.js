@@ -392,6 +392,7 @@ function shell() {
   $('homeLabel').textContent=t('Back to portfolio','回到作品集')
   $('mode').textContent=tr('demo')
   $('toSteps').textContent=t('↑ Steps','↑ 回到步驟')
+  $('desk-motto').textContent=t('Simple to enter. Rewarding to explore. Difficult to outgrow.','容易上手，愈探索愈有收穫，隨著經驗成長依然值得使用。')
   $('findOpen').textContent=t('Use my own product','換成我的產品')
   for (const link of [$('findOpen'), $('findCard')]) {
     link.href = 'find/?lang=' + lang()
@@ -417,7 +418,7 @@ function shell() {
   }
   diagnosticDesk?.refreshLanguage()
   placePick()
-  renderPitch($('pitch'),zh,markets.length)
+  renderPitch($('pitch'),zh)
   updateResume()
   const codeZh={ae:'阿聯',de:'德國',us:'美國',sg:'新加坡',jp:'日本',uk:'英國',au:'澳洲','tools-us':'美國'}
   const shortNames={ae:'Wallpaper',de:'Curtains',us:'Luggage',sg:'Pack',jp:'Pet bowl',uk:'Umbrella',au:'Bottle','tools-us':'Tools'}
@@ -1611,7 +1612,7 @@ window.addEventListener('radar-history',updateResume)
 window.addEventListener('storage',updateResume)
 
 mobileGuide(()=>{
-  const target=document.querySelector('#dealJourney [data-dj-go]')
+  const target=document.querySelector('#dealJourney .tp-more summary')
   if(!target||!easyWanted()||!$('steps').querySelector('.ans-who'))return null
   const pos=$('steps').getBoundingClientRect()
   if(pos.top>innerHeight*.65||pos.bottom<0)return null

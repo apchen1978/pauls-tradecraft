@@ -10,9 +10,9 @@ body details.dg-note>summary::after,body details.dg-note>summary::before,body de
 .dg-now{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;flex:1;line-height:1.45;min-width:0;overflow-wrap:anywhere}
 .dg-now span{font-weight:650}
 .dg-now em{font-style:normal;color:#48616a;font-size:13px;font-variant-numeric:tabular-nums}
-.dg-note .dg-reveal{margin-left:auto;color:var(--dg-forest)}
+.dg-note .dg-reveal{margin-left:auto;color:var(--dg-forest);max-width:42%;overflow-wrap:anywhere}
 .dg-reveal:after{content:'+';font:20px/1 Georgia}
-[open] .dg-reveal:after{content:'−'}
+.dg-note[open] .dg-reveal:after{content:'−'}
 .dg-inside{display:grid;grid-template-columns:1fr 1.16fr;gap:22px;padding:14px 16px 16px;border-top:1px solid #d7e1dc;background:#fbfcf8}
 .dg-lines>div{display:grid;grid-template-columns:minmax(60px,auto) 1fr;gap:12px;font-size:14px;padding:7px 0;overflow-wrap:anywhere}
 .dg-lines>div+div{border-top:1px solid #dae2dd}
@@ -30,6 +30,7 @@ body .dg-hint{display:none}
 @media(max-width:760px){
   body details.dg-note>summary{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;padding:9px 12px}
   .dg-note .dg-tab,.dg-note .dg-reveal{font-size:12px}
+  .dg-note .dg-reveal{max-width:100%;text-align:right;line-height:1.4}
   .dg-now{grid-column:1/-1;grid-row:2;gap:1px 12px;font-size:14px}
   .dg-now em{font-size:13px}
   .dg-inside{grid-template-columns:1fr;gap:10px;padding:6px 12px 12px}

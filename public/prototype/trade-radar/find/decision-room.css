@@ -89,3 +89,13 @@
  #dr-memo footer{padding:15px;background:#eef2ec;font:italic 15px/1.5 Georgia,"Microsoft JhengHei",serif}
  #dr-memo p{margin:7px 0}
 }
+
+.dr-tools{margin:0 0 16px;border-bottom:1px solid #cad7cd}
+.dr-tools>summary{display:flex;align-items:center;gap:10px;padding:10px 4px;min-height:46px;cursor:pointer;font-size:15px;color:#16473f;list-style:none}
+.dr-tools>summary::-webkit-details-marker{display:none}
+.dr-tools>summary span{margin-left:auto;font-size:13px;color:#805322;text-align:right}
+.dr-tools>summary::after{content:'+';font-size:20px}
+.dr-tools[open]>summary::after{content:'−'}
+.dr-tools>summary:focus-visible{outline:2px solid #99510d}
+#room63 .room63-focus{margin:8px 0 2px;color:inherit;font-size:14px;font-weight:600}
+@media print{.dr-tools{display:none}}

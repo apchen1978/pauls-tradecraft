@@ -25,10 +25,11 @@ function challenge(id,t,a,focus){
  const p=prompts[id],q=t(p[focus*2],p[focus*2+1])
  return [q,t('你接受的代價是「'+a.cost+'」。如果「'+a.stop+'」，什麼證據會讓你撤回這個決定？','You accept '+a.cost+'. If this happens — '+a.stop+' — what evidence would make you withdraw?')]
 }
-export function beyond({id,zh,lens,held,current,pinned,cache,demo}){
+export function beyond({id,zh,lens,held,current,pinned,cache,demo,showOptions=false}){
  const key=JSON.stringify([id,signature(current),pinned&&signature(pinned),current.contact])
  const base=compareBase(id,current,pinned)
  if(cache.key!==key)Object.assign(cache,{key,step:0,lane:pinned?'B':'A',idx:0,notes:{}})
+ if(showOptions){cache.step=1;cache.lane=pinned?'B':'A'}
  const d=document.createElement('dialog')
  d.className='bo';d.setAttribute('aria-labelledby','bo-title')
  const t=(a,b)=>zh?a:b

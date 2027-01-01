@@ -42,6 +42,7 @@ for(const lang of ['zh','en'])test('Review AI by key or paste, hold, undo and ch
  await page.setViewportSize({width:lang==='zh'?390:1440,height:900})
  await page.goto('/prototype/trade-radar/find/?lang='+lang)
  const q=s=>page.locator(s),hit=s=>q(s).click()
+ await hit('.dr-tools summary')
  await hit('#ii-launch')
  await hit('#ii-external > summary')
  const ref=JSON.parse((await q('#ii-prompt').inputValue()).split('\n\n').at(-1)).ref
@@ -92,6 +93,7 @@ test('Switching products, models and reopening the desk preserves only the corre
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  await page.goto('/prototype/trade-radar/find/?lang=zh')
+ await page.click('.dr-tools summary')
  await page.click('#ii-launch')
  for(const i of [0,1,2]){
   await page.click('[data-case="'+i+'"]')

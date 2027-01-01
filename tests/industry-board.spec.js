@@ -53,6 +53,7 @@ for(const lang of ['zh','en'])test('Decision room · gate, tab recovery, no secr
  await page.setViewportSize({width:lang==='zh'?390:1440,height:844})
  await page.goto('/prototype/trade-radar/find/?lang='+lang)
  const q=s=>page.locator(s),click=s=>q(s).click()
+ await q('.dr-tools summary').press('Enter')
  await q('#dr-open').press('Enter')
  await expect(q('.dr-person')).toHaveCount(3)
  await click('[data-route=A]')
@@ -69,6 +70,7 @@ for(const lang of ['zh','en'])test('Decision room · gate, tab recovery, no secr
  await expect(q('#ii-apply')).toBeDisabled()
  await click('#ii-keep')
  await page.reload()
+ await click('.dr-tools summary')
  await click('#ii-launch')
  await expect(q('[data-dr=proof]')).toBeChecked()
  await expect(q('#ii-ack')).not.toBeChecked()
@@ -97,6 +99,7 @@ test('Time cannot be created by negotiating a later contractual deadline',async(
 })
 test('D is a complete requote, not an extra fee on top of A',async({page})=>{
  await page.goto('/prototype/trade-radar/find/?lang=en')
+ await page.click('.dr-tools summary')
  await page.click('#dr-open')
  for(const [k,v] of Object.entries({unit:'0.70',fee:'320',days:'15'}))await page.fill('[data-dr='+k+']',v)
  await page.click('[data-route=D]')
