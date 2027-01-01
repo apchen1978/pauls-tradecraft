@@ -28,14 +28,13 @@ export function harbour(scene,timeOfDay,maps) {
         vec3 ray=normalize(at);
         float azimuth=atan(ray.x,-ray.z);
         float elevation=asin(clamp(ray.y,-1.,1.));
-        // Straight verticals on a common distant cylinder. Roll off only
-        // beyond the photographed sky/water, never repeat a bay.
-        vec2 uv=vec2(.502+azimuth/2.62,.36+elevation/.816);
+        // One spherical projection. Compress the extreme downward rays
+        // into the ice foreground instead of exposing a bottom seam.
+        float v=elevation<0. ? .36+.35*tanh(elevation/.2856) : .36+elevation/.816;
+        vec2 uv=vec2(.502+azimuth/2.62,v);
         vec3 rgb=texture2D(sky,clamp(uv,.002,.998)).rgb;
         vec3 high=timeOfDay<.5?vec3(.72,.79,.86):timeOfDay<1.5?vec3(.088,.247,.51):vec3(.018,.035,.068);
-        vec3 low=timeOfDay<.5?vec3(.76,.809,.85):timeOfDay<1.5?vec3(.22,.32,.48):vec3(.051,.083,.129);
         rgb=mix(rgb,high,smoothstep(.92,1.05,uv.y));
-        rgb=mix(low,rgb,smoothstep(-.04,.12,uv.y));
         gl_FragColor=vec4(rgb,1.);
       }`
   });

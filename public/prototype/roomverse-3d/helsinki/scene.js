@@ -27,11 +27,13 @@ export async function start(canvas,initial,onRecord,onDoor) {
   const exterior=harbour(scene,mood,await maps);
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   let view="entry",yaw=views.entry[3],pitch=views.entry[4],zoom=1,frame=0,last=0,dirty=true;
+  let spinning=false;
   const degrees=Math.PI/180;
   const limit=(x,a,b)=>Math.min(b,Math.max(a,x));
   function render(t) {
     frame=0;
-    const drift=mood.value===2 && !reduced.matches && !document.hidden;
+    const nearRecord=spinning && view==="records" && Math.cos((yaw+72)*degrees)>.6;
+    const drift=(mood.value===2 || nearRecord) && !reduced.matches && !document.hidden;
     if(renderer.getContext().isContextLost()) return;
     if(dirty || (drift && t-last>=40)) {
       const v=views[view], portrait=camera.aspect<.9;
@@ -40,6 +42,7 @@ export async function start(canvas,initial,onRecord,onDoor) {
       camera.fov=limit((v[5]+(portrait?19:0)-(view==="entry" && camera.aspect>1.89?4:0))/zoom,28,94);
       camera.updateProjectionMatrix();
       exterior.update(reduced.matches?0:t/1000);
+      if(nearRecord && drift) lights.material.uniforms.rotationAngle.value=t*Math.PI/900;
       renderer.render(scene,camera);
       dirty=false;
       last=t;
@@ -132,12 +135,17 @@ export async function start(canvas,initial,onRecord,onDoor) {
   const meshes=scene.children.filter(x=>x.isMesh);
   return {
     go,look,magnify,
+    playing(on){
+      if(on===spinning) return;
+      spinning=on;
+      draw();
+    },
     change(mode){
       if(mode===mood.value) return;
       mood.value=mode; exterior.change(mode); draw();
     },
     physicsAudit:()=>checks,
-    info:()=>({view,yaw,pitch,zoom,mood:mood.value,meshes:meshes.length,
+    info:()=>({view,yaw,pitch,zoom,spinning,mood:mood.value,meshes:meshes.length,
       vertices:meshes.reduce((sum,m)=>sum+m.geometry.attributes.position.count,0),
       triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls,
       textures:renderer.info.memory.textures,frame:renderer.info.render.frame,

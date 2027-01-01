@@ -2,6 +2,9 @@ import { initTravelDoor } from "../travel-door.js?v=auto";
 import { createTrackPlayer } from "../media-player.js?v=auto";
 import { landing } from "/music-lounge/lights-at-the-landing.js?v=auto";
 
+import { firstLamps } from "/music-lounge/first-lamps-of-dusk.js?v=auto";
+import { bayWindows } from "/music-lounge/windows-at-the-bay.js?v=auto";
+
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const names=["entry","desk","chair","records","harbour","rear","middle","joinery"];
@@ -16,7 +19,7 @@ const copy={
     room:"港邊工作室 360° 互動場景",poster:"三扇窗外的冬日港灣，室內燈光照著木桌與藍色閱讀椅。",
     views:"選擇視角",moods:"選擇光線",view:["入口","工作桌","閱讀椅","唱機","港灣","回望入口","房中央","桌腳細節"],
     mood:["雪晨","藍色時光","雪夜"],full:"全螢幕",exit:"退出",plus:"放大",minus:"縮小",
-    play:"播放",pause:"暫停",sleep:"定時停止播放",off:"不計時",min:" 分鐘",error:"無法播放這首曲子。"
+    previous:"上一首",next:"下一首",play:"播放",pause:"暫停",sleep:"定時停止播放",off:"不計時",min:" 分鐘",error:"無法播放這首曲子。"
   },
   en:{
     title:"Helsinki Blue Hour",caption:"A winter design studio by the harbour",
@@ -27,7 +30,7 @@ const copy={
     room:"360° interactive harbour studio",poster:"Three windows overlooking a winter harbour, with a birch desk and blue reading chair.",
     views:"Views",moods:"Light",view:["Entry","Desk","Chair","Records","Harbour","Look back","Centre","Joinery"],
     mood:["Snow morning","Blue hour","Snow night"],full:"Full screen",exit:"Exit",plus:"Zoom in",minus:"Zoom out",
-    play:"Play",pause:"Pause",sleep:"Sleep timer",off:"Timer off",min:" min",error:"This recording is unavailable."
+    previous:"Previous recording",next:"Next recording",play:"Play",pause:"Pause",sleep:"Sleep timer",off:"Timer off",min:" min",error:"This recording is unavailable."
   }
 };
 
@@ -35,23 +38,32 @@ let lang=params.get("lang")==="en"?"en":"zh";
 let room, timer, view="entry", mood=times.includes(params.get("mood"))?times.indexOf(params.get("mood")):1;
 let full=false, status="";
 const door=initTravelDoor({currentRoom:"room05",getLang:()=>lang,onChoose:(_,href)=>location.assign(href)});
+const records=[landing,firstLamps,bayWindows];
 const player=createTrackPlayer({
-  tracks:[{...landing,sources:[{src:landing.src,type:"audio/mp4"}],artwork:[{src:landing.cover}]}],
+  tracks:records.map(track=>({...track,sources:[{src:track.src,type:"audio/mp4"}],artwork:[{src:track.cover}]})),
   album:"ROOMVERSE · Helsinki Blue Hour",
   onState:showPlay,
   onError:()=>{ $("audioError").textContent=copy[lang].error; }
 });
-function showPlay({playing,pending}){
-  $("play").textContent=(playing||pending?"Ⅱ  "+copy[lang].pause:"▷  "+copy[lang].play)+" · "+(lang==="zh"?landing.title:landing.titleEn);
+function showPlay({playing,pending,index}){
+  const track=records[Math.max(0,index)];
+  room?.playing(playing);
+  $("play").textContent=(playing||pending?"Ⅱ  "+copy[lang].pause:"▷  "+copy[lang].play)+" · "+(lang==="zh"?track.title:track.titleEn);
   $("play").setAttribute("aria-pressed",String(playing||pending));
 }
 function toggle(){
   $("audioError").textContent="";
   const s=player.state();
   if(s.playing||s.pending) player.pause();
-  else player.play(0);
+  else player.play(Math.max(0,s.index));
 }
 $("play").onclick=toggle;
+function skip(delta){
+  $("audioError").textContent="";
+  player.play((Math.max(0,player.state().index)+delta+records.length)%records.length);
+}
+$("previous").onclick=()=>skip(-1);
+$("next").onclick=()=>skip(1);
 $("sleep").onchange=()=>{
   clearTimeout(timer);
   if(+$("sleep").value) timer=setTimeout(()=>{
@@ -87,7 +99,7 @@ function sync(){
   $("poster").querySelector("img").alt=c.poster;
   $("status").textContent=c[status]||"";
   $("immersiveEnter").textContent=full?c.exit:c.full;
-  for(const id of ["views","moods","room","plus","minus","sleep"]) $(id).setAttribute("aria-label",c[id]);
+  for(const id of ["views","moods","room","plus","minus","sleep","previous","next"]) $(id).setAttribute("aria-label",c[id]);
   for(const [id,labels,key] of [["views",c.view,view],["moods",c.mood,times[mood]]]){
     [...$(id).children].forEach((b,i)=>{
       b.textContent=labels[i];

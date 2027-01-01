@@ -188,13 +188,21 @@ export function atelier(root, material) {
     for(let i=0;i<4;i++) book(-.538,2.08+i*.03,0,.341,.215,pick());
     vase(.344,2.495,0,.62);
     local(.692,.675,0,0,()=>{
-      for(const x of [-.196,.196]) for(const z of [-.126,.126]) disc(black,x,.011,z,.022,.022);
+      for(const x of [-.196,.196]) for(const z of [-.126,.126]) {
+        const foot=disc(black,x,.011,z,.022,.022);
+        foot.computeBoundingBox();
+        check("turntable feet",foot.boundingBox.min.y-.675);
+        check("turntable isolators",foot.boundingBox.max.y-.675-(.047-.026),0,.002);
+      }
       box(black,0,.047,0,.484,.052,.353,.009);
       box(oak,0,.066,0,.484,.009,.353,.003);
       disc(0x9f9d92,-.058,.081,0,.158,.016,.158,64);
-      disc(black,-.058,.091,0,.151,.004,.151,64);
+      disc([0x24232b,7],-.058,.091,0,.151,.004,.151,64);
       for(let i=0;i<10;i++) put(0x48464a,new T.TorusGeometry(.062+i*.009,.00062,4,56),-.058,.093,0,[Math.PI/2,0,0]);
-      disc(0xbc6947,-.058,.094,0,.05,.002);
+      disc([0xbc6947,6],-.058,.094,0,.05,.002, .05,48);
+      put(brass,new T.TorusGeometry(.05,.0008,5,48),-.058,.095,0,[Math.PI/2,0,0]);
+      // Cartridge and stylus meet the groove. The arm rests on its pivot.
+      rod(0xc1b99e,[.078,.104,.061],[.078,.093,.061],.0012);
       disc(brass,-.058,.099,0,.004,.017);
       disc(black,.162,.098,-.109,.031,.05);
       disc(brass,.162,.125,-.109,.021,.012);
@@ -228,8 +236,8 @@ export function atelier(root, material) {
     for(const x of [-.788,-.666]) {
       const profile=[[.03,0],[.048,0],[.048,.45],[.03,.45],[.03,0]];
       const g=put(flax,new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),32).rotateX(Math.PI/2),x,top+.048,-.102);
-      // The open tube remains dark and hollow from both ends.
-      disc(0x59442e,x,top+.048,.297,.0299,.001,.0299,32,[Math.PI/2,0,0]);
+      const core=new T.CylinderGeometry(.0298,.0298,.449,32,1,true);
+      put(0x624932,core.rotateX(Math.PI/2),x,top+.048,.123);
       for(const r of [.034,.039,.044]) put(honey,new T.TorusGeometry(r,.0006,4,32),x,top+.048,.348);
       g.computeBoundingBox();
       check("paper roll",g.boundingBox.min.y-top);
@@ -306,6 +314,7 @@ export function atelier(root, material) {
       leg("side table",honey,.196*Math.sin(a),.196*Math.cos(a),-.066*Math.sin(a),-.066*Math.cos(a),.013,.02,.408,pile);
       check("tripod overlap",.167-(.196-.066)-.02,.003,.025);
     }
+    put(honey,new T.TorusGeometry(.224,.002,6,56),0,.461,0,[Math.PI/2,0,0]);
     mug(-.056,.47,-.022,.47);
   });
   disc(brass,2.633,pile+.019,-1.296,.166,.038);

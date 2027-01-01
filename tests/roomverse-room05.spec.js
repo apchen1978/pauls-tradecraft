@@ -109,6 +109,10 @@ test("Room 04 door to 05 and back, record controls use the original catalogue en
   if(await page.locator("audio").evaluate(a=>!!a.canPlayType("audio/mp4"))){
     await expect(page.locator("audio")).toHaveAttribute("src",/lights-at-the-landing\.m4a/);
     await expect.poll(()=>page.locator("audio").evaluate(a=>a.currentTime),{timeout:30000}).toBeGreaterThan(0);
+    await page.locator("#next").click();
+    await expect(page.locator("audio")).toHaveAttribute("src",/first-lamps-of-dusk\.m4a/);
+    await page.locator("#previous").click();
+    await expect(page.locator("audio")).toHaveAttribute("src",/lights-at-the-landing\.m4a/);
     await page.locator("#play").click();
     await expect(page.locator("#play")).toHaveAttribute("aria-pressed","false");
   }else await expect(page.locator("#audioError")).toContainText("unavailable");

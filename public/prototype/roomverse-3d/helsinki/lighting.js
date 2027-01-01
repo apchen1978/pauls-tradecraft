@@ -67,7 +67,7 @@ const vertexShader=`
 
 const fragmentShader=`
   varying vec3 at, N, dye, weave;
-  uniform float timeOfDay;
+  uniform float timeOfDay, rotationAngle;
   uniform sampler2D pattern, floorAO, shadows[4];
   uniform mat4 project[4];
   uniform vec3 sources[3];
@@ -115,6 +115,14 @@ const fragmentShader=`
     float trim=max(0.,min(3.-at.y,at.y));
     float ao=1.-.23*exp(-7.*max(wall,0.))-.18*exp(-9.*trim);
     ao*=1.-.23*exp(-5.*(3.2-abs(at.x)))*exp(-5.*(2.5-abs(at.z)));
+    // Soft contact close to the two cup feet, vase and brass lamp.
+    if(abs(at.y-.74)<.001){
+      vec2 p=at.xz-vec2(-.52,-.517);
+      ao*=1.-.54*exp(-420.*dot(p-vec2(.672,.172),p-vec2(.672,.172)));
+      ao*=1.-.62*exp(-150.*dot(p-vec2(-.766,-.262),p-vec2(-.766,-.262)));
+      ao*=1.-.65*exp(-140.*dot(p-vec2(-.562,-.26),p-vec2(-.562,-.26)));
+    }
+    if(abs(at.y-.486)<.001) ao*=1.-.54*exp(-420.*dot(at.xz-vec2(1.933,-.064),at.xz-vec2(1.933,-.064)));
     if(at.y<.03) ao*=texture2D(floorAO,at.xz/vec2(6.4,5.)+.5).x;
     vec3 windowRay=vec3(0.,1.92,-2.66)-at;
     float windowLight=max(dot(n,normalize(windowRay)),0.);
@@ -138,6 +146,19 @@ const fragmentShader=`
     colour+=mix(vec3(.32,.184,.082),vec3(.26,.237,.195),day)*bounce;
     colour+=vec3(.085,.062,.042)*max(0.,n.y)*exp(-.49*abs(at.z));
     vec3 rgb=dye*(1.+fibre)*sqrt(max(colour*ao,vec3(0.)));
+    if(kind>5.5){
+      vec2 delta=at.xz-vec2(-2.975,-1.029);
+      float a=atan(delta.x,delta.y);
+      float radius=length(delta);
+      if(kind<6.5){
+        // Single cream arc on the unbranded rotating record label.
+        float band=smoothstep(.023,.024,radius)*(1.-smoothstep(.037,.038,radius));
+        rgb+=vec3(.33,.31,.26)*smoothstep(-.3,-.2,cos(a+rotationAngle))*band;
+      } else {
+        float stripe=pow(abs(cos(a-atan(eye.x,eye.z)-.73)),13.);
+        rgb+=vec3(.109,.121,.131)*stripe;
+      }
+    }
     if(shade && day<.5) rgb=vec3(1.,.802,.536)+.105*max(0.,dot(n,eye))-.134*n.y;
     if(brass>.5) rgb+=vec3(.38,.264,.093)*pow(1.-abs(dot(n,eye)),2.);
     rgb=min(rgb,vec3(.86))+.14*(1.-exp(-max(rgb-.86,vec3(0.))/.14));
@@ -146,7 +167,7 @@ const fragmentShader=`
 
 export function lighting(mood) {
   const uniforms={
-    timeOfDay:mood, pattern:{value:finishes()}, floorAO:{value:contact()},
+    rotationAngle:{value:0}, timeOfDay:mood, pattern:{value:finishes()}, floorAO:{value:contact()},
     shadows:{value:[]}, project:{value:[]}, sources:{value:lamps.map(vec)}
   };
   const material=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms,vertexColors:true,side:T.DoubleSide});

@@ -31,7 +31,13 @@ canvas:active { cursor:grabbing }
 #views [aria-pressed=true] { background:#e3edf3; color:#152d44 }
 footer { margin-top:12px }
 #credit { font-size:12px; margin-top:3px }
-#music { color:var(--amber) }
+#music { color:var(--amber); max-width:100% }
+#previous, #next { font-size:25px; padding:0 8px; line-height:1 }
+#play { max-width:100%; overflow-wrap:anywhere }
+@media(max-width:650px) {
+  #music { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; width:100% }
+  #sleep, #audioError { grid-column:1/-1 }
+}
 #shell.full { position:fixed; inset:0; max-width:none; display:flex; flex-direction:column; padding:0; background:#132331 }
 .full #intro, .full footer, .full header { display:none }
 .full main { min-height:0; flex:1; display:flex; flex-direction:column }
