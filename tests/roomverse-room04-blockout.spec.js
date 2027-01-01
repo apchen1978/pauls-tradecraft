@@ -391,7 +391,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await page.locator("#robotHit").click();
       await page.locator("#bubble [data-travel]").click();
       await expect(door).toBeVisible();
-      await expect(door.locator(".travel-door-card")).toHaveCount(3);
+      await expect(door.locator(".travel-door-card")).toHaveCount(4);
       await door.locator(".travel-door-close").click();
       await expect(page.locator("#bubble [data-travel]")).toBeFocused();
       await page.locator("#bubble [data-close]").click();

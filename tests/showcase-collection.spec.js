@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// The paintings and music sit right under the four rooms, large, so a visitor sees rooms, pictures and music together.
+// The paintings and music sit right under the rooms, large, so a visitor sees rooms, pictures and music together.
 for (const [width, height, lang] of [[390, 844, "zh"], [1440, 1000, "zh"], [390, 844, "en"], [1440, 1000, "en"]]) {
   test(`${lang} ${width}: paintings and music collection sits under the rooms`, async ({ page }) => {
     await page.setViewportSize({ width, height });
@@ -25,7 +25,7 @@ for (const [width, height, lang] of [[390, 844, "zh"], [1440, 1000, "zh"], [390,
     expect(order.gap).toBeGreaterThan(0);
     expect(order.gap).toBeLessThan(60);
     expect(order.nextAfter).toBe(true);
-    await expect(rooms.locator("img")).toHaveCount(4);
+    await expect(rooms.locator("img")).toHaveCount(5);
 
     // The Arts zone label heads the block, with the same name as the hero button, and carries both counts
     const zone = collection.getByRole("link", { name: lang === "zh" ? "AI 藝文特區" : "AI Arts" });

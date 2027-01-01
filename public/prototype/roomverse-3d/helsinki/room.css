@@ -1,0 +1,74 @@
+* { box-sizing:border-box }
+:root { color-scheme:dark; --ink:#f7f1e7; --muted:#beccd3; --amber:#efcf9f; --border:#ffffff32; background:#132331; color:var(--ink); font:15px/1.5 system-ui,sans-serif }
+[hidden] { display:none !important }
+body, h1, p { margin:0 }
+#shell { max-width:1640px; margin:auto; padding:0 clamp(12px,3vw,56px) 18px }
+header, footer, nav, #intro, #controls, #views, #moods, #tools, #music { display:flex; align-items:center; flex-wrap:wrap; gap:6px }
+header, footer, #intro, #controls { justify-content:space-between; gap:10px }
+header { padding:14px 0; border-bottom:1px solid var(--border) }
+.brand { letter-spacing:.18em; font-size:13px; font-weight:700 }
+.brand span, #moods button { color:var(--amber) }
+#intro { padding:15px 0 }
+h1 { font:400 clamp(24px,2.6vw,40px)/1.2 Georgia,"Songti TC",serif; letter-spacing:.02em }
+p { color:var(--muted); font-size:14px }
+button, a, select, #travelDoorBtn { font:inherit; font-size:14px; min-width:44px; min-height:44px; padding:7px 15px; border:1px solid var(--border); border-radius:2rem; background:transparent; color:inherit; cursor:pointer; display:inline-flex; justify-content:center; align-items:center; text-decoration:none }
+button:hover, a:hover, select:hover, #travelDoorBtn:hover { border-color:var(--amber); color:var(--amber); background:#21384a }
+option { background:#132331 }
+:focus-visible { outline:3px solid var(--amber); outline-offset:2px }
+#stage { isolation:isolate; position:relative; height:clamp(390px,calc(100svh - 285px),900px); border-radius:10px; overflow:hidden; background:#0a151f }
+#poster, img, canvas { display:block; width:100%; height:100%; object-fit:cover }
+canvas { touch-action:none; cursor:grab }
+canvas:focus-visible { outline-offset:-4px }
+canvas:active { cursor:grabbing }
+#welcome { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; padding:0 16px 5%; gap:8px; background:linear-gradient(transparent 55%,#091624b8); text-align:center }
+#enter, #moods button[aria-pressed=true], #play[aria-pressed=true] { color:#192d3c; background:var(--amber); border-color:transparent; font-weight:650 }
+#enter { min-height:54px; padding:10px 30px; font-size:17px; box-shadow:0 3px 22px #0d101633 }
+#enter:hover { background:#ffe5bf }
+#tools { position:absolute; top:12px; right:12px }
+#tools button { background:#132331de }
+#minus, #plus { font-size:20px; padding:0 }
+#controls { padding:12px 0; border-bottom:1px solid var(--border) }
+#views [aria-pressed=true] { background:#e3edf3; color:#152d44 }
+footer { margin-top:12px }
+#credit { font-size:12px; margin-top:3px }
+#music { color:var(--amber); max-width:100% }
+#previous, #next { font-size:25px; padding:0 8px; line-height:1 }
+#play { max-width:100%; overflow-wrap:anywhere }
+@media(max-width:650px) {
+  #music { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; width:100% }
+  #sleep, #audioError { grid-column:1/-1 }
+}
+#shell.full { position:fixed; inset:0; max-width:none; display:flex; flex-direction:column; padding:0; background:#132331 }
+.full #intro, .full footer, .full header { display:none }
+.full main { min-height:0; flex:1; display:flex; flex-direction:column }
+.full #stage { height:auto; flex:1; min-height:0; border-radius:0 }
+.full #controls { padding:7px max(10px,env(safe-area-inset-left)) max(7px,env(safe-area-inset-bottom)); max-height:34dvh; overflow:auto }
+@media(max-width:1050px){
+  #controls { justify-content:center }
+  #views, #moods { justify-content:center }
+  #intro { gap:4px }
+  #stage { height:clamp(335px,53svh,660px) }
+}
+@media(max-width:650px){
+  header { padding:8px 0; gap:4px }
+  .brand { font-size:11px; letter-spacing:.09em }
+  nav { margin-left:auto; gap:4px }
+  button, a, select, #travelDoorBtn { font-size:13px; padding:5px 10px }
+  #intro { padding:10px 0 }
+  #caption, #guide { font-size:13px }
+  #stage { height:clamp(310px,50svh,580px) }
+  #views { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); width:100% }
+  #views button { padding:3px 1px; font-size:12px }
+  #controls, #views { gap:5px }
+  #moods { width:100% }
+  #moods button { flex:1; padding:5px }
+  #tools { top:8px; right:8px }
+  #music { gap:4px }
+  #play, #sleep { padding:6px }
+}
+@media(max-height:530px) and (orientation:landscape){
+  #stage { height:74svh }
+  .full #controls { flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto }
+  .full #views, .full #moods { display:flex; flex-wrap:nowrap; flex:none }
+  .full #views button { padding:4px 9px }
+}

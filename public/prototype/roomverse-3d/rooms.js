@@ -48,4 +48,16 @@ export const ROOMS = Object.freeze([
     transitionColor: "#8a4a2b",
     listed: true,
   }),
+  Object.freeze({
+    id: "room05",
+    name: Object.freeze({ zh: "Room 05｜赫爾辛基的藍色時光", en: "Room 05 · Helsinki Blue Hour" }),
+    city: Object.freeze({ zh: "赫爾辛基 · 港邊工作室", en: "Helsinki · Harbour studio" }),
+    cover: Object.freeze({
+      thumb: "/prototype/roomverse-3d/helsinki/poster-thumb.webp",
+      mobile: "/prototype/roomverse-3d/helsinki/poster-mobile.webp",
+    }),
+    url: "/prototype/roomverse-3d/helsinki/",
+    transitionColor: "#132331",
+    listed: true,
+  }),
 ]);

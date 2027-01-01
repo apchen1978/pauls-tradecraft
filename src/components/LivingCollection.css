@@ -20,6 +20,8 @@
 .lc-scene img,.lc-still img,.lc-spread img{width:100%;height:100%;object-fit:cover;display:block}
 .lc-scene img{position:absolute;inset:0;object-position:50% 53%}
 .lc-cities,.lc-doors,.lc-stops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.lc-cities{grid-template-columns:repeat(5,minmax(0,1fr))}
+.lc-cities button{overflow-wrap:anywhere}
 .lc-cities button,.lc-stops button{min-height:58px;gap:12px;justify-content:center;color:#bdcaca;border-bottom:1px solid var(--lc-rule);font-size:15px}
 .lc-cities button[aria-pressed=true],.lc-stops button[aria-current]{color:#ffe2ad;border-bottom:2px solid #eccb94;background:linear-gradient(transparent,#edcb9112)}
 .lc-wrap i{font:italic 16px Georgia;color:#d1b07e}

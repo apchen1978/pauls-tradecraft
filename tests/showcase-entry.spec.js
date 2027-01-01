@@ -22,16 +22,16 @@ for (const width of [390, 768, 1440]) {
       for (const [index, destination] of destinations.entries()) {
         const card = section.locator("article").nth(index);
         if (destination === "roomverse-3d") {
-          // ROOMVERSE is a series card: one cover and one button per open room, in order Room 01 to Room 04.
+          // ROOMVERSE is a series card: one cover and one button per open room, in order Room 01 to Room 05.
           const covers = card.locator("a:has(img)"), buttons = card.locator('a[href^="/prototype/roomverse-3d/"]:not(:has(img))');
           await expect(card.locator('a[href^="https://www.youtube.com/"], a[href^="https://youtu.be/"]')).toHaveCount(2);
-          await expect(covers).toHaveCount(4); await expect(buttons).toHaveCount(4);
-          for (const [i, path] of ["/prototype/roomverse-3d/", "/prototype/roomverse-3d/bedroom/", "/prototype/roomverse-3d/kitchen/", "/prototype/roomverse-3d/cafe/"].entries()) {
+          await expect(covers).toHaveCount(5); await expect(buttons).toHaveCount(5);
+          for (const [i, path] of ["/prototype/roomverse-3d/", "/prototype/roomverse-3d/bedroom/", "/prototype/roomverse-3d/kitchen/", "/prototype/roomverse-3d/cafe/", "/prototype/roomverse-3d/helsinki/"].entries()) {
             await expect(covers.nth(i)).toHaveAttribute("href", `${path}?from=home&lang=${lang}`); // the home cover marks the entry route; each room owns its default mood
             await expect(buttons.nth(i)).toHaveAttribute("href", `${path}?from=home&lang=${lang}`);
             await expect(covers.nth(i).locator("img")).toHaveCount(1);
           }
-          await expect(card.getByRole("heading", { level: 4 })).toHaveCount(4);
+          await expect(card.getByRole("heading", { level: 4 })).toHaveCount(5);
           await expect(card.locator("h3 + p")).not.toBeEmpty();
           await expect(card.locator("ul + p")).not.toBeEmpty(); // the line under the room list
           continue;

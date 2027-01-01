@@ -1,0 +1,156 @@
+import { loadProps } from "./fittings.js?v=auto";
+import * as T from "../vendor/three.module.min.js";
+import { atelier } from "./atelier.js?v=auto";
+import { harbour, loadHarbour } from "./harbour.js?v=auto";
+import { lighting } from "./lighting.js?v=auto";
+
+// Eye, yaw (clockwise towards the reading corner), pitch, vertical FOV.
+// Each location is a safe pivot. Cut between them instead of interpolating
+// a camera through furniture, then orbit freely around each eye.
+const views={
+  entry:[.064,1.168,2.344,0,-4,61],
+  desk:[-.28,1.37,1.11,-10,-19,53],
+  chair:[.688,1.01,1.22,38,-14,58],
+  records:[-1.788,1.097,-.707,-72,-18,48],
+  harbour:[.12,1.254,-1.782,1,-2,49],
+  rear:[-.02,1.42,-1.57,180,-7,57],
+  middle:[.643,1.38,.69,0,-8,69],
+  joinery:[.678,.36,.862,-49,-4,65]
+};
+
+export async function start(canvas,initial,onRecord,onDoor) {
+  const maps=loadHarbour(), models=loadProps();
+  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"low-power"});
+  const scene=new T.Scene(), camera=new T.PerspectiveCamera(48,1,.018,270);
+  const mood={value:initial}, lights=lighting(mood);
+  const [panoramas,props]=await Promise.all([maps,models,lights.printReady]);
+  const checks=atelier(scene,lights.material,props);
+  lights.bake(renderer,scene);
+  const exterior=harbour(scene,mood,panoramas);
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+  let view="entry",yaw=views.entry[3],pitch=views.entry[4],zoom=1,frame=0,last=0,dirty=true;
+  let spinning=false;
+  const degrees=Math.PI/180;
+  const limit=(x,a,b)=>Math.min(b,Math.max(a,x));
+  function render(t) {
+    frame=0;
+    const nearRecord=spinning && view==="records" && Math.cos((yaw+72)*degrees)>.6;
+    const drift=(mood.value===2 || nearRecord) && !reduced.matches && !document.hidden;
+    if(renderer.getContext().isContextLost()) return;
+    if(dirty || (drift && t-last>=40)) {
+      const v=views[view], portrait=camera.aspect<.9;
+      camera.position.set(v[0],v[1],v[2]);
+      camera.rotation.set(pitch*degrees,-yaw*degrees,0,"YXZ");
+      camera.fov=limit((v[5]+(portrait?19:0)-(view==="entry" && camera.aspect>1.89?4:0))/zoom,28,94);
+      camera.updateProjectionMatrix();
+      exterior.update(reduced.matches?0:t/1000);
+      if(nearRecord && drift) lights.material.uniforms.rotationAngle.value=t*Math.PI/900;
+      renderer.render(scene,camera);
+      dirty=false;
+      last=t;
+    }
+    if(drift) frame=requestAnimationFrame(render);
+  }
+  function draw() {
+    dirty=true;
+    if(!frame) frame=requestAnimationFrame(render);
+  }
+  function resize(){
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    if(!w || !h) return;
+    camera.aspect=w/h;
+    renderer.setPixelRatio(Math.min(1.65,devicePixelRatio,Math.sqrt(2250000/w/h)));
+    renderer.setSize(w,h,false);
+    draw();
+  }
+  function look(turn,tilt){
+    yaw=turn%360; pitch=limit(tilt,-87,87);
+    draw();
+  }
+  function go(key){
+    view=key; zoom=1;
+    const v=views[key];
+    look(v[3],v[4]);
+  }
+  function magnify(factor){
+    zoom=limit(zoom*factor,.8,2);
+    draw();
+  }
+  const contacts=new Map();
+  let tapped=null;
+  const span=()=>{
+    const [a,b]=[...contacts.values()];
+    return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+  };
+  canvas.addEventListener("pointerdown",e=>{
+    if(e.button!==0) return;
+    canvas.setPointerCapture(e.pointerId);
+    contacts.set(e.pointerId,e);
+    tapped=contacts.size===1?e:null;
+  });
+  canvas.addEventListener("pointermove",e=>{
+    const prev=contacts.get(e.pointerId);
+    if(!prev) return;
+    const distance=contacts.size===2?span():0;
+    contacts.set(e.pointerId,e);
+    if(tapped && Math.hypot(tapped.clientX-e.clientX,tapped.clientY-e.clientY)>5) tapped=null;
+    if(distance>0) magnify(span()/distance);
+    else if(contacts.size===1){
+      const step=camera.fov/canvas.clientHeight*1.28;
+      look(yaw-(e.clientX-prev.clientX)*step,pitch+(e.clientY-prev.clientY)*step);
+    }
+  });
+  canvas.addEventListener("lostpointercapture",e=>{ contacts.delete(e.pointerId); tapped=null; });
+  canvas.addEventListener("pointerup",e=>{
+    contacts.delete(e.pointerId);
+    if(!tapped) return;
+    tapped=null;
+    const rect=canvas.getBoundingClientRect();
+    const ray=new T.Raycaster();
+    ray.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},camera);
+    const hit=ray.intersectObjects(scene.children.filter(m=>m.isMesh))[0]?.point;
+    if(!hit) return;
+    if(hit.x<-2.77 && Math.abs(hit.z+.395+.692)<.25 && hit.y>=.675 && hit.y<.835) onRecord();
+    if(hit.z>2.28 && Math.abs(hit.x-1.92)<.53 && hit.y<2.23) onDoor();
+  });
+  canvas.addEventListener("keydown",e=>{
+    const key=e.key, move={ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,10],ArrowDown:[0,-10]}[key];
+    if(move) look(yaw+move[0],pitch+move[1]);
+    else if(key==="Home") go(view);
+    else if(["+","=","-"].includes(key)) magnify(key==="-"?.88:1.14);
+    else return;
+    e.preventDefault();
+  });
+  const observer=new ResizeObserver(resize);
+  observer.observe(canvas);
+  canvas.addEventListener("webglcontextlost",()=>{
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+    reduced.removeEventListener("change",draw);
+    document.removeEventListener("visibilitychange",draw);
+  },{once:true});
+  reduced.addEventListener("change",draw);
+  document.addEventListener("visibilitychange",draw);
+  resize();
+  cancelAnimationFrame(frame);
+  render(performance.now());
+  const meshes=scene.children.filter(x=>x.isMesh);
+  return {
+    go,look,magnify,
+    playing(on){
+      if(on===spinning) return;
+      spinning=on;
+      draw();
+    },
+    change(mode){
+      if(mode===mood.value) return;
+      mood.value=mode; exterior.change(mode); draw();
+    },
+    physicsAudit:()=>checks,
+    info:()=>({view,yaw,pitch,zoom,spinning,mood:mood.value,meshes:meshes.length,
+      vertices:meshes.reduce((sum,m)=>sum+m.geometry.attributes.position.count,0),
+      triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls,
+      textures:renderer.info.memory.textures,frame:renderer.info.render.frame,
+      size:[canvas.width,canvas.height]})
+  };
+}

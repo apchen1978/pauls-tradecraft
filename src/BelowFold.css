@@ -338,7 +338,7 @@
 #home-immersive-heading:lang(zh) { font-weight: 600; }
 .home-immersive-lead { color: var(--folio-secondary); font-size: .94rem; line-height: 1.65; margin-top: .6rem; max-width: 66ch; }
 .home-immersive-note { color: #c4b598; font-size: .75rem; line-height: 1.5; flex-shrink: 0; max-width: 15rem; text-align: right; }
-.home-immersive-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; margin: 1.25rem 0 0; }
+.home-immersive-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .9rem; margin: 1.25rem 0 0; }
 .home-immersive-room { display: block; border: 1px solid rgba(236, 203, 148, .23); border-radius: 6px; overflow: hidden; height: 100%; background: rgba(8, 19, 25, .42); transition: border-color .18s ease, background .18s ease; }
 .home-immersive-room img { width: 100%; aspect-ratio: 16 / 9; height: auto; object-fit: cover; display: block; background: #15232b; }
 .home-immersive-caption { display: grid; grid-template-columns: 1fr auto; gap: .12rem .35rem; align-items: center; padding: .75rem .8rem .8rem; }
@@ -361,6 +361,8 @@
   .home-immersive-intro { display: block; }
   .home-immersive-note { text-align: left; margin-top: .55rem; max-width: none; }
   .home-immersive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-top: 1rem; }
+  .home-immersive-grid li:last-child { grid-column: 1 / -1; }
+  .home-immersive-grid li:last-child img { aspect-ratio: 2.5; }
   .home-immersive-caption { padding: .6rem .55rem .65rem; min-height: 4rem; }
   .home-immersive-room-name { font-size: .85rem; }
   .home-immersive-room img { aspect-ratio: 16 / 10; }

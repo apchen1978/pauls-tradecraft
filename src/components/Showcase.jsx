@@ -50,7 +50,7 @@ function ShowcaseImage({ item, index }) {
   );
 }
 
-// Paintings and music are grouped beneath the four rooms.
+// Paintings and music are grouped beneath the rooms.
 // Images load natively lazy: this block is far below the first screen. A third slot (text, fiction) can join the grid later.
 const paintingCells = [
   "col-span-2 aspect-[4/3] md:col-span-1 md:row-span-2 md:aspect-auto", // tall interior
@@ -203,8 +203,8 @@ export default function Showcase() {
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d3ad62] md:text-sm">{item.tag}</p>
                 <h3 className="mt-3 text-[2.25rem] font-normal leading-[1.15] tracking-[0.04em] md:text-[3.4rem]" style={{ fontFamily: '"Noto Serif TC","Songti TC",serif' }}>{item.title}</h3>
                 <p className="mt-4 max-w-[34em] text-[1.35rem] leading-[1.5] tracking-[0.06em] text-[#f2c48a] md:text-[1.9rem]">{item.hook}</p>
-                {/* Phones (Paul 2026-12-04, "vivid but comfortable"): the rooms sit in one sideways row and the next one peeks in, instead of four stacked screens. */}
-                <ul className="mx-auto mt-10 grid w-full max-w-[28rem] grid-cols-1 gap-12 md:mx-0 md:mt-14 md:max-w-none md:grid-cols-2 md:gap-9 lg:grid-cols-4 max-sm:max-w-none max-sm:relative max-sm:-mx-5 max-sm:scroll-px-5 max-sm:flex max-sm:w-auto max-sm:snap-x max-sm:snap-mandatory max-sm:gap-4 max-sm:overflow-x-auto max-sm:px-5 max-sm:pb-2 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
+                {/* Phones (Paul 2026-12-04, "vivid but comfortable"): the rooms sit in one sideways row and the next one peeks in, instead of stacked screens. */}
+                <ul className="mx-auto mt-10 grid w-full max-w-[28rem] grid-cols-1 gap-12 md:mx-0 md:mt-14 md:max-w-none md:grid-cols-2 md:gap-9 lg:grid-cols-5 lg:gap-5 max-sm:max-w-none max-sm:relative max-sm:-mx-5 max-sm:scroll-px-5 max-sm:flex max-sm:w-auto max-sm:snap-x max-sm:snap-mandatory max-sm:gap-4 max-sm:overflow-x-auto max-sm:px-5 max-sm:pb-2 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
                   {item.rooms.map((room, roomIndex) => {
                     const href = withDemoLang(room.href, lang);
                     return (
