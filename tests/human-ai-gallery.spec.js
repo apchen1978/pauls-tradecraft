@@ -65,13 +65,14 @@ for (const lang of ["zh", "en"]) {
 
 test("collection: bilingual records, local images, provenance and required-field rejection", () => {
   expect(() => validatePieces(PIECES)).not.toThrow();
-  expect(PIECES).toHaveLength(294);
+  expect(PIECES).toHaveLength(301);
   const walks = PIECES.filter(p => p.city);
-  expect(walks).toHaveLength(201);
-  expect(new Set(walks.map(p => p.city.en)).size).toBe(34);
+  expect(walks).toHaveLength(208);
+  expect(new Set(walks.map(p => p.city.en)).size).toBe(35);
   expect(walks.every(p => p.lesson)).toBe(true);
-  expect(new Set(walks.map(p => p.lesson).filter(id => !id.startsWith("city-"))).size).toBe(136);
+  expect(new Set(walks.map(p => p.lesson).filter(id => !id.startsWith("city-"))).size).toBe(140);
   const additions = {
+    "Bali": ["city-bali", "bali", "paddybridge", "boatphoto", "city-bali", "oldprint", "city-bali"],
     "Vancouver": [
       "city-vancouver",
       "vancouver",

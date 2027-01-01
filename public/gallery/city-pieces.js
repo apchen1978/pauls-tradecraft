@@ -202,6 +202,13 @@ const scenes = [
   ["ws-andes-mist","庫斯科與馬丘比丘","Cusco & Machu Picchu",1320,880,"霧裡的石階","Steps in the Mist","石階在幾步之外消失，眼前只剩岩縫裡的紅花。","The steps disappear into mist just beyond a few red flowers among the rocks.","cloudridge"],
   ["ws-andes-clear","庫斯科與馬丘比丘","Cusco & Machu Picchu",1320,880,"雲霧散開以後","Above the Clouds","霧散了。馬丘比丘的石牆順著山勢，一層一層伸向遠方。","The mist lifts. The stone walls of Machu Picchu trace the slope, terrace by terrace.","cloudridge"],
   ["ws-andes-sunset","庫斯科與馬丘比丘","Cusco & Machu Picchu",1100,734,"妳現在到了","You’re Here Now","太陽落進山谷，Grace 一個人在長椅上坐了很久。","As the sun sinks into the valley, Grace lingers on the bench.","city-cusco"],
+  ["ws-bali-dawn","峇里島","Bali",1110,740,"霧裡的第一道光","First Light in Ubud","晨霧還沒散，梯田裡已映出一片金色的天。","Morning mist lingers as the rice terraces catch the gold of the sky.","city-bali"],
+  ["ws-bali","峇里島","Bali",744,496,"紅毛丹旁的老照片","A Face in the Photograph","在烏布的水果攤前，Ayu 認出了照片裡坐在爸爸肩上的小女孩。","At her fruit stall in Ubud, Ayu recognises the little girl riding on her father’s shoulders.","bali"],
+  ["ws-paddybridge","峇里島","Bali",736,490,"小橋這一側","This Side of the Bridge","兩人在水渠旁停步。過了橋是別人的田，他們要走的路還在這一側。","They pause by the water. The bridge leads to someone’s field, and their path stays on this side.","paddybridge"],
+  ["ws-boatphoto","峇里島","Bali",744,496,"鏡頭留給船","Just the Boat","Wayan 抬頭看著 Jun。相機還掛在胸前，Jun 先問他願不願意入鏡。","Wayan looks up from his boat. Jun leaves the camera around his neck as he asks permission.","boatphoto"],
+  ["ws-bali-tide","峇里島","Bali",1020,680,"退潮的時候","When the Tide Goes Out","沙努爾的暮色染上淺灘，兩人沿著水邊慢慢走。","Dusk colours the shallows in Sanur as the two walk along the water’s edge.","city-bali"],
+  ["ws-oldprint","峇里島","Bali",744,496,"爸爸先看","Let Dad Look First","Wayan 雙手托著老照片。Ayu 靠在他肩旁，等他開口。","Wayan holds the old print in both hands. Leaning close, Ayu waits for him to speak.","oldprint"],
+  ["ws-bali-jimbaran","峇里島","Bali",1320,880,"這一次，今晚就寄","Tonight, This Time","金巴蘭的懸崖下，露台剛亮起燈。這一次，Jun 也要站進照片裡。","The terrace lights come on below the cliffs of Jimbaran. This time, Jun will be in the picture too.","city-bali"],
 ];
 
 export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titleEn, sceneZh, sceneEn, lesson]) => {
@@ -211,7 +218,7 @@ export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titl
   const image = base + ".webp";
   const study = id.startsWith("ws-room-") || id.startsWith("ws-rug-");
   return {
-    id, city: {zh, en}, lesson: route, date: ["Vancouver","Beijing","Naha","New Taipei City","Barcelona","Makati","Cusco & Machu Picchu"].includes(en) ? "2027-01-01" : ["New Orleans", "Mexico City", "Venice", "Marrakech", "Prague"].includes(en) ? "2026-12-31" : ["Rovaniemi", "Kuala Lumpur", "Buenos Aires", "Lisbon", "Istanbul"].includes(en) ? "2026-12-30" : "2026-12-27", width, height,
+    id, city: {zh, en}, lesson: route, date: ["Vancouver","Beijing","Naha","New Taipei City","Barcelona","Makati","Cusco & Machu Picchu","Bali"].includes(en) ? "2027-01-01" : ["New Orleans", "Mexico City", "Venice", "Marrakech", "Prague"].includes(en) ? "2026-12-31" : ["Rovaniemi", "Kuala Lumpur", "Buenos Aires", "Lisbon", "Istanbul"].includes(en) ? "2026-12-30" : "2026-12-27", width, height,
     frame: study ? "walnut-gold" : "pale-oak",
     image,
     imageSmall: width > 800 ? base + "-mobile.webp" : image,

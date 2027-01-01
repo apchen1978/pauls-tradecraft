@@ -7171,5 +7171,173 @@
         "sha256": "5b239c062f993cef15e92d56f396b6b4d115360e953c67396d7e8bbcc1a09587"
       }
     ]
+  },
+  {
+    "id": "ws-bali-dawn",
+    "source": "well-said/codex/images/bali-dawn.webp",
+    "sourceSha256": "d9cc00b827d5e71096b62b381f5e7beadf4e6c87cf92a6d41c2c2935c2bd3ed5",
+    "derivatives": [
+      {
+        "file": "ws-bali-dawn.webp",
+        "width": 1110,
+        "height": 740,
+        "bytes": 232622,
+        "sha256": "d9cc00b827d5e71096b62b381f5e7beadf4e6c87cf92a6d41c2c2935c2bd3ed5"
+      },
+      {
+        "file": "ws-bali-dawn-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 101510,
+        "sha256": "58de0dd862a8d4c068bd98514d94e743cc2bcf4b05982698a1fb008d9159016e"
+      },
+      {
+        "file": "ws-bali-dawn-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 47466,
+        "sha256": "6ea421fab35aabd4f20b15b93db96c96950a057de04048a642b630449d3d057f"
+      }
+    ]
+  },
+  {
+    "id": "ws-bali",
+    "source": "well-said/codex/images/life-bali.webp",
+    "sourceSha256": "e857c680362ab29ba0a331a4776f8c1edfd207abcae91876eddecc863ce58c57",
+    "derivatives": [
+      {
+        "file": "ws-bali.webp",
+        "width": 744,
+        "height": 496,
+        "bytes": 92394,
+        "sha256": "e857c680362ab29ba0a331a4776f8c1edfd207abcae91876eddecc863ce58c57"
+      },
+      {
+        "file": "ws-bali-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 45164,
+        "sha256": "4d330644a292184e1b10600e16627cc4f8f7c604b2c137080835410dd845b05e"
+      }
+    ]
+  },
+  {
+    "id": "ws-paddybridge",
+    "source": "well-said/codex/images/city-paddybridge.webp",
+    "sourceSha256": "51936c739000a075715cd0ad818bc547c72a34119a7df2a0e7bb58b4be7ed8cd",
+    "derivatives": [
+      {
+        "file": "ws-paddybridge.webp",
+        "width": 736,
+        "height": 490,
+        "bytes": 98740,
+        "sha256": "51936c739000a075715cd0ad818bc547c72a34119a7df2a0e7bb58b4be7ed8cd"
+      },
+      {
+        "file": "ws-paddybridge-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 54580,
+        "sha256": "d3ff952ac4b30e475ff665e234e7760f758744db7f51fc372a951951091ff720"
+      }
+    ]
+  },
+  {
+    "id": "ws-boatphoto",
+    "source": "well-said/codex/images/city-boatphoto.webp",
+    "sourceSha256": "be7654cd207925aa930702953231e7f829deea2a25db483823efc899a2bbbc18",
+    "derivatives": [
+      {
+        "file": "ws-boatphoto.webp",
+        "width": 744,
+        "height": 496,
+        "bytes": 90014,
+        "sha256": "be7654cd207925aa930702953231e7f829deea2a25db483823efc899a2bbbc18"
+      },
+      {
+        "file": "ws-boatphoto-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 48032,
+        "sha256": "92bf24024ac7260f088f7a89999d0f0f005aeef285187955ef22f6958f9347d5"
+      }
+    ]
+  },
+  {
+    "id": "ws-bali-tide",
+    "source": "well-said/codex/images/bali-tide.webp",
+    "sourceSha256": "7aad8d0dfdf3b26c829fea99b71cd1326bc175969191b1ea6a0979cf840467cc",
+    "derivatives": [
+      {
+        "file": "ws-bali-tide.webp",
+        "width": 1020,
+        "height": 680,
+        "bytes": 161718,
+        "sha256": "7aad8d0dfdf3b26c829fea99b71cd1326bc175969191b1ea6a0979cf840467cc"
+      },
+      {
+        "file": "ws-bali-tide-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 85526,
+        "sha256": "2891cf89e7964bb316d7e374dfe1f60f7a350871d6f6e79af679887734489d01"
+      },
+      {
+        "file": "ws-bali-tide-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 33418,
+        "sha256": "5c12ac6b54827e6690d8193b5e46bb23d523a190a47427415c22c1e838400b5a"
+      }
+    ]
+  },
+  {
+    "id": "ws-oldprint",
+    "source": "well-said/codex/images/city-oldprint.webp",
+    "sourceSha256": "4f13826d6b1a3429ecb8b9b5307f8ec330426624467fd11aa1e4df14cefbefda",
+    "derivatives": [
+      {
+        "file": "ws-oldprint.webp",
+        "width": 744,
+        "height": 496,
+        "bytes": 86224,
+        "sha256": "4f13826d6b1a3429ecb8b9b5307f8ec330426624467fd11aa1e4df14cefbefda"
+      },
+      {
+        "file": "ws-oldprint-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 41182,
+        "sha256": "47f7d3941696b235a8232d6714524b74f683e6ce83fb1c944210ba4c99796d15"
+      }
+    ]
+  },
+  {
+    "id": "ws-bali-jimbaran",
+    "source": "well-said/codex/images/bali-jimbaran.webp",
+    "sourceSha256": "b86c8dcdd12cada5dcb7ec32547d95b306bd79ff500e9bd18649e5ae7cd81aa8",
+    "derivatives": [
+      {
+        "file": "ws-bali-jimbaran.webp",
+        "width": 1320,
+        "height": 880,
+        "bytes": 261198,
+        "sha256": "b86c8dcdd12cada5dcb7ec32547d95b306bd79ff500e9bd18649e5ae7cd81aa8"
+      },
+      {
+        "file": "ws-bali-jimbaran-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 104596,
+        "sha256": "b0f86ce86c939cd42a5e14783c55ed0d76f5d8fd58d996d7c321e36516ce5f7c"
+      },
+      {
+        "file": "ws-bali-jimbaran-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 49794,
+        "sha256": "4567defbf5be994fe64cabd2e6ec05186e8b6a7c0cfd263f13e6dd3d4ee23357"
+      }
+    ]
   }
 ]
