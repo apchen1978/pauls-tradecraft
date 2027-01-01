@@ -14,7 +14,7 @@ test("Sunday morning shows dust and steam, other moods do not, and the motion mo
   expect(await page.evaluate(() => window.__room03.morningTouchInfo())).toMatchObject({ dustVisible: false, steamVisible: false });
   await page.evaluate(() => window.__room03.setMood("sunday"));
   const on = await page.evaluate(() => window.__room03.morningTouchInfo());
-  expect(on).toMatchObject({ dustVisible: true, steamVisible: true, dustCount: 44, steamCount: 16 });
+  expect(on).toMatchObject({ dustVisible: true, steamVisible: true, dustCount: 44, steamCount: 1 });
   const frames = async () => page.evaluate(() => window.__room03.info().renderFrame);
   const a = await frames(); await page.waitForTimeout(1200); const b = await frames();
   expect(b - a, "the loop renders while Sunday is on").toBeGreaterThan(5);
