@@ -33,7 +33,7 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
     expect(await wellSaid.locator("#home-well-said-heading").evaluate(el => getComputedStyle(el, "::after").pointerEvents)).toBe("none");
     expect(await wellSaid.locator("#home-well-said-heading").evaluate(el => parseFloat(getComputedStyle(el, "::after").width) / el.getBoundingClientRect().width)).toBeGreaterThan(.85);
     await expect(wellSaid.locator("a")).toHaveCount(2);
-    const labels = lang === "zh" ? ["開始英文學習", "商務談判實戰室"] : ["Start learning English", "Negotiation Studio"];
+    const labels = lang === "zh" ? ["先練一句英文", "挑戰海外買家"] : ["Try a sentence", "Meet a buyer"];
     const targets = ["https://apchen1978.github.io/well-said/codex/", "https://apchen1978.github.io/well-said/codex/negotiation.html"];
     for (const [i, label] of labels.entries()) {
       const link = wellSaid.getByRole("link", { name: label });
