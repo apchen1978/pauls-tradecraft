@@ -209,6 +209,13 @@ const scenes = [
   ["ws-bali-tide","峇里島","Bali",1020,680,"退潮的時候","When the Tide Goes Out","沙努爾的暮色染上淺灘，兩人沿著水邊慢慢走。","Dusk colours the shallows in Sanur as the two walk along the water’s edge.","city-bali"],
   ["ws-oldprint","峇里島","Bali",744,496,"爸爸先看","Let Dad Look First","Wayan 雙手托著老照片。Ayu 靠在他肩旁，等他開口。","Wayan holds the old print in both hands. Leaning close, Ayu waits for him to speak.","oldprint"],
   ["ws-bali-jimbaran","峇里島","Bali",1320,880,"這一次，今晚就寄","Tonight, This Time","金巴蘭的懸崖下，露台剛亮起燈。這一次，Jun 也要站進照片裡。","The terrace lights come on below the cliffs of Jimbaran. This time, Jun will be in the picture too.","city-bali"],
+  ["ws-kyoto-snow","京都","Kyoto",1200,800,"東山雪晨","First Light in Higashiyama","天剛亮，石板路上還映著兩旁木屋的燈火。","Day breaks over the pagoda. Light from the wooden houses still glows on the wet paving stones.","city-kyoto"],
+  ["ws-kyoto","京都","Kyoto",744,496,"過橋以後","Across the Little Bridge","Mei 把送錯的包裹夾在臂彎裡，在祇園的小橋前確認方向。","With the misdelivered parcel tucked under her arm, Mei checks her directions beside a little bridge in Gion.","kyoto"],
+  ["ws-nishikiegg","京都","Kyoto",744,496,"另一份，帶走","One More to Go","錦市場裡，銅鍋還冒著熱氣。Mei 想起那位說自己不餓的師傅。","Steam rises from a copper pan in Nishiki Market. Mei remembers the craftsman who said he wasn’t hungry.","nishikiegg"],
+  ["ws-kyoto-plum","京都","Kyoto",1320,880,"請留住那枝白梅","Keep the Plum Blossoms","森師傅的指尖停在緋紅和傘上，白梅沿著紙摺開向傘緣。","Mr Mori rests a fingertip on the crimson umbrella. White plum blossoms follow the folds of paper to the rim.","plumrib"],
+  ["ws-kamoreturn","京都","Kyoto",756,504,"橋燈亮起時","When the Bridge Lights Come On","鴨川邊，父女倆和 Mei 商量，傘修好後要在哪裡見面。","As dusk falls on the Kamo River, Mei, Hana and her father discuss where to meet once the umbrella is ready.","kamoreturn"],
+  ["ws-kyoto-together","京都","Kyoto",1194,796,"她站的那一側","Her Side of the Umbrella","那年下雪，他把傘往她那邊偏。她看見他肩上的雪，把他拉近了一點。","He tilted the umbrella her way. Seeing the snow on his shoulder, she pulled him a little closer.","city-kyoto"],
+  ["ws-kyoto-stools","京都","Kyoto",1200,800,"另一張凳子","The Other Stool","Mei 正要擦掉畫裡的空凳子。森師傅輕聲說：「那張也畫進去吧。」","Mei was about to erase the empty stool from her sketch. “Leave that one in, too,” Mr Mori said softly.","city-kyoto"],
 ];
 
 export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titleEn, sceneZh, sceneEn, lesson]) => {
@@ -218,7 +225,7 @@ export const CITY_PIECES = scenes.map(([id, zh, en, width, height, titleZh, titl
   const image = base + ".webp";
   const study = id.startsWith("ws-room-") || id.startsWith("ws-rug-");
   return {
-    id, city: {zh, en}, lesson: route, date: ["Vancouver","Beijing","Naha","New Taipei City","Barcelona","Makati","Cusco & Machu Picchu","Bali"].includes(en) ? "2027-01-01" : ["New Orleans", "Mexico City", "Venice", "Marrakech", "Prague"].includes(en) ? "2026-12-31" : ["Rovaniemi", "Kuala Lumpur", "Buenos Aires", "Lisbon", "Istanbul"].includes(en) ? "2026-12-30" : "2026-12-27", width, height,
+    id, city: {zh, en}, lesson: route, date: ["Vancouver","Beijing","Naha","New Taipei City","Barcelona","Makati","Cusco & Machu Picchu","Bali","Kyoto"].includes(en) ? "2027-01-01" : ["New Orleans", "Mexico City", "Venice", "Marrakech", "Prague"].includes(en) ? "2026-12-31" : ["Rovaniemi", "Kuala Lumpur", "Buenos Aires", "Lisbon", "Istanbul"].includes(en) ? "2026-12-30" : "2026-12-27", width, height,
     frame: study ? "walnut-gold" : "pale-oak",
     image,
     imageSmall: width > 800 ? base + "-mobile.webp" : image,
