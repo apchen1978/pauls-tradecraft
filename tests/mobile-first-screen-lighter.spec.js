@@ -81,7 +81,7 @@ for (const lang of ["zh", "en"]) {
       expect(await harbor.evaluate(img => new URL(img.currentSrc).pathname)).toBe(asset);
       expect(requests.filter(path => path.includes("/hero-starport"))).toEqual([asset]);
       expect(requests.some(path => /paul-art|showcase-trade-street-cover/.test(path))).toBe(false);
-      const radar = page.locator("#business-stories > #trade-radar img");
+      const radar = page.locator("#signature .sig-trade img");
       await radar.evaluate(img => img.decode());
       const metrics = await page.evaluate(() => {
         const rect = selector => document.querySelector(selector).getBoundingClientRect().toJSON();
@@ -89,7 +89,7 @@ for (const lang of ["zh", "en"]) {
           .filter(entry => /\.(webp|png|jpe?g)(\?|$)/i.test(entry.name))
           .map(entry => ({ path: new URL(entry.name).pathname, bytes: entry.encodedBodySize }));
         return { hero: rect("section#top"), stories: rect("#business-stories"),
-          radar: rect("#business-stories > #trade-radar img"), images, perf: window.__firstScreenPerf,
+          radar: rect("#signature .sig-trade img"), images, perf: window.__firstScreenPerf,
           scrollWidth: document.documentElement.scrollWidth, viewport: [innerWidth, innerHeight] };
       });
       await testInfo.attach("first-screen", { body: await page.screenshot(), contentType: "image/png" });

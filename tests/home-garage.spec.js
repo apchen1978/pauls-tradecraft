@@ -49,7 +49,7 @@ for (const lang of ["zh", "en"]) {
 
       if (width >= 360 && width < 700) { // 320 px has no first-screen promise
         await page.evaluate(() => scrollTo(0, 0));
-        const radar = await page.locator("#business-stories > #trade-radar img").evaluate((img) => img.getBoundingClientRect().bottom);
+        const radar = await page.locator("#signature .sig-trade img").evaluate((img) => img.getBoundingClientRect().bottom);
         expect(radar).toBeLessThanOrEqual(height); // the extra line must not push the first colourful picture off the first screen
       }
     });

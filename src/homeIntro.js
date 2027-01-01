@@ -20,7 +20,7 @@ export const homeIntro = {
     experience: "15 years in export sales",
     education: "NCCU Accounting",
     native: ["AI-native", "International Sales"],
-    question: "Your first export order: which buyer comes first?",
+    question: "Which overseas buyer comes first?",
     start: "Try TradeRadar",
     proof: "AI review: Why 6 of 8?",
   },

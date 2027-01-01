@@ -9,24 +9,14 @@ export default function TradeRadarFeature() {
     <section id="trade-radar" aria-labelledby="trade-radar-title" className="scroll-mt-24 px-4 py-3 md:px-6 md:py-5">
       <a
         href={`/prototype/trade-radar/?lang=${lang}`}
-        className="group mx-auto grid max-w-[1232px] overflow-hidden rounded-2xl border border-sky-300/25 bg-[var(--folio-panel)] text-bone transition-colors hover:border-sky-300/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:grid-cols-[46%_1fr]"
+        className="group mx-auto grid max-w-[1232px] overflow-hidden rounded-2xl border border-sky-300/25 bg-[var(--folio-panel)] text-bone transition-colors hover:border-sky-300/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:grid-cols-[35%_1fr]"
       >
-        <div className="relative h-[clamp(120px,calc(25svh-60px),160px)] overflow-hidden md:h-full">
-          <img
-            src="/images/cover-trade-radar-800.webp"
-            srcSet="/images/cover-trade-radar-800.webp 800w, /images/cover-trade-radar.webp 1200w"
-            sizes="(min-width: 1200px) 530px, (min-width: 768px) 46vw, 100vw"
-            width="1200"
-            height="600"
-            alt={en ? "An unmarked cargo aircraft banking toward a golden dawn bay above misty ocean trade routes" : "晨曦微光下飛向遠方海灣的無塗裝貨機，下方海面映著細緻的跨國航線光軌"}
-            loading="eager"
-            decoding="async"
-            className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#102e42]/60 via-[#102e42]/5 to-transparent md:bg-gradient-to-r md:from-transparent md:via-transparent md:to-[#102e42]/75"
-          />
+        <div className="sig-lot">
+          <img src="/prototype/trade-radar/wallpaper-800.webp" alt="" loading="lazy" decoding="async" />
+          <div><small>{en ? "SAMPLE ORDER　/　UAE" : "示範詢單　/　阿聯"}</small>
+            <strong>300 <i>{en ? "rolls" : "卷"}</i></strong>
+            <span>{en ? "Minimum run　350" : "工廠起訂　350 卷"}</span>
+          </div>
         </div>
         <div className="flex flex-col items-start justify-center gap-2 px-5 py-4 md:gap-3 md:py-5 lg:px-10">
           <p className="text-xs font-semibold tracking-widest text-sky-200">
@@ -43,7 +33,7 @@ export default function TradeRadarFeature() {
               {en ? "Who buys your product, and can you meet their terms?" : "先找哪位買家？對方開的條件，你接得下來嗎？"}
             </p>
             <p className="text-pretty text-sm leading-relaxed text-ondark lg:text-base">
-              {en ? "The buyer wants 300 rolls. The cheaper mill makes you buy 350. Which offer would you take?" : "客戶要 300 卷壁紙，報價更低的工廠卻要你買 350 卷。你會選哪一家？"}
+              {en ? "The cheaper mill leaves you with 50 spare rolls. Who pays for them?" : "選單價較低的工廠，會多出 50 卷壁紙。這筆錢誰先墊？"}
             </p>
             <p className="text-sm leading-relaxed text-sky-100/85">
               {en ? "The Art of the Deal · Choose “Your call” for a three-minute challenge or “See example” to follow the numbers. See what an experienced trader checks and save a rule in My Trade Playbook." : "The Art of the Deal · 選「我來決定」，用三分鐘做一次業務總監。或點「先看示範」，跟著算一遍，看看老手會追問什麼。把準則收進 My Trade Playbook。"}

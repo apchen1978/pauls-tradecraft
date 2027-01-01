@@ -12,7 +12,9 @@ for (const lang of ["zh", "en"]) {
       const featuredArts = page.locator(".paths-arts");
       await expect(featuredArts).toContainText("The Living Collection");
       await expect(featuredArts).toHaveAttribute("href", `/?lang=${lang}&view=arts`);
-      const intro = (await featuredArts.innerText()).replaceAll("\u200b", "");
+      const walks = page.locator(".sig-walks");
+      await expect(walks).toHaveAttribute("href", `/?lang=${lang}&view=arts#showcase-moods`);
+      const intro = (await walks.innerText()).replaceAll("\u200b", "");
       expect(intro).toContain(lang === "zh" ? "四條路線" : "four paths");
       await expect(gallery).toContainText(lang === "zh" ? "AI 藝文特區" : "AI Arts");
       await expect(hero.locator("a")).toHaveCount(2);
