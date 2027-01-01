@@ -52,9 +52,9 @@ for (const lang of ["zh", "en"]) {
           expect(button.hitHeight, `${group.name}: ${button.label}`).toBeGreaterThanOrEqual(44);
         }
       }
-      expect(metrics.views).toHaveLength(5);
+      expect(metrics.views).toHaveLength(6);
       for (const view of metrics.views) expect(view.height).toBeGreaterThanOrEqual(48);
-      const [windowView, tv, entry, door, record] = metrics.views;
+      const [windowView, tv, entry, door, record, note] = metrics.views;
       if (width === 390) {
         expect(metrics.panelHeight).toBeLessThan(1180);
         expect(tv.top).toBe(windowView.top);
@@ -62,7 +62,8 @@ for (const lang of ["zh", "en"]) {
         expect(entry.top).toBeGreaterThan(tv.bottom);
         expect(record.top).toBeGreaterThan(door.bottom);
         expect(record.left).toBe(windowView.left);
-        expect(record.right).toBe(tv.right);
+        expect(note.top).toBe(record.top);
+        expect(note.right).toBe(tv.right);
         if (lang === "en") expect(tv.bottom).toBeLessThanOrEqual(height);
       } else {
         expect(tv.top).toBeGreaterThan(windowView.bottom);

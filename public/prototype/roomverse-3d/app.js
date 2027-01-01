@@ -19,14 +19,14 @@ import { steamWisp } from "./steam-wisp.js?v=auto";
 import { OrbitControls } from "./vendor/OrbitControls.js";
 import { GLTFLoader } from "./vendor/GLTFLoader.js";
 import { mergeGeometries, mergeVertices } from "./vendor/BufferGeometryUtils.js";
-import { createRoomMusic } from "./sound.js?v=auto";
+import { createRoomMusic } from "./sound.js?v=auto"; import { createStoryCard } from "./story-card.js?v=auto"; import { ORDER as NOTE_ORDER, PAGES as NOTE_PAGES, UI as NOTE_UI, paintNote } from "./home-notes.js?v=auto"; import { softLampShadow } from "./soft-lamp-shadow.js?v=auto";
 import { paintTaiwanTerrazzo, TAIWAN_TERRAZZO_TILE_M, TAIWAN_TERRAZZO_ROUGHNESS, TAIWAN_TERRAZZO_METALNESS, TAIWAN_TERRAZZO_SIZE } from "./taiwan-terrazzo.js?v=1";
 import { buildShepherdPlaque } from "./shepherd-plaque.js?v=1";
 import { buildRobotDetail, makeRobotVisor, showExpression, robotPin } from "./robot-detail.js?v=auto"; // the little robot's finer parts, shared by Rooms 01, 02 and 03
 
 export const TEXT = {
-  zh: { mood: "感覺", wall: "牆面", rug: "地毯", curtain: "窗簾", print: "掛畫", floor: "地板", hint: "拖一下轉動房間，或點「看電視牆」。網址會記住你搭的房間，複製給朋友就能看到同一間。", windowView: "回到窗邊", doorView: "從門口看進來", tvView: "看電視牆", entryView: "看看入口角落", recordView: "看唱片機", canvas: "3D 軟裝房間，可以拖曳轉動角度", save: "存成明信片", shuffle: "幫我隨機搭一間", director: "看 8 秒房間短片", stop: "停止短片", close: "收起對照", preparing: "短片準備中…", unavailable: "窗景暫時無法載入，請再試一次。", previewTitle: "明信片已準備好", previewLongPress: "長按圖片即可儲存到相簿", previewOpenBrowser: "或點右上角「⋯」選「在瀏覽器開啟」後再按存成明信片", previewClose: "關閉明信片預覽", previewAlt: "ROOMVERSE 3D 明信片", directorPhases: ["雨天暖燈", "白天自然光", "夜晚冷暖光"], directorStill: "同一間房，從雨天的暖燈、白天的自然光，到夜晚的冷暖對照；小機器人最後回頭看你。", directorDone: "短片結束，已回到你原來的房間。", file: "ROOMVERSE-3D-明信片.png", artFile: "ROOMVERSE-3D-插畫明信片.webp" },
-  en: { mood: "Feeling", wall: "Wall", rug: "Rug", curtain: "Curtains", print: "Wall print", floor: "Floor", hint: "Drag to turn the room, or tap ‘Turn to the TV wall’. The address remembers your room, so a copied link opens the same one.", windowView: "Back to the window", doorView: "From the doorway", tvView: "Turn to the TV wall", entryView: "Explore the entry", recordView: "The record player", canvas: "A 3D living room; drag to turn it", save: "Save as a postcard", shuffle: "Surprise me with a room", director: "Watch the 8-second room tour", stop: "Stop the tour", close: "Close comparison", preparing: "Preparing the tour…", unavailable: "The window view could not load. Please try again.", previewTitle: "Your postcard is ready", previewLongPress: "Press and hold the picture to save it to your photos", previewOpenBrowser: "Or tap “⋯” in the upper-right menu and choose “Open in browser”, then tap Save as a postcard", previewClose: "Close postcard preview", previewAlt: "ROOMVERSE 3D postcard", directorPhases: ["Rain · warm lamps", "Daylight", "Night · warm and cool"], directorStill: "One room: warm lamps on a rainy day, daylight, then a cool-and-warm evening. The little robot turns to greet you at the end.", directorDone: "Tour finished. Your room is back as you left it.", file: "ROOMVERSE-3D-postcard.png", artFile: "ROOMVERSE-3D-illustrated-postcard.webp" },
+  zh: { mood: "感覺", wall: "牆面", rug: "地毯", curtain: "窗簾", print: "掛畫", floor: "地板", hint: "拖一下轉動房間，或點「看電視牆」。網址會記住你搭的房間，複製給朋友就能看到同一間。", windowView: "回到窗邊", doorView: "從門口看進來", tvView: "看電視牆", entryView: "看看入口角落", recordView: "看唱片機", noteView: "花盆上的便條", canvas: "3D 軟裝房間，可以拖曳轉動角度", save: "存成明信片", shuffle: "幫我隨機搭一間", director: "看 8 秒房間短片", stop: "停止短片", close: "收起對照", preparing: "短片準備中…", unavailable: "窗景暫時無法載入，請再試一次。", previewTitle: "明信片已準備好", previewLongPress: "長按圖片即可儲存到相簿", previewOpenBrowser: "或點右上角「⋯」選「在瀏覽器開啟」後再按存成明信片", previewClose: "關閉明信片預覽", previewAlt: "ROOMVERSE 3D 明信片", directorPhases: ["雨天暖燈", "白天自然光", "夜晚冷暖光"], directorStill: "同一間房，從雨天的暖燈、白天的自然光，到夜晚的冷暖對照；小機器人最後回頭看你。", directorDone: "短片結束，已回到你原來的房間。", file: "ROOMVERSE-3D-明信片.png", artFile: "ROOMVERSE-3D-插畫明信片.webp" },
+  en: { mood: "Feeling", wall: "Wall", rug: "Rug", curtain: "Curtains", print: "Wall print", floor: "Floor", hint: "Drag to turn the room, or tap ‘Turn to the TV wall’. The address remembers your room, so a copied link opens the same one.", windowView: "Back to the window", doorView: "From the doorway", tvView: "Turn to the TV wall", entryView: "Explore the entry", recordView: "The record player", noteView: "Notes on the pot", canvas: "A 3D living room; drag to turn it", save: "Save as a postcard", shuffle: "Surprise me with a room", director: "Watch the 8-second room tour", stop: "Stop the tour", close: "Close comparison", preparing: "Preparing the tour…", unavailable: "The window view could not load. Please try again.", previewTitle: "Your postcard is ready", previewLongPress: "Press and hold the picture to save it to your photos", previewOpenBrowser: "Or tap “⋯” in the upper-right menu and choose “Open in browser”, then tap Save as a postcard", previewClose: "Close postcard preview", previewAlt: "ROOMVERSE 3D postcard", directorPhases: ["Rain · warm lamps", "Daylight", "Night · warm and cool"], directorStill: "One room: warm lamps on a rainy day, daylight, then a cool-and-warm evening. The little robot turns to greet you at the end.", directorDone: "Tour finished. Your room is back as you left it.", file: "ROOMVERSE-3D-postcard.png", artFile: "ROOMVERSE-3D-illustrated-postcard.webp" },
 };
 // Short labels for the single-row phone toolbar. The accessible name stays the full phrase above.
 const PHONE_BAR = {
@@ -50,17 +50,17 @@ const MOODS = {
   rain: { zh: "下雨天想窩在家裡", en: "Rainy day, staying in",
     why: { zh: "窗外偏冷時，屋裡就用暖黃的燈和米白布料把溫度補回來，讓人想宅在家裡一天也很舒服。", en: "When it's cool and grey outside, warm lamps and cream fabrics bring the warmth back indoors, so a whole day at home feels good." }, hemi: .78, win: .7, winCol: "#bccbdb", lamp: 5, fill: 1.05, out: "#eef1f3", exposure: 1.05, floor: 2.2, glow: .55 },
   family: { zh: "Cozy family", en: "Cozy family",
-    why: { zh: "白天靠自然光就夠亮，用木頭、綠色和陶土色這些來自大自然的色彩，讓一家人待得超comfy。", en: "Daylight does most of the work; wood, greens and terracotta, colours from nature, keep the whole family extra comfy." }, hemi: 1.6, win: 3.2, winCol: "#ffe7c2", lamp: 2, fill: 2.4, out: "#ffffff", exposure: 1.15, floor: 0, glow: .15 },
+    why: { zh: "白天靠自然光就夠亮，用木頭、綠色和陶土色這些來自大自然的色彩，讓一家人待得超comfy。", en: "Daylight does most of the work; wood, greens and terracotta, colours from nature, keep the whole family extra comfy." }, hemi: 1.6, win: 3.6, winCol: "#ffedcf", lamp: 1.2, fill: 2.4, out: "#ffffff", exposure: 1.15, floor: 0, glow: .12, sunY: 4.3, sunX: -1.9, shadowRadius: 5 },
   // tech: moonlight through the window leaves a pale blue patch on the floor
   tech: { zh: "未來輕科技宅男", en: "Light-tech homebody",
     why: { zh: "晚上把主燈關掉，一盞暖燈加一道冷色燈帶，對比讓房間更有層次，又不刺眼!!", en: "At night, skip the ceiling light: one warm lamp against a cool LED wash gives depth without glare." }, hemi: .6, win: 1.5, winCol: "#7f9fe6", lamp: 3.6, fill: .7, out: "#ffffff", exposure: 1, led: true, floor: 1.2, glow: .45 },
   // chic: a bright weekend morning with a soft blush in the light (plan and line approved by Paul, 2026-10-16)
   chic: { zh: "粉領新貴風", en: "Chic city professional",
     why: { zh: "明亮的晨光配上霧粉和黃銅點綴，俐落又有溫度，週末在家也像住在喜歡的咖啡館。", en: "Bright morning light with dusty pink and brass accents: crisp but warm, like a weekend in your favourite café." },
-    hemi: 1.5, win: 2.6, winCol: "#ffe2dc", lamp: 1.2, fill: 2.1, out: "#fff6f3", exposure: 1.13, floor: 0, glow: .12 },
+    hemi: 1.36, win: 3.9, winCol: "#fff0ea", lamp: .35, fill: 1.5, out: "#eaf3ff", exposure: 1.16, floor: 0, glow: .04, sunY: 2.9, sunX: 3.1, shadowRadius: 4 },
   slow: { zh: "週日午後慢慢過", en: "Slow Sunday",
     why: { zh: "白天的光柔和又均勻，用淺木色、亞麻和一點深色收邊，房間就安靜下來，週日下午什麼都不用趕。", en: "Soft, even daylight with pale wood, linen and one dark accent keeps the room calm, so a Sunday afternoon has nowhere to hurry to." },
-    hemi: 1.6, win: 2.2, winCol: "#f4f6f8", lamp: .5, fill: 1.8, out: "#f7f8f6", exposure: 1.08, floor: 0, glow: .04 },
+    hemi: 1.34, win: 3.7, winCol: "#ffdca6", lamp: .5, fill: 1.5, out: "#ffe8c6", exposure: 1.08, floor: 0, glow: .06, sunY: 1.78, shadowRadius: 6 },
   golden: { zh: "傍晚金色時光", en: "Golden hour",
     why: { zh: "低角度的夕陽把窗影拉長，剛亮起的暖燈讓傍晚更有回家的感覺。", en: "Low golden sunlight stretches the window shadows while newly lit lamps make the evening feel like home." }, hemi: 1.44, win: 4.55, winCol: "#ffcf93", lamp: 1.76, fill: 1.54, out: "#fff9f2", exposure: 1.12, floor: .68, glow: .16, sunY: 1.5, shadowRadius: 4 },
   tv: { zh: "追劇夜", en: "Series night",
@@ -74,7 +74,7 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap; // PCF honours shadow.radius: soft shadow edges (PCFSoft ignores it in r160)
   filmTone(THREE, renderer, { mix: .45, gain: 1.36, contrast: 1.2, saturation: 1.32 }); // the same film-like look as Room 04, tuned for this lighter room
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  softLampShadow(THREE); renderer.outputColorSpace = THREE.SRGBColorSpace;
   stage.append(renderer.domElement);
   renderer.domElement.setAttribute("role", "img"); renderer.domElement.setAttribute("aria-label", TEXT[lang].canvas);
   // a persistent live region (the panel is rebuilt, so a note inside it would not be announced reliably)
@@ -1778,13 +1778,13 @@ export async function start({ stage, panel, lang, onReady, onTravelChoice = () =
   const ledEndsAlpha = canvasTex(128, 8, (ctx, w, h) => { const g = ctx.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "#000"); g.addColorStop(.3, "#fff"); g.addColorStop(.7, "#fff"); g.addColorStop(1, "#000"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); });
   ledEndsAlpha.colorSpace = THREE.NoColorSpace;
   const ledLine = new THREE.Mesh(new THREE.BoxGeometry(2.1, .01, .01), new THREE.MeshBasicMaterial({ color: "#bfeaff", alphaMap: ledEndsAlpha, transparent: true, depthWrite: false })); ledLine.position.set(SX, 1.16, BACK + .02); led.add(ledLine);
-  const washTex = canvasTex(8, 128, (ctx, w, h) => { const g = ctx.createLinearGradient(0, h, 0, 0); g.addColorStop(0, "rgba(140,210,255,0)"); g.addColorStop(.14, "rgba(140,210,255,.55)"); g.addColorStop(.45, "rgba(140,210,255,.18)"); g.addColorStop(1, "rgba(140,210,255,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); });
+  const washTex = canvasTex(8, 128, (ctx, w, h) => { const g = ctx.createLinearGradient(0, h, 0, 0); g.addColorStop(0, "rgba(140,210,255,0)"); g.addColorStop(.14, "rgba(120,190,240,.34)"); g.addColorStop(.45, "rgba(120,190,240,.13)"); g.addColorStop(1, "rgba(140,210,255,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); });
   washTex.wrapT = THREE.ClampToEdgeWrapping; // canvasTex repeats by default: the clear top row was blending with the bright bottom row and drew a thin hard line along the top of the glow
   const washAlpha = canvasTex(128, 8, (ctx, w, h) => { const g = ctx.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "#000"); g.addColorStop(.15, "#fff"); g.addColorStop(.85, "#fff"); g.addColorStop(1, "#000"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); });
   washAlpha.colorSpace = THREE.NoColorSpace;
   const wash = new THREE.Mesh(new THREE.PlaneGeometry(2.6, .7), new THREE.MeshBasicMaterial({ map: washTex, alphaMap: washAlpha, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   wash.position.set(SX, 1.16 + .25, BACK + .015); led.add(wash); // the strip washes the wall upward and fades at both ends; the plane also reaches 10 cm below the strip and fades there, so the glow no longer starts on a ruled line
-  const ledGlow = new THREE.PointLight("#8fd3ff", 0, 3, 2); ledGlow.position.set(SX, 1.2, BACK + .25); scene.add(ledGlow);
+  const ledGlow = new THREE.PointLight("#8fd3ff", 0, 3, 2); ledGlow.position.set(SX, 1.3, BACK + .85); scene.add(ledGlow); // well off the wall: 25 cm away it burned a white spot into the plaster
   // soft halos around the lamp shades, so a lit lamp looks lit
   const haloTex = canvasTex(128, 128, (ctx, w, h) => { const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,220,160,.9)"); g.addColorStop(.35, "rgba(255,200,130,.35)"); g.addColorStop(1, "rgba(255,190,120,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); });
   const halo = (x, y, z, s) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); m.position.set(x, y, z); m.scale.setScalar(s); scene.add(m); return m; };
@@ -3437,19 +3437,9 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   }
   const plantObj = place(plant, { height: 1.35, x: PX, z: PZ });
   // Note 1/3 of the three-room note set (Paul 2026-11-11, set A): a yellow sticky note wrapped to the front curve of the plant's pot.
-  const deskNoteLines = { zh: "便條 1/3：「出門前，記得澆花。」", en: "Note 1/3: “Water the plants before you head out.”" };
   const plantNote = (() => {
-    const c = document.createElement("canvas"); c.width = 384; c.height = 320;
-    const x = c.getContext("2d");
-    x.fillStyle = "#f6e58d"; x.fillRect(0, 0, c.width, c.height);
-    x.fillStyle = "#ecd878"; x.fillRect(0, 0, c.width, 24);
-    // Clear, high-contrast handwriting makes the note legible in the room overview.
-    x.fillStyle = "#354638"; x.textAlign = "center"; x.textBaseline = "middle";
-    x.font = "700 60px system-ui, sans-serif"; x.fillText("記得澆花", 192, 183);
-    x.fillStyle = "#4a91bb"; x.beginPath(); x.moveTo(192, 65); x.bezierCurveTo(169, 91, 166, 105, 192, 116); x.bezierCurveTo(218, 105, 215, 91, 192, 65); x.fill();
-    x.fillStyle = "#d8f1fa"; x.beginPath(); x.ellipse(184, 98, 5, 9, .4, 0, Math.PI * 2); x.fill();
-    x.strokeStyle = "#83784e"; x.lineWidth = 2; x.beginPath(); x.moveTo(24, 282); x.lineTo(360, 282); x.stroke();
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const c = document.createElement("canvas"); c.width = 768; c.height = 640; // home-notes.js writes it: one note per mood, two hands
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     const width = .16, height = .13, potRadius = .205;
     const geometry = new THREE.PlaneGeometry(width, height, 10, 4);
     const positions = geometry.attributes.position;
@@ -3460,7 +3450,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     }
     geometry.computeVertexNormals();
     const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ map: tex, roughness: .92, side: THREE.DoubleSide }));
-    mesh.name = "plant-note";
+    mesh.name = "plant-note"; mesh.userData.write = (mood, lang) => { const key = mood + lang; if (mesh.userData.note === key) return; mesh.userData.note = key; paintNote(c, mood, lang); tex.needsUpdate = true; };
     mesh.position.set(-2.336, .22, -1.725 + potRadius + .003);
     scene.add(mesh);
     return mesh;
@@ -4305,7 +4295,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     const screenLevel = ({ rain: .1, family: .08, tech: .15, chic: .08, slow: .07, golden: .07, tv: .46 })[mood];
     const tvGlass = ({ rain: .2, family: .3, tech: .14, chic: .3, slow: .3, golden: .36, tv: .035 })[mood];
     return {
-      tvGlass, hemi: m.hemi, win: m.win, lamp: m.lamp, fill: m.fill, floor: m.floor, exposure: m.exposure, sunY: m.sunY ?? 2.6, shadowRadius: m.shadowRadius ?? 8, led: m.led ? .5 : 0,
+      tvGlass, hemi: m.hemi, win: m.win, lamp: m.lamp, fill: m.fill, floor: m.floor, exposure: m.exposure, sunY: m.sunY ?? 2.6, sunX: m.sunX ?? -2.4, shadowRadius: m.shadowRadius ?? 8, led: m.led ? .5 : 0,
       sofaBounce: mood === "tv" ? .72 : 0, goldenWeave: mood === "golden" ? 1 : 0,
       floorHalo: m.floor ? m.glow : 0, tableHalo: m.glow, lanternHalo: m.glow * .7 + .05, bulb: LANTERN_BULB[mood], down: DOWNLIGHT_LEVEL[mood] ?? 0,
       shade: m.floor ? (mood === "tv" ? .34 : .55) : 0, table: m.glow > .3 ? .45 : .18, // the AI shade is a solid shape: a soft glow keeps its form; dimmer in daylight
@@ -4319,7 +4309,9 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     else floorMat.roughness = FLOORS[state.floor].roughness;
     sofaBounce.value = v.sofaBounce;
     goldenWeave.value = v.goldenWeave;
-    hemi.intensity = v.hemi; windowLight.intensity = v.win; windowLight.color.copy(v.winCol); windowLight.position.y = v.sunY; windowLight.shadow.radius = v.shadowRadius;
+    hemi.intensity = v.hemi; windowLight.intensity = v.win; windowLight.color.copy(v.winCol); windowLight.position.y = v.sunY; windowLight.position.x = v.sunX;
+    dustRig.lookAt(dustRig.position.clone().add(windowLight.target.position.clone().sub(v.sunX === -2.4 ? new THREE.Vector3(-2.4, 2.6, -4.5) : windowLight.position).normalize())); // the beam and its motes follow the sun
+    windowLight.shadow.radius = v.shadowRadius;
     downSpot.intensity = v.down * DOWNLIGHT_CANDELA; downLensMat.emissiveIntensity = v.down * 1.6; lampLight.intensity = v.lamp; fill.intensity = v.fill; outMat.color.copy(v.out); hemi.color.copy(v.hemiSky); sideMat.color.copy(v.sideWall); entrySideMat.color.copy(v.entryWall);
     floorLight.intensity = v.floor; floorHalo.material.opacity = v.floorHalo; tableHalo.material.opacity = v.tableHalo; lanternHalo.material.opacity = Math.max(v.lanternHalo, .14 + v.bulb * .26); lanternBulb.value = v.bulb; lanternPoolMat.opacity = .3 + v.bulb * .6; sconceHalo.material.opacity = Math.min(.64, .075 + v.lanternHalo * .96); sconceHaloLow.material.opacity = Math.min(.46, .04 + v.lanternHalo * .68); sconceMat.emissiveIntensity = .34 + v.lanternHalo * 1.3; downHalos.visible = v.down > .02; downHaloMat.opacity = v.down * .85; floorPool.visible = v.floorHalo > .02; floorPool.material.opacity = v.floorHalo * .55;
     dustPoints.material.opacity = dustAmount(v.win); dustPoints.visible = dustPoints.material.opacity > .02; sunBeamMaterial.opacity = dustAmount(v.win) * .38; sunBeam.visible = sunBeamMaterial.opacity > .01;
@@ -4396,10 +4388,11 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     startRobotTurn();
   }
   function moveToView(view) {
+    if (view === "note") { if (currentView !== "note") noteFrom = currentView; noteCard.show(state.mood); } else noteCard.hide();
     if (view !== "tv") tvShort.stop();
     if (view === "tv") { void loadTvWallTextures(); void loadDoorTexture(); void loadConsoleDecor(); void loadRightWallArt(); }
     if (view === "entry" || view === "door") PROPS.loadClogs?.();
-    if (view === "record" || view === "door" || currentView === "record" || currentView === "door") { moveRecordView(view); return; }
+    if (["record", "door", "note"].includes(view) || ["record", "door", "note"].includes(currentView)) { moveRecordView(view); return; }
     if (director) stopDirector(false);
     if (directorPreparing) cancelPreparation();
     settleIntro();
@@ -4441,8 +4434,12 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     const phone = camera.aspect < .8, focus = new THREE.Vector3(c.x, b.max.y - .03, c.z - (phone ? .13 : .16)), dist = phone ? .84 : .95; // Paul 2026-12-07: keep both the record player and the Shepherd plaque clear in frame on phone too
     return { focus, eye: focus.clone().addScaledVector(new THREE.Vector3(.93, .36, -.04).normalize(), dist) };
   };
+  const noteShot = () => { // crouching in front of the plant: the note in the upper half, its card below
+    const narrow = camera.aspect < 1;
+    return { focus: new THREE.Vector3(narrow ? -2.10 : -1.93, narrow ? .36 : .37, -1.7), eye: new THREE.Vector3(narrow ? -2.0 : -1.97, .64, narrow ? -.46 : -.54) }; // the window stays in the picture, so the day outside changes with the note
+  };
   function moveRecordView(view) {
-    const SPECIAL_VIEWS = { record: recordShot, door: doorShot }, special = !!SPECIAL_VIEWS[view]; if (director) stopDirector(false);
+    const SPECIAL_VIEWS = { record: recordShot, door: doorShot, note: noteShot }, special = !!SPECIAL_VIEWS[view]; if (director) stopDirector(false);
     if (view === "record" && typeof bubbleTarget !== "undefined" && bubbleTarget === guidePivot && robotBubble && !robotBubble.hidden) {
       clearTimeout(robotBubbleTimer); robotBubble.hidden = true; bubbleTarget = robotObj;
     }
@@ -4486,7 +4483,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     const m = MOODS[state.mood];
     if (announced !== state.mood) { if (announced) live.textContent = MOODS[state.mood][state.lang] + ". " + MOODS[state.mood].why[state.lang]; announced = state.mood; }
     outMat.map = streetView(state.mood).texture; outMat.needsUpdate = true;
-    led.visible = !!m.led;
+    led.visible = !!m.led; plantNote.userData.write(state.mood, state.lang); if (noteCard.open()) noteCard.turn(state.mood);
     printMat.map = printFor(state.print); printMat.needsUpdate = true;
     sofaPrint.scale.x = state.print === "amber-fig" ? PH * .8 / PW : 1;
     easeLights();
@@ -4533,7 +4530,9 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     recordButton.setAttribute("aria-label", t.recordView); recordButton.setAttribute("aria-pressed", String(currentView === "record"));
     const doorButton = Object.assign(document.createElement("button"), { type: "button", className: "camera-door", textContent: t.doorView, onclick: () => moveToView("door") });
     doorButton.setAttribute("aria-label", t.doorView); doorButton.setAttribute("aria-pressed", String(currentView === "door"));
-    cameraGroup.append(windowButton, tvButton, entryButton, doorButton, recordButton);
+    const noteButton = Object.assign(document.createElement("button"), { type: "button", className: "camera-note", textContent: t.noteView, onclick: () => moveToView("note") });
+    noteButton.setAttribute("aria-pressed", String(currentView === "note"));
+    cameraGroup.append(windowButton, tvButton, entryButton, doorButton, recordButton, noteButton);
     const headings = document.createElement("h2"); headings.className = "camera-heading"; headings.textContent = state.lang === "zh" ? "轉換視角" : "Change view";
     panel.replaceChildren(headings, cameraGroup, ...[["mood", MOODS], ["wall", WALLS], ["rug", RUGS], ["curtain", CURTAINS], ["print", PRINTS], ["floor", FLOORS]].flatMap(([key, table]) => {
       const h = document.createElement("h2"); h.textContent = t[key];
@@ -4580,7 +4579,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     }
     if (immersiveControls) {
       const views = document.createElement("div"); views.className = "immersive-row"; views.setAttribute("role", "group"); views.setAttribute("aria-label", state.lang === "zh" ? "房間視角" : "Room view");
-      for (const [view, label] of [["window", t.windowView], ["tv", t.tvView], ["entry", t.entryView], ["door", t.doorView], ["record", t.recordView]]) {
+      for (const [view, label] of [["window", t.windowView], ["tv", t.tvView], ["entry", t.entryView], ["door", t.doorView], ["record", t.recordView], ["note", t.noteView]]) {
         const b = document.createElement("button"); b.type = "button"; b.dataset.view = view; b.textContent = label; b.setAttribute("aria-pressed", String(currentView === view)); b.onclick = () => { moveToView(view); drawPanel(); }; views.append(b);
       }
       const moods = document.createElement("div"); moods.className = "immersive-moods"; moods.setAttribute("role", "group"); moods.setAttribute("aria-label", t.mood);
@@ -5257,7 +5256,12 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     setTimeout(ambientTick, Math.max(100, cost * 3)); // a slow device draws less often (at most a third of the time spent drawing), so the ambient motion never starves the rest of the page
   };
   setTimeout(ambientTick, 100);
-  function showPlantNote() { plantHintShown = true; noteCaption.textContent = deskNoteLines[state.lang] || deskNoteLines.zh; noteCaption.style.opacity = "1"; clearTimeout(noteTimer); noteTimer = setTimeout(() => { noteCaption.style.opacity = "0"; }, 4600); }
+  // The notes (Paul 2027-01-01): a tap on the pot walks up to the note and opens its card; "next" changes the mood and the note with it, and closing walks back.
+  let noteFrom = "window";
+  const noteCard = createStoryCard({ stage, getLang: () => state.lang, id: "noteStory", key: "note", order: NOTE_ORDER, pages: NOTE_PAGES, ui: NOTE_UI, dockVar: "--r01-dock", hide: "#plantNote,#robotBubble,#recordRing",
+    onNext: (mood) => { choose("mood", mood); toUrl(); }, onClose: () => moveToView(noteFrom) });
+  { const dock = document.getElementById("immersiveControls"); if (dock) new ResizeObserver(() => stage.style.setProperty("--r01-dock", dock.offsetHeight + "px")).observe(dock); }
+  function showPlantNote() { plantHintShown = true; moveToView("note"); }
   // Paul 2026-11-11: the note is a few pixels in the overview, so say it is there. Once per visit, when a turn of the view settles with the note in frame
   // (not in the default phone view, where the plant is off screen), one line under the picture: "Tap: the little note on the plant pot."
   let plantHintShown = false, plantHintTimer = 0;
@@ -6621,7 +6625,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
       return { meshes, vertices, triangles, drawCalls: renderer.info.render.calls, robotLoaded: robotObj.children.length > 0 }; // drawCalls: the last rendered frame (QA, for the Room 01 ledger)
     },
     coffeeMugSteamSample() { const points = coffeeMugSteam.points; return { visible: points.visible, position: Array.from(points.geometry.attributes.position.array.slice(0, 3)), time: coffeeMugSteam.time() }; }, // local QA: confirm the hot coffee's steam is present and drifting
-    setLang(l) { state.lang = l; showBoardLanguage(l); renderer.domElement.setAttribute("aria-label", TEXT[l].canvas); if (!robotBubble.hidden) robotBubble.querySelector("[data-bubble-copy]").textContent = bubbleTarget === guidePivot ? GUIDE_LINE[l] : robotCustomLine ? (robotCustomLine[l] || robotCustomLine.zh) : ROBOT_MOOD_LINES[state.mood][l]; showDirectorStop(); drawPanel(); },
+    setLang(l) { state.lang = l; plantNote.userData.write(state.mood, state.lang); noteCard.refresh(); showBoardLanguage(l); renderer.domElement.setAttribute("aria-label", TEXT[l].canvas); if (!robotBubble.hidden) robotBubble.querySelector("[data-bubble-copy]").textContent = bubbleTarget === guidePivot ? GUIDE_LINE[l] : robotCustomLine ? (robotCustomLine[l] || robotCustomLine.zh) : ROBOT_MOOD_LINES[state.mood][l]; showDirectorStop(); drawPanel(); },
     set(k, v) { choose(k, v); }, // used by tests
     musicState: () => roomMusic.state(), musicNext: () => roomMusic.next(), playMusicTrack: (n) => roomMusic.start(n, playOptions()), /* QA: start a given record */ musicTracks: () => roomMusic.tracks(), tapRecordPlayer: () => { recordFound = true; recordRing.hidden = true; return toggleMusic(true); }, recordRingInfo: () => { placeRecordRing(); return { visible: !recordRing.hidden, found: recordFound, w: recordRing.offsetWidth }; }, recordCard: () => ({ shown: !robotBubble.hidden && bubbleTarget === sideboard.recordPlayer.group, text: robotBubble.querySelector("[data-bubble-copy]").textContent, cover: robotBubble.querySelector("[data-cover]")?.hidden === false ? robotBubble.querySelector("[data-cover]").src : null }), playMusic: () => toggleMusic(), stopMusic: () => { roomMusic.stop(); clearTimeout(musicTimer); },
     speakerScreen() { const g = scene.getObjectByName("tv-wall-speakers"); if (!g) return null; scene.updateMatrixWorld(true); camera.updateMatrixWorld(); const r = renderer.domElement.getBoundingClientRect(), c = g.localToWorld(g.userData.unitBoxes[0].getCenter(new THREE.Vector3())).project(camera); return { x: r.left + ((c.x + 1) / 2) * r.width, y: r.top + ((1 - c.y) / 2) * r.height, front: c.z < 1 }; }, // QA: where the left speaker is on screen
@@ -6889,7 +6893,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     bakePillowFit() { scene.updateMatrixWorld(true); return bakePillowFit(); }, // QA only: re-runs the pose and shape search that produced PILLOW_FIT
     plantNoteHint: () => ({ shown: plantHintShown, inFrame: plantNoteInFrame(), caption: noteCaption.textContent, visible: noteCaption.style.opacity === "1" }),
     broadleafGravelInfo: () => ({ ...broadleafGravel }),
-    plantNoteInfo() { const c = new THREE.Box3().setFromObject(plantNote).getCenter(new THREE.Vector3()).project(camera); const r = renderer.domElement.getBoundingClientRect(); return { screen: [r.left + ((c.x + 1) / 2) * r.width, r.top + ((1 - c.y) / 2) * r.height], world: plantNote.position.toArray(), sizeMeters: [.16, .13], ndcZ: c.z, caption: noteCaption.textContent, visible: noteCaption.style.opacity === "1" }; }, // note 1/3: its pot placement, size and tap position
+    plantNoteInfo() { const c = new THREE.Box3().setFromObject(plantNote).getCenter(new THREE.Vector3()).project(camera); const r = renderer.domElement.getBoundingClientRect(); return { screen: [r.left + ((c.x + 1) / 2) * r.width, r.top + ((1 - c.y) / 2) * r.height], world: plantNote.position.toArray(), sizeMeters: [.16, .13], ndcZ: c.z, mood: state.mood, open: noteCard.open(), caption: noteCard.open() ? stage.querySelector("[data-note-line]").textContent : noteCaption.textContent, visible: noteCard.open() || noteCaption.style.opacity === "1" }; }, // the note: its pot placement, size and tap position
     frameSofa(dx = 0, dy = .55, dz = 1.7, fov = 40) { // local QA only: a close view of the sofa to judge cushion edges and fabric
       scene.updateMatrixWorld(true);
       const focus = new THREE.Box3().setFromObject(sofaObj).getCenter(new THREE.Vector3());
