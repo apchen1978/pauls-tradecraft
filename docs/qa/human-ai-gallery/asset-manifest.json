@@ -7766,5 +7766,69 @@
         "sha256": "ffb68bc426ffde4caf22cf5d7df19f2085ef9506b15b659578820d204c17eed7"
       }
     ]
+  },
+  {
+    "id": "roomverse-helsinki-blue-hour",
+    "source": "docs/gallery/sources/roomverse-helsinki-blue-hour-source.webp",
+    "originalPngSha256": "96e6bc2c84a7c83c6d82f2bc4ca77bf0095d31449e3f0fc10331f9f19cd63619",
+    "derivatives": [
+      {
+        "file": "roomverse-helsinki-blue-hour.webp",
+        "width": 1600,
+        "height": 900,
+        "bytes": 263086,
+        "quality": 90,
+        "sha256": "426f2a830956b72d7c225935ae45404cc05cfd028648b2d0ebb663145ae00039"
+      },
+      {
+        "file": "roomverse-helsinki-blue-hour-mobile.webp",
+        "width": 800,
+        "height": 450,
+        "bytes": 67640,
+        "quality": 88,
+        "sha256": "2938aab9319227aacb73e3caec779418e813bf42fc4ddbf6dd597cb389b7fdf4"
+      },
+      {
+        "file": "roomverse-helsinki-blue-hour-thumb.webp",
+        "width": 480,
+        "height": 270,
+        "bytes": 21926,
+        "quality": 85,
+        "sha256": "0e44c05b20304ab3a562c8eea49b4b8f545bb520b6646e06e5206c0f0b3589bd"
+      }
+    ],
+    "sourceSha256": "cbc362c8434df9d4ba5e32224d58bb63b6ec45129a08e7ce2dcc364d49641add"
+  },
+  {
+    "id": "roomverse-helsinki-winter-morning",
+    "source": "docs/gallery/sources/roomverse-helsinki-winter-morning-source.webp",
+    "originalPngSha256": "253f0a978bea3dd1afb3d6ff185ef7b571770881690a829a5a8cb1d1bae7c941",
+    "derivatives": [
+      {
+        "file": "roomverse-helsinki-winter-morning.webp",
+        "width": 1600,
+        "height": 900,
+        "bytes": 294832,
+        "quality": 90,
+        "sha256": "e9ac9d8664a5416b89380dc110339c3fecaabeed932ec8488bc8c3b237b65801"
+      },
+      {
+        "file": "roomverse-helsinki-winter-morning-mobile.webp",
+        "width": 800,
+        "height": 450,
+        "bytes": 77256,
+        "quality": 88,
+        "sha256": "56b1f84bf0ba784afadf561293aa6ce2815f190aa1ef2ba0d9214a92711c5505"
+      },
+      {
+        "file": "roomverse-helsinki-winter-morning-thumb.webp",
+        "width": 480,
+        "height": 270,
+        "bytes": 25952,
+        "quality": 85,
+        "sha256": "7c2cadf6110095b6f6abc5e432c1b6e0cc0898f79579e8510556b9d5291cb82d"
+      }
+    ],
+    "sourceSha256": "f7e05b545ac80194865c97f1605c350ecfa361c94b539fabbc73093be4940b5d"
   }
 ]

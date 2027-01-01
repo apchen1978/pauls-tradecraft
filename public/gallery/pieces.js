@@ -3,7 +3,7 @@ import { CITY_PIECES } from "./city-pieces.js?v=citywalks20";
 // Provenance and source-art records belong in docs/gallery/; visitor copy stays here.
 export const COLLECTION = {
   zh: {
-    title: "人機協作畫廊", subtitle: "318 幅畫作，從港口的第一束光，到三十七座城市的日常。",
+    title: "人機協作畫廊", subtitle: "320 幅畫作，從港口的第一束光，到三十七座城市的日常。",
     skip: "跳至畫作", hint: "挑一幅，停下來看看。", home: "回到 Paul’s Tradecraft",
     pairTitle: "同一束晨光，兩種港口",
     pairNote: "帆船與貨櫃船，在想像中共享晨光。這是創作想像的對照，不是航運史考據。",
@@ -12,8 +12,10 @@ export const COLLECTION = {
     shPairTitle: "Room 04・雨後的上海", shPairLink: "走進上海咖啡館 →",
     tpPairTitle: "Room 01・台北客廳，從午後到日落", tpPairLink: "走進台北客廳 →",
     bayPairTitle: "Room 03・灣區的早晨", bayPairLink: "走進灣區餐廚 →",
-    roomverseTitle: "ROOMVERSE：四間房的概念畫作",
-    roomverseNote: "Room 01 的暖光客廳、Room 02 的 Brooklyn Studio、Room 03 的灣區廚房，與 Room 04 的上海紅磚咖啡廳。Room 04 有街角透窗與店內兩幅想像畫作。",
+    roomverseTitle: "ROOMVERSE：房間概念畫作",
+    roomverseNote: "從台北、布魯克林、灣區與上海的四間房，走向赫爾辛基。Room 05 是新房間的前期設計，目前展示概念畫作。",
+    helsinkiPairTitle: "Room 05・赫爾辛基的藍色時光",
+    helsinkiPairNote: "同一間北歐港灣設計工作室，從冬日晨光到藍調暮色。兩幅為 AI 協作的設計概念圖，並非完工 3D 截圖或實景照片。",
     roomCollectionTitle: "從房間延伸的畫作",
     bayTitle: "灣區的光",
     bayNote: "紅木林、晨霧小港與金黃山丘，原本是 Room 03 的牆畫候選。",
@@ -25,7 +27,7 @@ export const COLLECTION = {
     back: "回到 AI Lab", lounge: "去聽 Music Lounge", soundTitle: "畫的聲音", soundNote: "從清晨的列車，到夜裡的外灘。點開封面看大圖，或選一首歌來聽。", soundCta: "AI Music Lounge", lyricsTitle: "Lyrics Generator · 歌詞封面選集", lyricsNote: "歌詞創作工作室 3.0 的 13 幅新封面。另有 14 幅已在上面各區展出。", lyricsCta: "前往 Lyrics Generator 3.0 ↗", open: "放大欣賞：", close: "關閉大圖 ×", previous: "← 上一幅", next: "下一幅 →", made: "怎麼做出來的", viewInRoom: "到房間看這幅", zoomOpen: "放大", zoomOpenLabel: "放大檢視這幅畫", zoomIn: "放大", zoomOut: "縮小", zoomFit: "適合畫面", zoomClose: "關閉放大 ×", zoomHint: "雙擊畫面、拖曳或用兩指縮放，也可以用 ＋ ／ － 鍵。",
   },
   en: {
-    title: "The Human–AI Gallery", subtitle: "318 artworks, from first light at the harbour to everyday life in thirty-seven cities.",
+    title: "The Human–AI Gallery", subtitle: "320 artworks, from first light at the harbour to everyday life in thirty-seven cities.",
     skip: "Skip to the paintings", hint: "Choose a picture. Stay a while.", home: "Back to Paul’s Tradecraft",
     pairTitle: "One Morning Light, Two Harbours",
     pairNote: "Sailing ships and container ships share an imagined morning. A creative pairing, rather than a study of shipping history.",
@@ -34,8 +36,10 @@ export const COLLECTION = {
     shPairTitle: "Room 04 · Shanghai After Rain", shPairLink: "Step into the café →",
     tpPairTitle: "Room 01 · Taipei, Afternoon to Dusk", tpPairLink: "Step into the living room →",
     bayPairTitle: "Room 03 · Morning by the Bay", bayPairLink: "Step into the kitchen →",
-    roomverseTitle: "ROOMVERSE: Four Room Concepts",
-    roomverseNote: "A warm living room for Room 01, a Brooklyn studio for Room 02, a Bay Area kitchen for Room 03, and a Shanghai red-brick café for Room 04. The café has two imagined views: through the corner windows and from inside.",
+    roomverseTitle: "ROOMVERSE: Room Concepts",
+    roomverseNote: "From four rooms in Taipei, Brooklyn, the Bay Area and Shanghai, looking toward Helsinki. Room 05 is in development; its concept artworks are shown here.",
+    helsinkiPairTitle: "Room 05 · Helsinki Blue Hour",
+    helsinkiPairNote: "The same Nordic waterfront atelier, from winter morning to blue-hour dusk. AI-assisted design concepts, not photos or screenshots of a completed 3D room.",
     roomCollectionTitle: "Pictures from the rooms",
     bayTitle: "Light of the Bay Area",
     bayNote: "Redwoods, a small harbour in morning fog and golden hills began as wall-art candidates for Room 03.",
@@ -136,6 +140,58 @@ export const PIECES = [
     alt: { zh: "從上海紅磚咖啡廳店內望向梧桐街口：前景圓桌上的熱咖啡冒出一縷白煙，曲木椅旁的窗玻璃映著老電車，吧台後兩位白色機器人咖啡師正在遞杯，牆上是一塊咖啡價目黑板。", en: "A view from inside a Shanghai red-brick café toward a plane-tree street: steam rises from a coffee cup on the foreground round table, a vintage tram reflects in the window, and two white robot baristas pass a cup behind the oak counter beneath one chalkboard menu." },
     caption: { zh: "ROOMVERSE 04 的第二幅概念畫作：從店內看向梧桐街口，晨光落在桌上的熱咖啡與木吧台。這是想像插畫，不是真實店面。", en: "The second concept painting for ROOMVERSE 04: looking out from the café to a Shanghai plane-tree corner, morning light catches a freshly brewed coffee and the oak counter. An imagined illustration, not a real café." },
     made: { zh: "Paul 選定店內望向街口的草稿 B；AI 保留原構圖，局部精修咖啡亮點、機器人遞杯、電車倒影與鬆動的畫面邊角。", en: "Paul selected draft B, the view from inside toward the street. AI kept its composition and refined the coffee highlight, the baristas' handoff, the tram reflection and the looser painted edges." },
+  },
+  {
+    "id": "roomverse-helsinki-blue-hour",
+    "date": "2027-01-01",
+    "frame": "pale-oak",
+    "width": 1600,
+    "height": 900,
+    "image": "assets/roomverse-helsinki-blue-hour.webp",
+    "imageSmall": "assets/roomverse-helsinki-blue-hour-mobile.webp",
+    "thumbnail": "assets/roomverse-helsinki-blue-hour-thumb.webp",
+    "title": {
+      "zh": "赫爾辛基的藍色時光",
+      "en": "Helsinki Blue Hour"
+    },
+    "alt": {
+      "zh": "冬日港灣窗外微雪，暖色吊燈照亮白樺木設計桌、布料樣本與灰藍色閱讀椅。",
+      "en": "Snow falls over a blue-hour harbour beyond the window, while amber lamps illuminate the birch design desk, textile swatches and slate-blue reading chair."
+    },
+    "caption": {
+      "zh": "Room 05 設計概念：船還在港灣，工作室已點起暖燈。寒冷與溫暖，只隔一道窗。",
+      "en": "Room 05 design concept. A boat lingers in the harbour as the atelier lights its lamps. A window separates the winter blue from the warmth within."
+    },
+    "made": {
+      "zh": "Paul 選定赫爾辛基的北歐設計工作室，透過 AI 協作建立同構圖三種光影小樣；此為藍調時刻的原創概念圖，並非實際 3D 截圖。",
+      "en": "Paul chose a Helsinki-inspired Nordic atelier. Paul and AI developed three lighting studies of the same composition; this original blue-hour concept is not a completed 3D screenshot."
+    }
+  },
+  {
+    "id": "roomverse-helsinki-winter-morning",
+    "date": "2027-01-01",
+    "frame": "pale-oak",
+    "width": 1600,
+    "height": 900,
+    "image": "assets/roomverse-helsinki-winter-morning.webp",
+    "imageSmall": "assets/roomverse-helsinki-winter-morning-mobile.webp",
+    "thumbnail": "assets/roomverse-helsinki-winter-morning-thumb.webp",
+    "title": {
+      "zh": "港灣冬日晨光",
+      "en": "Winter Morning by the Harbour"
+    },
+    "alt": {
+      "zh": "白樺木窗框外是雪覆港灣與遠處白色圓頂，散射晨光落在設計桌、唱盤與羊毛椅上。",
+      "en": "Beyond birch window frames, snow covers a winter harbour beneath a distant white dome; diffuse morning light falls on a design desk, turntable and wool chair."
+    },
+    "caption": {
+      "zh": "Room 05 設計概念：同一張工作桌，等到北國清晨。暖燈已熄，木紋與織物在自然光下浮現。",
+      "en": "Room 05 design concept. The same worktable waits for a Nordic morning. With the lamps off, sunlight reveals the grain of wood and texture of the fabric."
+    },
+    "made": {
+      "zh": "沿用藍調時刻的空間、視角和家具，AI 只調整日間採光與港灣色調，供後續建模比較。這不是實景照片。",
+      "en": "The blue-hour layout, viewpoint and furniture were retained while AI changed the daylight and harbour tones as a comparison for subsequent modelling. This is not a photograph of a real place."
+    }
   },
   {
     id: "roomverse-taipei-afternoon", date: "2026-12-17", frame: "walnut-gold", width: 816, height: 1020,

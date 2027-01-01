@@ -65,7 +65,7 @@ for (const lang of ["zh", "en"]) {
 
 test("collection: bilingual records, local images, provenance and required-field rejection", () => {
   expect(() => validatePieces(PIECES)).not.toThrow();
-  expect(PIECES).toHaveLength(318);
+  expect(PIECES).toHaveLength(320);
   const walks = PIECES.filter(p => p.city);
   expect(walks).toHaveLength(225);
   expect(new Set(walks.map(p => p.city.en)).size).toBe(37);
@@ -289,6 +289,7 @@ for (const width of [390, 768, 1440]) {
       await expect(page.locator("#doors article").first()).toHaveAttribute("data-piece", "ai-lab-digital-room");
       await expect(page.locator("#doors article").last()).toHaveAttribute("data-piece", "ai-lab-open-horizon");
       await expect(page.locator("#roomverse article")).toHaveCount(5);
+      await expect(page.locator("#helsinki-pair article")).toHaveCount(2);
       await expect(page.locator("#sh-pair article h4")).toHaveText(
         lang === "zh" ? ["石庫門雨歇", "電車經過，貓還在睡"] : ["After Rain in the Lilong", "The Cat Sleeps Through It"]
       );
@@ -726,3 +727,52 @@ test("business cover collection preserves four approved images and original prop
     }
   }
 });
+
+const HELSINKI_IDS = ["roomverse-helsinki-blue-hour", "roomverse-helsinki-winter-morning"];
+test("Helsinki source provenance and responsive assets", () => {
+  const records = JSON.parse(readFileSync(`${QA}/asset-manifest.json`, "utf8"));
+  for (const id of HELSINKI_IDS) {
+    const piece = PIECES.find(p => p.id === id);
+    expect(piece).toBeDefined();
+    expect(piece.roomHref).toBeUndefined();
+    expect(piece.filmRoom).toBeUndefined();
+    const record = records.find(p => p.id === id);
+    expect(records.filter(p => p.id === id)).toHaveLength(1);
+    expect(createHash("sha256").update(readFileSync(resolve(record.source))).digest("hex")).toBe(record.sourceSha256);
+    expect(record.derivatives.map(({width,height}) => [width,height])).toEqual([[1600,900],[800,450],[480,270]]);
+    for (const [index, derivative] of record.derivatives.entries()) {
+      const bytes = readFileSync(resolve("public/gallery/assets", derivative.file));
+      expect(bytes.length).toBe(derivative.bytes);
+      expect(bytes.length).toBeLessThanOrEqual([350000,160000,60000][index]);
+      expect(createHash("sha256").update(bytes).digest("hex")).toBe(derivative.sha256);
+    }
+  }
+});
+for (const lang of ["zh","en"]) for (const width of [390,1440]) {
+  test(`Helsinki concept pair · ${lang} · ${width}`, async ({page}) => {
+    await page.setViewportSize({width,height:900});
+    const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(url(lang));
+    const row=page.locator("#helsinki-pair");
+    await expect(row.locator("article")).toHaveCount(2);
+    await expect(page.locator("#helsinki-pair-note")).toHaveText(COLLECTION[lang].helsinkiPairNote);
+    const boxes=await row.locator(".art-button").evaluateAll(buttons=>buttons.map(b=>b.getBoundingClientRect().toJSON()));
+    if(width===1440){expect(boxes[0].top).toBeCloseTo(boxes[1].top,0);expect(boxes[0].width).toBeCloseTo(boxes[1].width,0)}
+    else expect(boxes[1].top).toBeGreaterThan(boxes[0].bottom);
+    for(const id of HELSINKI_IDS) {
+      const button=row.locator(`[data-piece="${id}"] button`);
+      await button.click();
+      await loaded(page);
+      await expect(page.locator("#viewer-title")).toHaveText(PIECES.find(p=>p.id===id).title[lang]);
+      expect(await page.locator("#viewer-image").evaluate(img=>img.naturalWidth/img.naturalHeight)).toBeCloseTo(16/9,2);
+      await expect(page.locator("#viewer-room-link")).toBeHidden();
+      await page.keyboard.press("Escape");
+    }
+    await noOverflow(page);
+    await page.goto(`${url(lang)}#${HELSINKI_IDS[0]}`);
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await loaded(page);
+    await expect(page.locator("#viewer-title")).toHaveText(PIECES.find(p=>p.id===HELSINKI_IDS[0]).title[lang]);
+    expect(errors).toEqual([]);
+  });
+}
