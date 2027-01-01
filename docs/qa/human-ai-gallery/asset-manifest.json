@@ -7516,6 +7516,258 @@
     ]
   },
   {
+    "id": "ws-rio-dawn",
+    "source": "well-said/codex/images/rio-dawn.webp",
+    "sourceSha256": "4dcf5db51b2a9e853b8d0fe869b5ae8785d361eb565486b0001c7222f6ecf3b7",
+    "derivatives": [
+      {
+        "file": "ws-rio-dawn.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 234930,
+        "sha256": "4dcf5db51b2a9e853b8d0fe869b5ae8785d361eb565486b0001c7222f6ecf3b7"
+      },
+      {
+        "file": "ws-rio-dawn-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 106202,
+        "sha256": "ea25e8dcded615089ada9b80cada2d5bb6088c4bc1ee2d11aba4fbcbeae5c600"
+      },
+      {
+        "file": "ws-rio-dawn-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 53150,
+        "sha256": "e60557f21771c76b9fa15769b6deaf5326aff37e5bb1dfcd9ad175d3b76cd378"
+      }
+    ]
+  },
+  {
+    "id": "ws-rio",
+    "source": "well-said/codex/images/life-rio.webp",
+    "sourceSha256": "5e73760d161ea61bd8589ae104bb8804a08276f16409947f90ef6782cbb0f85a",
+    "derivatives": [
+      {
+        "file": "ws-rio.webp",
+        "width": 740,
+        "height": 494,
+        "bytes": 98162,
+        "sha256": "5e73760d161ea61bd8589ae104bb8804a08276f16409947f90ef6782cbb0f85a"
+      },
+      {
+        "file": "ws-rio-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 38294,
+        "sha256": "d13b1f1d81d88612e09f11ecc87ca4e31676f017a3bd066e7299575e4c90828b"
+      }
+    ]
+  },
+  {
+    "id": "ws-bondinho",
+    "source": "well-said/codex/images/city-bondinho.webp",
+    "sourceSha256": "5bee796e8dde56367dac73743e9428d2c23828a7978da9bad204bfe2b89a11a1",
+    "derivatives": [
+      {
+        "file": "ws-bondinho.webp",
+        "width": 744,
+        "height": 496,
+        "bytes": 95660,
+        "sha256": "5bee796e8dde56367dac73743e9428d2c23828a7978da9bad204bfe2b89a11a1"
+      },
+      {
+        "file": "ws-bondinho-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 58370,
+        "sha256": "81bc294559a06a3b9fa49e7af4c57170468cac4b7a9081150361dce11d81efa3"
+      }
+    ]
+  },
+  {
+    "id": "ws-ipanemalive",
+    "source": "well-said/codex/images/city-ipanemalive.webp",
+    "sourceSha256": "4a6cae9fd2b8b2da6fc2c0cb0ca7b9421eed5870a609e466fb097381290ef1a3",
+    "derivatives": [
+      {
+        "file": "ws-ipanemalive.webp",
+        "width": 744,
+        "height": 496,
+        "bytes": 85762,
+        "sha256": "4a6cae9fd2b8b2da6fc2c0cb0ca7b9421eed5870a609e466fb097381290ef1a3"
+      },
+      {
+        "file": "ws-ipanemalive-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 40550,
+        "sha256": "4a2fb3344225086df55ace8460863c4630ef76c3e26f8f3183a60bf16f2421e0"
+      }
+    ]
+  },
+  {
+    "id": "ws-rio-pass",
+    "source": "well-said/codex/images/rio-pass.webp",
+    "sourceSha256": "a396f4758dc79717d52bdbd303a2f1fe668f4e4cc62549b479be050c9e7b85e3",
+    "derivatives": [
+      {
+        "file": "ws-rio-pass.webp",
+        "width": 1044,
+        "height": 696,
+        "bytes": 169346,
+        "sha256": "a396f4758dc79717d52bdbd303a2f1fe668f4e4cc62549b479be050c9e7b85e3"
+      },
+      {
+        "file": "ws-rio-pass-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 91842,
+        "sha256": "7ada850629dbc275cf1786f5899b427c7322e7a9d8fb33c520f04f486fcb4d27"
+      },
+      {
+        "file": "ws-rio-pass-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 36496,
+        "sha256": "b47296860cfa18e233878b104ec85fd67bc20c5eb3117ed9ed9dbd20a842e538"
+      }
+    ]
+  },
+  {
+    "id": "ws-rio-goal",
+    "source": "well-said/codex/images/rio-goal.webp",
+    "sourceSha256": "9645ed9a13bfaaa445631a10d5b48fb945115d8ee9f320d2ae4a6538e89980dd",
+    "derivatives": [
+      {
+        "file": "ws-rio-goal.webp",
+        "width": 1044,
+        "height": 696,
+        "bytes": 173364,
+        "sha256": "9645ed9a13bfaaa445631a10d5b48fb945115d8ee9f320d2ae4a6538e89980dd"
+      },
+      {
+        "file": "ws-rio-goal-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 98058,
+        "sha256": "1150ea8cb25a74b04fa033e52d4dde5985e484efe86cdd0320a06b250ac1205c"
+      },
+      {
+        "file": "ws-rio-goal-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 44906,
+        "sha256": "356f73b7150f80ea9bf0bc5b5e7e27dccb87c24d2d3d7827c57c9de99b83b5ca"
+      }
+    ]
+  },
+  {
+    "id": "ws-sugarloaf",
+    "source": "well-said/codex/images/city-sugarloaf.webp",
+    "sourceSha256": "6ba406a8ea6181cf06d9c37770d489bdb84651a7f127a4fd0ebe6d2dc4b5e898",
+    "derivatives": [
+      {
+        "file": "ws-sugarloaf.webp",
+        "width": 744,
+        "height": 496,
+        "bytes": 87218,
+        "sha256": "6ba406a8ea6181cf06d9c37770d489bdb84651a7f127a4fd0ebe6d2dc4b5e898"
+      },
+      {
+        "file": "ws-sugarloaf-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 43592,
+        "sha256": "0c6e7f8f3f224af51dc4e2233e458a3b43d4324e75cc9ca9d38966aa175005c5"
+      }
+    ]
+  },
+  {
+    "id": "ws-rio-mic",
+    "source": "well-said/codex/images/rio-mic.webp",
+    "sourceSha256": "e3c24901aaed6c2fe9178b3cd8f25054b38d91204a50c7a72704cf901efc95f0",
+    "derivatives": [
+      {
+        "file": "ws-rio-mic.webp",
+        "width": 1080,
+        "height": 720,
+        "bytes": 185380,
+        "sha256": "e3c24901aaed6c2fe9178b3cd8f25054b38d91204a50c7a72704cf901efc95f0"
+      },
+      {
+        "file": "ws-rio-mic-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 95086,
+        "sha256": "e50f74c1c990eb60f7e0089919f5471bc49bc1136fe5b10f606df2438dc921c6"
+      },
+      {
+        "file": "ws-rio-mic-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 39010,
+        "sha256": "ae3b83ca67b6c42e63cf74e90ed40c19d69291695d00ddbb3fc68455c0d8fa79"
+      }
+    ]
+  },
+  {
+    "id": "ws-rio-coach",
+    "source": "well-said/codex/images/rio-coach.webp",
+    "sourceSha256": "a7b88f1744a43384b78a70511ca55d7f58d6e8c6bd1b7d4255a056850b033388",
+    "derivatives": [
+      {
+        "file": "ws-rio-coach.webp",
+        "width": 1080,
+        "height": 720,
+        "bytes": 204936,
+        "sha256": "a7b88f1744a43384b78a70511ca55d7f58d6e8c6bd1b7d4255a056850b033388"
+      },
+      {
+        "file": "ws-rio-coach-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 108326,
+        "sha256": "f8be129460c41f92326d023e3ffe9d96bc7da74f018c48efab18816fa86e31e5"
+      },
+      {
+        "file": "ws-rio-coach-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 43714,
+        "sha256": "e67559e39261870737d14ac70c654e28c09655fd4dd910b8b1418bd49f76d101"
+      }
+    ]
+  },
+  {
+    "id": "ws-rio-sand",
+    "source": "well-said/codex/images/rio-sand.webp",
+    "sourceSha256": "574cfc835309e4d07b11904d35d062c440c97606a16c30de55b16f5fa10461c1",
+    "derivatives": [
+      {
+        "file": "ws-rio-sand.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 191830,
+        "sha256": "574cfc835309e4d07b11904d35d062c440c97606a16c30de55b16f5fa10461c1"
+      },
+      {
+        "file": "ws-rio-sand-mobile.webp",
+        "width": 800,
+        "height": 533,
+        "bytes": 101132,
+        "sha256": "e71baef3b8e18eeb8966e5bc06919ebdc62c3bb941d9a6478bb0e797bfad7882"
+      },
+      {
+        "file": "ws-rio-sand-thumb.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 35962,
+        "sha256": "ffb68bc426ffde4caf22cf5d7df19f2085ef9506b15b659578820d204c17eed7"
+      }
+    ]
+  },
+  {
     "id": "roomverse-helsinki-blue-hour",
     "source": "docs/gallery/sources/roomverse-helsinki-blue-hour-source.webp",
     "originalPngSha256": "96e6bc2c84a7c83c6d82f2bc4ca77bf0095d31449e3f0fc10331f9f19cd63619",

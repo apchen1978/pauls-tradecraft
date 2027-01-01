@@ -10,6 +10,7 @@ import {openTrial, researchTask} from './trial.js?v=auto'
 import { freightCase, sampleTerms } from './freight.js?v=3'
 import { openResearch, recentCount } from './research.js?v=47'
 import { showFieldNotes } from './field-notes.js?v=auto'
+import {objectGuide} from './object-guide.js?v=auto'
 import { showProductStudy } from './product-study.js?v=auto'
 import { corridorEntry } from './corridor.js?v=auto'
 import { attachAssociate, clearBriefs } from './colleague.js?v=9'
@@ -911,6 +912,12 @@ function terms() {
   } else {
     if (followUp.nextElementSibling !== run) followUp.after(run, relay)
     extras?.remove()
+  }
+  const guide=$('objectGuide')
+  objectGuide(guide,sample,zh)
+  if(sample){
+    const anchor=easy?$('cardLaunch'):$('dealJourney')||$('cardLaunch')
+    if(anchor.nextElementSibling!==guide)anchor.after(guide)
   }
   renderRealRun(run,{zh,on:easy})
   showRelay(relay,{id:guided&&applied&&lead&&!paused?id:null,zh,scope:flaskScope()})

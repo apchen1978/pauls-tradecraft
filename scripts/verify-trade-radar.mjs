@@ -1,9 +1,16 @@
 import test from 'node:test'
+import {readFileSync} from 'node:fs'
+import {refreshed} from './sync-object-studies.mjs'
 import assert from 'node:assert/strict'
 import { markets, mock, types } from '../public/prototype/trade-radar/providers.js'
 import { assess, discover, weights, csv, researchBrief } from '../public/prototype/trade-radar/model.js'
 
 import { comparePet } from '../public/prototype/trade-radar/pet.js'
+
+test('The eight offline studies still match the live Radar calculators',()=>{
+  const model=readFileSync(new URL('../public/prototype/trade-radar/negotiation/table-model.js',import.meta.url),'utf8')
+  assert.equal(model.replaceAll('\r\n','\n'),refreshed(),'Run node scripts/sync-object-studies.mjs --write and verify the Well Said mirror')
+})
 
 const q={product:'Wallpaper',country:'UAE',type:'distributor',limit:100}
 for(const market of markets.filter(m=>['ae','de','us','sg','uk','au'].includes(m.id))) {
