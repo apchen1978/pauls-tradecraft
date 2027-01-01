@@ -1,3 +1,4 @@
+import {storyLinks} from "../object-stories.js"
 import {objects,initial,decision} from './table-model.js'
 import {readDeal,remember,openBuyer,message} from './table-link.js'
 
@@ -12,7 +13,7 @@ export function tableDesk(id,zh,full){
   document.body.append(room)
   let deal=readDeal(id),next=null,stop,state=''
   const $=s=>room.querySelector(s)
-  const home='/?lang='+t('zh','en')+'#signature-story'
+  const {home,story}=storyLinks(obj,zh)
   const render=()=>{
     const {start,now,before}=deal
     const d=decision(id,now,t), prev=decision(id,before||start,t)
@@ -34,7 +35,8 @@ export function tableDesk(id,zh,full){
       <button class="ot-gold" data-ot-go>${t('帶這組條件去 Well Said','Negotiate in Well Said')} ↗</button>
       <p role="status">${message(state,t)}</p><p>${t('只傳示範選項。可從私人教練送回另一案，核對後再採用。','Only demo choices travel. Return an alternative from your coach and compare before applying.')}</p>
       </aside></div>
-      <footer><a href="${home}">← ${t('回物件誌看故事','Return to the collection')}</a>
+      <footer><a href="${home}">← ${t('回物件誌','Back to collection')}</a>
+      <a href="${story}">${t('看美學故事','See the story')} ↗</a>
       <button data-ot-reset>${t('重設試算','Reset trial')}</button>
       <button data-ot-full>${t('另看完整獨立案例','Open separate full case')} →</button></footer>`
     $('[data-ot-go]').onclick=()=>{

@@ -22,7 +22,20 @@ export function validScenario({caseId,mode,value}){
 }
 const dollars=n=>'US$'+n
 const cm=n=>Number(n.toFixed(2))+' cm'
-const colours=[[100,100,100],[150,150],[150,100,50]]
+export const colours=[[100,100,100],[150,150],[150,100,50]]
+// Shared inputs for the full desk and the small, offline object studies.
+export const cuts=[270,275,279]
+export const washLength=(cm,pct)=>cm*(100-pct)/100
+export const sampleBook={unit:18,limit:50}
+export const bagMinimum=mode=>mode===0?50:500
+export function colourNeeds(mix,min){
+  const need=mix.map(n=>Math.max(0,min-n))
+  return {need,extra:need.reduce((a,b)=>a+b,0)}
+}
+export function packDays(m){
+  const umbrella=45+(m===0?7:0),bag=30+(m===2?7:0)
+  return {umbrella,bag,finish:Math.max(umbrella,bag)+2}
+}
 export function wheelCosts(mode,kits){
   return {parts:kits*2,shipping:[12*kits,kits?20:0,0][mode]}
 }
@@ -30,16 +43,16 @@ export function evaluate(id,m,v,t){
   const days=n=>n+t(' 天',' days')
   switch(id){
     case 'ae':{
-      const spent=18*v
+      const spent=sampleBook.unit*v
       return {
         metric:dollars(spent),label:t('我方樣冊成本','Sample cost'),
-        delta:spent>50?t('超額 ','Over by ')+dollars(spent-50):t('額度尚餘 ','Budget left ')+dollars(50-spent),
-        math:v+' × US$18 = '+dollars(spent),
-        rows:[[t('對方付運費','Freight on buyer account'),t('我方運費 US$0','Our freight US$0')],[t('採購權','Buying authority'),[t('未確認','Unknown'),t('僅能指定花色','Specification only'),t('假設已核實','Verified in scenario')][m]],[t('樣冊費核准','Sample cost approval'),spent>50?t('須主管例外核准','Manager exception needed'):t('仍需簽核','Sign-off pending')]],
+        delta:spent>sampleBook.limit?t('超額 ','Over by ')+dollars(spent-sampleBook.limit):t('額度尚餘 ','Budget left ')+dollars(sampleBook.limit-spent),
+        math:v+' × '+dollars(sampleBook.unit)+' = '+dollars(spent),
+        rows:[[t('對方付運費','Freight on buyer account'),t('我方運費 US$0','Our freight US$0')],[t('採購權','Buying authority'),[t('未確認','Unknown'),t('僅能指定花色','Specification only'),t('假設已核實','Verified in scenario')][m]],[t('樣冊費核准','Sample cost approval'),spent>sampleBook.limit?t('須主管例外核准','Manager exception needed'):t('仍需簽核','Sign-off pending')]],
         lesson:[t('先傳電子花冊，請展廳引薦下單人。願付運費，只解決了運送這一筆。','Send the digital range and ask for the buyer. A courier account covers only freight.'),t('設計師能選花色，可以先寄小裁片。整套樣冊等採購窗口確認後再議。','Suggest swatches for the designer. Revisit full books once purchasing joins.'),t('確認採購權後，仍要分開決定樣冊預算。可先挑兩本，餘下四本等選色再議。','Even with a buyer, approve sample costs separately. Propose two books and revisit the other four after selection.')][m]}
     }
     case 'de':{
-      const before=[270,275,279][m], after=before*(100-v)/100
+      const before=cuts[m], after=washLength(before,v)
       const requiredLength = 270
       const difference = Number((after - requiredLength).toFixed(2))
       return {
@@ -60,7 +73,7 @@ export function evaluate(id,m,v,t){
         lesson:[t('一組輪子才兩美元，郵費卻是它的六倍。先談備品能否隨櫃走。','Postage costs six times the part. Ask if spares can travel with the shipment.'),t('整批補件省下國際郵資，當地分寄、工資與庫存仍要指定負責人。','Bulk shipping leaves local postage, labour and storage to allocate.'),t('買方負擔運費是試談條件。拿到書面同意前，不要把零運費算進報價。','Buyer-paid postage is a proposal. Wait for written agreement before pricing it in.')][m]}
     }
     case 'sg':{
-      const minimum=m===0?50:500
+      const minimum=bagMinimum(m)
       return {
         confirmedQty: v, minimumQty: minimum,
         metric:String(Math.max(0,minimum-v)),label:t('距數量門檻還差','Units short'),
@@ -70,7 +83,7 @@ export function evaluate(id,m,v,t){
         lesson:m===0?t('現貨能印標，貨源可能早已決定。問下一次補貨由誰選廠。','Stock can take a logo because someone has already sourced it. Ask who chooses the next factory.'):v<500?t('先問能否合併已確認的同規格訂單。年度預估量不可當首批訂單。','Ask about pooling confirmed orders to one specification. Keep forecasts out of the first order.'):t('數量達標，再核對進口主體、新廠核准人和書面訂單。','Volume fits. Check the importer, who approves a new factory, and the written order.')}
     }
     case 'jp':{
-      const mix=colours[m],need=mix.map(n=>Math.max(0,v-n)),extra=need.reduce((a,b)=>a+b,0)
+      const mix=colours[m],{need,extra}=colourNeeds(mix,v)
       return {
         orderedQty: 300, extraQty: extra,
         metric:String(300+extra),label:t('保留配色至少需生產','Minimum to keep this mix'),
@@ -80,7 +93,7 @@ export function evaluate(id,m,v,t){
         lesson:extra?t('每色分開算，多出的顏色不能抵另一色。詢單仍是 300 件。先談改配色，或另請主管核准誰留庫存。','Surplus in one colour cannot offset another. The request stays at 300. Negotiate a different mix or get approval for carrying stock.'):t('數量吻合，仍須確認買方接受這組配色、工廠允許混色，並另談補貨底量。','The numbers work. Confirm the mix with both sides and negotiate replenishment minimums separately.')}
     }
     case 'uk':{
-      const umbrella=45+(m===0?7:0), bag=30+(m===2?7:0), finish=Math.max(umbrella,bag)+2
+      const {umbrella,bag,finish}=packDays(m)
       return {
         dispatchDays: v, bufferDays: v - finish,
         metric:days(finish),label:t('合包完成需時','Ready to ship in'),

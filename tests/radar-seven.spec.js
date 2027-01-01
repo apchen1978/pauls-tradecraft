@@ -49,6 +49,9 @@ for(const lang of ['zh','en'])for(const width of [390,1440]){
       await page.goto(root+'?lang='+lang+'&product='+id+'&view=easy')
       const link=page.locator('.re-negotiate')
       await expect(link).toHaveAttribute('href','negotiation/?lang='+lang+'&case='+id)
+      const extras=page.locator('#easyExtras:not([open]) > summary')
+      if(await extras.isVisible())await extras.click()
+      await expect(link).toBeVisible()
       const popup=page.waitForEvent('popup')
       await link.click()
       const p=await popup
