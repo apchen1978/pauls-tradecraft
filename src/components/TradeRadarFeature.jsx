@@ -43,13 +43,10 @@ export default function TradeRadarFeature() {
               {en ? "Who buys your product, and can you meet their terms?" : "先找哪位買家？對方開的條件，你接得下來嗎？"}
             </p>
             <p className="text-pretty text-sm leading-relaxed text-ondark lg:text-base">
-              {en ? "Both offers miss the deadline. What would you change? Open the Decision Room to try Beyond the Obvious. Propose a way forward and defend it to procurement, finance and quality. Compare two quotes against one order in Industry Intelligence and ask your AI about hidden costs." : "兩個方案都趕不上交期，你會改談什麼？點「決策會議」體驗 Beyond the Obvious，另找出路，回應採購、財務與品管三位主管的質疑。也能換成自己的產品，用 Industry Intelligence 拿同一筆訂單比兩份報價，請 AI 找出隱藏成本。"}
+              {en ? "The buyer wants 300 rolls. The cheaper mill makes you buy 350. Which offer would you take?" : "客戶要 300 卷壁紙，報價更低的工廠卻要你買 350 卷。你會選哪一家？"}
             </p>
-            <p className="text-balance text-sm leading-relaxed text-sky-100/85">
-              {en ? "Try The Guided Deal or find buyers and factories with Product DNA. Change one condition in any of eight deals at The Turning Point. Trace it in The Deal Story. Take an offer from Challenge the Deal to The Counteroffer Lab. Save it in My Deal Room. Try One More Move before The Final Decision." : "跟著 The Guided Deal 試一遍，或用 Product DNA 找買家與工廠。八場交易都有 The Turning Point，改一個條件，在 The Deal Story 看結果。從 Challenge the Deal 選備案，到 The Counteroffer Lab 回談，用 My Deal Room 保留各版條件。進入 The Final Decision 前，用 One More Move 再談一次。"}
-            </p>
-            <p className="text-pretty text-sm leading-relaxed text-sky-100/85">
-              {en ? "Preview a one-page executive brief in English or Chinese for all eight deals. Follow six stages from spec checks to a decision with insulated bottles for Australia or Taiwan-made (MIT) hardware tools. Pin plan A, compare B and negotiate plan C in Well Said. See when cash runs short in Before Sailing. Test FX in After the Rate Decision, then renegotiate the advance or supplier credit. Ask “What evidence would change my mind?” Save a rule from The Counteroffer in My Trade Playbook." : "先看一頁主管簡報範例，中文、英文任選。從澳洲白馬保溫瓶到台灣製造（Made in Taiwan，MIT）五金工具，任選一場走完六站。保留方案 A、比較 B，在 Well Said 談出方案 C，用《離港之前》算資金缺口，到《一碼之後》試匯率，再回談預付比例或工廠帳期。問自己「什麼證據會讓我改判？」把《談判的第二步》的準則存進 My Trade Playbook。"}
+            <p className="text-sm leading-relaxed text-sky-100/85">
+              {en ? "The Art of the Deal · Run a deal in three minutes. Make a choice, face a surprise and see what an experienced trader checks. Save your rule in My Trade Playbook or try your own product." : "The Art of the Deal · 三分鐘，做一次業務總監。選一案，遇到變數，再看老手會追問什麼。把準則收進 My Trade Playbook，也能換成自己的產品。"}
             </p>
           </div>
           <ResultStrip
@@ -64,6 +61,20 @@ export default function TradeRadarFeature() {
           </span>
         </div>
       </a>
+      <details className="mx-auto max-w-[1232px] text-sky-100">
+        <summary className="cursor-pointer py-3 text-sm font-semibold">{en ? "Explore all six stages, from buyer search to the executive brief" : "展開完整六站，從找買家到主管簡報"}</summary>
+        <div className="space-y-3 pb-4">
+            <p className="text-pretty text-sm leading-relaxed text-ondark lg:text-base">
+              {en ? "Both offers miss the deadline. What would you change? Open Deal review in the Decision Room to try Beyond the Obvious. Propose a way forward and defend it to procurement, finance and quality. Compare two quotes against one order in Industry Intelligence and ask your AI about hidden costs." : "兩個方案都趕不上交期，你會改談什麼？點「本案決策會議」體驗 Beyond the Obvious，另找出路，回應採購、財務與品管三位主管的質疑。也能換成自己的產品，用 Industry Intelligence 拿同一筆訂單比兩份報價，請 AI 找出隱藏成本。"}
+            </p>
+            <p className="text-balance text-sm leading-relaxed text-sky-100/85">
+              {en ? "Try The Guided Deal or find buyers and factories with Product DNA. Change one condition in any of eight deals at The Turning Point. Trace it in The Deal Story. Take an offer from Challenge the Deal to The Counteroffer Lab. Save it in My Deal Room. Try One More Move before The Final Decision." : "跟著 The Guided Deal 試一遍，或用 Product DNA 找買家與工廠。八場交易都有 The Turning Point，改一個條件，在 The Deal Story 看結果。從 Challenge the Deal 選備案，到 The Counteroffer Lab 回談，用 My Deal Room 保留各版條件。進入 The Final Decision 前，用 One More Move 再談一次。"}
+            </p>
+            <p className="text-pretty text-sm leading-relaxed text-sky-100/85">
+              {en ? "Preview a one-page executive brief in English or Chinese for all eight deals. Follow six stages from spec checks to a decision with insulated bottles for Australia or Taiwan-made (MIT) hardware tools. Pin plan A, compare B and negotiate plan C in Well Said. See when cash runs short in Before Sailing. Test FX in After the Rate Decision, then renegotiate the advance or supplier credit. Ask “What evidence would change my mind?” Save a rule from The Counteroffer in My Trade Playbook." : "先看一頁主管簡報範例，中文、英文任選。從澳洲白馬保溫瓶到台灣製造（Made in Taiwan，MIT）五金工具，任選一場走完六站。保留方案 A、比較 B，在 Well Said 談出方案 C，用《離港之前》算資金缺口，到《一碼之後》試匯率，再回談預付比例或工廠帳期。問自己「什麼證據會讓我改判？」把《談判的第二步》的準則存進 My Trade Playbook。"}
+            </p>
+        </div>
+      </details>
     </section>
   );
 }

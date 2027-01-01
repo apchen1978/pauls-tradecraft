@@ -42,6 +42,10 @@ export function prepare(root,id,zh,current,pinned,origin){
     menu.options[0].textContent=t('選定替代案 · 試談第一問','Selected alternative · opening question')
     const note=document.createElement('p')
     note.textContent=t('A 是比較基準，B 只帶可表示的條件。新構想透過英文追問交接，不代填未報費用。','A is the base. B contains supported terms only. The question frames the new proposal without guessing costs.')
+    note.className='ad-basis'
+    const same=JSON.stringify(room.A)===JSON.stringify(room.B)
+    if(same)note.textContent=t('兩案可交接的條件相同。這次只帶新問題去談，不代表交期或價格已改變。','Both plans have identical supported terms. Negotiate the new question, with no assumed change in delivery or price.')
+    if(origin.scope)note.textContent+=' '+origin.scope+' · '+origin.stress+t('（壓測假設不帶入）',' (stress assumptions stay here)')
     menu.parentElement.after(note)
   }
   for(const [i,r] of rules.entries())menu.add(new Option((i+1)+' · '+r.when.slice(0,70)))

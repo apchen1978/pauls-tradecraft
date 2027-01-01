@@ -59,7 +59,8 @@ export function corridorEntry(host,zh,id,rows,held,lens){
         more.className='tp-more'
         more.innerHTML=`<summary>${zh?'其他走法':'Other ways in'}</summary>`
         rest.className='tp-more-list'
-        for(const key of ['own','story','beyond'])rest.append(row.querySelector(`[data-tp=${key}]`))
+        row.insertAdjacentHTML('afterbegin',`<button type="button" data-tp="director">${zh?'三分鐘，做一次業務總監':'Run a deal in 3 minutes'} →</button>`)
+        for(const key of ['own','story'])rest.append(row.querySelector(`[data-tp=${key}]`))
         more.append(rest)
         row.append(more)
         const kicker=box.querySelector('.dj-kicker span')
@@ -280,14 +281,14 @@ function openRoom(zh,route,held,id,lens,mode) {
   }
 
   let history=[s],cache={},loading=false
-  async function decision(demo=false){
+  async function decision(demo=false,pick){
     if(loading)return
     loading=true
     try{
       const {beyond}=await import('./beyond.js?v=auto')
       if(room.open){
         const route=demo?example(id):null
-        beyond({id,zh,lens,held,current:route?route.at(-1):s,pinned:route?route[0]:pinned,cache:demo?(cache.demo??={}):cache,demo})
+        beyond({id,zh,lens,held,current:route?route.at(-1):s,pinned:route?(pick??route[0]):pinned,cache:demo?(cache.demo??={}):cache,demo})
       }
     }catch(e){console.error(e);alert(t('請重新開啟決策會議。','Please reopen the decision room.'))}
     finally{loading=false}
@@ -306,7 +307,7 @@ function openRoom(zh,route,held,id,lens,mode) {
     }
     player.onclick=e=>{
       const k=e.target.closest('[data-tp]')?.dataset.tp
-      if(k==='beyond'){player.close();return decision(current==='recap'||history.length===1)}
+      if(k==='beyond'){player.close();return decision(current==='guide'||current==='recap'||history.length===1)}
       if(k==='practice'){
         const path=example(id)
         player.close()
@@ -445,6 +446,11 @@ function openRoom(zh,route,held,id,lens,mode) {
   document.body.append(room)
   draw()
   room.showModal()
+  if(mode==='director'){
+    import('./art-deal.js?v=auto').then(({direct})=>{
+      if(room.open)direct(id,lens,zh,(lang,pick)=>{zh=lang;draw();decision(true,pick)},lang=>{zh=lang;draw();play('guide')})
+    }).catch(()=>{if(room.open)play('guide')})
+  }
   if(mode==='beyond')decision()
   if(enabled&&['story','guide'].includes(mode))play(mode)
 }

@@ -1,0 +1,73 @@
+#pitch .director-open,.ad-film button,.ad-film summary{min-height:44px;font:600 15px/1.45 system-ui;cursor:pointer}
+#pitch .director-open{border:1px solid #ac8648;color:#75400a;background:#fff2d4;border-radius:10px;padding:8px 16px;white-space:nowrap}
+#pitch .fl-ways{flex-wrap:nowrap}
+#pitch>div:first-child{flex:1}
+@media(min-width:761px){.ad-film .ad-stage header{position:sticky;top:60px;min-height:min(70dvh,560px);height:100%;max-height:calc(93dvh - 60px);align-self:start}.ad-film section{background:#fbfaf5}.ad-stage{background:#0c2933}.ad-film section:has(.ad-rule){gap:10px;padding-block:19px}}
+.ad-film{width:min(930px,96vw);max-width:96vw;max-height:93dvh;overflow:auto;border:0;border-radius:20px;color:#143535;background:#fbfaf5;padding:0;box-shadow:0 34px 95px #061c2880;overscroll-behavior:contain;font:16px/1.6 system-ui}
+.ad-film::backdrop{background:#041824cf}
+.ad-film :is(h2,h3,p,blockquote){margin:0}
+.ad-film button{padding:10px 15px;background:#fff;border:1px solid #b1c5bc;color:#0c4942;border-radius:9px}
+.ad-top,.ad-line,.ad-film footer,.ad-ribbon{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ad-top{background:#0b2935;padding:8px 16px;position:sticky;top:0;z-index:2}
+.ad-film .ad-top button{background:none;color:white;border-color:#537070;font-size:14px}
+.ad-film small{font:650 12px/1.45 system-ui;letter-spacing:.065em;color:#92551c}
+.ad-top small,.ad-film header small{color:#f7d298}
+.ad-stage{display:grid;grid-template-columns:36% 1fr}
+ .ad-film header{position:relative;isolation:isolate;background:#0c2933;overflow:hidden;display:flex;align-items:end;min-height:450px;color:#fff;padding:26px}
+.ad-film header img{position:absolute;inset:0;width:100%;height:64%;object-fit:cover;z-index:-2}
+.ad-film header:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 22%,#0c2933 64%);z-index:-1}
+.ad-film h2{font:600 clamp(23px,2.35vw,34px)/1.32 Georgia,"Songti TC","PMingLiU",serif;margin:12px 0;outline:none;color:white;text-wrap:balance}
+.ad-film header p{color:#ecdbbc;font-size:13px}
+.ad-film section{padding:26px 30px;display:grid;align-content:start;gap:16px;min-width:0}
+.ad-ribbon span{border-bottom:2px solid #cad5cf;color:#506967;font-size:14px;padding-bottom:9px;flex:1}
+.ad-ribbon [aria-current]{border-color:#b67a32;color:#885018;font-weight:700}
+.ad-picks,.ad-next{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.ad-picks button{text-align:left;display:grid;gap:9px;padding:16px;background:#fffefa;align-content:space-between}
+.ad-picks strong{font:600 26px/1.25 Georgia,serif}
+.ad-picks span{color:#8b4d18}
+.ad-next button:first-child,.ad-rule button{background:#10524a;color:white;border-color:#10524a}
+.ad-film button:hover,#pitch .director-open:hover{box-shadow:inset 0 0 0 2px #c5944e}
+.ad-film :focus-visible:not(h2),#pitch .director-open:focus-visible{outline:3px solid #e79b35;outline-offset:2px}
+.ad-film .ad-status,.ad-film footer{color:#516763;font-size:13px}
+.ad-film aside,.ad-rule{background:#f8ecd8;border-left:3px solid #b5742f;padding:14px 18px;border-radius:0 10px 10px 0}
+.ad-film aside small{display:block;margin-bottom:4px}
+.ad-rule{background:#e6efea;border-color:#237065}
+.ad-film h3{font:600 19px/1.55 Georgia,"Songti TC",serif}
+.ad-rule h3{margin:6px 0 12px}
+.ad-rule [role=status]{display:block;font-size:14px;overflow-wrap:anywhere}
+.ad-rule details{overflow-wrap:anywhere}
+.ad-film summary{padding:12px 0;color:#15594e}
+.ad-film blockquote{font:italic 18px/1.55 Georgia,serif;color:#794312}
+.ad-film footer{border-top:1px solid #d5ddd7;padding-top:12px}
+.dj-invite .tp-modes:has(.tp-more){display:flex;flex-wrap:wrap}
+.dj-invite .tp-modes button[data-tp=director]{flex-basis:100%;background:#114b44;color:#fff2cf}
+.dj-invite .tp-modes button[data-tp=beyond]{background:#fbebce;color:#693c0d}
+.bo .ad-basis,.pre-room .ad-basis{padding:11px 14px;background:#f9ebcf;color:#73400b;font-size:14px;line-height:1.5;border-radius:9px;margin:8px 0}
+@media(max-width:960px){
+ #pitch{flex-wrap:wrap}
+ #pitch .fl-ways{flex-wrap:wrap}
+}
+@media(max-width:760px){
+ .is-easy #pitch{display:flex;align-items:center;gap:4px;margin:0 4px 3px}
+ #pitch .director-open{padding:5px 10px;font-size:14px}
+ .ad-stage{display:block}
+ .ad-film header{min-height:155px;padding:16px;align-items:center}
+ .ad-film header div{width:66%}
+ .ad-film header img{width:50%;height:100%;left:auto}
+ .ad-film header:after{background:linear-gradient(90deg,#0c2933 48%,transparent 86%)}
+ .ad-film h2{margin:6px 0;font-size:22px}
+ .ad-film section{padding:16px;gap:13px}
+ .ad-ribbon span{font-size:12px;letter-spacing:0}
+ .ad-top{padding:6px 9px}
+ .ad-top small{text-align:center;font-size:10px}
+ .ad-film button{padding:9px;font-size:14px}
+ .ad-picks button{gap:6px;padding:10px}
+ .ad-picks strong{font-size:21px}
+ .ad-line{flex-wrap:wrap}
+ .ad-film footer button{flex-shrink:0}
+}
+@media(max-width:360px){#pitch h2{font-size:16px}#pitch .director-open{padding-inline:5px;font-size:13px}.ad-next,.ad-picks{grid-template-columns:1fr}}
+@media print{#pitch .director-open{display:none}}
+
+.ad-team textarea{display:block;box-sizing:border-box;width:100%;padding:10px;margin:8px 0;background:white;color:#17352e;font:15px/1.5 system-ui;border:1px solid #829a90;border-radius:8px}
+.ad-film details[open] p{margin-bottom:10px}

@@ -144,7 +144,7 @@ function draw(){
   </header>
   ${starts(t)}
   <div class="dr-doors"><button id="ii-launch" aria-haspopup="dialog"><span><small>INDUSTRY INTELLIGENCE</small><b>Think Like an Insider</b></span><span>${t('試試自己的產品。哪個細節會讓你改選工廠？','What could make you switch suppliers? Try your product.')}</span><i>↗</i></button>
-  <button id="dr-open" aria-haspopup="dialog"><small>LONDON　/　D30</small><b>The Decision Room ↗</b><span>${t('省 250 美元，卻晚四天。這筆單怎麼救？','Save US$250 but arrive four days late. What’s the move?')}</span></button></div>
+  <button id="dr-open" aria-haspopup="dialog"><small>LONDON　/　D30</small><b>${t('我的產品決策室','My Product Decision Room')} ↗</b><span>${t('省 250 美元，卻晚四天。這筆單怎麼救？','Save US$250 but arrive four days late. What’s the move?')}</span></button></div>
   <section id="room63"  aria-label="My Deal Room"></section>
   ${demoBar(t)}
   <section class="work">${rail(t)}<form autocomplete="off">
