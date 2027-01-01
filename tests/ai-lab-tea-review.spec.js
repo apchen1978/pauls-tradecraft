@@ -30,12 +30,17 @@ for (const lang of ["zh", "en"]) {
       const entry = page.locator(`#line-pilot-entry [data-entry-lang="${lang}"]`);
       await expect(entry).toBeVisible();
       await entry.click();
-      await expect(page).toHaveURL(/tea-review\/\?lang=(zh|en)#line-pilot$/);
+      await expect(page).toHaveURL(/tea-review\/\?lang=(zh|en)&from=line-pilot#line-pilot$/);
       await expect(page.locator("#pilotTitle")).toBeVisible();
       await expect(page.locator("#pilotAnswer")).toContainText("NT$1,760");
       await expect(page.locator("#pilotChecks li")).toHaveCount(4);
       await expect(page.locator("#pilotBoundary")).toContainText(lang === "zh" ? "已關閉 Webhook" : "webhook was disabled");
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+      await page.locator("#pilotDemo").click();
+      await expect(page).toHaveURL(/#reviewTitle$/);
+      await page.locator("#cases button").nth(2).click();
+      await page.locator("#review").click();
+      await expect(page.locator("#verdict")).toBeVisible();
       await page.locator("#" + (lang === "zh" ? "en" : "zh")).click();
       await expect(page.locator("#pilotTitle")).toContainText(lang === "zh" ? "LINE handoff" : "真人接手");
       await page.locator("#back").click();

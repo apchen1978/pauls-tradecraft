@@ -4,6 +4,7 @@ import { PRODUCTS, KNOWLEDGE_BASE } from "../../prototype/alishan-tea-concierge/
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 let lang = params.get("lang") === "en" ? "en" : "zh";
+const fromPilot = params.get("from") === "line-pilot" || location.hash === "#line-pilot";
 let active = 0;
 let option = 0;
 let reviewed = false;
@@ -142,7 +143,7 @@ function render() {
   const heading = t("測試都過了，這封回覆能寄嗎？", "The tests passed. Would you send this reply?");
   document.documentElement.lang = t("zh-Hant", "en");
   document.title = heading + " · AI Lab";
-  $("back").href = "../?lang=" + lang + (params.get("from") === "course" ? "#c24" : location.hash === "#line-pilot" ? "#line-pilot-entry" : "#tea-review-entry");
+  $("back").href = "../?lang=" + lang + (params.get("from") === "course" ? "#c24" : fromPilot ? "#line-pilot-entry" : "#tea-review-entry");
   $("tea").href = "/prototype/alishan-tea-concierge/?lang=" + lang;
   $("kit").href = "../?lang=" + lang + "#company-context-kit";
   for (const code of ["zh", "en"]) $(code).setAttribute("aria-pressed", String(lang === code));
@@ -186,7 +187,7 @@ function render() {
   });
   const pilotChecks = [
     [t("正確計價", "Correct pricing"), t("兩罐金萱 NT$1,760，已免運，回覆標示【測試】。", "Two tins: NT$1,760, free shipping, clearly marked [TEST].")],
-    [t("辨識真人接手", "Escalation to staff"), t("訊息包含真人接手需求時，通知負責人並暫停自動回覆兩小時。", "A request containing a human-handoff trigger notified the owner and paused automated replies for two hours.")],
+    [t("辨識真人接手", "Escalation to staff"), t("含「真人」的測試訊息觸發轉交，通知負責人，並設定暫停自動回覆兩小時。", "A test message containing the human-handoff keyword notified the owner and set a two-hour automated-reply pause.")],
     [t("暫停期間保持沉默", "Silence during handoff"), t("連續三則訊息均抵達管理端，機器人沒有繼續回覆。", "Three subsequent messages reached the management inbox without another bot reply.")],
     [t("真人回覆抵達手機", "Manual reply delivered"), t("負責人從管理端送出測試訊息，手機確認收到。", "A manual test message was sent from the management inbox and confirmed on the phone.")]
   ];
