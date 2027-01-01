@@ -1,6 +1,7 @@
 // The five things on the whiteboard (Paul 2027-01-01): one weekend told by a to-do list, one page per mood.
 // No new objects: the board's own picture is redrawn with the marks that belong to the mood, and the rest of the room already holds the clues (the shoes, the phone, the desk note).
 import * as THREE from "../vendor/three.module.min.js";
+import { createStoryCard } from "../story-card.js?v=auto";
 
 export const ORDER = ["focus", "golden", "night", "weekend", "sunday", "series"];
 export const PAGES = {
@@ -52,23 +53,5 @@ export function createBoard({ url, compact, redraw }) {
     show(name) { if (!DONE[name]) return; mood = name; if (name === "series") nextWeek ??= load(new Image(), "room02-board-next-week-v1.webp"); draw(); } };
 }
 
-// The card under the board: which thing, one line, and a button to the next one.
-export function createCard({ stage, getLang, onNext, onClose }) {
-  const style = document.createElement("style");
-  style.textContent = `#boardStory{position:absolute;z-index:6;left:50%;bottom:16px;transform:translateX(-50%);box-sizing:border-box;width:min(430px,calc(100% - 24px));padding:12px 14px 10px 18px;border-radius:16px;background:#fffdf8f5;color:#24302c;box-shadow:0 8px 28px #0004;font-size:16px;line-height:1.55}
-#boardStory[hidden]{display:none}#boardStory div{display:flex;align-items:center;justify-content:space-between;gap:8px}#boardStory b{font-size:15px;color:#a92c2c}#boardStory p{margin:0 4px 6px 0}
-#boardStory button{min-width:44px;min-height:44px;border:0;border-radius:999px;font:700 15px system-ui,"Noto Sans TC",sans-serif;cursor:pointer}#boardStory [data-board-close]{background:transparent;color:#4b5752;font-size:20px;margin:-6px -6px -6px 0}#boardStory [data-board-next]{display:block;margin-left:auto;padding:0 18px;background:#24302c;color:#fff}
-#boardStory button:focus-visible{outline:3px solid #c98a2b;outline-offset:2px}
-@media (max-width:640px){#boardStory{bottom:10px}.room:not(.is-immersive):has(#boardStory:not([hidden])) :is(#immersiveEnter,#tvShort){visibility:hidden}}.room.is-immersive #boardStory{bottom:calc(var(--r02-dock,0px) + 66px)}
-@media (max-height:480px){.room.is-immersive #boardStory{left:auto;right:calc(12px + env(safe-area-inset-right));bottom:12px;transform:none;width:min(300px,38%)}.room.is-immersive:has(#boardStory:not([hidden])) :is(.immersive-controls,.dock-toggle,#tvShort){visibility:hidden}}`;
-  document.head.append(style);
-  const card = document.createElement("section"); card.id = "boardStory"; card.hidden = true;
-  card.innerHTML = '<div><b data-board-title></b><button type="button" data-board-close>×</button></div><p data-board-line aria-live="polite"></p><button type="button" data-board-next></button>';
-  stage.append(card);
-  const $ = (name) => card.querySelector(`[data-board-${name}]`); let mood = "focus";
-  const fill = () => { const lang = getLang() === "en" ? "en" : "zh", [title, line] = PAGES[mood][lang], i = ORDER.indexOf(mood), ui = UI[lang];
-    card.setAttribute("aria-label", ui.label); $("title").textContent = `${i + 1}/${ORDER.length} · ${title}`; $("line").textContent = line;
-    $("next").textContent = i === ORDER.length - 1 ? ui.again : ui.next; $("close").setAttribute("aria-label", ui.close); };
-  $("next").onclick = () => onNext(ORDER[(ORDER.indexOf(mood) + 1) % ORDER.length]); $("close").onclick = onClose;
-  return { open: () => !card.hidden, show(name) { mood = name; fill(); card.hidden = false; }, turn(name) { mood = name; fill(); }, hide() { card.hidden = true; }, refresh: fill };
-}
+// The card under the board (story-card.js, shared with Room 01).
+export const createCard = (options) => createStoryCard({ ...options, id: "boardStory", key: "board", order: ORDER, pages: PAGES, ui: UI, dockVar: "--r02-dock" });

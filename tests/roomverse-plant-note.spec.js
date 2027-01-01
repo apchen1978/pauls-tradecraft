@@ -15,13 +15,10 @@ test("the plant note reads its line on a tap near it, and follows the language",
   expect(first.ndcZ, "the note is in front of the camera").toBeLessThan(1);
   expect(first.visible, "nothing is showing before a tap").toBe(false);
   await page.mouse.click(first.screen[0] + 20, first.screen[1] + 12); // off centre, like a finger
-  await expect.poll(async () => (await read()).caption, { timeout: 3000 }).toContain("便條 1/3");
-  expect((await read()).caption).toContain("出門前，記得澆花");
-  await page.waitForTimeout(300);
+  await expect.poll(async () => (await read()).caption, { timeout: 3000 }).toContain("它好像長高了一點"); // the room opens in golden hour, the second of the seven notes
+  expect((await read()).open, "the card is open").toBe(true);
   await page.locator("#lang").click();
-  await page.waitForTimeout(500);
-  await page.mouse.click(first.screen[0], first.screen[1]);
-  await expect.poll(async () => (await read()).caption, { timeout: 3000 }).toContain("Note 1/3");
+  await expect.poll(async () => (await read()).caption, { timeout: 3000 }).toContain("it has grown");
 });
 
 // Paul 2026-11-11: a few pixels is easy to miss, so once a turn of the view settles with the note in frame, one line says "Tap: the little note on the plant pot."
@@ -74,8 +71,7 @@ test.describe("phone touch", () => {
     const note = await page.evaluate(() => window.__room.plantNoteInfo());
     await page.locator("#robotBubble").evaluate((bubble) => { bubble.hidden = false; });
     await page.touchscreen.tap(note.screen[0] + 36, note.screen[1] + 18); // a small real-world finger offset is still within the note's touch target
-    await expect.poll(() => page.evaluate(() => window.__room.plantNoteInfo().caption), { timeout: 3000 }).toContain("便條 1/3");
-    expect(await page.evaluate(() => window.__room.plantNoteInfo().caption)).toContain("出門前，記得澆花");
+    await expect.poll(() => page.evaluate(() => window.__room.plantNoteInfo().caption), { timeout: 3000 }).toContain("它好像長高了一點");
   });
 });
 
