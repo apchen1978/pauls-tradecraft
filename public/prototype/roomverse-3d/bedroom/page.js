@@ -7,7 +7,7 @@ const COPY = {
     lead: "紅磚樓的燈一盞盞亮起。挑一張黑膠，坐在窗邊，從六種光影裡選一個今晚的布魯克林。",
     enter: "進來房間待一會", loading: "房間準備中…", failed: "這台裝置打不開 3D。",
     note: "插畫示意｜人機協作空間習作。下方可自由替換主牆、織品、窗飾與掛畫，或一鍵隨機重組；窗景與海報皆為概念創作，非實際地點或商品。",
-    portfolioHome: "⌂ 作品集首頁", portfolioHomeLabel: "回到作品集首頁", home: "← 其他房間", lang: "EN", portal: "看看其他房間", portalHint: "選一間繼續逛。", robotLine: "我是這間套房的小幫手。想去哪裡看看？", doorHint: "這扇門通往其他房間，想去哪一間？", fullScreen: "全螢幕", exitFullScreen: "退出", shuffle: "隨機搭一間", moodsLabel: "選一個感覺", swapsLabel: "換什麼", viewsLabel: "看哪裡", views: { work: "書桌與窗邊", tv: "電視牆", bed: "床邊", sofa: "沙發區", center: "站到房間中間", record: "看唱片機" },
+    portfolioHome: "⌂ 作品集首頁", portfolioHomeLabel: "回到作品集首頁", home: "← 其他房間", lang: "EN", portal: "看看其他房間", portalHint: "選一間繼續逛。", robotLine: "我是這間套房的小幫手。想去哪裡看看？", doorHint: "這扇門通往其他房間，想去哪一間？", fullScreen: "全螢幕", exitFullScreen: "退出", shuffle: "隨機搭一間", moodsLabel: "選一個感覺", swapsLabel: "換什麼", viewsLabel: "看哪裡", views: { work: "書桌與窗邊", tv: "電視牆", bed: "床邊", sofa: "沙發區", center: "站到房間中間", record: "看唱片機", board: "白板故事" },
     swaps: {
       posters: ["電視上方海報", { A: "運動", B: "幾何", C: "太空" }],
       wall: ["主牆", { paper: "葉紋壁紙", oat: "燕麥白", latte: "奶茶", warmGrey: "暖灰", sage: "鼠尾草綠", terracotta: "赤陶", slate: "炭灰藍" }],
@@ -27,7 +27,7 @@ const COPY = {
       golden: ["傍晚金色時光", "下班前的最後一小時：低低的夕陽從窗口斜斜照進來，地板上拉出長長的窗影，泡杯咖啡，看城市慢慢變金黃。"],
       night: ["深夜遊戲", "房間暗下來，螢幕和身後的燈條成為主角，窗外的城市還亮著。"],
       sunday: ["週日賴床", "清晨的暖光從半拉的捲簾下照進來，不急著起床。"],
-      series: ["追劇夜", "週五晚上，關掉主燈，只留琥珀燈帶和一盞暖燈，電視亮著，沙發就是整個世界。"],
+      series: ["追劇夜", "週日晚上，關掉主燈，只留琥珀燈帶和一盞暖燈，電視亮著，沙發就是整個世界。"],
     },
   },
   en: {
@@ -35,7 +35,7 @@ const COPY = {
     lead: "Lights come on across the brick rooftops. Put on a record by the window. Switch between six moods, from daylight to late night.",
     enter: "Come hang out in the room", loading: "Setting up the room…", failed: "3D can't open on this device.",
     note: "This is ROOMVERSE's second room: a rented studio in New York, furnished one piece at a time. Below the room you can swap the feature wall, rug, window, bedding and posters, or press “Surprise me”. The view outside and the posters are illustrations made through human–AI collaboration, not real places. Not real products; check real colours and textures with samples and on-site light.",
-    portfolioHome: "⌂ Portfolio home", portfolioHomeLabel: "Back to portfolio home", home: "← Other rooms", lang: "中", portal: "Explore other rooms", portalHint: "Choose a room to keep exploring.", robotLine: "I look after this studio. Where would you like to go?", doorHint: "This door leads to the other rooms. Where would you like to go?", fullScreen: "Full screen", exitFullScreen: "Exit", shuffle: "Random room", moodsLabel: "Pick a mood", swapsLabel: "Swap", viewsLabel: "Look at", views: { work: "Desk and window", tv: "TV wall", bed: "Bed side", sofa: "Sofa corner", center: "Stand in the middle", record: "Record player" },
+    portfolioHome: "⌂ Portfolio home", portfolioHomeLabel: "Back to portfolio home", home: "← Other rooms", lang: "中", portal: "Explore other rooms", portalHint: "Choose a room to keep exploring.", robotLine: "I look after this studio. Where would you like to go?", doorHint: "This door leads to the other rooms. Where would you like to go?", fullScreen: "Full screen", exitFullScreen: "Exit", shuffle: "Random room", moodsLabel: "Pick a mood", swapsLabel: "Swap", viewsLabel: "Look at", views: { work: "Desk and window", tv: "TV wall", bed: "Bed side", sofa: "Sofa corner", center: "Stand in the middle", record: "Record player", board: "Whiteboard" },
     swaps: {
       posters: ["Posters over the TV", { A: "Sport", B: "Geometric", C: "Space" }],
       wall: ["Feature wall", { paper: "Leaf wallpaper", oat: "Oat white", latte: "Latte", warmGrey: "Warm grey", sage: "Sage", terracotta: "Terracotta", slate: "Slate blue" }],
@@ -55,7 +55,7 @@ const COPY = {
       golden: ["Golden hour", "The last hour before dinner: a low sun slants through the window and stretches long shadows over the floor; coffee in hand, the city slowly turns gold."],
       night: ["Late-night game", "The room goes dark; the screen and the strip behind it take over while the city stays lit outside."],
       sunday: ["Sunday lie-in", "Early warm light slips under the half-drawn blind; no hurry to get up."],
-      series: ["Series night", "Friday night: ceiling light off, just the amber strip and one warm lamp, the TV playing; the sofa is the whole world."],
+      series: ["Series night", "Sunday night: ceiling light off, just the amber strip and one warm lamp, the TV playing; the sofa is the whole world."],
     },
   },
 };
@@ -182,7 +182,7 @@ $("enter").onclick = async () => {
   $("poster").hidden = true; $("status").hidden = false; $("status").textContent = COPY[lang].loading;
   try {
     const { start } = await import("./bedroom.js?v=auto");
-    room = await start({ stage: $("stage"), bubble: $("robotBubble"), hitTarget: $("robotHitTarget"), lang, copy: () => COPY[lang], onShortView: () => { look = "tv"; viewButtons(); }, onTravelChoice: () => travelDoor?.open(immersive ? $("immersiveDoor") : $("portalBtn")), onChoiceChange: (kind, val) => { picked[kind] = val; swapButtons(); } });
+    room = await start({ stage: $("stage"), bubble: $("robotBubble"), hitTarget: $("robotHitTarget"), lang, copy: () => COPY[lang], onShortView: () => { look = "tv"; viewButtons(); }, onTravelChoice: () => travelDoor?.open(immersive ? $("immersiveDoor") : $("portalBtn")), onChoiceChange: (kind, val) => { picked[kind] = val; swapButtons(); }, onMoodChange: (k) => { mood = k; moodButtons(); }, onLookChange: (k) => { look = k; viewButtons(); } });
     $("status").hidden = true; $("moods").hidden = false; $("views").hidden = false; $("swaps").hidden = false; $("swaps").open = matchMedia("(min-width: 769px)").matches; // the swap options start tucked away on phones
     window.__bedroom = room; // test hook
     await room.setChoice("bedding", "clay"); // the oat duvet, terracotta throw and navy pillow are the first look (Paul 2026-10-24, from the shuffle)

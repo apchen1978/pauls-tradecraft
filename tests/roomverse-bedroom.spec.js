@@ -397,7 +397,7 @@ test("lived-in details: posters hang above the TV inside the wall, the plant sta
 test("six moods: buttons switch window, blind and lamps, and no mood is blown out or crushed to black", async ({ page }) => {
   await enter(page);
   await expect(page.locator("#moodRow button[data-mood]")).toHaveCount(6); await expect(page.locator("#moodRow button[data-shuffle]")).toHaveCount(1);
-  const expected = { focus: ["day", .18], weekend: ["day", .45], golden: ["day", .08], night: ["night", .18], sunday: ["day", .62], series: ["night", .5] };
+  const expected = { focus: ["day", .18], weekend: ["day", .45], golden: ["day", .08], night: ["night", .18], sunday: ["day", .46], series: ["night", .5] };
   for (const [mood, [time, blind]] of Object.entries(expected)) {
     await page.locator(`#moodRow button[data-mood="${mood}"]`).click();
     await page.waitForFunction(([m, t]) => window.__bedroom.info().mood === m && window.__bedroom.windowArt().loaded && window.__bedroom.windowArt().time === t, [mood, time]); // the night picture arrives a moment after the button
@@ -427,18 +427,19 @@ test("series night ceiling fixture is visibly off while every other mood keeps i
     await page.waitForTimeout(250);
   }
   const initial = await page.evaluate(() => window.__bedroom.info());
-  const expected = { focus: [1.05, .55, 4.8], weekend: [.3, .34, 4.5], golden: [0, .18, 3.4], night: [0, 0, 1.5], sunday: [0, .2, 2.5], series: [0, 0, 0] };
+  const expected = { focus: [1.05, .2, 4.8], weekend: [.3, .14, 4.5], golden: [0, .08, 3.4], night: [0, 0, 1.5], sunday: [0, 0, 1.2], series: [0, 0, 0] };
   for (const [mood, [intensity, glow, fill]] of Object.entries(expected)) {
     await page.evaluate((name) => window.__bedroom.setMood(name), mood);
-    const { ceilingLamp, fillIntensity, vertices, meshes } = await page.evaluate(() => window.__bedroom.info());
+    const { ceilingLamp, fillIntensity, vertices, meshes, boardStory: { sneakers } } = await page.evaluate(() => window.__bedroom.info());
     expect(ceilingLamp.emissiveIntensity, mood).toBeCloseTo(intensity, 5);
     expect(ceilingLamp.glowOpacity, `${mood} ceiling pool`).toBeCloseTo(glow, 5);
     expect(ceilingLamp.color, mood).toBe("#f4efe6");
     expect(fillIntensity, `${mood} room fill`).toBeCloseTo(fill, 5);
-    const phonePlanes = mood === "series" ? 2 : mood === "night" ? 1 : 0; // screen plus notification glow, or the screen alone
+    const phonePlanes = mood === "series" ? 2 : mood === "night" || mood === "sunday" ? 1 : 0; // screen plus notification glow, or the screen alone (the moon at night, the sent message on Sunday)
+    const away = mood === "golden" ? sneakers : { vertices: 0, meshes: 0 }; // golden hour: the sneakers have gone to the gym
     const tvPlanes = mood === "weekend" || mood === "night" || mood === "series" ? 2 : 0; // a lit TV adds its wall halo and floor pool of light (hidden, and not counted, while it is off)
-    expect(vertices, `${mood} vertex count`).toBe(initial.vertices + 4 * phonePlanes + 4 * tvPlanes);
-    expect(meshes, `${mood} mesh count`).toBe(initial.meshes + phonePlanes + tvPlanes);
+    expect(vertices, `${mood} vertex count`).toBe(initial.vertices + 4 * phonePlanes + 4 * tvPlanes - away.vertices);
+    expect(meshes, `${mood} mesh count`).toBe(initial.meshes + phonePlanes + tvPlanes - away.meshes);
   }
   expect(errors).toEqual([]);
 });
