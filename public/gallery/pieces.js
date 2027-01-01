@@ -163,7 +163,7 @@ export const PIECES = [
       "en": "Room 05 design concept. A boat lingers in the harbour as the atelier lights its lamps. A window separates the winter blue from the warmth within."
     },
     "made": {
-      "zh": "Paul 選定赫爾辛基的北歐設計工作室，玉仔以 AI 協作建立同構圖三種光影小樣；此為藍調時刻的原創概念圖，並非實際 3D 截圖。",
+      "zh": "Paul 選定赫爾辛基的北歐設計工作室，透過 AI 協作建立同構圖三種光影小樣；此為藍調時刻的原創概念圖，並非實際 3D 截圖。",
       "en": "Paul chose a Helsinki-inspired Nordic atelier. Paul and AI developed three lighting studies of the same composition; this original blue-hour concept is not a completed 3D screenshot."
     }
   },
