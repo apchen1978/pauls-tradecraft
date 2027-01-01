@@ -67,3 +67,21 @@ for(const [width,lang] of [[390,'zh'],[390,'en'],[1440,'zh'],[1440,'en']]){
   await p.close()
  })
 }
+
+for(const lang of ['zh','en'])test('Floating return leaves reset accessible at the end · '+lang,async({page})=>{
+ await page.setViewportSize({width:390,height:844})
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await page.goto(radar+'?lang='+lang)
+ for(const mode of ['easy','full']){
+  await page.locator('#viewPick [data-view='+mode+']').click()
+  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight))
+  const reset=page.locator('#reset'),back=page.locator('#toSteps')
+  await expect(back).toBeVisible()
+  await expect(reset).toBeInViewport({ratio:1})
+  const r=await reset.boundingBox(),b=await back.boundingBox()
+  expect(r.y+r.height).toBeLessThanOrEqual(b.y)
+  await reset.click({trial:true})
+  await back.click()
+  await expect(back).toBeHidden()
+ }
+})
