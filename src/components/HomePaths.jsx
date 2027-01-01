@@ -25,9 +25,9 @@ export default function HomePaths() {
         <a className="paths-arts" href={pageUrl("arts",lang)}>
           <img src="/gallery/assets/sleeve-lights-at-the-landing-mobile.webp" width="800" height="800" alt="" loading="lazy" />
           <div>
-            <small>{en ? "LIGHT, COLOUR & SOUND" : "光影・色彩・聲音"}</small>
+            <small>The Living Collection</small>
             <h2>{en ? "AI Arts" : "AI 藝文特區"}</h2>
-            <p>{en ? "A lamp on the river, a piano phrase. Discover our art, films and music." : "從渡口的一盞燈，到鋼琴的一段留白。看畫、聽音樂，走進我們的城市房間。"}</p>
+            <p>{en ? "Pick a mood. Follow one of four paths through paintings, music, short films and city rooms." : "跟著心情逛。從上海的午後到星夜的港口，沿四條路線看畫、聽曲、看短片，走進城市房間。"}</p>
             <b>{en ? "Explore the collection" : "走進藝文特區"} <ArrowRight aria-hidden="true"/></b>
           </div>
         </a>

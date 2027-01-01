@@ -151,13 +151,17 @@ function showPainting(index) {
   dialog.scrollTop = 0;
   const exhibit = exhibitByPiece.get(piece.id);
   const track = $("viewer-track");
-  track.hidden = !exhibit && !piece.track;
+  const pairing = companion.get(piece.id);
+  track.hidden = !exhibit && !piece.track && !pairing;
   if (exhibit) {
     track.href = listenHref(exhibit);
     track.textContent = exhibit.listen[lang];
   } else if (piece.track) {
     track.href = listenHref(piece);
     track.textContent = copy.soundCta + " →";
+  } else if (pairing) {
+    track.href = listenHref({track:pairing[1]});
+    track.textContent = english ? "Listen with this painting →" : "配一首曲子聽 →";
   } else {
     track.removeAttribute("href");
   }
@@ -186,6 +190,10 @@ function showPainting(index) {
     url.searchParams.set("lang", lang);
     roomLink.textContent = (piece.roomEntrance || roomPair(piece)) ? copy[(piece.roomEntrance || roomPair(piece)) + "PairLink"] : copy.viewInRoom;
     roomLink.href = url.pathname + url.search;
+    roomLink.hidden = false;
+  } else if (pairing) {
+    roomLink.href = "/prototype/roomverse-3d/"+pairing[0]+"?lang="+lang;
+    roomLink.textContent = english ? "Explore the room →" : "走進這間房 →";
     roomLink.hidden = false;
   } else {
     if (document.activeElement === roomLink) $("close").focus();
@@ -404,8 +412,16 @@ for (const row of document.querySelectorAll(".art-grid:not(.solo-grid,.harbours)
 }
 
 // The exhibition uses the existing catalogue entry and its zoom viewer.
+// Curated links open only known catalogue entries. Related music is a listening suggestion.
+const companion = new Map([
+  ["roomverse-room04-shanghai-slowly-interior-concept", ["cafe/", "adagio"]],
+  ["room03-lemons", ["kitchen/", "bay-area-afternoon"]],
+  ["room02-city-new-york", ["bedroom/", "brooklyn-windowsill"]],
+  ["roomverse-taipei-101", ["", "first-train"]],
+  ["room01-alishan-forest-train", ["", "window-afternoon"]],
+]);
 function linkedPaintingIndex(slug) {
-  return PIECES.findIndex(piece => piece.id === slug && (piece.city || piece.id.startsWith("business-cover-") || piece.market || piece.track || piece.filmRoom || piece.roomEntrance || ["mg-harbour", "room01-taipei-xiangshan", "starry-departure", "harbor-dusk", "modern-harbor", "imagined-harbor"].includes(piece.id)));
+  return PIECES.findIndex(piece => piece.id === slug && (piece.city || piece.id.startsWith("business-cover-") || piece.market || piece.track || piece.filmRoom || piece.roomEntrance || companion.has(slug) || exhibitByPiece.has(slug) || ["sleeve-brooklyn-night-vinyl", "mg-harbour", "room01-taipei-xiangshan", "starry-departure", "harbor-dusk", "modern-harbor", "imagined-harbor"].includes(piece.id)));
 }
 
 const roomFilms = {

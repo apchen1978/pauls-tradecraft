@@ -3,7 +3,7 @@ export const collections = [
   { id: "business", zh: ["商務工具", "比較買家、試算利潤，評估供應商。"], en: ["Business tools", "Compare buyers, estimate margins, and assess suppliers."] },
   { id: "lab", zh: ["AI Lab", "先判斷哪些資料能交給 AI，再試茶行客服。"], en: ["AI Lab", "Decide what AI can see, then try the tea shop assistant."] },
   { id: "english", zh: ["Well Said", "從點餐、問路到敘舊，和老朋友一起練生活英文。"], en: ["Well Said", "Practise everyday English, from ordering breakfast to catching up with a friend."] },
-  { id: "arts", zh: ["AI 藝文特區", "工作之外，我也和 AI 一起創作音樂、短片與立體空間。"], en: ["AI Arts", "Beyond work, I create music, short films, and 3D spaces with AI."] },
+  { id: "arts", zh: ["AI 藝文特區", "選一種心情，逛四座城市，再看我和 AI 如何把一幅畫變成一間房。"], en: ["AI Arts", "Explore four cities by mood, then see how AI and I turned a painting into a room."] },
   { id: "more", zh: ["更多作品", "體驗《還夠用幾天？》等日常工具，探索更多商務故事。"], en: ["More projects", "Try everyday tools like How many days are left? and explore more business stories."] },
 ];
 
