@@ -1575,6 +1575,10 @@ if(location.hash==='#method' && !$('method').hidden) { $('method').open=true; re
 await refresh()
 if(diagnosticOpen) await setDiagnosticMode(true)
 if(params.get('guide')==='1') $('guide').showModal()
+else if(dealEntry && params.get('table')==='1' && params.get('product')===deskMarket()){
+  const {tableDesk}=await import('./negotiation/table-desk.js?v=auto')
+  tableDesk(deskMarket(),zh,()=>$(hotelCase?'corridor-open':'deal-open')?.click())
+}
 else if(hotelCase)$('corridor-open')?.click()
 else if(dealEntry && params.get('case')==='desk' && params.get('product')===deskMarket()) $('deal-open')?.click()
 else if(params.get('case')==='freight'){
