@@ -1,4 +1,8 @@
-import { test, expect, devices } from "@playwright/test";
+import { test, expect as check, devices } from "@playwright/test";
+
+// A CI runner draws the 3D room in software. This test reads layout, not pixels, so it draws at one pixel per point and waits longer.
+// At the phone's own 2.6 it passed or ran out of time by luck, on the same files.
+const expect = check.configure({ timeout: 30000 });
 
 // The normal in-room sizing must not override the full-window immersive
 // layout (especially the later mobile breakpoint).
@@ -14,13 +18,13 @@ async function fillsViewport(page) {
   await expect(page.locator("#immersiveExit")).toBeVisible();
 }
 
-test.use({ ...devices["Pixel 7"], channel: "chrome", viewport: { width: 390, height: 844 } });
+test.use({ ...devices["Pixel 7"], channel: "chrome", viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
 
 test.describe("Room 04 genuine touch-sized immersive layout", () => {
 
   for (const lang of ["zh", "en"]) {
     test(`full window, rotation, controls and exit (${lang})`, async ({ page }) => {
-      test.setTimeout(180000);
+      test.setTimeout(300000);
       const errors = [];
       page.on("pageerror", error => errors.push(error.message));
       await page.goto(`/prototype/roomverse-3d/cafe/?lang=${lang}&hint=0`);
