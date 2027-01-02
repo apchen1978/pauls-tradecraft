@@ -19,14 +19,17 @@ const views={
   joinery:[.678,.36,.862,-49,-4,65]
 };
 
-export async function start(canvas,initial,onRecord,onDoor) {
+export async function start(canvas,initial,onRecord,onDoor,onDeck) {
   const maps=loadHarbour(), models=loadProps();
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"low-power"});
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(48,1,.018,270);
   const mood={value:initial}, lights=lighting(mood);
   const [panoramas,props]=await Promise.all([maps,models,lights.printReady]);
-  const checks=atelier(scene,lights.material,props);
+  const {checks,player}=atelier(scene,lights.material,props);
+  // The arm moves, so it leaves no fixed shadow.
+  player.lever.visible=false;
   lights.bake(renderer,scene);
+  player.lever.visible=true;
   const exterior=harbour(scene,mood,panoramas);
   const coffee=steam(scene,mood,cups);
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
@@ -36,8 +39,10 @@ export async function start(canvas,initial,onRecord,onDoor) {
   const limit=(x,a,b)=>Math.min(b,Math.max(a,x));
   function render(t) {
     frame=0;
-    const nearRecord=spinning && view==="records" && Math.cos((yaw+72)*degrees)>.6;
-    const drift=(mood.value===2 || nearRecord) && !reduced.matches && !document.hidden;
+    // Close by, the record turns while it plays. From across the room only
+    // the arm's short swing is drawn.
+    const turning=deckShown && (player.swinging() || (spinning && near));
+    const drift=(mood.value===2 || turning) && !reduced.matches && !document.hidden;
     if(renderer.getContext().isContextLost()) return;
     // Snow or a turning record redraws the room. Steam alone needs only the
     // small window over each cup, fifteen times a second.
@@ -53,8 +58,9 @@ export async function start(canvas,initial,onRecord,onDoor) {
       camera.fov=limit((v[5]+(portrait?19:0)-(view==="entry" && camera.aspect>1.89?4:0))/zoom,28,94);
       camera.updateProjectionMatrix();
       exterior.update(reduced.matches?0:t/1000);
-      if(nearRecord && drift) lights.material.uniforms.rotationAngle.value=t*Math.PI/900;
+      player.step(t,reduced.matches);
       camera.updateMatrixWorld();
+      findDeck();
       coffee.update(renderer,reduced.matches?7.3:t/1000);
       renderer.render(scene,camera);
       brewing=!reduced.matches && !document.hidden && coffee.inView(renderer,camera);
@@ -65,6 +71,34 @@ export async function start(canvas,initial,onRecord,onDoor) {
       last=t;
     }
     if(drift || (brewing && !document.hidden)) frame=requestAnimationFrame(render);
+  }
+  // Where the record player is on screen, for its soft light and its taps.
+  // The eye only ever stands in eight places, so one look from each says
+  // whether furniture is in the way.
+  const clear={}, middle=player.box.getCenter(new T.Vector3());
+  const corners=[0,1,2,3,4,5,6,7].map(i=>new T.Vector3(...["x","y","z"].map((k,n)=>player.box[i>>n&1?"max":"min"][k])));
+  let deckShown=null, near=false;
+  function findDeck() {
+    const eye=camera.position, seen=corners.map(c=>c.clone().project(camera));
+    const mid=middle.clone().project(camera);
+    near=eye.distanceTo(middle)<3.2;
+    let shown=null;
+    if(Math.abs(mid.x)<.96 && Math.abs(mid.y)<.94 && seen.every(p=>p.z<1)) {
+      // The first look comes before the first draw has placed the harbour.
+      if(!(view in clear)) scene.updateMatrixWorld();
+      clear[view]??=[middle,corners[2],corners[3],corners[6],corners[7]].filter(p=>{
+        const ray=new T.Raycaster(eye,p.clone().sub(eye).normalize());
+        const hit=ray.intersectObjects(scene.children.filter(m=>m.isMesh))[0];
+        return !hit || hit.distance>eye.distanceTo(p)-.3;
+      }).length>2;
+      if(clear[view]) {
+        const w=canvas.clientWidth, h=canvas.clientHeight, xs=seen.map(p=>(p.x+1)*w/2), ys=seen.map(p=>(1-p.y)*h/2);
+        const left=Math.min(...xs), top=Math.min(...ys);
+        shown={x:left,y:top,w:Math.max(...xs)-left,h:Math.max(...ys)-top};
+      }
+    }
+    if(JSON.stringify(shown)!==JSON.stringify(deckShown)) onDeck(shown);
+    deckShown=shown;
   }
   function draw() {
     dirty=true;
@@ -121,11 +155,15 @@ export async function start(canvas,initial,onRecord,onDoor) {
     if(!tapped) return;
     tapped=null;
     const rect=canvas.getBoundingClientRect();
+    if(deckShown) {
+      // Never smaller than a fingertip, however far away the player is.
+      const {x,y,w,h}=deckShown;
+      if(Math.abs(e.clientX-rect.left-x-w/2)<=Math.max(24,w/2) && Math.abs(e.clientY-rect.top-y-h/2)<=Math.max(24,h/2)) return onRecord();
+    }
     const ray=new T.Raycaster();
     ray.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},camera);
     const hit=ray.intersectObjects(scene.children.filter(m=>m.isMesh))[0]?.point;
     if(!hit) return;
-    if(hit.x<-2.77 && Math.abs(hit.z+.395+.692)<.25 && hit.y>=.675 && hit.y<.835) onRecord();
     if(hit.z>2.28 && Math.abs(hit.x-1.92)<.53 && hit.y<2.23) onDoor();
   });
   canvas.addEventListener("keydown",e=>{
@@ -155,6 +193,7 @@ export async function start(canvas,initial,onRecord,onDoor) {
     playing(on){
       if(on===spinning) return;
       spinning=on;
+      player.play(on,performance.now());
       draw();
     },
     change(mode){
@@ -162,7 +201,7 @@ export async function start(canvas,initial,onRecord,onDoor) {
       mood.value=mode; exterior.change(mode); draw();
     },
     physicsAudit:()=>checks,
-    info:()=>({view,eye:camera.position.toArray(),yaw,pitch,zoom,spinning,mood:mood.value,meshes:meshes.length,
+    info:()=>({view,eye:camera.position.toArray(),yaw,pitch,zoom,spinning,deck:deckShown,arm:player.lever.rotation.y,platter:player.plate.rotation.y,mood:mood.value,meshes:meshes.length,
       vertices:meshes.reduce((sum,m)=>sum+m.geometry.attributes.position.count,0),
       triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls,
       textures:renderer.info.memory.textures,frame:renderer.info.render.frame,

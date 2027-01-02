@@ -42,11 +42,13 @@ for(const lang of ["zh","en"]) for(const width of [390,1440]){
       await expect(page.locator("audio")).not.toHaveAttribute("src",/.+/);
       const checks=await page.evaluate(()=>window.__room05.physicsAudit());
       expect(checks.filter(x=>!x.pass)).toEqual([]);
-      // The 137 released checks, plus joints, stones, paper and curtains.
-      expect(checks.length).toBeGreaterThanOrEqual(160);
+      // Released checks, plus the lamps, the record player and its company.
+      expect(checks.length).toBeGreaterThanOrEqual(189);
       for(const [name,count] of [["yoke post behind face",2],["arm into rear post",2],["arm post clear of cushion",2],
         ["rear post rises past rail",2],["curtain clear of sill",2],["sill stone",3],["sill stone inside edge",3],
-        ["bowl stone",2],["paper roll",2],["bud vase to sill",1],["sketchbook on felt",1],["paperweight on sketchbook",1],["steam from the coffee",2]]){
+        ["bowl stone",2],["paper roll",2],["bud vase to sill",1],["sketchbook on felt",1],["paperweight on sketchbook",1],["steam from the coffee",2],
+        ["turntable feet",4],["turntable isolators",4],["platter over plinth",1],["arm pivot over plinth",1],["stylus above record",1],
+        ["stylus on the grooves",1],["parked stylus clear of platter",1],["magazine",2],["coaster",1],["mug on coaster",1]]){
         expect(checks.filter(c=>c.tag===name),name).toHaveLength(count);
       }
       for(const tag of ["standard to rug","standard footprint","post socket depth",
@@ -145,6 +147,78 @@ test("coffee steam moves in every light, rests when no cup is in view or motion 
   await page.waitForTimeout(1500);
   expect(await frame()).toBe(calm);
 });
+
+for(const width of [390,1440]){
+  test.describe("record player "+width,()=>{
+    test.use({viewport:{width,height:width===390?844:900},hasTouch:width===390});
+    test("breathes until the first tune, answers a tap and the keyboard, never starts alone",async({page})=>{
+      test.setTimeout(180000);
+      await page.emulateMedia({reducedMotion:"no-preference"});
+      await page.goto(room+"?lang=en&mood=blue");
+      await page.locator("#enter").click();
+      await ready(page);
+      const deck=page.locator("#deck"), audio=page.locator("audio");
+      const glow=()=>deck.evaluate(d=>{const s=getComputedStyle(d,"::before");return {name:s.animationName,opacity:+s.opacity};});
+      await page.locator('[data-key="records"]').click();
+      await expect(deck).toBeVisible();
+      await expect(deck).toHaveAccessibleName("Record player, play music");
+      expect((await glow()).name).toBe("breathe");
+      await page.waitForTimeout(1500);
+      await expect(audio).not.toHaveAttribute("src",/.+/);
+      await page.emulateMedia({reducedMotion:"reduce"});
+      expect((await glow()).name).toBe("none");
+      expect((await glow()).opacity).toBeGreaterThan(.2);
+      await page.emulateMedia({reducedMotion:"no-preference"});
+      await page.locator("#stage").scrollIntoViewIfNeeded();
+      const at=async()=>{
+        const stage=await page.locator("#room").boundingBox(), d=(await info(page)).deck;
+        return [stage.x+d.x+d.w/2,stage.y+d.y+d.h/2];
+      };
+      // A drag that begins on the player only turns the view.
+      const [x,y]=await at(), yaw=(await info(page)).yaw;
+      await page.mouse.move(x,y); await page.mouse.down(); await page.mouse.move(x+50,y,{steps:4}); await page.mouse.up();
+      expect((await info(page)).yaw).not.toBe(yaw);
+      await expect(audio).not.toHaveAttribute("src",/.+/);
+      await expect.poll(async()=>(await info(page)).deck?.x).toBeGreaterThan(0);
+      const press=async()=>{ const p=await at(); return width===390?page.touchscreen.tap(...p):page.mouse.click(...p); };
+      await page.waitForTimeout(300);
+      await press();
+      await expect(deck).toHaveAttribute("aria-pressed","true");
+      if(!await audio.evaluate(a=>!!a.canPlayType("audio/mp4"))) return;
+      await expect(audio).toHaveAttribute("src",/helsinki-blue-hour\.m4a/);
+      await expect(deck).not.toHaveClass(/hint/);
+      expect((await glow()).opacity).toBe(0);
+      await expect.poll(async()=>(await info(page)).arm).toBe(0);
+      const turned=(await info(page)).platter;
+      await expect.poll(async()=>(await info(page)).platter).not.toBe(turned);
+      await press();
+      await expect(deck).toHaveAttribute("aria-pressed","false");
+      await expect.poll(async()=>(await info(page)).arm).toBeCloseTo(-.52,5);
+      // The hint does not come back, and a stopped player draws nothing.
+      await expect(deck).not.toHaveClass(/hint/);
+      await page.waitForTimeout(400);
+      const still=(await info(page)).frame;
+      await page.waitForTimeout(800);
+      expect((await info(page)).frame).toBe(still);
+      await page.locator("#room").focus();
+      await page.keyboard.press("Tab");
+      await expect(deck).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(deck).toHaveAccessibleName("Record player, pause music");
+      await page.keyboard.press("Space");
+      await expect(deck).toHaveAccessibleName("Record player, play music");
+      // Each side hands over to the next by itself, and the fourth to the first.
+      await page.keyboard.press("Enter");
+      for(const name of ["lights-at-the-landing","first-lamps-of-dusk","windows-at-the-bay","helsinki-blue-hour"]){
+        await expect.poll(()=>audio.evaluate(a=>!a.paused && a.currentTime>0),{timeout:30000}).toBe(true);
+        await audio.evaluate(a=>a.dispatchEvent(new Event("ended")));
+        await expect(audio).toHaveAttribute("src",new RegExp("/"+name+"\\.m4a"));
+      }
+      await page.locator('[data-key="chair"]').click();
+      await expect(deck).toBeHidden();
+    });
+  });
+}
 
 test("320px fallback keeps language, travel and portfolio available",async({page})=>{
   await page.setViewportSize({width:320,height:568});

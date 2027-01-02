@@ -20,7 +20,7 @@ const copy={
     room:"港邊工作室 360° 互動場景",poster:"封面插畫：冬日港灣的藍色時光，暖燈照亮藍灰色閱讀椅與白樺木家具。",
     views:"選擇視角",moods:"選擇光線",view:["入口","工作桌","閱讀椅","唱機","港灣","回望入口","站到房間中間","桌腳細節"],
     mood:["雪晨","藍色時光","雪夜"],full:"全螢幕",exit:"退出",plus:"放大",minus:"縮小",
-    previous:"上一首",next:"下一首",play:"播放",pause:"暫停",sleep:"定時停止播放",off:"不計時",min:" 分鐘",error:"無法播放這首曲子。"
+    deck:["唱片機，播放音樂","唱片機，暫停音樂"],previous:"上一首",next:"下一首",play:"播放",pause:"暫停",sleep:"定時停止播放",off:"不計時",min:" 分鐘",error:"無法播放這首曲子。"
   },
   en:{
     title:"Helsinki Blue Hour",caption:"A winter harbour, warm lamplight and vinyl. Stay from snowy morning to blue hour.",
@@ -31,13 +31,13 @@ const copy={
     room:"360° interactive harbour studio",poster:"Cover illustration: blue hour over a winter harbour, with lamplight, a blue-grey reading chair and birch furniture.",
     views:"Views",moods:"Light",view:["Entry","Desk","Chair","Records","Harbour","Look back","Stand in the middle","Joinery"],
     mood:["Snow morning","Blue hour","Snow night"],full:"Full screen",exit:"Exit",plus:"Zoom in",minus:"Zoom out",
-    previous:"Previous recording",next:"Next recording",play:"Play",pause:"Pause",sleep:"Sleep timer",off:"Timer off",min:" min",error:"This recording is unavailable."
+    deck:["Record player, play music","Record player, pause music"],previous:"Previous recording",next:"Next recording",play:"Play",pause:"Pause",sleep:"Sleep timer",off:"Timer off",min:" min",error:"This recording is unavailable."
   }
 };
 
 let lang=params.get("lang")==="en"?"en":"zh";
 let room, timer, view="entry", mood=times.includes(params.get("mood"))?times.indexOf(params.get("mood")):1;
-let full=false, status="";
+let full=false, status="", heard=false;
 const door=initTravelDoor({currentRoom:"room05",getLang:()=>lang,onChoose:(_,href)=>location.assign(href)});
 const records=[helsinki,landing,firstLamps,bayWindows];
 const player=createTrackPlayer({
@@ -49,6 +49,11 @@ const player=createTrackPlayer({
 function showPlay({playing,pending,index}){
   const track=records[Math.max(0,index)];
   room?.playing(playing);
+  // The soft light has done its work once any tune has started.
+  heard||=playing;
+  $("deck").classList.toggle("hint",!heard);
+  $("deck").setAttribute("aria-label",copy[lang].deck[+(playing||pending)]);
+  $("deck").setAttribute("aria-pressed",String(playing||pending));
   $("play").textContent=(playing||pending?"Ⅱ  "+copy[lang].pause:"▷  "+copy[lang].play)+" · "+(lang==="zh"?track.title:track.titleEn);
   $("play").setAttribute("aria-pressed",String(playing||pending));
 }
@@ -58,7 +63,13 @@ function toggle(){
   if(s.playing||s.pending) player.pause();
   else player.play(Math.max(0,s.index));
 }
-$("play").onclick=toggle;
+$("play").onclick=$("deck").onclick=toggle;
+function placeDeck(at){
+  const deck=$("deck");
+  if(!at && document.activeElement===deck) $("room").focus({preventScroll:true});
+  deck.hidden=!at;
+  if(at) Object.assign(deck.style,{left:at.x+"px",top:at.y+"px",width:at.w+"px",height:at.h+"px"});
+}
 function skip(delta){
   $("audioError").textContent="";
   player.play((Math.max(0,player.state().index)+delta+records.length)%records.length);
@@ -130,7 +141,7 @@ document.addEventListener("keydown",e=>{
 function fallback(){
   status="failed";
   if(full) expand(false);
-  for(const id of ["room","controls","music","tools","enter"]) $(id).hidden=true;
+  for(const id of ["room","deck","controls","music","tools","enter"]) $(id).hidden=true;
   $("poster").hidden=$("welcome").hidden=false;
   $("status").textContent=copy[lang].failed;
   $("guide").hidden=true;
@@ -146,7 +157,7 @@ async function enter(){
     const {start}=await import("./scene.js?v=auto");
     $("poster").hidden=true;
     canvas.hidden=false;
-    room=await start(canvas,mood,toggle,()=>door.open(canvas));
+    room=await start(canvas,mood,toggle,()=>door.open(canvas),placeDeck);
     canvas.addEventListener("webglcontextlost",fallback,{once:true});
     window.__room05=room;
     $("welcome").hidden=true;
