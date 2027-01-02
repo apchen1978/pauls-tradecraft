@@ -6,6 +6,10 @@ import { landing } from "/music-lounge/lights-at-the-landing.js?v=auto";
 import { firstLamps } from "/music-lounge/first-lamps-of-dusk.js?v=auto";
 import { bayWindows } from "/music-lounge/windows-at-the-bay.js?v=auto";
 
+import { createStoryCard } from "../story-card.js?v=auto";
+import { initImmersiveDock } from "../immersive-dock.js?v=auto";
+import { ORDER, PAGES, CARD, LINES, HELSI } from "./story.js?v=auto";
+
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const names=["entry","desk","chair","records","harbour","rear","middle","joinery"];
@@ -15,29 +19,31 @@ const copy={
     title:"赫爾辛基的藍色時光",caption:"窗外冬日港灣，室內暖燈與黑膠。從雪晨坐到藍色時光。",
     portfolioHome:"回到作品集",travelDoorBtn:"其他房間",lang:"EN",language:"Switch to English",
     enter:"走進工作室　→",loading:"正在準備房間…",failed:"裝置無法顯示 3D，保留工作室的封面插畫。",
-    guide:"拖曳或用方向鍵環顧，雙指縮放。點一下小赫，牠會跟你打招呼；點唱機聽音樂，點門去別的房間。",
+    guide:"拖曳或用方向鍵環顧，雙指縮放。點一下小赫，牠會跟你打招呼；書桌和閱讀椅也有故事。點唱機聽音樂，點門去別的房間。",
     credit:"以赫爾辛基南港為靈感的互動空間習作。封面為依據房間設計特別繪製的插畫，窗景為原創景觀。Paul × AI 共同創作。",
     room:"港邊工作室 360° 互動場景",poster:"封面插畫：冬日港灣的藍色時光，暖燈照亮藍灰色閱讀椅與白樺木家具。",
     views:"選擇視角",moods:"選擇光線",view:["入口","工作桌","閱讀椅","唱機","港灣","回望入口","站到房間中間","小赫的角落"],
     mood:["雪晨","藍色時光","雪夜"],full:"全螢幕",exit:"退出",plus:"放大",minus:"縮小",
-    companion:"小赫，打個招呼",tip:"點一下小赫，牠會跟你打招呼",deck:["唱片機，播放音樂","唱片機，暫停音樂"],previous:"上一首",next:"下一首",play:"播放",pause:"暫停",sleep:"定時停止播放",off:"不計時",min:" 分鐘",error:"無法播放這首曲子。"
+    companion:"小赫，打個招呼",tip:{joinery:"點一下小赫，牠會跟你打招呼",desk:"點一下素描本，看設計師寫了什麼",chair:"點一下椅子，或那杯咖啡"},
+    sketch:"素描本，翻開來看",laptop:"筆電，看看螢幕",chair:"閱讀椅，聽它的故事",cup:"小桌上的咖啡",toMusic:"去聽音樂",toRooms:"去別的房間",shut:"關閉",deck:["唱片機，播放音樂","唱片機，暫停音樂"],previous:"上一首",next:"下一首",play:"播放",pause:"暫停",sleep:"定時停止播放",off:"不計時",min:" 分鐘",error:"無法播放這首曲子。"
   },
   en:{
     title:"Helsinki Blue Hour",caption:"A winter harbour, warm lamplight and vinyl. Stay from snowy morning to blue hour.",
     portfolioHome:"Return to Portfolio",travelDoorBtn:"Other rooms",lang:"中文",language:"切換至繁體中文",
     enter:"Enter the studio　→",loading:"Preparing the room…",failed:"3D is unavailable. The studio cover illustration remains on view.",
-    guide:"Drag or use the arrow keys to look around. Pinch to zoom. Tap Helsi, the little robot, to say hello, the record player for music, or the door to travel.",
+    guide:"Drag or use the arrow keys to look around. Pinch to zoom. Tap Helsi, the little robot, to say hello. The desk and the reading chair have a story too. Tap the record player for music, or the door to travel.",
     credit:"An interactive study inspired by Helsinki’s South Harbour. The cover is an original illustration inspired by the room design, and the harbour is imagined. Created by Paul × AI.",
     room:"360° interactive harbour studio",poster:"Cover illustration: blue hour over a winter harbour, with lamplight, a blue-grey reading chair and birch furniture.",
     views:"Views",moods:"Light",view:["Entry","Desk","Chair","Records","Harbour","Look back","Stand in the middle","Meet Helsi"],
     mood:["Snow morning","Blue hour","Snow night"],full:"Full screen",exit:"Exit",plus:"Zoom in",minus:"Zoom out",
-    companion:"Helsi, say hello",tip:"Tap Helsi to say hello",deck:["Record player, play music","Record player, pause music"],previous:"Previous recording",next:"Next recording",play:"Play",pause:"Pause",sleep:"Sleep timer",off:"Timer off",min:" min",error:"This recording is unavailable."
+    companion:"Helsi, say hello",tip:{joinery:"Tap Helsi to say hello",desk:"Tap the sketchbook to read a page",chair:"Tap the chair, or the coffee"},
+    sketch:"Sketchbook, open it",laptop:"Laptop, look at the screen",chair:"Reading chair, hear its story",cup:"The coffee on the small table",toMusic:"Go to the music",toRooms:"Visit another room",shut:"Close",deck:["Record player, play music","Record player, pause music"],previous:"Previous recording",next:"Next recording",play:"Play",pause:"Pause",sleep:"Sleep timer",off:"Timer off",min:" min",error:"This recording is unavailable."
   }
 };
 
 let lang=params.get("lang")==="en"?"en":"zh";
 let room, timer, view="entry", mood=times.includes(params.get("mood"))?times.indexOf(params.get("mood")):1;
-let full=false, status="", greeted=false;
+let full=false, status="", told=false, said=null;
 const door=initTravelDoor({currentRoom:"room05",getLang:()=>lang,onChoose:(_,href)=>location.assign(href)});
 const records=[helsinki,landing,firstLamps,bayWindows];
 const player=createTrackPlayer({
@@ -63,9 +69,46 @@ function toggle(){
   else player.play(Math.max(0,s.index));
 }
 $("play").onclick=$("deck").onclick=toggle;
-$("companion").onclick=()=>room.greet();
+// Everything that answers a tap, from the picture or from the keyboard.
+const card=createStoryCard({stage:$("stage"),getLang:()=>lang,id:"sketchCard",key:"page",order:ORDER,pages:PAGES,ui:CARD,dockVar:"--r05-dock",
+  onNext:next=>setMood(ORDER.indexOf(next)),onClose:()=>hush(true)});
+function hush(back){
+  if(back && ($("say").contains(document.activeElement) || $("sketchCard").contains(document.activeElement))) $("room").focus({preventScroll:true});
+  said=null; card.hide(); showSay(); showTip();
+}
+function showSay(){
+  const c=copy[lang];
+  $("say").hidden=!said;
+  if(!said) return;
+  $("sayLine").textContent=(said==="companion"?HELSI[times[mood]]:LINES[said])[lang];
+  for(const [id,key] of [["sayMusic","toMusic"],["sayRooms","toRooms"]]){
+    $(id).textContent=c[key];
+    $(id).hidden=said!=="companion";
+  }
+  $("sayClose").setAttribute("aria-label",c.shut);
+}
+function act(id){
+  if(id==="deck") return toggle();
+  hush();
+  if(id==="door") return door.open($("room"));
+  if(!id) return;
+  told=true;
+  if(id==="sketch") card.show(times[mood]);
+  else {
+    if(id==="companion") room.greet();
+    said=id; showSay();
+  }
+  showTip();
+}
+for(const id of ["companion","sketch","laptop","chair","cup"]) $(id).onclick=()=>act(id);
+$("sayClose").onclick=()=>hush(true);
+$("sayMusic").onclick=()=>{ hush(true); setView("records"); };
+$("sayRooms").onclick=()=>{ hush(true); door.open($("room")); };
+// Each corner with something to tell offers it, until it has been told.
+const teller={joinery:"companion",desk:"sketch",chair:"chair"};
 function showTip(){
-  $("tip").hidden=greeted || view!=="joinery" || $("companion").hidden;
+  $("tip").textContent=copy[lang].tip[view]||"";
+  $("tip").hidden=told || !teller[view] || $(teller[view]).hidden || said || card.open();
 }
 function placeSpot(id,at){
   const spot=$(id);
@@ -99,27 +142,33 @@ function group(id,keys,change){
   for(const key of keys){
     const b=document.createElement("button");
     b.dataset.key=key;
-    b.onclick=()=>{change(key); sync();};
+    b.onclick=()=>change(key);
     $(id).append(b);
   }
 }
-group("views",names,key=>{
+function setView(key){
   view=key; room.go(view);
-  // The tip comes back on each visit to Helsi's corner, until the next hello.
-  greeted=false; showTip();
-});
-group("moods",times,key=>{mood=times.indexOf(key);room.change(mood);url();});
+  // The tip comes back on each visit to a corner, until the next tap.
+  told=false; hush(); sync();
+}
+function setMood(next){
+  mood=next; room.change(mood); url();
+  if(card.open()) card.turn(times[mood]);
+  sync();
+}
+group("views",names,setView);
+group("moods",times,key=>setMood(times.indexOf(key)));
 function sync(){
   const c=copy[lang];
   document.documentElement.lang=lang==="zh"?"zh-Hant":"en";
   document.title="ROOMVERSE 05 · "+c.title;
-  for(const id of ["portfolioHome","travelDoorBtn","lang","title","caption","enter","guide","credit","tip"]) $(id).textContent=c[id];
+  for(const id of ["portfolioHome","travelDoorBtn","lang","title","caption","enter","guide","credit"]) $(id).textContent=c[id];
   $("portfolioHome").href="/?lang="+lang;
   $("lang").setAttribute("aria-label",c.language);
   $("poster").querySelector("img").alt=c.poster;
   $("status").textContent=c[status]||"";
   $("immersiveEnter").textContent=full?c.exit:c.full;
-  for(const id of ["views","moods","room","companion","plus","minus","sleep","previous","next"]) $(id).setAttribute("aria-label",c[id]);
+  for(const id of ["views","moods","room","companion","sketch","laptop","chair","cup","plus","minus","sleep","previous","next"]) $(id).setAttribute("aria-label",c[id]);
   for(const [id,labels,key] of [["views",c.view,view],["moods",c.mood,times[mood]]]){
     [...$(id).children].forEach((b,i)=>{
       b.textContent=labels[i];
@@ -129,6 +178,8 @@ function sync(){
   const duration=$("sleep").value||"0";
   $("sleep").replaceChildren(...[0,15,30,60].map(n=>new Option(n?n+c.min:c.off,n)));
   $("sleep").value=duration;
+  showSay(); showTip();
+  if(card.open()) card.refresh();
   showPlay(player.state()); player.refreshMetadata();
 }
 $("lang").onclick=()=>{lang=lang==="en"?"zh":"en";sync();url();};
@@ -136,20 +187,34 @@ $("minus").onclick=()=>room.magnify(.88);
 $("plus").onclick=()=>room.magnify(1.14);
 function expand(on){
   full=on;
-  $("shell").classList.toggle("full",on);
+  for(const name of ["full","room","is-immersive"]) $("shell").classList.toggle(name,on);
+  dock();
   sync();
   $("immersiveEnter").focus({preventScroll:true});
   if(!on) $("stage").scrollIntoView({block:"nearest"});
 }
+// The fold-away controls of Rooms 01 to 03. What stands at the foot of the
+// picture keeps clear of them.
+$("controls").classList.add("immersive-controls");
+initImmersiveDock({room:$("shell"),controls:$("controls")});
+function dock(){
+  const open=full && !$("shell").classList.contains("dock-collapsed");
+  const high=open?Math.round($("controls").offsetHeight):0;
+  if($("shell").style.getPropertyValue("--r05-dock")!==high+"px") $("shell").style.setProperty("--r05-dock",high+"px");
+}
+new ResizeObserver(dock).observe($("controls"));
+new MutationObserver(dock).observe($("shell"),{attributes:true,attributeFilter:["class"]});
 $("immersiveEnter").onclick=()=>expand(!full);
 document.addEventListener("keydown",e=>{
-  if(full && e.key==="Escape" && !door.element.open) expand(false);
+  if(e.key!=="Escape" || door.element.open) return;
+  if(said || card.open()) hush(true);
+  else if(full) expand(false);
 });
 
 function fallback(){
   status="failed";
   if(full) expand(false);
-  for(const id of ["room","deck","companion","tip","controls","music","tools","enter"]) $(id).hidden=true;
+  for(const id of ["room","deck","companion","sketch","laptop","chair","cup","tip","say","sketchCard","controls","music","tools","enter"]) $(id).hidden=true;
   $("poster").hidden=$("welcome").hidden=false;
   $("status").textContent=copy[lang].failed;
   $("guide").hidden=true;
@@ -165,7 +230,7 @@ async function enter(){
     const {start}=await import("./scene.js?v=auto");
     $("poster").hidden=true;
     canvas.hidden=false;
-    room=await start(canvas,mood,toggle,()=>door.open(canvas),placeSpot,()=>{ greeted=true; showTip(); });
+    room=await start(canvas,mood,act,placeSpot);
     canvas.addEventListener("webglcontextlost",fallback,{once:true});
     window.__room05=room;
     $("welcome").hidden=true;

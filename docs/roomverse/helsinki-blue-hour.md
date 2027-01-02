@@ -53,3 +53,9 @@ Same plan, views, music, outdoor pictures, cover and Gallery. Everything below i
 * **One light.** Helsi casts real baked shadows and is lit like the room: by the window by day, by the pendant after dark, so the shell stays white and the belt grey-blue.
 * **Curtains** (`curtain.js`) follow Room 01's sewn pair: two layers, uneven folds that loosen towards the floor, stitched heading and hem.
 * **Shelf** (`library.js`). Design and art books on Room 01's hardcover binding: linen, satin case and uncoated paper, in grey-blue, warm white, olive and a little ochre, standing, lying and two leaning. Gilt rules, blind-pressed bands and 24 short invented titles, painted under the plaque on its texture. The checks measure every book's seat, the clearances and the air left: about a third of the shelf.
+
+## A day of the chair designer (January 2027)
+
+All words are in `story.js`; no object, texture or 3D cost was added. The sketchbook on the desk opens Room 01's story card (`../story-card.js`) with one page per light: turning the page changes the light, and changing the light turns the page. The laptop, the reading chair and the guest's coffee each have one line. Helsi has one per light, with buttons to the record player and to the other rooms; neither starts the music. The third page answers Room 01's second plant note. Each has a keyboard button, Escape closes, and a tip shows in the Desk, Chair and Helsi views until something there is tapped.
+
+Full screen uses the fold-away dock of Rooms 01 to 03 (`../immersive-dock.js`), and remembers the choice with them.
