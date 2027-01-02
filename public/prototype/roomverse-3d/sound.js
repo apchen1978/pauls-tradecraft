@@ -1,3 +1,4 @@
+import { prayer } from "/music-lounge/prayer-beneath-the-stars.js?v=auto";
 import { morningAvenue } from "/music-lounge/morning-light-on-the-avenue.js?v=auto";
 import { firstLamps } from "/music-lounge/first-lamps-of-dusk.js?v=auto";
 import { bayWindows } from "/music-lounge/windows-at-the-bay.js?v=auto";
@@ -23,12 +24,13 @@ import { createMorningMusic } from "./morning-score.js?v=auto"; // Morning Pour 
 import { createSundayWaltz } from "/music-lounge/sunday-waltz.js?v=auto"; // Sunday Waltz (週日華爾滋), shared with Rooms 01, 03 and 04
 import { createGoldenTideMusic } from "./golden-tide-score.js?v=auto"; // Golden Tide (金色潮汐), shared across all four rooms
 
-// Room 01's music: thirteen pieces, with the six recorded sides last.
+// Room 01's music: fourteen pieces, with the seven recorded sides last.
 export function createRoomMusic() {
   const night = createNightMusic(), day = createRoomSound(), rainBed = createRoomSound(), morning = createMorningMusic(), waltz = createSundayWaltz(), golden = createGoldenTideMusic(), piano = createPiano();
-  const train = createFirstTrain(), light = createLightLeftOn(), ferry = createRecording(landing), bayRecording = createRecording(bayWindows), duskRecording = createRecording(firstLamps), avenueRecording = createRecording(morningAvenue);
+  const train = createFirstTrain(), light = createLightLeftOn(), ferry = createRecording(landing), bayRecording = createRecording(bayWindows), duskRecording = createRecording(firstLamps), avenueRecording = createRecording(morningAvenue), prayerRecording = createRecording(prayer);
   let active = "day", rainWanted = false;
   const rawState = () => {
+    if (active === "prayer") return { ...prayerRecording.state(), track: 13, group: "day", playlist: false };
     if (active === "morningAvenue") return { ...avenueRecording.state(), track: 12, group: "day", playlist: false };
     if (active === "firstLamps") return { ...duskRecording.state(), track: 11, group: "day", playlist: false };
     if (active === "bayWindows") return { ...bayRecording.state(), track: 10, group: "day", playlist: false };
@@ -44,10 +46,11 @@ export function createRoomMusic() {
   const syncRain = () => rainBed.setRainAmbience(rainWanted && Boolean(rawState().playing));
   return {
     start(track = 0, options = {}) {
-      night.stop(); day.stop(); morning.stop(); waltz.stop(); golden.stop(); train.stop(); light.stop(); ferry.stop(); bayRecording.stop(); duskRecording.stop(); avenueRecording.stop();
+      night.stop(); day.stop(); morning.stop(); waltz.stop(); golden.stop(); train.stop(); light.stop(); ferry.stop(); bayRecording.stop(); duskRecording.stop(); avenueRecording.stop(); prayerRecording.stop();
       rainWanted = Boolean(options.rain);
       let started = false;
-      if (track === 12) { active = "morningAvenue"; started = avenueRecording.start(); }
+      if (track === 13) { active = "prayer"; started = prayerRecording.start(); }
+      else if (track === 12) { active = "morningAvenue"; started = avenueRecording.start(); }
       else if (track === 11) { active = "firstLamps"; started = duskRecording.start(); }
       else if (track === 10) { active = "bayWindows"; started = bayRecording.start(); }
       else if (track === 9) { active = "ferry"; started = ferry.start(); }
@@ -64,9 +67,9 @@ export function createRoomMusic() {
       return started;
     },
     setRain(on) { rainWanted = Boolean(on); syncRain(); },
-    stop() { day.stop(); night.stop(); morning.stop(); waltz.stop(); golden.stop(); train.stop(); light.stop(); ferry.stop(); bayRecording.stop(); duskRecording.stop(); avenueRecording.stop(); rainBed.setRainAmbience(false); },
+    stop() { day.stop(); night.stop(); morning.stop(); waltz.stop(); golden.stop(); train.stop(); light.stop(); ferry.stop(); bayRecording.stop(); duskRecording.stop(); avenueRecording.stop(); prayerRecording.stop(); rainBed.setRainAmbience(false); },
     next() { if (active === "night" || active === "groove") night.next(); },
-    tracks: () => ["晨曦", "追劇夜", "十里洋場", "午後上行", "早安咖啡", "週日華爾滋", "金色潮汐", "雨霽首班車", "留燈的人", landing.title, bayWindows.title, firstLamps.title, morningAvenue.title],
+    tracks: () => ["晨曦", "追劇夜", "十里洋場", "午後上行", "早安咖啡", "週日華爾滋", "金色潮汐", "雨霽首班車", "留燈的人", landing.title, bayWindows.title, firstLamps.title, morningAvenue.title, prayer.title],
     state: () => ({ ...rawState(), rain: Boolean(rainBed.state().rain) }),
   };
 }

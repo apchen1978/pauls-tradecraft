@@ -1,5 +1,6 @@
 import { initTravelDoor } from "../travel-door.js?v=auto";
 import { createTrackPlayer } from "../media-player.js?v=auto";
+import { prayer } from "/music-lounge/prayer-beneath-the-stars.js?v=auto";
 import { helsinki } from "/music-lounge/helsinki-blue-hour.js?v=auto";
 import { landing } from "/music-lounge/lights-at-the-landing.js?v=auto";
 
@@ -8,7 +9,7 @@ import { bayWindows } from "/music-lounge/windows-at-the-bay.js?v=auto";
 
 import { createStoryCard } from "../story-card.js?v=auto";
 import { initImmersiveDock } from "../immersive-dock.js?v=auto";
-import { createHarbourSound } from "./water-sound.js?v=auto";
+import { createHarbourSound, PRAYER_HARBOUR_GAIN } from "./water-sound.js?v=auto";
 import { ORDER, PAGES, CARD, LINES, HELSI } from "./story.js?v=auto";
 
 const $=id=>document.getElementById(id);
@@ -46,7 +47,12 @@ let lang=params.get("lang")==="en"?"en":"zh";
 let room, timer, view="entry", mood=times.includes(params.get("mood"))?times.indexOf(params.get("mood")):1;
 let full=false, status="", told=false, said=null;
 const door=initTravelDoor({currentRoom:"room05",getLang:()=>lang,onChoose:(_,href)=>location.assign(href)});
-const records=[helsinki,landing,firstLamps,bayWindows];
+const records=[helsinki,landing,firstLamps,bayWindows,prayer];
+const prayerIndex=records.indexOf(prayer);
+// A silent Aurora selection is only a recommendation, never a media command.
+// The actual player keeps its paused position until the visitor chooses Play.
+let cue=times[mood]==="aurora"?prayerIndex:-1;
+const selectedIndex=({playing,pending,index})=>!playing && !pending && cue>=0?cue:Math.max(0,index);
 const player=createTrackPlayer({
   tracks:records.map(track=>({...track,sources:[{src:track.src,type:"audio/mp4"}],artwork:[{src:track.cover}]})),
   album:"ROOMVERSE · Helsinki Blue Hour",
@@ -59,8 +65,8 @@ let water=true;
 try { water=localStorage.getItem(HARBOUR)!=="0"; } catch { /* not remembered, still works */ }
 harbour.change(mood);
 function showHarbour(){
-  const {playing,pending}=player.state();
-  harbour.set(water && (playing || (pending && harbour.playing())));
+  const {playing,pending,index}=player.state();
+  harbour.set(water && (playing || (pending && harbour.playing())), records[index]===prayer ? PRAYER_HARBOUR_GAIN : 1);
   $("harbour").textContent=copy[lang].harbour[+water];
   $("harbour").setAttribute("aria-pressed",String(water));
 }
@@ -71,7 +77,7 @@ $("harbour").onclick=()=>{
   showHarbour();
 };
 function showPlay({playing,pending,index}){
-  const track=records[Math.max(0,index)];
+  const track=records[selectedIndex({playing,pending,index})];
   room?.playing(playing);
   // The player glows while it is silent, and again after a pause.
   $("deck").classList.toggle("hint",!(playing||pending));
@@ -87,7 +93,8 @@ function toggle(){
   if(s.playing||s.pending) player.pause();
   else {
     if(water) harbour.wake();
-    player.play(Math.max(0,s.index));
+    const target=selectedIndex(s); cue=-1;
+    player.play(target);
   }
 }
 $("play").onclick=$("deck").onclick=toggle;
@@ -142,7 +149,8 @@ function placeSpot(id,at){
 function skip(delta){
   if(water) harbour.wake();
   $("audioError").textContent="";
-  player.play((Math.max(0,player.state().index)+delta+records.length)%records.length);
+  const target=(selectedIndex(player.state())+delta+records.length)%records.length;
+  cue=-1; player.play(target);
 }
 $("previous").onclick=()=>skip(-1);
 $("next").onclick=()=>skip(1);
@@ -175,7 +183,20 @@ function setView(key){
   told=false; hush(); sync();
 }
 function setMood(next){
+  const entering=next!==mood && times[next]==="aurora";
   mood=next; room.change(mood); harbour.change(mood); url();
+  if(entering){
+    const s=player.state();
+    if(s.playing || s.pending){
+      cue=-1;
+      // A new aurora visit pairs with Prayer once. Re-clicks and normal
+      // next/previous playback do not force it back or restart the side.
+      if(s.index!==prayerIndex){
+        $("audioError").textContent="";
+        player.play(prayerIndex);
+      }
+    } else cue=prayerIndex;
+  } else if(times[mood]!=="aurora") cue=-1;
   if(card.open()) card.turn(times[mood]);
   sync();
 }

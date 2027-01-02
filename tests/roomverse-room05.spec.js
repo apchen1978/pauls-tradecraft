@@ -126,6 +126,7 @@ for(const lang of ["zh","en"]) for(const width of [390,1440]){
       await expect(page.locator('#moods [data-key="aurora"]')).toHaveText(lang==="en"?"Aurora Night":"極光之夜");
       await expect(page.locator('#moods [data-key="aurora"]')).toHaveAttribute("aria-pressed","true");
       expect((await info(page)).mood).toBe(3);
+      await expect(page.locator("#play")).toContainText(lang==="en"?"Prayer Beneath the Stars":"星空下的禱告");
       expect((await page.evaluate(()=>window.__room05.physicsAudit())).filter(x=>!x.pass)).toEqual([]);
       await expect(page.locator("audio")).not.toHaveAttribute("src",/.+/);
       await fits(page);
@@ -161,6 +162,74 @@ test("coffee steam moves in every light, rests when no cup is in view or motion 
   await page.waitForTimeout(1500);
   expect(await frame()).toBe(calm);
 });
+
+for(const lang of ["zh","en"]) for(const width of [390,1440]){
+  test.describe("Aurora and Prayer "+lang+" "+width,()=>{
+    test.use({viewport:{width,height:width===390?844:900},hasTouch:width===390});
+    test("only cues in silence, pairs once while playing, and keeps the five-side cycle",async({page})=>{
+      test.setTimeout(180000);
+      const title=lang==="en"?"Prayer Beneath the Stars":"星空下的禱告";
+      const theme=lang==="en"?"Helsinki Blue Hour":"赫爾辛基的藍色時光";
+      const audio=page.locator("audio"), play=page.locator("#play"), next=page.locator("#next"), previous=page.locator("#previous");
+      const mood=key=>page.locator('#moods [data-key="'+key+'"]').click();
+      const open=async key=>{await page.goto(room+"?lang="+lang+"&mood="+key);await page.locator("#enter").click();await ready(page);};
+      const sounds=()=>page.evaluate(()=>window.__room05.harbour());
+      const requests=[];
+      page.on("request",r=>{if(new URL(r.url()).pathname.endsWith(".m4a"))requests.push(r.url());});
+      const playing=async name=>{
+        await expect(audio).toHaveAttribute("src",new RegExp(name+"\\.m4a"));
+        await expect.poll(()=>audio.evaluate(a=>!a.paused && a.currentTime>.1),{timeout:30000}).toBe(true);
+      };
+      await open("aurora");
+      await expect(play).toContainText(title);
+      await expect(audio).not.toHaveAttribute("src",/.+/);
+      expect(requests).toEqual([]);
+      await mood("aurora");
+      await expect(audio).not.toHaveAttribute("src",/.+/);
+      await mood("blue");
+      await expect(play).toContainText(theme);
+      await mood("aurora");
+      await expect(play).toContainText(title);
+      await expect(audio).not.toHaveAttribute("src",/.+/);
+      expect(requests).toEqual([]);
+      await play.click();
+      await playing("prayer-beneath-the-stars");
+      await expect.poll(async()=>(await sounds()).musicGain).toBe(.65);
+      const before=await audio.evaluate(a=>{
+        a.dataset.reloads="0"; a.addEventListener("loadstart",()=>a.dataset.reloads=String(+a.dataset.reloads+1));
+        return a.currentTime;
+      });
+      await mood("aurora");
+      await page.waitForTimeout(250);
+      expect(await audio.evaluate(a=>a.currentTime)).toBeGreaterThanOrEqual(before);
+      await expect(audio).toHaveAttribute("data-reloads","0");
+      await next.click(); await playing("helsinki-blue-hour");
+      await expect.poll(async()=>(await sounds()).musicGain).toBe(1);
+      // Re-clicking this already selected mood must not override an explicit next.
+      await mood("aurora"); await playing("helsinki-blue-hour");
+      await mood("snow"); await playing("helsinki-blue-hour");
+      await mood("aurora"); await playing("prayer-beneath-the-stars");
+      await expect.poll(async()=>(await sounds()).musicGain).toBe(.65);
+      const switched=await audio.evaluate(a=>({time:a.currentTime,reloads:a.dataset.reloads}));
+      await mood("aurora");
+      await page.waitForTimeout(250);
+      expect(await audio.evaluate(a=>a.currentTime)).toBeGreaterThanOrEqual(switched.time);
+      await expect(audio).toHaveAttribute("data-reloads",switched.reloads);
+      await play.click();
+      await expect.poll(()=>audio.evaluate(a=>a.paused)).toBe(true);
+      // Explicit skip uses the cued side even from a completely silent visit.
+      await open("aurora"); await previous.click(); await playing("windows-at-the-bay");
+      await play.click(); await expect.poll(()=>audio.evaluate(a=>a.paused)).toBe(true);
+      await mood("snow"); await mood("aurora"); await expect(play).toContainText(title);
+      await expect(audio).toHaveAttribute("src",/windows-at-the-bay/);
+      await mood("blue"); await expect(play).toContainText(lang==="en"?"Windows at the Bay":"海灣傍晚的窗");
+      await expect.poll(()=>audio.evaluate(a=>a.paused)).toBe(true);
+      await mood("aurora"); await next.click(); await playing("helsinki-blue-hour");
+      const audit=await page.evaluate(()=>window.__room05.physicsAudit());
+      expect(audit).toHaveLength(233); expect(audit.filter(x=>!x.pass)).toEqual([]);
+    });
+  });
+}
 
 test("Aurora emission drifts only while its upper window is visible and motion is allowed",async({page})=>{
   test.setTimeout(180000);
@@ -285,9 +354,9 @@ for(const width of [390,1440]){
       await expect(deck).toHaveAccessibleName("Record player, pause music");
       await page.keyboard.press("Space");
       await expect(deck).toHaveAccessibleName("Record player, play music");
-      // Each side hands over to the next by itself, and the fourth to the first.
+      // Each side hands over to the next by itself, and the fifth to the first.
       await page.keyboard.press("Enter");
-      for(const name of ["lights-at-the-landing","first-lamps-of-dusk","windows-at-the-bay","helsinki-blue-hour"]){
+      for(const name of ["lights-at-the-landing","first-lamps-of-dusk","windows-at-the-bay","prayer-beneath-the-stars","helsinki-blue-hour"]){
         await expect.poll(()=>audio.evaluate(a=>!a.paused && a.currentTime>0),{timeout:30000}).toBe(true);
         await audio.evaluate(a=>a.dispatchEvent(new Event("ended")));
         await expect(audio).toHaveAttribute("src",new RegExp("/"+name+"\\.m4a"));
@@ -320,6 +389,13 @@ for(const width of [390,1440]){
       await expect(page.locator("audio")).toHaveAttribute("src",/lights-at-the-landing/);
       await expect.poll(()=>page.locator("audio").evaluate(a=>!a.paused && a.currentTime>0),{timeout:20000}).toBe(true);
       expect((await sound()).on).toBe(true);
+      await page.locator("#previous").click();
+      await page.locator("#previous").click();
+      await expect(page.locator("audio")).toHaveAttribute("src",/prayer-beneath-the-stars/);
+      await expect.poll(async()=>(await sound()).musicGain).toBe(.65);
+      await page.locator("#next").click();
+      await expect(page.locator("audio")).toHaveAttribute("src",/helsinki-blue-hour/);
+      await expect.poll(async()=>(await sound()).musicGain).toBe(1);
       await page.locator("#play").click();
       await expect.poll(async()=>(await sound()).context,{timeout:8000}).toBe("suspended");
       expect((await sound()).on).toBe(false);
@@ -342,24 +418,28 @@ for(const width of [390,1440]){
       await page.locator("#lang").click();
       await expect(button).toHaveText("Harbour: off");
     });
-    test("stays well below all four recordings",async({page})=>{
+    test("stays well below all five recordings",async({page})=>{
       test.setTimeout(120000);
       await page.goto(room);
       const loud=await page.evaluate(async()=>{
-        const {harbourGraph,VOLUME}=await import("/prototype/roomverse-3d/helsinki/water-sound.js");
+        const {harbourGraph,VOLUME,PRAYER_HARBOUR_GAIN}=await import("/prototype/roomverse-3d/helsinki/water-sound.js");
         const rms=d=>20*Math.log10(Math.sqrt(d.reduce((s,v)=>s+v*v,0)/d.length));
         const c=new OfflineAudioContext(1,44100*40,44100), g=c.createGain();
         g.gain.value=VOLUME; g.connect(c.destination);
         harbourGraph(c,g,0,505).plan(40);
         const out=[rms((await c.startRendering()).getChannelData(0))];
-        for(const name of ["helsinki-blue-hour","lights-at-the-landing","first-lamps-of-dusk","windows-at-the-bay"]) {
+        for(const name of ["helsinki-blue-hour","lights-at-the-landing","first-lamps-of-dusk","windows-at-the-bay","prayer-beneath-the-stars"]) {
           const file=await (await fetch("/music-lounge/"+name+".m4a")).arrayBuffer();
-          try { out.push(rms((await new OfflineAudioContext(1,1,44100).decodeAudioData(file)).getChannelData(0))); } catch { /* no AAC here */ }
+          try {
+            const music=rms((await new OfflineAudioContext(1,1,44100).decodeAudioData(file)).getChannelData(0));
+            const bed=out[0]+20*Math.log10(name==="prayer-beneath-the-stars"?PRAYER_HARBOUR_GAIN:1);
+            out.push(music-bed);
+          } catch { /* no AAC here */ }
         }
         return out;
       });
       expect(loud[0]).toBeGreaterThan(-46);
-      for(const music of loud.slice(1)) expect(music-loud[0]).toBeGreaterThan(15);
+      for(const margin of loud.slice(1)) expect(margin).toBeGreaterThan(15);
     });
   });
 }
@@ -550,7 +630,7 @@ test("320px fallback keeps language, travel and portfolio available",async({page
   await fits(page);
 });
 
-test("Room 04 door to 05 and back, the Helsinki theme leads the four recordings",async({page})=>{
+test("Room 04 door to 05 and back, the Helsinki theme leads the five recordings",async({page})=>{
   test.setTimeout(180000);
   await page.setViewportSize({width:390,height:844});
   await page.goto("/prototype/roomverse-3d/cafe/?lang=en");
@@ -561,14 +641,14 @@ test("Room 04 door to 05 and back, the Helsinki theme leads the four recordings"
   await page.locator("#sleep").selectOption("15");
   await page.locator("#play").click();
   if(await page.locator("audio").evaluate(a=>!!a.canPlayType("audio/mp4"))){
-    const tracks=["helsinki-blue-hour","lights-at-the-landing","first-lamps-of-dusk","windows-at-the-bay"];
+    const tracks=["helsinki-blue-hour","lights-at-the-landing","first-lamps-of-dusk","windows-at-the-bay","prayer-beneath-the-stars"];
     await expect(page.locator("audio")).toHaveAttribute("src",/helsinki-blue-hour\.m4a\?v=4d82c56d95$/);
     for(const [i,name] of tracks.entries()){
       if(i) await page.locator("#next").click();
       await expect.poll(()=>page.locator("audio").evaluate((a,id)=>a.src.includes("/"+id+".m4a?") && !a.paused && a.currentTime>0,name),{timeout:30000}).toBe(true);
     }
     await page.locator("#previous").click();
-    await expect(page.locator("audio")).toHaveAttribute("src",/first-lamps-of-dusk\.m4a/);
+    await expect(page.locator("audio")).toHaveAttribute("src",/windows-at-the-bay\.m4a/);
     await page.locator("#play").click();
     await expect(page.locator("#play")).toHaveAttribute("aria-pressed","false");
   }else await expect(page.locator("#audioError")).toContainText("unavailable");
