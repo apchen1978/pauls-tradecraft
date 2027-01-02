@@ -146,7 +146,8 @@ test("Room 04 from the arts directory shows three tips and keeps the extra looks
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?lang=zh&view=arts");
   await page.locator(".lc-cities button").nth(3).click();
-  const entry = page.locator("#showcase a").filter({ hasText: "從 Room 04 上海·慢板開始" });
+  const entry = page.locator(".lc-gold");
+  expect((await entry.textContent()).replace(/\u200b/g,"").trim()).toBe("從 Room 04 上海·慢板開始");
   await expect(entry).toHaveAttribute("href", /\/cafe\/\?.*lang=zh/);
   await page.goto(await entry.getAttribute("href"));
   await expect(page.locator("#roomGuide")).toBeHidden();
