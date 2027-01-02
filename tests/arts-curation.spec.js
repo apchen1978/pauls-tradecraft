@@ -35,6 +35,19 @@ for (const lang of ["zh", "en"]) {
         const link = roomGallery.locator(".room-entry-pill").nth(i);
         await expect(link).toHaveAttribute("href", new RegExp(href.replace("?", "\\?") + ".*lang=" + lang));
       }
+      const roomFilmIds = ["mLVw8rXFeKE", "7wYYni7NzOo", "6fDyvGcvYfc", "9Q8NnHqQ3Dg"];
+      const roomFilmLinks = roomGallery.locator(".room-film-link");
+      await expect(roomFilmLinks).toHaveCount(4);
+      for (const [i, id] of roomFilmIds.entries()) {
+        const roomCard = roomGallery.locator("li").nth(i);
+        const filmLink = roomCard.locator(".room-film-link");
+        await expect(filmLink).toHaveAttribute("href", "https://youtu.be/" + id);
+        await expect(filmLink).toHaveAttribute("target", "_blank");
+        await expect(filmLink).toHaveAttribute("rel", "noopener noreferrer");
+        await expect(filmLink).toContainText(lang === "zh" ? "分鐘" : "min");
+        await expect(filmLink).toBeVisible();
+      }
+      await expect(roomGallery.locator("li").nth(4).locator(".room-film-link")).toHaveCount(0);
       const film = page.locator("#showcase-short-film");
       await expect(film.locator("li")).toHaveCount(4);
       await expect(film.locator("#leave-the-light-on, #first-train-after-rain, #violet-ferry, #before-city-wakes")).toHaveCount(4);
