@@ -1,12 +1,12 @@
 import * as T from "../vendor/three.module.min.js";
 import { randomSequence } from "./workshop.js?v=auto";
 
-// Decode one matched set only after the visitor enters. The three maps
+// Decode one matched set only after the visitor enters. The four maps
 // share projection and crop, so the sky, practicals and snow switch together.
 export function loadHarbour(){
   const loader=new T.TextureLoader();
   const variant=matchMedia("(max-width: 800px)").matches?"-mobile":"";
-  return Promise.all(["day","blue","night"].map(name=>
+  return Promise.all(["day","blue","night","aurora"].map(name=>
     loader.loadAsync(new URL("./harbour-"+name+variant+".webp",import.meta.url).href)
   ));
 }
@@ -49,7 +49,7 @@ export function harbour(scene,timeOfDay,maps) {
     vertexShader:`varying vec3 gaze;
       void main(){gaze=cameraPosition-(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader:`varying vec3 gaze; uniform float timeOfDay;
-      void main(){gl_FragColor=vec4(mix(vec3(.82,.885,.976),vec3(1.,.74,.49),timeOfDay*.3),.009+.19*pow(1.-normalize(gaze).z,2.));}`
+      void main(){gl_FragColor=vec4(mix(vec3(.82,.885,.976),vec3(1.,.74,.49),min(timeOfDay,2.)*.3),.009+.19*pow(1.-normalize(gaze).z,2.));}`
   }));
   pane.position.set(0,1.785,-2.57);
   scene.add(pane);

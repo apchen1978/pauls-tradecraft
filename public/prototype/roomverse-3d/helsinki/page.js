@@ -14,7 +14,7 @@ import { ORDER, PAGES, CARD, LINES, HELSI } from "./story.js?v=auto";
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const names=["entry","desk","chair","records","harbour","rear","middle","joinery"];
-const times=["day","blue","snow"];
+const times=ORDER;
 const copy={
   zh:{
     title:"赫爾辛基的藍色時光",caption:"窗外冬日港灣，室內暖燈與黑膠。從雪晨坐到藍色時光。",
@@ -24,7 +24,7 @@ const copy={
     credit:"以赫爾辛基南港為靈感的互動空間習作。封面為依據房間設計特別繪製的插畫，窗景為原創景觀。Paul × AI 共同創作。",
     room:"港邊工作室 360° 互動場景",poster:"封面插畫：冬日港灣的藍色時光，暖燈照亮藍灰色閱讀椅與白樺木家具。",
     views:"選擇視角",moods:"選擇光線",view:["入口","工作桌","閱讀椅","唱機","港灣","回望入口","站到房間中間","小赫的角落"],
-    mood:["雪晨","藍色時光","雪夜"],full:"全螢幕",exit:"退出",plus:"放大",minus:"縮小",
+    mood:["雪晨","藍色時光","雪夜","極光之夜"],auroraHint:"赫爾辛基偶爾在晴朗的磁暴夜晚可見極光。",full:"全螢幕",exit:"退出",plus:"放大",minus:"縮小",
     companion:"小赫，打個招呼",tip:{joinery:"點一下小赫，牠會跟你打招呼",desk:"點一下素描本，看設計師寫了什麼",chair:"點一下椅子，或那杯咖啡"},
     sketch:"素描本，翻開來看",laptop:"筆電，看看螢幕",chair:"閱讀椅，聽它的故事",cup:"小桌上的咖啡",toMusic:"去聽音樂",toRooms:"去別的房間",shut:"關閉",deck:["唱片機，播放音樂","唱片機，暫停音樂"],previous:"上一首",next:"下一首",play:"播放",pause:"暫停",sleep:"定時停止播放",harbour:["港灣聲：關","港灣聲：開"],off:"不計時",min:" 分鐘",error:"無法播放這首曲子。"
   },
@@ -36,7 +36,7 @@ const copy={
     credit:"An interactive study inspired by Helsinki’s South Harbour. The cover is an original illustration inspired by the room design, and the harbour is imagined. Created by Paul × AI.",
     room:"360° interactive harbour studio",poster:"Cover illustration: blue hour over a winter harbour, with lamplight, a blue-grey reading chair and birch furniture.",
     views:"Views",moods:"Light",view:["Entry","Desk","Chair","Records","Harbour","Look back","Stand in the middle","Meet Helsi"],
-    mood:["Snow morning","Blue hour","Snow night"],full:"Full screen",exit:"Exit",plus:"Zoom in",minus:"Zoom out",
+    mood:["Snow morning","Blue hour","Snow night","Aurora Night"],auroraHint:"Auroras are occasionally visible in Helsinki on clear geomagnetic-storm nights.",full:"Full screen",exit:"Exit",plus:"Zoom in",minus:"Zoom out",
     companion:"Helsi, say hello",tip:{joinery:"Tap Helsi to say hello",desk:"Tap the sketchbook to read a page",chair:"Tap the chair, or the coffee"},
     sketch:"Sketchbook, open it",laptop:"Laptop, look at the screen",chair:"Reading chair, hear its story",cup:"The coffee on the small table",toMusic:"Go to the music",toRooms:"Visit another room",shut:"Close",deck:["Record player, play music","Record player, pause music"],previous:"Previous recording",next:"Next recording",play:"Play",pause:"Pause",sleep:"Sleep timer",harbour:["Harbour: off","Harbour: on"],off:"Timer off",min:" min",error:"This recording is unavailable."
   }
@@ -195,6 +195,7 @@ function sync(){
   for(const [id,labels,key] of [["views",c.view,view],["moods",c.mood,times[mood]]]){
     [...$(id).children].forEach((b,i)=>{
       b.textContent=labels[i];
+      if(id==="moods" && b.dataset.key==="aurora") b.title=c.auroraHint;
       b.setAttribute("aria-pressed",String(b.dataset.key===key));
     });
   }

@@ -19,7 +19,7 @@ test.afterEach(({page})=>{expect(errors.get(page)).toEqual([]);});
 for(const lang of ["zh","en"]) for(const width of [390,1440]){
   test.describe(lang+" "+width,()=>{
     test.use({viewport:{width,height:width===390?844:900},hasTouch:width===390});
-    test("home to Helsinki, three lights, views, travel, return",async({page})=>{
+    test("home to Helsinki, four lights, views, travel, return",async({page})=>{
       test.setTimeout(180000);
       const hit=l=>width===390?l.tap():l.click();
       await page.goto("/?lang="+lang+"#home-immersive-collection");
@@ -35,7 +35,7 @@ for(const lang of ["zh","en"]) for(const width of [390,1440]){
       expect(initial.mood).toBe(1);
       const assets=await page.evaluate(()=>performance.getEntriesByType("resource")
         .map(r=>new URL(r.name).pathname.split("/").pop()).filter(n=>n.startsWith("harbour-")).sort());
-      expect(assets).toEqual(["blue","day","night"].map(k=>"harbour-"+k+(width===390?"-mobile":"")+".webp"));
+      expect(assets).toEqual(["aurora","blue","day","night"].map(k=>"harbour-"+k+(width===390?"-mobile":"")+".webp"));
       expect(initial.vertices).toBeLessThan(LEDGER.scene.vertices);
       expect(initial.drawCalls).toBeLessThan(LEDGER.openingDrawCalls.phone);
       expect(initial.triangles).toBeGreaterThan(50000);
@@ -81,7 +81,7 @@ for(const lang of ["zh","en"]) for(const width of [390,1440]){
       for(const [name,count] of [["desk",4],["desk chair",4],["side table",3],["lounge",4],["cabinet",8]]){
         for(const kind of ["sole","joint"]) expect(checks.filter(c=>c.tag===name+" "+kind)).toHaveLength(count);
       }
-      for(const [i,key] of ["day","blue","snow"].entries()){
+      for(const [i,key] of ["day","blue","snow","aurora"].entries()){
         const button=page.locator('[data-key="'+key+'"]');
         await hit(button);
         await expect(button).toHaveAttribute("aria-pressed","true");
@@ -119,6 +119,16 @@ for(const lang of ["zh","en"]) for(const width of [390,1440]){
       await fits(page);
       await hit(page.locator("#portfolioHome"));
       await expect(page).toHaveURL("/?lang="+(lang==="en"?"zh":"en"));
+      // A shared rare-night URL opens directly, with the same interior, silent until a gesture.
+      await page.goto(room+"?lang="+lang+"&mood=aurora");
+      await hit(page.locator("#enter"));
+      await ready(page);
+      await expect(page.locator('#moods [data-key="aurora"]')).toHaveText(lang==="en"?"Aurora Night":"極光之夜");
+      await expect(page.locator('#moods [data-key="aurora"]')).toHaveAttribute("aria-pressed","true");
+      expect((await info(page)).mood).toBe(3);
+      expect((await page.evaluate(()=>window.__room05.physicsAudit())).filter(x=>!x.pass)).toEqual([]);
+      await expect(page.locator("audio")).not.toHaveAttribute("src",/.+/);
+      await fits(page);
     });
   });
 }
@@ -131,7 +141,7 @@ test("coffee steam moves in every light, rests when no cup is in view or motion 
   await page.locator("#enter").click();
   await ready(page);
   const frame=async()=>(await info(page)).frame;
-  for(const key of ["day","blue","snow"]){
+  for(const key of ["day","blue","snow","aurora"]){
     await page.locator('[data-key="'+key+'"]').click();
     await page.locator('[data-key="desk"]').click();
     const before=await frame();
@@ -359,6 +369,9 @@ for(const width of [390,1440]){
       await page.locator("#lang").click();
       await expect(line).toContainText("A letter from Taipei");
       await page.locator("#lang").click();
+      await next.click();
+      await expect(line).toContainText("今晚難得放晴");
+      expect((await info(page)).mood).toBe(3);
       await next.click();
       expect((await info(page)).mood).toBe(0);
       await page.keyboard.press("Escape");

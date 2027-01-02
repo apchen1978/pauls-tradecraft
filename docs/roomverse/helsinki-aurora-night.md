@@ -1,0 +1,7 @@
+# Room 05 — Aurora Night / 極光之夜
+
+A fourth, optional, clear winter-night view of the imagined Helsinki harbour, not a replacement for the existing Snow night. The underlying scene remains warm and unchanged; the original three mood textures and camera poses are kept. Aurora Night has a matching image-generated panorama derived from the original Snow night illustration (2172×724 desktop, 800×267 mobile); the modest green arc, faint violet rays and reflections are intentional rather than the more frequent Lapland spectacle. There is no falling snow, as clear skies offer the best chance to see auroras.
+
+Helsinki is on Finland's southern coast. The Finnish Meteorological Institute's estimate for a dark, cloudless night is about one sighting night per month; geomagnetic storms can bring the auroral oval further south. The optional illustrated view is not a live forecast. Source: [Finnish Meteorological Institute — Auroras in Finland](https://en.ilmatieteenlaitos.fi/auroras-in-finland).
+
+Audio order is unchanged. Aurora Night only reuses the existing quiet snowy-night ambience level and indoor light levels. Room 05 physics and central 360° stay intact.
