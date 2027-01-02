@@ -1,6 +1,7 @@
 import { deskLamp, floorLamp, pendantLamp } from "./lamps.js?v=auto";
 import { library, plaqueShare } from "./library.js?v=auto";
 import { curtain } from "./curtain.js?v=auto";
+import { entryProps } from "./entry-props.js?v=auto";
 import { recordPlayer } from "./record-player.js?v=auto";
 import { placeLaptop } from "./laptop.js?v=auto";
 import { fittings } from "./fittings.js?v=auto";
@@ -218,10 +219,21 @@ export function atelier(root, material, models=[]) {
     }
     for(const y of [.103,.882,2.121]) box(birch,0,y,.097,.698,.131,.018,.004);
     box(ash,0,2.252,.061,1.018,.064,.122,.005);
-    for(const y of [.22,1.09,2]) disc(brass,-.507,y,.114,.012,.115);
-    rod(brass,[.421,1.025,.1],[.421,1.025,.132],.045);
-    rod(brass,[.421,1.025,.132],[.421,1.025,.188],.014);
-    rod(brass,[.421,1.025,.188],[.285,1.025,.188],.015);
+    for(const y of [.22,1.09,2]) {
+      // Three-knuckle barrel hinge with brass pin collars and acorn caps.
+      rod(brass,[-.507,y-.059,.114],[-.507,y+.059,.114],.0115,.0115,16);
+      for(const dy of [-.021,.021]) disc(0x8d6e3f,-.507,y+dy,.114,.0124,.0035,.0124,16);
+      for(const dy of [-.061,.061]) ball(brass,-.507,y+dy,.114,.011);
+    }
+    // Refined Scandinavian brushed-brass lever handle & lower keyhole escutcheon
+    // seated flush on the raised birch stile front face (local z = 0.097 + 0.009 = 0.106).
+    disc(brass,.421,1.025,.109,.028,.006,.026,28,[Math.PI/2,0,0]);
+    disc(brass,.421,1.025,.113,.021,.005,.019,24,[Math.PI/2,0,0]);
+    rod(brass,[.421,1.025,.114],[.421,1.025,.156],.0105,.0095,18);
+    sweep(brass,[[.424,1.025,.156],[.378,1.025,.160],[.318,1.025,.158],[.286,1.025,.146]],t=>[.017+.006*Math.sin(t*Math.PI),.02-.004*t],.65,.008,14,18);
+    disc(brass,.421,.946,.109,.023,.006,.021,24,[Math.PI/2,0,0]);
+    disc(0x1f2226,.421,.950,.1128,.0045,.002,.0045,12,[Math.PI/2,0,0]);
+    box(0x1f2226,.421,.942,.1128,.0036,.012,.002);
   });
   box(oak,.57,1.63,2.47,.89,.12,.06,.009);
   for(let i=0;i<4;i++){
@@ -229,6 +241,7 @@ export function atelier(root, material, models=[]) {
     rod(brass,[x,1.63,2.45],[x,1.657,2.365],.011);
     ball(birch,x,1.657,2.365,.028);
   }
+  entryProps({put,rod,box,ball,check});
   function cabinet(w,h,d,open=false) {
     for(const s of sides) for(const t of sides) leg("cabinet",oak,s*(w/2-.065),t*(d/2-.052),0,0,.019,.026,.163,0);
     box(birch,0,.178,0,w,.03,d,.005);
