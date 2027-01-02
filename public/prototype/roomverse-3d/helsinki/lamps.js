@@ -39,7 +39,8 @@ export function deskLamp(shop, top, surface, { brass, opal }) {
     [0.0075, 0.011], [0.006, 0.012], [0, 0.012],
   ], 24);
 
-  // Rear cord grommet and braided cloth cord resting cleanly on desktop and dropping behind apron.
+  // Rear cord grommet and braided cloth cord resting cleanly on desktop. It rounds the rear
+  // edge, tucks under the 30 mm overhang and ends inside the desk's rear panel.
   disc(darkBrass, bx, top + 0.008, bz - 0.075, 0.0055, 0.008, 0.0055, 16, [Math.PI / 2, 0, 0]);
   const cordR = 0.0028;
   const desktopCordY = top + cordR;
@@ -47,13 +48,24 @@ export function deskLamp(shop, top, surface, { brass, opal }) {
     [bx, top + 0.008, bz - 0.077],
     [bx + 0.004, desktopCordY, bz - 0.098],
     [bx + 0.014, desktopCordY, -0.382],
-    [bx + 0.018, desktopCordY, -0.405],
-    [bx + 0.018, top - 0.026, -0.413],
-    [bx + 0.018, top - 0.18, -0.412],
+    [bx + 0.018, desktopCordY + 0.0004, -0.399],
+    [bx + 0.018, top - 0.006, -0.4095],
+    [bx + 0.018, top - 0.024, -0.4105],
+    [bx + 0.018, top - 0.039, -0.4045],
+    [bx + 0.018, top - 0.050, -0.390],
+    [bx + 0.018, top - 0.055, -0.3745],
+    [bx + 0.018, top - 0.056, -0.363],
   ];
   const cordOnDesk = bend(cord, cordPts, cordR, 8);
   cordOnDesk.computeBoundingBox();
   check("desk lamp cord desktop", desktopCordY - cordR - surface.boundingBox.max.y);
+  // Measured on the last ring of the tube: the end is buried in the panel,
+  // whose rear face stands 30.5 mm in from the desktop edge.
+  const end = new T.Vector3(), ringAt = cordOnDesk.attributes.position;
+  for (let i = ringAt.count - 9; i < ringAt.count - 1; i++) end.add(new T.Vector3().fromBufferAttribute(ringAt, i));
+  end.divideScalar(8);
+  check("desk cord end inside rear panel", end.z - (surface.boundingBox.min.z + 0.0305), 0.006, 0.02);
+  check("desk cord tucked under top", surface.boundingBox.min.y - end.y, 0.01, 0.06);
 
   // Slender vertical brass column embedded cleanly into plinth socket.
   const post = rod(brass, [bx, top + 0.018, bz], [bx, 1.084, bz], 0.0082, 0.0082, 24);
