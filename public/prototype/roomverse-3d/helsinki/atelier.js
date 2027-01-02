@@ -1,4 +1,5 @@
 import { deskLamp, floorLamp, pendantLamp } from "./lamps.js?v=auto";
+import { recordPlayer } from "./record-player.js?v=auto";
 import { placeLaptop } from "./laptop.js?v=auto";
 import { fittings } from "./fittings.js?v=auto";
 import * as T from "../vendor/three.module.min.js";
@@ -9,7 +10,7 @@ const chalk = 0xe8e4da, blue = [0x5b6c83,2], oat = [0xc8bdad,2], flax = [0xe5d9c
 // Finish 2 is the open weave of the rug and hangings, 12 a fine upholstery
 // wool, 13 linen: curtains, felt and book cloth.
 const wool = [0x5c6e89,12], cord = [0x46556d,13], felt = [0xb9b3a8,13], linen = [0x6f6657,13];
-const paper = 0xf0eadd, white = [0xece8df,5];
+const cream = 0xe6dccb, paper = 0xf0eadd, white = [0xece8df,5];
 const brass = [0xbd9a62,3], opal = [0xf6efe4,4], black = 0x27272b, ceramic = [0xebe1ce,5];
 const books = [0x3b4248,0x75808a,0xa98f72,0xc5b9a6,0xd7d4c6,0xe9e1d0,0x8a5d4c,0x50616f];
 const sides = [-1,1], pile=.016;
@@ -241,6 +242,7 @@ export function atelier(root, material, models=[]) {
 
   // Left elevation. The player faces into the room and sits on four
   // isolation feet. Sleeves stand on the lower shelf, clear of dividers.
+  let deck;
   local(-2.975,0,-.395,Math.PI/2,()=>{
     cabinet(2.86,.675,.374,true);
     check("aisle by console",(desk[0]-.93)-(-2.975+.187),.85,1.45);
@@ -268,31 +270,40 @@ export function atelier(root, material, models=[]) {
     }
     for(let i=0;i<4;i++) book(-.538,2.08+i*.03,0,.341,.215,pick());
     vase(.344,2.495,0,.62);
-    local(.692,.675,0,0,()=>{
-      for(const x of [-.196,.196]) for(const z of [-.126,.126]) {
-        const foot=disc(black,x,.011,z,.022,.022);
-        foot.computeBoundingBox();
-        check("turntable feet",foot.boundingBox.min.y-.675);
-        check("turntable isolators",foot.boundingBox.max.y-.675-(.047-.026),0,.002);
-      }
-      box(black,0,.047,0,.484,.052,.353,.009);
-      box(oak,0,.066,0,.484,.009,.353,.003);
-      disc(0x9f9d92,-.058,.081,0,.158,.016,.158,64);
-      disc([0x24232b,7],-.058,.091,0,.151,.004,.151,64);
-      for(let i=0;i<10;i++) put(0x48464a,new T.TorusGeometry(.062+i*.009,.00062,4,56),-.058,.093,0,[Math.PI/2,0,0]);
-      disc([0xbc6947,6],-.058,.094,0,.05,.002, .05,48);
-      put(brass,new T.TorusGeometry(.05,.0008,5,48),-.058,.095,0,[Math.PI/2,0,0]);
-      // Cartridge and stylus meet the groove. The arm rests on its pivot.
-      rod(0xc1b99e,[.078,.104,.061],[.078,.093,.061],.0012);
-      disc(brass,-.058,.099,0,.004,.017);
-      disc(black,.162,.098,-.109,.031,.05);
-      disc(brass,.162,.125,-.109,.021,.012);
-      bend(0xbec1bb,[[.162,.125,-.109],[.159,.12,.02],[.087,.111,.066]],.006);
-      box(black,.087,.105,.066,.025,.021,.039,.003,[0,-.67,0]);
-      disc(brass,.193,.084,.124,.024,.023);
+    deck=recordPlayer({local,put,box,check,finish},.689,.675);
+    // Beside it, two things from the other rooms in this room's colours: the
+    // design magazines of Room 04's side table and Room 01's mug on its
+    // coaster. The mug is empty, so the two coffees keep the only steam.
+    const MAG=.006;
+    for(const [i,[yaw,cover,title,accent]] of [[.1,0x5b6c83,cream,0xb9a06f],[-.13,cream,0x3b4248,0x8fa3b0]].entries()) {
+      local(.262+.004*i,.675+i*MAG,.006,yaw,()=>{
+        const pages=box(paper,0,.0027,0,.198,.0054,.258);
+        pages.computeBoundingBox();
+        check("magazine",pages.boundingBox.min.y-.675-i*MAG);
+        box(cover,0,.0057,0,.2,.0006,.26);
+        if(i) {
+          // Room 04's cover: a title, a line under it, a large round, a foot rule.
+          disc(accent,.026,.0061,.03,.055,.0003,.055,56);
+          box(title,-.025,.0061,-.088,.12,.0003,.018);
+          box(title,-.05,.0061,-.066,.07,.0003,.005);
+          box(title,-.04,.0061,.103,.09,.0003,.0035);
+        }
+      });
+    }
+    local(1.13,.675,.035,-.5,()=>{
+      const coaster=disc([0xcdbb9b,13],0,.0025,0,.047,.005,.047,48), glaze=[0x93a7b3,5];
+      const cup=lathe(glaze,0,.005,0,[[0,0],[.033,0],[.0375,.0035],[.04,.008],[.04,.09],[.0392,.0944],[.0376,.0952],[.0356,.0948],[.0342,.09],[.0342,.014],[.032,.011],[0,.011]],48);
+      put(glaze,new T.TorusGeometry(.0255,.0052,12,32,Math.PI).rotateZ(-Math.PI/2),.0365,.056,0);
+      for(const s of sides) ball(glaze,.0365,.056+s*.0255,0,.0052);
+      put(brass,new T.TorusGeometry(.0403,.0011,8,56),0,.021,0,[Math.PI/2,0,0]);
+      for(const g of [coaster,cup]) g.computeBoundingBox();
+      check("coaster",coaster.boundingBox.min.y-.675);
+      check("mug on coaster",cup.boundingBox.min.y-coaster.boundingBox.max.y);
     });
   });
   finish("Record console");
+  let player;
+  local(-2.975,0,-.395,Math.PI/2,()=>{ player=deck(); });
 
   local(...desk,0,()=>{
     const top=.74;
@@ -415,5 +426,5 @@ export function atelier(root, material, models=[]) {
   check("chair to desk aisle",nook[0]-.56-(desk[0]+.93),.8,1.2);
   check("rear circulation",2.251-.205-(.152+.304),.85,1.7);
   finish("Reading nook and pendant");
-  return checks;
+  return {checks,player};
 }

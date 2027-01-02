@@ -89,13 +89,14 @@ const vertexShader=`
   attribute vec3 grain;
   varying vec3 at, N, dye, weave;
   void main(){
-    at=position; N=normal; dye=color; weave=grain;
-    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+    // Only the record platter and the tonearm have a transform of their own.
+    at=(modelMatrix*vec4(position,1.)).xyz; N=mat3(modelMatrix)*normal; dye=color; weave=grain;
+    gl_Position=projectionMatrix*viewMatrix*vec4(at,1.);
   }`;
 
 const fragmentShader=`
   varying vec3 at, N, dye, weave;
-  uniform float timeOfDay, rotationAngle;
+  uniform float timeOfDay;
   uniform sampler2D pattern, floorAO, painting, letters, study, shadows[4];
   uniform mat4 project[4];
   uniform vec3 sources[3];
@@ -188,6 +189,15 @@ const fragmentShader=`
       p.x+=.888;
       ao*=1.-.65*exp(-240.*dot(p,p));
     }
+    if(abs(at.y-.675)<.001 && at.x<-2.7){
+      // Under the record player, the magazines and the coaster.
+      vec2 p=at.xz-vec2(-2.975,-1.084), d=max(abs(p)-vec2(.15,.2),0.);
+      ao*=1.-.5*exp(-46.*length(d));
+      d=max(abs(at.xz-vec2(-2.969,-.659))-vec2(.11,.08),0.);
+      ao*=1.-.34*exp(-60.*length(d));
+      p=at.xz-vec2(-2.94,-1.525);
+      ao*=1.-.5*exp(-300.*dot(p,p));
+    }
     if(abs(at.y-.486)<.001) ao*=1.-.54*exp(-420.*dot(at.xz-vec2(1.933,-.064),at.xz-vec2(1.933,-.064)));
     // The contact field belongs to the upward floor/rug surfaces. Applying
     // it to vertical wood created a hard black band around every foot.
@@ -269,15 +279,9 @@ const fragmentShader=`
     } else if(kind>5.5){
       vec2 delta=at.xz-vec2(-2.975,-1.029);
       float a=atan(delta.x,delta.y);
-      float radius=length(delta);
-      if(kind<6.5){
-        // Single cream arc on the unbranded rotating record label.
-        float band=smoothstep(.023,.024,radius)*(1.-smoothstep(.037,.038,radius));
-        rgb+=vec3(.33,.31,.26)*smoothstep(-.3,-.2,cos(a+rotationAngle))*band;
-      } else {
-        float stripe=pow(abs(cos(a-atan(eye.x,eye.z)-.73)),13.);
-        rgb+=vec3(.109,.121,.131)*stripe;
-      }
+      // The sheen stays with the light while the record turns under it.
+      float stripe=pow(abs(cos(a-atan(eye.x,eye.z)-.73)),13.);
+      rgb+=vec3(.109,.121,.131)*stripe;
     }
     if(shade && day<.5){
       // Opal glass: brightest through the face, amber where it turns away.
@@ -289,7 +293,7 @@ const fragmentShader=`
 
 export function lighting(mood) {
   const uniforms={
-    rotationAngle:{value:0}, timeOfDay:mood, pattern:{value:finishes()}, floorAO:{value:contact()},
+    timeOfDay:mood, pattern:{value:finishes()}, floorAO:{value:contact()},
     painting:{value:null}, letters:{value:lettering()}, study:{value:chairStudy()},
     shadows:{value:[]}, project:{value:[]}, sources:{value:lamps.map(vec)}
   };

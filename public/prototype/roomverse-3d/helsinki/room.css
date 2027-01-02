@@ -24,6 +24,13 @@ canvas:active { cursor:grabbing }
 #enter, #moods button[aria-pressed=true], #play[aria-pressed=true] { color:#192d3c; background:var(--amber); border-color:transparent; font-weight:650 }
 #enter { min-height:54px; padding:10px 30px; font-size:17px; box-shadow:0 3px 22px #0d101633 }
 #enter:hover { background:#ffe5bf }
+/* A soft breath over the record player until the first tune. Taps and drags
+   go through to the room, which starts the music; the keyboard uses this. */
+#deck { position:absolute; min-width:0; min-height:0; padding:0; border:0; border-radius:14px; background:none; pointer-events:none }
+#deck::before { content:""; position:absolute; left:50%; top:50%; width:max(138%,92px); height:max(190%,58px); transform:translate(-50%,-50%); border-radius:50%; background:radial-gradient(closest-side,#ffd99a3d,#ffdca466 48%,#ffd08a3b 70%,transparent); opacity:0 }
+#deck.hint::before { animation:breathe 4.8s ease-in-out infinite }
+@keyframes breathe { 0%,100% { opacity:.08 } 50% { opacity:.85 } }
+@media(prefers-reduced-motion:reduce) { #deck.hint::before { animation:none; opacity:.5 } }
 #tools { position:absolute; top:12px; right:12px }
 #tools button { background:#132331de }
 #minus, #plus { font-size:20px; padding:0 }
