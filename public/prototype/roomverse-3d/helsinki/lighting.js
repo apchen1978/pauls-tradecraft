@@ -1,4 +1,5 @@
 import * as T from "../vendor/three.module.min.js";
+import { chairStudy } from "./laptop.js?v=auto";
 import { lamps, desk, table, nook } from "./atelier.js?v=auto";
 import { randomSequence, vec } from "./workshop.js?v=auto";
 
@@ -40,21 +41,26 @@ function contact() {
     g.addColorStop(1,"rgba(0,0,0,0)");
     ctx.fillStyle=g; ctx.fillRect(-1,-1,2,2);ctx.restore();
   }
-  pool(desk[0],desk[2],1.56,1.03,.37);
-  pool(nook[0],nook[2],.84,.8,.66);
+  pool(desk[0],desk[2],1.34,.84,.21);
+  pool(nook[0],nook[2],.71,.68,.19);
   pool(2.633,-1.296,.245,.245,.9);
   pool(table[0],table[2],.38,.36,.4);
   pool(-2.75,2.085,.172,.172,.94);
   pool(-2.349,-1.51,.20,.20,1.);
   pool(-2.99,-.395,.54,2.28,.88);
   pool(-1.27,2.27,1.77,.58,.92);
-  pool(-.52,.152,.46,.42,.41);
-  for(const s of [-1,1]) for(const t of [-1,1]){
-    pool(desk[0]+s*.872,desk[2]+t*.349,.107,.107,.69);
-    pool(-.52+s*.238,.152+t*.21,.083,.083,.75);
-    pool(nook[0]+s*.265-t*.264,nook[2]+t*.266+s*.262,.095,.095,.76);
+  pool(-.52,.152,.39,.36,.13);
+  // Only the narrow occlusion at each sole is painted. The window and
+  // the three lamps already cast the directional shadows via depth maps.
+  function sole(x,z,r){
+    pool(x,z,2.55*r,2.55*r,.40);
   }
-  for(let i=0;i<3;i++)pool(table[0]+.196*Math.sin(i*Math.PI*2/3+.266),table[2]+.196*Math.cos(i*Math.PI*2/3+.266),.073,.073,.69);
+  for(const s of [-1,1]) for(const t of [-1,1]){
+    sole(desk[0]+s*.872,desk[2]+t*.349,.021);
+    sole(-.52+s*.238,.152+t*.21,.015);
+    sole(nook[0]+s*.265-t*.264,nook[2]+t*.266+s*.262,.018);
+  }
+  for(let i=0;i<3;i++)sole(table[0]+.196*Math.sin(i*Math.PI*2/3+.266),table[2]+.196*Math.cos(i*Math.PI*2/3+.266),.013);
   const map=new T.CanvasTexture(c);
   map.flipY=false;
   return map;
@@ -90,7 +96,7 @@ const vertexShader=`
 const fragmentShader=`
   varying vec3 at, N, dye, weave;
   uniform float timeOfDay, rotationAngle;
-  uniform sampler2D pattern, floorAO, painting, letters, shadows[4];
+  uniform sampler2D pattern, floorAO, painting, letters, study, shadows[4];
   uniform mat4 project[4];
   uniform vec3 sources[3];
 
@@ -128,7 +134,7 @@ const fragmentShader=`
     bool shade=kind>3.5 && kind<4.5;
     vec2 uv=weave.xy*(wood?vec2(.8,2.45):vec2(1.47));
     vec3 grain=texture2D(pattern,uv).rgb-.5;
-    float fibre=wood?grain.r*.43:wool?grain.g*.92:kind>4.5?grain.b*.64:grain.b*.055;
+    float fibre=wood?grain.r*.43:wool?grain.g*.92:kind>10.5?grain.b*.025:kind>4.5?grain.b*.64:grain.b*.055;
     if(wool) fibre+=(texture2D(pattern,uv*.325).g-.5)*.23;
     if(wood) fibre+=(texture2D(pattern,uv*.19).r-.5)*.34;
     n=normalize(n+vec3(fibre,-fibre,0.)*.36);
@@ -176,7 +182,15 @@ const fragmentShader=`
     colour+=mix(vec3(.32,.184,.082),vec3(.26,.237,.195),day)*bounce;
     colour+=vec3(.085,.062,.042)*max(0.,n.y)*exp(-.49*abs(at.z));
     vec3 rgb=dye*(1.+fibre)*sqrt(max(colour*ao,vec3(0.)));
-    if(kind>8.5){
+    if(kind>10.5){
+      // A satin aluminium edge, with reflected sky and a quiet highlight.
+      rgb=mix(rgb,vec3(dot(rgb,vec3(.23,.65,.12))),.52);
+      rgb+=vec3(.21,.24,.27)*(glint*.39+.58*pow(1.-abs(dot(n,eye)),3.));
+    } else if(kind>9.5){
+      vec3 drawing=texture2D(study,weave.xy).rgb;
+      rgb=drawing*(.92+.075*day-.135*night)+vec3(.034,.043,.05)*day;
+      rgb+=vec3(.066,.082,.1)*pow(1.-abs(dot(n,eye)),2.);
+    } else if(kind>8.5){
       if(texture2D(letters,weave.xy).a<.45) discard;
       rgb=vec3(1.,.847,.573)*mix(.93,1.,day);
     } else if(kind>7.5){
@@ -205,7 +219,7 @@ const fragmentShader=`
 export function lighting(mood) {
   const uniforms={
     rotationAngle:{value:0}, timeOfDay:mood, pattern:{value:finishes()}, floorAO:{value:contact()},
-    painting:{value:null}, letters:{value:lettering()},
+    painting:{value:null}, letters:{value:lettering()}, study:{value:chairStudy()},
     shadows:{value:[]}, project:{value:[]}, sources:{value:lamps.map(vec)}
   };
   const material=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms,vertexColors:true,side:T.DoubleSide});

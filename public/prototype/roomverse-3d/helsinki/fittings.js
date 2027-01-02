@@ -4,7 +4,7 @@ import { mergeVertices, mergeGeometries } from "../vendor/BufferGeometryUtils.js
 import { measureRobotFace, robotScreenGeometry, buildRobotDetail } from "../robot-detail.js?v=auto";
 import { randomSequence } from "./workshop.js?v=auto";
 
-// Both library meshes store quantized positions and vertex colours. Expand
+// The library meshes store quantized positions and vertex colours. Expand
 // only local copies, then bake the instance finishes into Helsinki's batch.
 export async function loadProps(){
   const loader=new GLTFLoader();
@@ -26,7 +26,7 @@ export async function loadProps(){
     return g;
   }
   // A failed optional prop request must not prevent entry or playback.
-  return Promise.all([model("robot",.46),model("plant",.78)].map(p=>p.catch(()=>null)));
+  return Promise.all([model("robot",.46),model("plant",.78),model("laptop",1)].map(p=>p.catch(()=>null)));
 }
 
 function painted(put,g,finish,scale=1){
