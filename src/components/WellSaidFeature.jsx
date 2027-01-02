@@ -25,19 +25,19 @@ export default function WellSaidFeature() {
         <a href={site + "#explore"} className={`group grid overflow-hidden rounded-card border border-gold/35 bg-[#121f2e] transition-colors hover:border-gold lg:grid-cols-2 ${focus}`}>
           <div className="flex flex-col justify-center p-4 max-[360px]:p-3 sm:p-7 lg:p-10">
             <p className="hidden font-mono text-xs font-semibold uppercase tracking-[0.17em] text-[#89d8d5] sm:block">
-              {en ? "Well Said · English in the city" : "Well Said · 城市會話"}
+              {en ? "Well Said · Everyday English" : "Well Said · 城市會話"}
             </p>
             <div className="flex flex-wrap items-center justify-between gap-2 sm:mt-3">
-              <h2 id="well-said-title" lang="en" className="text-[clamp(1.5rem,7.6vw,4rem)] leading-tight tracking-tight text-[#fff4dd] [font-family:Georgia,serif]">
-                City <i>Tours</i>
+              <h2 id="well-said-title" lang="en" className="text-[clamp(1.25rem,6.4vw,3.25rem)] leading-tight tracking-tight text-[#fff4dd] [font-family:Georgia,serif]">
+                City <i>Journeys</i>
               </h2>
               <span className="inline-flex min-h-11 items-center gap-1 rounded-full bg-gold px-3 text-sm max-[360px]:px-2 font-semibold text-[#0B101B] group-hover:bg-bone sm:gap-2 sm:px-5 sm:text-base">
-                {en ? "Pick a city" : "選一座城市"}
+                {en ? "Pick a city" : "選城市"}
                 <ArrowUpRight size={16} weight="bold" aria-hidden="true" />
               </span>
             </div>
             <p className="mt-2 max-w-[48ch] text-pretty text-[0.95rem] leading-relaxed text-[#ccdae6] sm:mt-4 sm:text-lg">
-              {en ? "From Taipei to Rio, listen to a local conversation and record your reply." : "從台北早餐店到里約球場，先聽對話，再錄下你的英文回答。"}
+              {en ? "Explore the world through real-life English. Listen, then record your reply." : "城市旅程｜從台北早餐店到里約球場，聽對話、練接話。"}
             </p>
           </div>
           <img src="/images/home-well-said-taipei.webp" alt="" width="800" height="533" fetchPriority="high" decoding="async"
