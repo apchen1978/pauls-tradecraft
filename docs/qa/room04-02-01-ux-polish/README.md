@@ -1,14 +1,14 @@
 # ROOMVERSE 04 → 02 → 01 — Visitor UX Polish QA
 
-Minimal UI-only fixes based on `origin/main` (`16f9c29b`), preserving each room's aesthetics, lighting, and music.
+Minimal UI-only fixes synced with `origin/main` (`930ed0c1`, preserving `#2340 Prayer Beneath the Stars` / 《星空下的禱告》 across Room 01 / 02 / 05 and `#2338 The Tabernacle`). Preserves each room's aesthetics, lighting, and music.
 
 ## Changes
 
 ### 1. Room 04 — Mobile entry framing & clipped view bar (`cafe/index.html`, `cafe/cafe.js`)
 - Refined mobile (`@media (max-width: 768px)`) `.view-buttons`: inset `left: 10px; right: 10px; padding-right: 28px; border-radius: 999px`. Replaced the opaque `›` overlay block over clipped button text (`看›` / `Lo›`) with a soft `mask-image` right-edge fade and subtle `::after` `linear-gradient` (keeping the `.has-more` class and `linear-gradient` contract required by `tests/roomverse-room04-blockout.spec.js`).
 - Moved `.view-scroll-hint` (`左滑看更多 →` / `Swipe for more →`) off the top-right framed artwork (`top: 62px; right: 10px`) to the empty bottom-left floor (`bottom: 12px; left: 10px`).
-- Tuned compact mobile `middle` station camera (`yaw: 1.28π`, `pitch: -0.15`, `fov: 84`) so both street windows remain clearly framed alongside the sleeping cat basket, lamp, and gallery wall. `DEFAULT_STATION` stays `"middle"`.
-- Built asset hashes (`vite build`): `cafe/index.html -> page.js?v=65ccbffeab`, `cafe/page.js -> cafe.js?v=5495b81e18`.
+- Tuned compact mobile `middle` station camera (`[0.42, 1.48, 1.72]`, `yaw: 1.52π`, `pitch: -0.14`, `fov: 84`) so it stands near the room center turning slightly toward the oak bar counter while keeping the sleeping cat basket, gallery wall, street window, rattan pendants, and bistro seating all in frame. `DEFAULT_STATION` stays `"middle"` and desktop `middle` is untouched.
+- Built asset hashes (`vite build`): `cafe/index.html -> page.js?v=81c1cdb1c4`, `cafe/page.js -> cafe.js?v=2398fc6124`.
 
 ### 2. Room 02 — Turntable gold hint ring offset & size (`bedroom/bedroom.js`)
 - Updated `vinylScreen()` and `vinylPoint()` to target `turntable-record` (falling back to `turntable-plinth` / `vinyl-corner`) instead of the whole rectangular plinth box, centering the pulsing gold ring directly over the spinning vinyl platter (`deltaPx: { dx: 0, dy: 0 }`).
