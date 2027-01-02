@@ -81,11 +81,16 @@ for(const lang of ["zh","en"]) for(const width of [390,1440]){
         await hit(page.locator('[data-key="'+key+'"]'));
         expect((await info(page)).view).toBe(key);
       }
+      const middle=page.locator('[data-key="middle"]');
+      await expect(middle).toHaveText(lang==="zh"?"站到房間中間":"Stand in the middle");
+      await expect(middle).toHaveAttribute("aria-pressed","true");
+      // Interior faces are x = ±3.2 m and z = ±2.5 m. Check the rendered eye.
+      await expect.poll(async()=>(await info(page)).eye).toEqual([0,1.38,0]);
       const canvas=page.locator("#room");
       await canvas.focus();
       for(let i=0;i<8;i++){
         for(let k=0;k<3;k++)await page.keyboard.press("ArrowRight");
-        expect((await info(page)).yaw).toBe((i+1)*45%360);
+        expect(await info(page)).toMatchObject({yaw:(i+1)*45%360,eye:[0,1.38,0]});
       }
       await hit(page.locator("#plus"));
       expect((await info(page)).zoom).toBeGreaterThan(1);
