@@ -74,7 +74,7 @@ const ROOM_HREF = {
 };
 const GROUPS = [
   { id: "featured", ids: ["series-night"] }, // Paul 2026-12-25: 追劇夜 is the most complete piece, so it leads.
-  { id: "recent", ids: ["morning-light-on-the-avenue", "first-lamps-of-dusk", "helsinki-blue-hour", "windows-at-the-bay", "lights-at-the-landing", "first-train", "a-light-left-on", "one-listen-stardust"] },
+  { id: "recent", ids: ["morning-light-on-the-avenue", "first-lamps-of-dusk", "helsinki-blue-hour", "prayer-beneath-the-stars", "windows-at-the-bay", "lights-at-the-landing", "first-train", "a-light-left-on", "one-listen-stardust"] },
   { id: "morning", ids: ["window-afternoon", "morning-pour", "golden-tide"] },
   { id: "afternoon", ids: ["bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "sunday-waltz"] },
   { id: "night", ids: ["brooklyn-windowsill", "adagio", "bund-at-night", "rain-at-the-shikumen", "fire-escape-rain", "late-night-game"] },

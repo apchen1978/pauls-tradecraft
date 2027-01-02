@@ -78,8 +78,8 @@ test("lists each release once and defers all music modules and piano samples unt
   await expect(page.locator("#featured-list h3")).toHaveText(["追劇夜"]);
   await expect(page.locator(".listening-picks a")).toHaveText(["追劇夜", "渡口的燈", "布魯克林窗台"]);
   await expect(page.locator("#a-window-before-dawn")).toHaveCount(0);
-  await expect(page.locator("#recent-list h3")).toHaveCount(8);
-  await expect(page.locator("#recent-list h3")).toHaveText(["晨光大道", "初燈時分", "赫爾辛基的藍色時光", "海灣傍晚的窗", "渡口的燈", "雨霽首班車", "留燈的人", "僅此一次・星塵"]);
+  await expect(page.locator("#recent-list h3")).toHaveCount(9);
+  await expect(page.locator("#recent-list h3")).toHaveText(["晨光大道", "初燈時分", "赫爾辛基的藍色時光", "星空下的禱告", "海灣傍晚的窗", "渡口的燈", "雨霽首班車", "留燈的人", "僅此一次・星塵"]);
   await expect(page.locator("#night-list #rain-at-the-shikumen")).toHaveCount(1);
   for (const [take, home] of Object.entries(otherTakes)) {
     await expect(page.locator(`#${home} .versions summary`)).toHaveText("其他版本（1）");
