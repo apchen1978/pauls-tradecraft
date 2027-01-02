@@ -381,8 +381,12 @@ export function pendantLamp(shop, lightPos, { brass, opal }) {
   lathe(opal, px, 0, pz, [[0.036, 2.305], ...innerOpal, [0.164, 2.141]], 48);
 
   // Inner brass socket + glowing frosted glass bulb suspended cleanly above the baffle saucer.
-  disc(darkBrass, px, 2.268, pz, 0.017, 0.040, 0.022, 32);
-  ball(opal, px, 2.198, pz, 0.034, 0.042, 0.034, 24);
+  const bulbSocket = disc(darkBrass, px, 2.274, pz, 0.018, 0.072, 0.021, 32);
+  bulbSocket.computeBoundingBox();
+  check("pendant socket to gallery", bulbSocket.boundingBox.max.y - gallery.boundingBox.min.y, 0.002, 0.015);
+  const pendantBulb = ball(opal, px, 2.204, pz, 0.034, 0.042, 0.034, 24);
+  pendantBulb.computeBoundingBox();
+  check("pendant bulb to socket", pendantBulb.boundingBox.max.y - bulbSocket.boundingBox.min.y, 0.003, 0.015);
 
   // Suspended floating lower opal anti-glare saucer + tiny brass finial + 3 radial brass spider struts.
   const saucer = lathe(opal, px, 2.094, pz, [
@@ -390,6 +394,7 @@ export function pendantLamp(shop, lightPos, { brass, opal }) {
     [0.098, 0.029], [0.079, 0.018], [0.039, 0.009], [0, 0.007],
   ], 48);
   saucer.computeBoundingBox();
+  check("pendant bulb above saucer", pendantBulb.boundingBox.min.y - saucer.boundingBox.max.y, 0.025, 0.060);
   check("pendant saucer above light", saucer.boundingBox.min.y - lightPos[1], 0.010, 0.022);
   put(brass, new T.TorusGeometry(0.097, 0.0016, 8, 48), px, 2.121, pz, [Math.PI / 2, 0, 0]);
 
