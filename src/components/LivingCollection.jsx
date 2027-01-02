@@ -72,7 +72,7 @@ function routes(lang, rooms, films){
 
 export function LivingOpening({lang,s,rooms}){
  const t=(a,b)=>lang==="zh"?a:b;
- const [city,setCity]=useState(3);
+ const [city,setCity]=useState(4);
  const scenes=[
   ["Taipei Living Room","台北客廳","夕陽照在電視牆上。坐一會兒，等台北亮燈。","Sunlight reaches the television wall. Sit awhile as Taipei lights up.",pairs[0][0]],
   ["Brooklyn Studio","布魯克林","從屋頂水塔看到窗邊的床。天還留著最後一點藍。","From the rooftop tower to the bedside, the last blue of the day lingers.",paintingIds.bluehour],
@@ -90,7 +90,7 @@ export function LivingOpening({lang,s,rooms}){
     <h2 id="showcase-heading">{s.headline}</h2>
     <h3>{t(zh,en)}</h3><em lang={t("en","zh-Hant")}>{t(en,zh)}</em>
     <p>{t(description,english)}</p>
-    <a className="lc-gold" href={href} {...external}>{city===3?s.startCta:t("走進房間","Enter the room")} {arrow}</a>
+    <a className="lc-gold" href={href} {...external}>{city===4?t("從 Room 05 赫爾辛基開始","Start with Room 05, Helsinki Blue Hour"):city===3?s.startCta:t("走進房間","Enter the room")} {arrow}</a>
    </div>
    <a className="lc-scene" href={href} {...external} aria-hidden="true" tabIndex="-1">
     <picture key={key}><source media="(min-width: 761px)" srcSet={key?"/gallery/assets/"+key+".webp":"/prototype/roomverse-3d/helsinki/poster.webp"}/><img src={key?asset(key):rooms[city].image} fetchPriority="high" alt=""/></picture>
