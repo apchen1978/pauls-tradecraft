@@ -19,6 +19,7 @@ import { steamWisp } from "./steam-wisp.js?v=auto";
 import { OrbitControls } from "./vendor/OrbitControls.js";
 import { GLTFLoader } from "./vendor/GLTFLoader.js";
 import { mergeGeometries, mergeVertices } from "./vendor/BufferGeometryUtils.js";
+import { listeningNote, keepListening } from "../../object-listening.js?v=auto";
 import { createRoomMusic } from "./sound.js?v=auto"; import { createStoryCard } from "./story-card.js?v=auto"; import { ORDER as NOTE_ORDER, PAGES as NOTE_PAGES, UI as NOTE_UI, paintNote } from "./home-notes.js?v=auto"; import { createBalcony } from "./taipei-balcony.js?v=auto"; import { softLampShadow } from "./soft-lamp-shadow.js?v=auto";
 import { paintTaiwanTerrazzo, TAIWAN_TERRAZZO_TILE_M, TAIWAN_TERRAZZO_ROUGHNESS, TAIWAN_TERRAZZO_METALNESS, TAIWAN_TERRAZZO_SIZE } from "./taiwan-terrazzo.js?v=1";
 import { buildShepherdPlaque } from "./shepherd-plaque.js?v=1";
@@ -4097,8 +4098,14 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   let wallWasChosen = Object.hasOwn(WALLS, fromUrl.get("wall") ?? "");
   for (const k in CHOICES) { const v = fromUrl.get(k); if (v && Object.hasOwn(CHOICES[k], v)) state[k] = v; }
   if (!wallWasChosen) state.wall = DEFAULT_WALL_BY_MOOD[state.mood];
+  // Only reveal a note after a deliberate material change, not a mood or a shared URL.
+  const chosenMaterials = new Set();
   function choose(key, value) {
     const previous = state[key];
+    if (previous !== value && (key === "curtain" || key === "wall")) {
+      if (key === "wall" && !["stripe", "botanical", "grasscloth"].includes(value)) chosenMaterials.delete(key);
+      else chosenMaterials.add(key);
+    }
     if (key === "wall") wallWasChosen = true;
     if (key === "print") printWasChosen = true;
     if (key === "mood" && !printWasChosen && previous !== value) state.print = DEFAULT_PRINT_BY_MOOD[value];
@@ -4283,6 +4290,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
         shuffleBtn.dataset.shuffle = "1";
         box.append(shuffleBtn, ...choices);
       } else box.append(...choices);
+      if (chosenMaterials.has(key)) return [h, box, listeningNote(key,state.lang,table[state[key]][state.lang])];
       if (key !== "mood") return [h, box];
       const why = document.createElement("p"); why.className = "why"; why.textContent = MOODS[state.mood].why[state.lang]; // why this pairing
       return [h, box, why];
@@ -4355,6 +4363,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     const draw = () => ({ wall: pick(WALLS, before.wall), rug: pick(RUGS, before.rug), curtain: pick(CURTAINS, before.curtain), print: pick(PRINTS, before.print), floor: pick(FLOORS, before.floor) });
     let next = draw();
     if (next.wall === before.wall && next.rug === before.rug && next.curtain === before.curtain && next.print === before.print && next.floor === before.floor) next = draw();
+    chosenMaterials.clear();
     wallWasChosen = true; printWasChosen = true;
     state.wall = next.wall; state.rug = next.rug; state.curtain = next.curtain; state.print = next.print; state.floor = next.floor;
     apply(); musicSync?.(); toUrl();
@@ -4935,7 +4944,7 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
   }
   // Series night and the TV wall can start music on a gesture. Respect a manual stop.
   function autoMusic(event) {
-    if (event.target.closest?.("#tvShort")) return; // Silent film controls never change the audio.
+    if (event.target.closest?.("#tvShort, .listening-note, .listening-folio")) return; // Viewing a story must not start music.
     if (musicAuto || musicStopped || roomMusic.state().playing || document.hidden || (state.mood !== "tv" && currentView !== "tv")) return;
     musicAuto = true; musicHinted = true; musicFromRecord = false; musicTrack = openingTrack();
     if (roomMusic.start(musicTrack, playOptions())) { announceMusic(musicTrack); } /* no time limit */
@@ -4973,7 +4982,13 @@ const lanternBulb = { value: 0 }; // how hard the bulb inside the silk burns, by
     roomMusic.setRain?.(!document.hidden && state.mood === "rain");
   };
   window.addEventListener("click", autoMusic, { passive: true }); // the view and mood buttons change the state in their own click handlers, which run before this one
-  document.addEventListener("visibilitychange", () => { if (document.hidden) { roomMusic.stop(); clearTimeout(musicTimer); } });
+  const visitingArt = keepListening(() => roomMusic.state().playing);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) return;
+    if (!visitingArt()) roomMusic.stop();
+    clearTimeout(musicTimer);
+  });
+  window.addEventListener("pagehide", () => roomMusic.stop());
   window.addEventListener("pointerdown", () => { lastTouch = performance.now(); }, { passive: true });
   let dustLast = 0, ambientFrozen = false; // ambientFrozen is a QA switch: tests that compare two renders of one angle stop the drifting motes first
   const ambientTick = () => { // the ambient tick: motes drift and the sun breathes a little (about 4%, one breath per 12 s) while the window light shows

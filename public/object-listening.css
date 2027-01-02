@@ -1,0 +1,53 @@
+/* Listening notes share the same reading format, with each host's own palette. */
+button.listening-note{
+  display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;
+  width:100%;min-height:54px;margin:12px 0 4px;padding:10px 14px;
+  background:linear-gradient(110deg,#172f39,#0b222b);border:1px solid #e4c69355;
+  color:#ffebcb;border-radius:9px;cursor:pointer;line-height:1.45;white-space:normal
+}
+.listening-note span{font:600 11px/1.55 system-ui;letter-spacing:.12em;text-transform:uppercase;color:#e5be83}
+.listening-note strong{grid-column:1;font:18px/1.45 Georgia,"Songti TC",serif}
+.listening-note:after{content:"→";grid-area:1/2/3/3;font:21px Georgia;margin-left:7px}
+.panel button.listening-note{background:#e6ebe2;border:1px solid #aabbac;color:#223f38;padding:7px 12px;margin-top:10px}
+.panel .listening-note span{color:#496155;letter-spacing:.08em}
+.panel .listening-note strong{font-size:16px}
+.listening-note:hover strong{text-decoration:underline;text-underline-offset:4px}
+.listening-note:focus-visible,.listening-folio :focus-visible{outline:3px solid #d1a34e;outline-offset:2px}
+html:has(dialog.listening-folio[open]){overflow:hidden}
+dialog.listening-folio{
+  --brass:#ebca95;--ink:#fff6e7;--paper:#102734;--hairline:#a2b6bb55;
+  margin:auto;padding:0;border:1px solid var(--hairline);border-radius:18px;box-sizing:border-box;
+  background:var(--paper);color:var(--ink);width:min(930px,94vw);max-width:none;max-height:92dvh;
+  overflow:auto;overscroll-behavior:contain;box-shadow:0 24px 86px #07141866;text-align:left
+}
+dialog.listening-folio[data-source=room]{--brass:#345d4f;--ink:#233d37;--paper:#faf7ef;--hairline:#82988977}
+.listening-folio::backdrop{background:#071318b8}
+.folio-grid{display:grid;grid-template-columns:1.06fr 1fr}
+.folio-grid figure{position:relative;margin:0;min-height:350px;background:#10222c}
+.folio-grid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.folio-grid figcaption{position:absolute;inset:auto 0 0;padding:56px 24px 20px;background:linear-gradient(transparent,#071827db);color:#fff4dc;font:italic 19px/1.3 Georgia,"Songti TC",serif}
+.folio-grid section{padding:clamp(22px,3.2vw,44px);margin:0;min-width:0;align-self:center}
+.folio-grid small{font:600 10px/1.55 system-ui;letter-spacing:.17em;color:var(--brass)}
+.folio-grid h2{font:400 clamp(24px,3vw,34px)/1.3 Georgia,"Songti TC",serif;margin:9px 0 5px;color:var(--ink);letter-spacing:0;text-wrap:balance}
+.folio-source{margin:0 0 14px;font:14px/1.4 system-ui;color:var(--brass)}
+.folio-grid p{margin:14px 0 19px;line-height:1.78;font-size:17px;color:var(--ink);text-wrap:pretty}
+.folio-grid button,.folio-grid a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font:600 14px/1.35 system-ui;color:var(--ink);cursor:pointer;box-sizing:border-box}
+.folio-choices{display:flex;gap:6px;flex-wrap:wrap}
+.folio-choices button{border:1px solid var(--hairline);background:none;padding:6px 13px;border-radius:30px}
+.folio-choices [aria-pressed=true]{background:var(--brass);border-color:transparent;color:var(--paper)}
+.folio-grid a{color:var(--brass);text-underline-offset:5px;text-decoration:underline;margin-right:14px}
+.folio-grid button.folio-back{border:0;background:transparent;padding:6px 0;text-decoration:none}
+.folio-grid button:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:710px){
+  .folio-grid{display:block}
+  .folio-grid figure{min-height:0;height:clamp(145px,32dvh,305px)}
+  .folio-grid figcaption{padding:35px 18px 13px;font-size:16px}
+  .folio-grid section{padding:16px 18px}
+  .folio-grid h2{margin:5px 0 4px}
+  .folio-grid p{font-size:16px;line-height:1.65;margin:10px 0}
+  .folio-choices button{padding:5px 10px;font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+  dialog.listening-folio[open]{animation:folio-open .22s ease-out}
+  @keyframes folio-open{from{opacity:0;transform:translateY(6px)}}
+}

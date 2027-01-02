@@ -1,3 +1,4 @@
+import { listeningNote, keepListening } from "../object-listening.js?v=auto";
 import { COPY, TRACKS } from "./tracks.js?v=press1-versions-adagio";
 
 function preferredLanguage() {
@@ -100,6 +101,7 @@ let intent = 0;
 let pendingId = null;
 let pendingTrack = null;
 let active = null;
+keepListening(() => Boolean(active || pendingId));
 const buttons = new Map();
 const statuses = new Map();
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -625,6 +627,11 @@ function makeTrackCard(track) {
     voiceNote.textContent = copy.voiceNote;
     pick.append(label, select, voiceNote);
     top.append(pick);
+  }
+  const reading = listeningNote(track.id, lang, track.title[lang]);
+  if (reading) {
+    summary.textContent += lang === "zh" ? " · 配樂選景" : " · Scenes";
+    notes.append(reading);
   }
   if (track.rooms.length) notes.append(roomBlock);
   const liner = document.createElement("div");
