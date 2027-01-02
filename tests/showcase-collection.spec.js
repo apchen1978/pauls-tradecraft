@@ -30,7 +30,7 @@ for (const [width, height, lang] of [[390, 844, "zh"], [1440, 1000, "zh"], [390,
     // The Arts zone label heads the block, with the same name as the hero button, and carries both counts
     const zone = collection.getByRole("link", { name: lang === "zh" ? "AI 藝文特區" : "AI Arts" });
     await expect(zone).toHaveAttribute("href", `/gallery/?lang=${lang}`);
-    await expect(collection.getByText(lang === "zh" ? "321 幅畫 · 23 首曲子，另有 3 個版本" : "321 paintings · 23 tracks plus 3 alternate versions", { exact: true })).toBeVisible();
+    await expect(collection.getByText(lang === "zh" ? "322 幅畫 · 24 首曲子，另有 3 個版本" : "322 paintings · 24 tracks plus 3 alternate versions", { exact: true })).toBeVisible();
     await expect(page.locator(`section a.btn-arts-tech`).first()).toHaveText(lang === "zh" ? "AI 藝文特區" : "AI Arts"); // the hero button
     await expect(collection.getByRole("link", { name: lang === "zh" ? "走進畫廊" : "Enter the Gallery" })).toHaveAttribute("href", `/gallery/?lang=${lang}`);
     await expect(collection.getByRole("link", { name: lang === "zh" ? "走進 Music Lounge" : "Enter the Music Lounge" })).toHaveAttribute("href", `/music-lounge/?lang=${lang}`);
@@ -50,6 +50,7 @@ for (const [width, height, lang] of [[390, 844, "zh"], [1440, 1000, "zh"], [390,
     await expect(film.getByRole("heading", { name: lang === "zh" ? "光影短章" : "Light & Sound Shorts" })).toBeVisible();
     const entries = [
       ["leave-the-light-on", "《那盞燈還亮著》", "Leave the Light On", 82.5, "YAJyhePzBUk", null, "leave-the-light-on-directors-cut-v4.webp"],
+      ["the-tabernacle", "《會幕：神與摩西相會之處》", "The Tabernacle · Where God Met with Moses", 90, "T15x5lyQTQI", null, "the-tabernacle-mobile.webp"],
       ["first-train-after-rain", "《雨霽首班車》", "First Train After Rain", 61, "4dkKkDzPqUQ", "BV18zUuz7Eb7", "first-train-after-rain-mobile.webp"],
       ["violet-ferry", "《紫光渡輪》", "Violet Ferry", 15, "nRkOG8jQypA", null, "/prototype/roomverse-3d/kitchen/art/violet-ferry-end-v1.webp"],
       ["before-city-wakes", "《城市醒來之前》", "Before the City Wakes", 60, "hyW98fGWmpQ", null, "before-the-city-wakes-mobile.webp"],

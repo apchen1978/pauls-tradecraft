@@ -96,9 +96,11 @@ export function harbourGraph(ctx,output,mood=1,seed=505) {
 
 // The live sound. wake() must run inside a tap or a key press.
 export const VOLUME=.42;
+// Prayer has a wider dynamic range than the other recordings; leave its quiet phrases room to breathe.
+export const PRAYER_HARBOUR_GAIN=.65;
 export function createHarbourSound() {
   const Context=window.AudioContext||window.webkitAudioContext;
-  let ctx, master, meter, graph, timer, rest, on=false, mood=1;
+  let ctx, master, meter, graph, timer, rest, on=false, mood=1, musicGain=1;
   function wake() {
     if(!Context) return;
     if(!ctx) {
@@ -117,11 +119,13 @@ export function createHarbourSound() {
   const ahead=()=>graph.plan(ctx.currentTime+6,ctx.currentTime);
   return {
     wake,
-    set(next) {
-      if(next===on || (next && !ctx)) return;
+    set(next, gain=1) {
+      const changed=gain!==musicGain; musicGain=gain;
+      if(next && !ctx) return;
+      if(next===on) { if(on && changed) fade(VOLUME*musicGain,1.2); return; }
       on=next;
       clearTimeout(rest); clearInterval(timer);
-      if(on) { wake(); fade(VOLUME,3); ahead(); timer=setInterval(ahead,2000); }
+      if(on) { wake(); fade(VOLUME*musicGain,3); ahead(); timer=setInterval(ahead,2000); }
       else { fade(0,.9); rest=setTimeout(()=>ctx.suspend(),1100); }
     },
     playing:()=>on,
@@ -129,7 +133,7 @@ export function createHarbourSound() {
     info() {
       let level=0;
       if(meter) { const a=new Float32Array(meter.fftSize); meter.getFloatTimeDomainData(a); level=Math.sqrt(a.reduce((s,v)=>s+v*v,0)/a.length); }
-      return {on,context:ctx?.state??"none",level};
+      return {on,context:ctx?.state??"none",level,musicGain};
     }
   };
 }

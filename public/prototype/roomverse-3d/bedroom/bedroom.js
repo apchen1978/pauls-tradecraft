@@ -1,5 +1,6 @@
 import { addShelfRows } from "./shelf-rows.js?v=auto";
 import { createTvShort } from "../tv-short.js?v=auto";
+import { prayer } from "/music-lounge/prayer-beneath-the-stars.js?v=auto";
 import { firstLamps } from "/music-lounge/first-lamps-of-dusk.js?v=auto";
 import { bayWindows } from "/music-lounge/windows-at-the-bay.js?v=auto";
 import { createFirstTrain, createRecording } from "/music-lounge/first-train.js?v=auto";
@@ -814,7 +815,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     if (story === "vinyl-corner") { // the record corner: a tap starts a piece, every next tap goes to the next one (round the four), a tap on the tonearm stops it
       if (recordMusic.state().playing && armTapped()) { recordMusic.stop(); deckSync(); showPropStory("vinyl-lifted"); return; } // a tap on the tonearm lifts the needle
       const now = recordMusic.next(); if (now >= 0) vinylFound = true; deckSync();
-      showPropStory(now === 9 ? "vinyl-music-dusk" : now === 8 ? "vinyl-music-bay" : now === 7 ? "vinyl-music-light" : now === 6 ? "vinyl-music-train" : now === 5 ? "vinyl-music-golden" : now === 4 ? "vinyl-music-morning" : now === 3 ? "vinyl-music-game" : now === 2 ? "vinyl-music-night" : now === 0 ? "vinyl-music" : now === 1 ? "vinyl-music-b" : "vinyl-corner");
+      showPropStory(now === 10 ? "vinyl-music-prayer" : now === 9 ? "vinyl-music-dusk" : now === 8 ? "vinyl-music-bay" : now === 7 ? "vinyl-music-light" : now === 6 ? "vinyl-music-train" : now === 5 ? "vinyl-music-golden" : now === 4 ? "vinyl-music-morning" : now === 3 ? "vinyl-music-game" : now === 2 ? "vinyl-music-night" : now === 0 ? "vinyl-music" : now === 1 ? "vinyl-music-b" : "vinyl-corner");
       return;
     }
     if (story === "whiteboard") { onLookChange("board"); lookTo("board"); return; }
@@ -863,6 +864,7 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     "vinyl-music-morning": { zh: "♪ 早安咖啡。☕ 114 BPM 陽光 D 大調，木箱鼓、鋼琴和鐵琴輕快開場。點唱片換下一首，點唱針停止。", en: "♪ Morning Pour. ☕ 114 BPM sunlit D major: cajon, bright piano and vibraphone in an upbeat groove. Tap the record for the next piece, tap the needle to stop." },
     "vinyl-music-train": { zh: "♪ 雨霽首班車。點唱片換下一首，點唱針停止。", en: "♪ First Train After Rain. Tap the record for the next piece, tap the needle to stop." },
     "vinyl-music-bay": { zh: "♪ 海灣傍晚的窗。點唱片換下一首，點唱針停止。", en: "♪ Windows at the Bay. Tap the record for the next piece, tap the needle to stop." },
+    "vinyl-music-prayer": { zh: "♪ 星空下的禱告。點唱片換下一首，點唱針停止。", en: "♪ Prayer Beneath the Stars. Tap the record for the next piece, tap the needle to stop." },
     "vinyl-music-dusk": { zh: "♪ 初燈時分。點唱片換下一首，點唱針停止。", en: "♪ First Lamps of Dusk. Tap the record for the next piece, tap the needle to stop." },
     "vinyl-music-light": { zh: "♪ 留燈的人。點唱片換下一首，點唱針停止。", en: "♪ A Light Left On. Tap the record for the next piece, tap the needle to stop." },
     "vinyl-music-golden": { zh: "♪ 金色潮汐。🌅 112 BPM 陽光 F 大調，平台鋼琴、長笛、寬廣墊音與 808 律動。點唱片換下一首，點唱針停止。", en: "♪ Golden Tide. 🌅 112 BPM sunlit F major: grand piano, concert flute, wide pad and tuned 808 groove. Tap the record for the next piece, tap the needle to stop." },
@@ -899,15 +901,17 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
     const train = createFirstTrain({ onError: () => { current = -1; deckSync(); } }), light = createLightLeftOn({ onError: () => { current = -1; deckSync(); } });
     const bayRecording = createRecording(bayWindows, { onError: () => { current = -1; deckSync(); } });
     const duskRecording = createRecording(firstLamps, { onError: () => { current = -1; deckSync(); } });
-    const order = [0, 1, 2, 3, 6, 7, 4, 5, 8, 9];
-    const stopAll = () => { duskRecording.stop(); bayRecording.stop(); train.stop(); light.stop(); base.stop(); epic.stop(); game.stop(); morning.stop(); golden.stop(); };
-    const startAt = (i) => { stopAll(); const ok = i === 0 ? base.start(0) : i === 1 ? base.start(1) : i === 2 ? epic.start(0, { playlist: true }) : i === 3 ? game.start(0) : i === 4 ? morning.start(0) : i === 6 ? train.start() : i === 7 ? light.start() : i === 8 ? bayRecording.start() : i === 9 ? duskRecording.start() : golden.start(0); current = ok ? i : -1; return current; };
+    const prayerRecording = createRecording(prayer, { onError: () => { current = -1; deckSync(); } });
+    const order = [0, 1, 2, 3, 6, 7, 4, 5, 8, 9, 10];
+    const stopAll = () => { prayerRecording.stop(); duskRecording.stop(); bayRecording.stop(); train.stop(); light.stop(); base.stop(); epic.stop(); game.stop(); morning.stop(); golden.stop(); };
+    const startAt = (i) => { stopAll(); const ok = i === 0 ? base.start(0) : i === 1 ? base.start(1) : i === 2 ? epic.start(0, { playlist: true }) : i === 3 ? game.start(0) : i === 4 ? morning.start(0) : i === 6 ? train.start() : i === 7 ? light.start() : i === 8 ? bayRecording.start() : i === 9 ? duskRecording.start() : i === 10 ? prayerRecording.start() : golden.start(0); current = ok ? i : -1; return current; };
     return {
       start: (w) => startAt(w === 1 ? 1 : 0) >= 0,
       stop() { stopAll(); current = -1; },
       resume() { base.resume?.(); epic.resume?.(); game.resume?.(); morning.resume?.(); golden.resume?.(); },
       next() { const first = mood === "series" ? 2 : mood === "night" ? 3 : 0; return startAt(current < 0 ? first : order[(order.indexOf(current) + 1) % order.length]); }, // returns the piece now playing, or -1
       state() {
+        if (current === 10) return { ...prayerRecording.state(), side: 10 };
         if (current === 9) return { ...duskRecording.state(), side: 9 };
         if (current === 8) return { ...bayRecording.state(), side: 8 };
         if (current === 7) return { ...light.state(), side: 7 };

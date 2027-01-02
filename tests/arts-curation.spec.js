@@ -49,8 +49,8 @@ for (const lang of ["zh", "en"]) {
       }
       await expect(roomGallery.locator("li").nth(4).locator(".room-film-link")).toHaveCount(0);
       const film = page.locator("#showcase-short-film");
-      await expect(film.locator("li")).toHaveCount(4);
-      await expect(film.locator("#leave-the-light-on, #first-train-after-rain, #violet-ferry, #before-city-wakes")).toHaveCount(4);
+      await expect(film.locator("li")).toHaveCount(5);
+      await expect(film.locator("#leave-the-light-on, #the-tabernacle, #first-train-after-rain, #violet-ferry, #before-city-wakes")).toHaveCount(5);
       await expect(film.locator("#violet-ferry a")).toHaveAttribute("href", "https://youtu.be/nRkOG8jQypA");
       await expect(film.locator("#before-city-wakes a")).toHaveAttribute("href", "https://youtu.be/hyW98fGWmpQ");
       await expect(film.locator("#after-the-last-train, #one-beat-behind")).toHaveCount(0);

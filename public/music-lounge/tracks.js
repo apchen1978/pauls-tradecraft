@@ -1,3 +1,4 @@
+import { prayer } from "./prayer-beneath-the-stars.js?v=auto";
 import { morningAvenue } from "./morning-light-on-the-avenue.js?v=auto";
 import { helsinki } from "./helsinki-blue-hour.js?v=auto";
 import { firstLamps } from "./first-lamps-of-dusk.js?v=auto";
@@ -106,6 +107,12 @@ export const TRACKS = [
     engine: "recording", seconds: 167, rooms: ["Room 05"], home: "Room 05", cover: helsinki.cover,
     mood: { zh: "冬日港灣漸藍，白樺桌上的燈亮了。", en: "A lamp comes on over the birch desk as the winter harbour turns blue." },
     made: { zh: "鋼琴從弱拍起步，電鋼琴和貝斯以每分鐘 88 拍輕輕跟上。中段留給顫音琴回答，最後只剩一個鋼琴長音。", en: "Piano enters on the offbeat, joined by electric piano and bass at 88 BPM. A vibraphone answers midway through, and a single piano note lingers at the end." },
+  },
+  {
+    id: "prayer-beneath-the-stars", title: { zh: prayer.title, en: prayer.titleEn }, recording: prayer.src,
+    engine: "recording", seconds: 90, rooms: ["Room 01", "Room 02", "Room 05"], cover: prayer.cover,
+    mood: { zh: "曠野星空下，一盞暖燈與一場安靜的禱告。", en: "A warm light and a quiet prayer beneath the vast desert sky." },
+    made: { zh: "為短片《會幕：神與摩西相會之處》創作的純音樂配樂，鋼琴與弦樂逐漸展開。保留原本九十秒的情緒起伏與寧靜收束，獨立成一首默想樂章。", en: "Originally composed for The Tabernacle, with piano and strings unfolding gently. The original ninety-second arc and quiet ending are preserved as a standalone piece for reflection." },
   },
   {
     id: "windows-at-the-bay", title: { zh: bayWindows.title, en: bayWindows.titleEn }, recording: bayWindows.src,

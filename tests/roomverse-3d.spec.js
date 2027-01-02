@@ -1723,7 +1723,7 @@ test("Room 01 the music follows the mood, the little robot hints at the record p
   expect(errors).toEqual([]);
 });
 
-test("Room 01 the window-side robot is the DJ: a tap starts the music with a cover, each next tap changes the piece (thirteen pieces)", async ({ page }) => {
+test("Room 01 the window-side robot is the DJ: a tap starts the music with a cover, each next tap changes the piece (fourteen pieces)", async ({ page }) => {
   test.setTimeout(120000);
   const errors = []; page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(`${PAGE}?lang=zh&mood=slow&hint=0`);
@@ -1745,7 +1745,7 @@ test("Room 01 the window-side robot is the DJ: a tap starts the music with a cov
   await expect.poll(async () => (await state()).title, { timeout: 8000, message: "the third piece is Room 04's Bund swing" }).toBe("十里洋場");
   await expect(page.locator("#robotBubble [data-cover]")).toHaveAttribute("src", /room04-record-cover-3-v1\.webp/);
   await expect.poll(async () => (await state()).notes, { timeout: 10000, message: "the swing plays" }).toBeGreaterThan(20);
-  expect(await page.evaluate(() => window.__room.musicTracks?.() ?? null)).toEqual(["晨曦", "追劇夜", "十里洋場", "午後上行", "早安咖啡", "週日華爾滋", "金色潮汐", "雨霽首班車", "留燈的人", "渡口的燈", "海灣傍晚的窗", "初燈時分", "晨光大道"]);
+  expect(await page.evaluate(() => window.__room.musicTracks?.() ?? null)).toEqual(["晨曦", "追劇夜", "十里洋場", "午後上行", "早安咖啡", "週日華爾滋", "金色潮汐", "雨霽首班車", "留燈的人", "渡口的燈", "海灣傍晚的窗", "初燈時分", "晨光大道", "星空下的禱告"]);
   await page.waitForTimeout(1800);
   await tapRobot();
   await expect.poll(async () => (await state()).title, { timeout: 8000, message: "the fourth piece is the ambient groove" }).toBe("午後上行"); // old -> new: 微光慢拍 -> 午後上行 (renamed 2026-11-24)
@@ -1795,6 +1795,11 @@ test("Room 01 the window-side robot is the DJ: a tap starts the music with a cov
   await expect.poll(async () => (await state()).title).toBe("晨光大道");
   await expect.poll(async () => (await state()).currentTime, { timeout: 15000 }).toBeGreaterThan(.15);
   await expect(page.locator("#robotBubble [data-cover]")).toHaveAttribute("src", /sleeve-morning-light-on-the-avenue\.webp/);
+  await page.waitForTimeout(1800);
+  await tapRobot();
+  await expect.poll(async () => (await state()).title).toBe("星空下的禱告");
+  await expect.poll(async () => (await state()).currentTime, { timeout: 15000 }).toBeGreaterThan(.15);
+  await expect(page.locator("#robotBubble [data-cover]")).toHaveAttribute("src", /prayer-beneath-the-stars\.webp/);
   await page.waitForTimeout(1800);
   await tapRobot();
   await expect.poll(async () => (await state()).title, { timeout: 8000, message: "and back" }).toBe("晨曦");
