@@ -30,7 +30,6 @@ Original Room 05 theme by Paul × AI. 88 BPM, 60 bars. The 48 kHz stereo master 
 - [Salamander Grand Piano](https://github.com/sfzinstruments/SalamanderGrandPiano) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), via Tonejs/audio. Trimmed, transposed, filtered and mixed with delay and reverb. See [piano credits](../../public/prototype/roomverse-3d/audio/piano/LICENSE.txt).
 - Vibraphone and percussion from Versilian Studios and contributors, [VCSL](https://github.com/sgossner/VCSL), [CC0](https://creativecommons.org/publicdomain/zero/1.0/). See [individual hits](../../public/prototype/roomverse-3d/audio/morning/LICENSE.txt). Electric piano, bass, kick and rim resonances use original synthesis.
 - Gallery and Lounge reuse the existing Room 05 entrance poster and its wide thumbnail byte for byte. The two earlier concept paintings retain their own entries.
-* The shared media player streams three existing ROOMVERSE recordings, **Lights at the Landing / 渡口的燈**, **First Lamps of Dusk / 初燈時分** and **Windows at the Bay / 海灣傍晚的窗**, from their Music Lounge manifests. No new recording, film, catalogue change or gallery item. Playback needs user interaction and AAC support.
 
 ## Nordic finish, second pass (January 2027)
 
