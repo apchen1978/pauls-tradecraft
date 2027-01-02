@@ -4,6 +4,7 @@ import { atelier, cups } from "./atelier.js?v=auto";
 import { harbour, loadHarbour } from "./harbour.js?v=auto";
 import { lighting } from "./lighting.js?v=auto";
 import { steam } from "./steam.js?v=auto";
+import { createFloorCompanion } from "./floor-companion.js?v=auto";
 
 // Eye, yaw (clockwise towards the reading corner), pitch, vertical FOV.
 // Each location is a safe pivot. Cut between them instead of interpolating
@@ -16,7 +17,7 @@ const views={
   harbour:[.12,1.254,-1.782,1,-2,49],
   rear:[-.02,1.42,-1.57,180,-7,57],
   middle:[0,1.38,0,0,-9,69],
-  joinery:[.678,.36,.862,-49,-4,65]
+  joinery:[.78,.34,.90,-22,-10,58]
 };
 
 export async function start(canvas,initial,onRecord,onDoor) {
@@ -25,10 +26,12 @@ export async function start(canvas,initial,onRecord,onDoor) {
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(48,1,.018,270);
   const mood={value:initial}, lights=lighting(mood);
   const [panoramas,props]=await Promise.all([maps,models,lights.printReady]);
+  const robotSource=props[0]?.clone();
   const checks=atelier(scene,lights.material,props);
   lights.bake(renderer,scene);
   const exterior=harbour(scene,mood,panoramas);
   const coffee=steam(scene,mood,cups);
+  const companion=createFloorCompanion(scene,robotSource,mood.value,checks);
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   let view="entry",yaw=views.entry[3],pitch=views.entry[4],zoom=1,frame=0,last=0,dirty=true;
   let spinning=false, brewing=false, kept=false;
@@ -37,7 +40,8 @@ export async function start(canvas,initial,onRecord,onDoor) {
   function render(t) {
     frame=0;
     const nearRecord=spinning && view==="records" && Math.cos((yaw+72)*degrees)>.6;
-    const drift=(mood.value===2 || nearRecord) && !reduced.matches && !document.hidden;
+    const greeting=companion?.isActive() && !reduced.matches && !document.hidden;
+    const drift=(mood.value===2 || nearRecord || greeting) && !reduced.matches && !document.hidden;
     if(renderer.getContext().isContextLost()) return;
     // Snow or a turning record redraws the room. Steam alone needs only the
     // small window over each cup, fifteen times a second.
@@ -54,6 +58,7 @@ export async function start(canvas,initial,onRecord,onDoor) {
       camera.updateProjectionMatrix();
       exterior.update(reduced.matches?0:t/1000);
       if(nearRecord && drift) lights.material.uniforms.rotationAngle.value=t*Math.PI/900;
+      companion?.step(t,reduced.matches);
       camera.updateMatrixWorld();
       coffee.update(renderer,reduced.matches?7.3:t/1000);
       renderer.render(scene,camera);
@@ -123,6 +128,10 @@ export async function start(canvas,initial,onRecord,onDoor) {
     const rect=canvas.getBoundingClientRect();
     const ray=new T.Raycaster();
     ray.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},camera);
+    if(companion?.hitTest(ray)) {
+      companion.trigger(performance.now(),reduced.matches,draw);
+      return;
+    }
     const hit=ray.intersectObjects(scene.children.filter(m=>m.isMesh))[0]?.point;
     if(!hit) return;
     if(hit.x<-2.77 && Math.abs(hit.z+.395+.692)<.25 && hit.y>=.675 && hit.y<.835) onRecord();
@@ -143,6 +152,7 @@ export async function start(canvas,initial,onRecord,onDoor) {
     cancelAnimationFrame(frame);
     reduced.removeEventListener("change",draw);
     document.removeEventListener("visibilitychange",draw);
+    companion?.dispose();
   },{once:true});
   reduced.addEventListener("change",draw);
   document.addEventListener("visibilitychange",draw);
@@ -159,8 +169,9 @@ export async function start(canvas,initial,onRecord,onDoor) {
     },
     change(mode){
       if(mode===mood.value) return;
-      mood.value=mode; exterior.change(mode); draw();
+      mood.value=mode; exterior.change(mode); companion?.syncMood(mode); draw();
     },
+    companion:()=>companion?.info(camera,canvas)??null,
     physicsAudit:()=>checks,
     info:()=>({view,eye:camera.position.toArray(),yaw,pitch,zoom,spinning,mood:mood.value,meshes:meshes.length,
       vertices:meshes.reduce((sum,m)=>sum+m.geometry.attributes.position.count,0),
