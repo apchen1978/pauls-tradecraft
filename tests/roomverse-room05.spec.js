@@ -253,6 +253,72 @@ for(const width of [390,1440]){
 }
 
 for(const width of [390,1440]){
+  test.describe("harbour sound "+width,()=>{
+    test.use({viewport:{width,height:width===390?844:900}});
+    test("lies under the record, never starts alone, rests with it and can be switched off",async({page})=>{
+      test.setTimeout(120000);
+      await page.goto(room+"?lang=zh&mood=blue");
+      await page.locator("#enter").click();
+      await ready(page);
+      const sound=()=>page.evaluate(()=>window.__room05.harbour()), button=page.locator("#harbour");
+      await expect(button).toHaveText("港灣聲：開");
+      await page.waitForTimeout(800);
+      expect(await sound()).toMatchObject({on:false,context:"none"});
+      if(!await page.locator("audio").evaluate(a=>!!a.canPlayType("audio/mp4"))) return;
+      await page.locator("#play").click();
+      await expect.poll(async()=>(await sound()).level,{timeout:20000}).toBeGreaterThan(.0005);
+      expect(await sound()).toMatchObject({on:true,context:"running"});
+      // Still there when the next record comes on, in another light.
+      await page.locator("#next").click();
+      await page.locator('#moods [data-key="snow"]').click();
+      await expect(page.locator("audio")).toHaveAttribute("src",/lights-at-the-landing/);
+      await expect.poll(()=>page.locator("audio").evaluate(a=>!a.paused && a.currentTime>0),{timeout:20000}).toBe(true);
+      expect((await sound()).on).toBe(true);
+      await page.locator("#play").click();
+      await expect.poll(async()=>(await sound()).context,{timeout:8000}).toBe("suspended");
+      expect((await sound()).on).toBe(false);
+      await page.locator("#play").click();
+      await expect.poll(async()=>(await sound()).on,{timeout:20000}).toBe(true);
+      // Off leaves the music alone, and the room remembers.
+      await button.click();
+      await expect(button).toHaveText("港灣聲：關");
+      await expect(button).toHaveAttribute("aria-pressed","false");
+      await expect.poll(async()=>(await sound()).context,{timeout:8000}).toBe("suspended");
+      expect(await page.locator("audio").evaluate(a=>a.paused)).toBe(false);
+      await fits(page);
+      await page.reload();
+      await page.locator("#enter").click();
+      await ready(page);
+      await expect(button).toHaveText("港灣聲：關");
+      await page.locator("#play").click();
+      await expect.poll(()=>page.locator("audio").evaluate(a=>!a.paused && a.currentTime>0),{timeout:20000}).toBe(true);
+      expect(await sound()).toMatchObject({on:false,context:"none"});
+      await page.locator("#lang").click();
+      await expect(button).toHaveText("Harbour: off");
+    });
+    test("stays well below all four recordings",async({page})=>{
+      test.setTimeout(120000);
+      await page.goto(room);
+      const loud=await page.evaluate(async()=>{
+        const {harbourGraph,VOLUME}=await import("/prototype/roomverse-3d/helsinki/harbour-sound.js");
+        const rms=d=>20*Math.log10(Math.sqrt(d.reduce((s,v)=>s+v*v,0)/d.length));
+        const c=new OfflineAudioContext(1,44100*40,44100), g=c.createGain();
+        g.gain.value=VOLUME; g.connect(c.destination);
+        harbourGraph(c,g,0,505).plan(40);
+        const out=[rms((await c.startRendering()).getChannelData(0))];
+        for(const name of ["helsinki-blue-hour","lights-at-the-landing","first-lamps-of-dusk","windows-at-the-bay"]) {
+          const file=await (await fetch("/music-lounge/"+name+".m4a")).arrayBuffer();
+          try { out.push(rms((await new OfflineAudioContext(1,1,44100).decodeAudioData(file)).getChannelData(0))); } catch { /* no AAC here */ }
+        }
+        return out;
+      });
+      expect(loud[0]).toBeGreaterThan(-46);
+      for(const music of loud.slice(1)) expect(music-loud[0]).toBeGreaterThan(15);
+    });
+  });
+}
+
+for(const width of [390,1440]){
   test.describe("story "+width,()=>{
     test.use({viewport:{width,height:width===390?844:900},hasTouch:width===390});
     test("sketchbook, screen, chair, cup and Helsi tell it, by tap and by key, and the controls fold away",async({page})=>{

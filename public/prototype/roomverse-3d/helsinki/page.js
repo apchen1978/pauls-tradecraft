@@ -8,6 +8,7 @@ import { bayWindows } from "/music-lounge/windows-at-the-bay.js?v=auto";
 
 import { createStoryCard } from "../story-card.js?v=auto";
 import { initImmersiveDock } from "../immersive-dock.js?v=auto";
+import { createHarbourSound } from "./harbour-sound.js?v=auto";
 import { ORDER, PAGES, CARD, LINES, HELSI } from "./story.js?v=auto";
 
 const $=id=>document.getElementById(id);
@@ -25,7 +26,7 @@ const copy={
     views:"選擇視角",moods:"選擇光線",view:["入口","工作桌","閱讀椅","唱機","港灣","回望入口","站到房間中間","小赫的角落"],
     mood:["雪晨","藍色時光","雪夜"],full:"全螢幕",exit:"退出",plus:"放大",minus:"縮小",
     companion:"小赫，打個招呼",tip:{joinery:"點一下小赫，牠會跟你打招呼",desk:"點一下素描本，看設計師寫了什麼",chair:"點一下椅子，或那杯咖啡"},
-    sketch:"素描本，翻開來看",laptop:"筆電，看看螢幕",chair:"閱讀椅，聽它的故事",cup:"小桌上的咖啡",toMusic:"去聽音樂",toRooms:"去別的房間",shut:"關閉",deck:["唱片機，播放音樂","唱片機，暫停音樂"],previous:"上一首",next:"下一首",play:"播放",pause:"暫停",sleep:"定時停止播放",off:"不計時",min:" 分鐘",error:"無法播放這首曲子。"
+    sketch:"素描本，翻開來看",laptop:"筆電，看看螢幕",chair:"閱讀椅，聽它的故事",cup:"小桌上的咖啡",toMusic:"去聽音樂",toRooms:"去別的房間",shut:"關閉",deck:["唱片機，播放音樂","唱片機，暫停音樂"],previous:"上一首",next:"下一首",play:"播放",pause:"暫停",sleep:"定時停止播放",harbour:["港灣聲：關","港灣聲：開"],off:"不計時",min:" 分鐘",error:"無法播放這首曲子。"
   },
   en:{
     title:"Helsinki Blue Hour",caption:"A winter harbour, warm lamplight and vinyl. Stay from snowy morning to blue hour.",
@@ -37,7 +38,7 @@ const copy={
     views:"Views",moods:"Light",view:["Entry","Desk","Chair","Records","Harbour","Look back","Stand in the middle","Meet Helsi"],
     mood:["Snow morning","Blue hour","Snow night"],full:"Full screen",exit:"Exit",plus:"Zoom in",minus:"Zoom out",
     companion:"Helsi, say hello",tip:{joinery:"Tap Helsi to say hello",desk:"Tap the sketchbook to read a page",chair:"Tap the chair, or the coffee"},
-    sketch:"Sketchbook, open it",laptop:"Laptop, look at the screen",chair:"Reading chair, hear its story",cup:"The coffee on the small table",toMusic:"Go to the music",toRooms:"Visit another room",shut:"Close",deck:["Record player, play music","Record player, pause music"],previous:"Previous recording",next:"Next recording",play:"Play",pause:"Pause",sleep:"Sleep timer",off:"Timer off",min:" min",error:"This recording is unavailable."
+    sketch:"Sketchbook, open it",laptop:"Laptop, look at the screen",chair:"Reading chair, hear its story",cup:"The coffee on the small table",toMusic:"Go to the music",toRooms:"Visit another room",shut:"Close",deck:["Record player, play music","Record player, pause music"],previous:"Previous recording",next:"Next recording",play:"Play",pause:"Pause",sleep:"Sleep timer",harbour:["Harbour: off","Harbour: on"],off:"Timer off",min:" min",error:"This recording is unavailable."
   }
 };
 
@@ -52,6 +53,23 @@ const player=createTrackPlayer({
   onState:showPlay,
   onError:()=>{ $("audioError").textContent=copy[lang].error; }
 });
+// The harbour lies under the music: it starts and stops with the record.
+const harbour=createHarbourSound(), HARBOUR="roomverse.room05.harbour";
+let water=true;
+try { water=localStorage.getItem(HARBOUR)!=="0"; } catch { /* not remembered, still works */ }
+harbour.change(mood);
+function showHarbour(){
+  const {playing,pending}=player.state();
+  harbour.set(water && (playing || (pending && harbour.playing())));
+  $("harbour").textContent=copy[lang].harbour[+water];
+  $("harbour").setAttribute("aria-pressed",String(water));
+}
+$("harbour").onclick=()=>{
+  water=!water;
+  try { localStorage.setItem(HARBOUR,water?"1":"0"); } catch { /* as above */ }
+  if(water) harbour.wake();
+  showHarbour();
+};
 function showPlay({playing,pending,index}){
   const track=records[Math.max(0,index)];
   room?.playing(playing);
@@ -61,12 +79,16 @@ function showPlay({playing,pending,index}){
   $("deck").setAttribute("aria-pressed",String(playing||pending));
   $("play").textContent=(playing||pending?"Ⅱ  "+copy[lang].pause:"▷  "+copy[lang].play)+" · "+(lang==="zh"?track.title:track.titleEn);
   $("play").setAttribute("aria-pressed",String(playing||pending));
+  showHarbour();
 }
 function toggle(){
   $("audioError").textContent="";
   const s=player.state();
   if(s.playing||s.pending) player.pause();
-  else player.play(Math.max(0,s.index));
+  else {
+    if(water) harbour.wake();
+    player.play(Math.max(0,s.index));
+  }
 }
 $("play").onclick=$("deck").onclick=toggle;
 // Everything that answers a tap, from the picture or from the keyboard.
@@ -118,6 +140,7 @@ function placeSpot(id,at){
   if(at) Object.assign(spot.style,{left:at.x+"px",top:at.y+"px",width:at.w+"px",height:at.h+"px"});
 }
 function skip(delta){
+  if(water) harbour.wake();
   $("audioError").textContent="";
   player.play((Math.max(0,player.state().index)+delta+records.length)%records.length);
 }
@@ -152,7 +175,7 @@ function setView(key){
   told=false; hush(); sync();
 }
 function setMood(next){
-  mood=next; room.change(mood); url();
+  mood=next; room.change(mood); harbour.change(mood); url();
   if(card.open()) card.turn(times[mood]);
   sync();
 }
@@ -232,7 +255,7 @@ async function enter(){
     canvas.hidden=false;
     room=await start(canvas,mood,act,placeSpot);
     canvas.addEventListener("webglcontextlost",fallback,{once:true});
-    window.__room05=room;
+    window.__room05={...room,harbour:harbour.info};
     $("welcome").hidden=true;
     for(const id of ["controls","tools","music"]) $(id).hidden=false;
     canvas.focus({preventScroll:true});

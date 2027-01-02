@@ -59,3 +59,7 @@ Same plan, views, music, outdoor pictures, cover and Gallery. Everything below i
 All words are in `story.js`; no object, texture or 3D cost was added. The sketchbook on the desk opens Room 01's story card (`../story-card.js`) with one page per light: turning the page changes the light, and changing the light turns the page. The laptop, the reading chair and the guest's coffee each have one line. Helsi has one per light, with buttons to the record player and to the other rooms; neither starts the music. The third page answers Room 01's second plant note. Each has a keyboard button, Escape closes, and a tip shows in the Desk, Chair and Helsi views until something there is tapped.
 
 Full screen uses the fold-away dock of Rooms 01 to 03 (`../immersive-dock.js`), and remembers the choice with them.
+
+## Harbour sound (January 2027)
+
+`harbour-sound.js` makes slow water, small laps with a few drips, and a distant ferry horn about every one to two and a half minutes, all in Web Audio with no file to download. It lies under the record player's music: it fades in when a tune starts, fades out and sleeps when it pauses, and never starts by itself. Snow night is quieter and more muffled. The button beside the sleep timer switches it off and is remembered. `harbourGraph()` builds the same sound in an offline context, which is how the level is tested against the four recordings.

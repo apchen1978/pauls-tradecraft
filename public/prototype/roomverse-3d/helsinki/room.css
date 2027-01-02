@@ -50,11 +50,14 @@ canvas:active { cursor:grabbing }
 footer { margin-top:12px }
 #credit { font-size:12px; margin-top:3px }
 #music { color:var(--amber); max-width:100% }
+#extras { display:flex; gap:6px }
+#harbour[aria-pressed=false] { color:var(--muted) }
 #previous, #next { font-size:25px; padding:0 8px; line-height:1 }
 #play { max-width:100%; overflow-wrap:anywhere }
 @media(max-width:650px) {
   #music { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; width:100% }
-  #sleep, #audioError { grid-column:1/-1 }
+  #extras, #audioError { grid-column:1/-1 }
+  #extras > * { flex:1 }
 }
 #shell.full { position:fixed; inset:0; max-width:none; display:flex; flex-direction:column; padding:0; background:#132331 }
 .full #intro, .full footer, .full header { display:none }
@@ -87,7 +90,7 @@ footer { margin-top:12px }
   #moods button { flex:1; padding:5px }
   #tools { top:8px; right:8px }
   #music { gap:4px }
-  #play, #sleep { padding:6px }
+  #play, #sleep, #harbour { padding:6px }
 }
 @media(max-height:530px) and (orientation:landscape){
   #stage { height:74svh }
