@@ -253,6 +253,105 @@ for(const width of [390,1440]){
 }
 
 for(const width of [390,1440]){
+  test.describe("story "+width,()=>{
+    test.use({viewport:{width,height:width===390?844:900},hasTouch:width===390});
+    test("sketchbook, screen, chair, cup and Helsi tell it, by tap and by key, and the controls fold away",async({page})=>{
+      test.setTimeout(180000);
+      await page.goto(room+"?lang=zh&mood=day");
+      await page.locator("#enter").click();
+      await ready(page);
+      const view=key=>page.locator('#views [data-key="'+key+'"]').click();
+      const card=page.locator("#sketchCard"), line=card.locator("[data-page-line]"), say=page.locator("#say"), said=page.locator("#sayLine"), tip=page.locator("#tip");
+      const press=async id=>{
+        await page.locator("#stage").scrollIntoViewIfNeeded();
+        const s=await page.locator("#room").boundingBox(), {at}=(await page.evaluate(()=>window.__room05.spots()))[id];
+        return width===390?page.touchscreen.tap(s.x+at[0],s.y+at[1]):page.mouse.click(s.x+at[0],s.y+at[1]);
+      };
+      await expect(tip).toBeHidden();
+      await view("desk");
+      await expect(tip).toHaveText("點一下素描本，看設計師寫了什麼");
+      await expect(tip).toBeVisible();
+      await page.waitForTimeout(200);
+      await press("sketch");
+      await expect(card).toBeVisible();
+      await expect(tip).toBeHidden();
+      await expect(line).toContainText("第一筆");
+      // Dark enough to read on the pale card: the page's own grey is not.
+      const contrast=await line.evaluate(p=>{
+        const light=c=>{ const [r,g,b]=c.match(/[\d.]+/g).map(v=>{ v/=255; return v<=.04045?v/12.92:((v+.055)/1.055)**2.4; }); return .2126*r+.7152*g+.0722*b; };
+        const a=light(getComputedStyle(p).color), b=light(getComputedStyle(p.parentElement).backgroundColor);
+        return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+      });
+      expect(contrast).toBeGreaterThan(7);
+      // Each page brings its own light, and the light buttons turn the page.
+      const next=card.locator("[data-page-next]");
+      await next.click();
+      await expect(line).toContainText("兩公分");
+      expect((await info(page)).mood).toBe(1);
+      await page.locator('#moods [data-key="snow"]').click();
+      await expect(line).toContainText("台北來信");
+      await page.locator("#lang").click();
+      await expect(line).toContainText("A letter from Taipei");
+      await page.locator("#lang").click();
+      await next.click();
+      expect((await info(page)).mood).toBe(0);
+      await page.keyboard.press("Escape");
+      await expect(card).toBeHidden();
+      await press("laptop");
+      await expect(said).toHaveText("第十二稿。檔名叫「最後一版」。");
+      await expect(page.locator("#sayMusic")).toBeHidden();
+      await view("chair");
+      await expect(say).toBeHidden();
+      await page.waitForTimeout(200);
+      await press("chair");
+      await expect(said).toContainText("第十一稿");
+      await press("cup");
+      await expect(said).toContainText("留給客人");
+      await page.locator("#sayClose").click();
+      await expect(say).toBeHidden();
+      await expect(page.locator("#room")).toBeFocused();
+      // The same from the keyboard.
+      await page.locator("#cup").focus();
+      await page.keyboard.press("Enter");
+      await expect(said).toContainText("留給客人");
+      await view("joinery");
+      await page.waitForTimeout(200);
+      await press("companion");
+      await expect(said).toContainText("六點就醒了");
+      expect((await page.evaluate(()=>window.__room05.companion())).active).toBe(true);
+      await page.locator("#sayRooms").click();
+      await expect(page.locator(".travel-door-card")).toHaveCount(4);
+      await page.keyboard.press("Escape");
+      await press("companion");
+      await page.locator("#sayMusic").click();
+      expect((await info(page)).view).toBe("records");
+      await expect(page.locator('#views [data-key="records"]')).toHaveAttribute("aria-pressed","true");
+      await expect(page.locator("#deck")).toHaveClass(/hint/);
+      await expect(page.locator("audio")).not.toHaveAttribute("src",/.+/);
+      // Full screen: the shared dock folds, comes back, and never traps.
+      const fold=page.locator(".dock-toggle");
+      await expect(fold).toBeHidden();
+      await page.locator("#immersiveEnter").click();
+      await fold.click();
+      await expect(page.locator("#controls")).toBeHidden();
+      await fold.click();
+      await expect(page.locator("#controls")).toBeVisible();
+      await view("desk");
+      await page.waitForTimeout(200);
+      await press("sketch");
+      const [foot,top]=await Promise.all(["#sketchCard","#controls"].map(id=>page.locator(id).boundingBox()));
+      expect(foot.y+foot.height).toBeLessThanOrEqual(top.y);
+      await fits(page);
+      await page.keyboard.press("Escape");
+      await expect(card).toBeHidden();
+      await expect(page.locator("#shell")).toHaveClass(/full/);
+      await page.keyboard.press("Escape");
+      await expect(page.locator("#shell")).not.toHaveClass(/full/);
+    });
+  });
+}
+
+for(const width of [390,1440]){
   test.describe("Helsi "+width,()=>{
     test.use({viewport:{width,height:width===390?844:900},hasTouch:width===390});
     test("says hello to a tap or a key, not through furniture or after a drag, and settles",async({page})=>{

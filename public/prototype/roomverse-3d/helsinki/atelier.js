@@ -238,6 +238,7 @@ export function atelier(root, material, models=[]) {
   // Left elevation. The player faces into the room and sits on four
   // isolation feet. Sleeves stand on the lower shelf, clear of dividers.
   let deck;
+  const things={};
   local(-2.975,0,-.395,Math.PI/2,()=>{
     cabinet(2.86,.675,.374,true);
     check("aisle by console",(desk[0]-.93)-(-2.975+.187),.85,1.45);
@@ -346,6 +347,7 @@ export function atelier(root, material, models=[]) {
     const mat=box(felt,-.394,.7425,.129,.424,.005,.318,.002);
     // One sketchbook, a pencil and a white stone. Nothing else.
     const sketch=book(-.412,.745,.14,.21,.15,0x5b6c83);
+    things.sketch=sketch.boundingBox;
     check("sketchbook on felt",sketch.boundingBox.min.y-mat.boundingBox.max.y);
     const weight=stone(white,-.452,.775,.118,.036,.019,.026,3.4,.5);
     check("paperweight on sketchbook",weight.boundingBox.min.y-.775);
@@ -356,7 +358,7 @@ export function atelier(root, material, models=[]) {
     mug(.672,top,.172);
     vase(-.766,top,-.262);
     deskLamp(lampShop, top, surface, { brass, opal });
-    placeLaptop({put,rod,check},models[2],top,mat,notebook);
+    things.laptop=placeLaptop({put,rod,check},models[2],top,mat,notebook);
   });
   local(-.52,0,.152,0,()=>{
     for(const s of sides) {
@@ -433,5 +435,9 @@ export function atelier(root, material, models=[]) {
   check("chair to desk aisle",nook[0]-.56-(desk[0]+.93),.8,1.2);
   check("rear circulation",2.251-.205-(.152+.304),.85,1.7);
   finish("Reading nook and pendant");
-  return {checks,player};
+  // What can be tapped for a line of the story, besides the player.
+  const around=([x,y,z],w,h)=>new T.Box3(new T.Vector3(x-w,y-h,z-w),new T.Vector3(x+w,y+h,z+w));
+  things.chair=around([nook[0],.44,nook[2]],.42,.41);
+  things.cup=around([cups[1][0],cups[1][1]-.024,cups[1][2]],.066,.045);
+  return {checks,player,things};
 }

@@ -20,7 +20,8 @@ const views={
   joinery:[.78,.34,.90,-22,-10,58]
 };
 
-export async function start(canvas,initial,onRecord,onDoor,onSpot,onGreet) {
+// onTap(id) says what was tapped, or null; onSpot(id,rect) where it is now.
+export async function start(canvas,initial,onTap,onSpot) {
   const maps=loadHarbour(), models=loadProps();
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"low-power"});
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(48,1,.018,270);
@@ -28,7 +29,7 @@ export async function start(canvas,initial,onRecord,onDoor,onSpot,onGreet) {
   const [panoramas,props]=await Promise.all([maps,models,lights.printReady]);
   // Room 05's cabinet robot paints its own copy, so take a clean one first.
   const robotSource=props[0]?.clone();
-  const {checks,player}=atelier(scene,lights.material,props);
+  const {checks,player,things}=atelier(scene,lights.material,props);
   // The arm moves, so it leaves no fixed shadow.
   player.lever.visible=false;
   const companion=createFloorCompanion(scene,robotSource,mood.value,checks);
@@ -90,6 +91,7 @@ export async function start(canvas,initial,onRecord,onDoor,onSpot,onGreet) {
   // and their keyboard buttons. The eye only ever stands in eight places, so
   // one look from each says whether furniture is in the way.
   const spots={deck:{box:player.box}};
+  for(const [id,box] of Object.entries(things)) if(box) spots[id]={box};
   if(companion) spots.companion={box:companion.box};
   for(const s of Object.values(spots)) {
     s.middle=s.box.getCenter(new T.Vector3()); s.clear={}; s.shown=null;
@@ -125,11 +127,7 @@ export async function start(canvas,initial,onRecord,onDoor,onSpot,onGreet) {
       s.shown=shown;
     }
   }
-  function greet() {
-    if(!companion) return;
-    companion.trigger(performance.now(),reduced.matches,draw);
-    onGreet();
-  }
+  const greet=()=>companion?.trigger(performance.now(),reduced.matches,draw);
   function draw() {
     dirty=true;
     if(!frame) frame=requestAnimationFrame(render);
@@ -155,6 +153,7 @@ export async function start(canvas,initial,onRecord,onDoor,onSpot,onGreet) {
     zoom=limit(zoom*factor,.8,2);
     draw();
   }
+  const reach=new T.Box3();
   const contacts=new Map();
   let tapped=null;
   const span=()=>{
@@ -190,16 +189,21 @@ export async function start(canvas,initial,onRecord,onDoor,onSpot,onGreet) {
     ray.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},camera);
     // Whatever stands nearest under the finger gets the tap.
     const hit=ray.intersectObjects(solid())[0], wall=hit?.distance??Infinity, robot=companion?.hit(ray)??Infinity;
-    if(robot<wall) return greet();
-    const deck=spots.deck.shown;
-    if(deck && wall>camera.position.distanceTo(spots.deck.middle)-.3) {
-      // Never smaller than a fingertip, however far away the player is.
-      const {x,y,w,h}=deck;
-      if(Math.abs(e.clientX-rect.left-x-w/2)<=Math.max(24,w/2) && Math.abs(e.clientY-rect.top-y-h/2)<=Math.max(24,h/2)) return onRecord();
+    if(robot<wall) return onTap("companion");
+    const point=hit?.point, x=e.clientX-rect.left, y=e.clientY-rect.top;
+    for(const id of ["cup","sketch","laptop","chair"]) {
+      // The cup stands on a bare table and the chair on its rug.
+      if(point && spots[id] && reach.copy(spots[id].box).expandByScalar(.004).containsPoint(point)) return onTap(id);
     }
-    if(!hit) return;
-    const {point}=hit;
-    if(point.z>2.28 && Math.abs(point.x-1.92)<.53 && point.y<2.23) onDoor();
+    if(point && point.z>2.28 && Math.abs(point.x-1.92)<.53 && point.y<2.23) return onTap("door");
+    // Small things far away: never less than a fingertip, and nearest first.
+    let best=null, least=Infinity;
+    for(const [id,s] of Object.entries(spots)) {
+      if(!s.shown || id==="companion" || wall<=camera.position.distanceTo(s.middle)-.3) continue;
+      const {x:left,y:top,w,h}=s.shown, dx=Math.abs(x-left-w/2), dy=Math.abs(y-top-h/2), whole=id==="deck";
+      if(dx<=Math.max(24,whole?w/2:0) && dy<=Math.max(24,whole?h/2:0) && Math.hypot(dx,dy)<least) { best=id; least=Math.hypot(dx,dy); }
+    }
+    onTap(best);
   });
   canvas.addEventListener("keydown",e=>{
     const key=e.key, move={ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,10],ArrowDown:[0,-10]}[key];
@@ -243,6 +247,7 @@ export async function start(canvas,initial,onRecord,onDoor,onSpot,onGreet) {
       if(mode===mood.value) return;
       mood.value=mode; exterior.change(mode); companion?.syncMood(mode); draw();
     },
+    spots:()=>Object.fromEntries(Object.entries(spots).map(([id,s])=>[id,{shown:s.shown,at:screen(s.middle)}])),
     companion:()=>companion && {...companion.info(),shown:spots.companion.shown,at:screen(spots.companion.middle)},
     physicsAudit:()=>checks,
     info:()=>({view,eye:camera.position.toArray(),yaw,pitch,zoom,spinning,deck:spots.deck.shown,arm:player.lever.rotation.y,platter:player.plate.rotation.y,mood:mood.value,meshes:meshes.length,

@@ -47,7 +47,8 @@ function painted(put,g,finish,scale=1){
 function companion({local,put,check,ball},body){
   // Build the shared fittings at their original 46 cm scale before
   // reducing the entire assembly to fit the 41 cm deep cabinet.
-  const size=.6, mist=0x849fb2;
+  // Sage with a cream belt: Helsi, by the desk, is the white and blue one.
+  const size=.6, sage=0xa5b095, cream=0xebe2d1;
   body.computeBoundingBox();
   const p=body.attributes.position;
   const points=Array.from({length:p.count},(_,i)=>new T.Vector3().fromBufferAttribute(p,i));
@@ -59,9 +60,9 @@ function companion({local,put,check,ball},body){
       const sole=points.reduce((low,p)=>side*p.x>0?Math.min(low,p.y):low,Infinity);
       check("robot sole",sole*size);
     }
-    const bounds=painted(put,body,0xeee9dd,size);
+    const bounds=painted(put,body,sage,size);
     check("robot to sideboard",bounds.min.y-.715);
-    bounds.union(painted(put,belt,mist,size));
+    bounds.union(painted(put,belt,cream,size));
     bounds.union(painted(put,detail,null,size));
     bounds.union(painted(put,glow,0xc5e1ec,size));
     bounds.union(painted(put,screen,0x192935,size));

@@ -32,7 +32,16 @@ canvas:active { cursor:grabbing }
 #deck.hint::before { animation:breathe 2.8s ease-in-out infinite }
 @keyframes breathe { 0%,100% { opacity:.4 } 50% { opacity:1 } }
 @media(prefers-reduced-motion:reduce) { #deck.hint::before { animation:none; opacity:.8 } }
-#tip { position:absolute; width:max-content; left:50%; bottom:14px; transform:translateX(-50%); max-width:calc(100% - 24px); padding:7px 16px; border-radius:2rem; background:#132331d9; color:var(--ink); text-align:center; pointer-events:none }
+#tip { position:absolute; width:max-content; left:50%; bottom:calc(var(--r05-dock,0px) + 14px); transform:translateX(-50%); max-width:calc(100% - 24px); padding:7px 16px; border-radius:2rem; background:#132331d9; color:var(--ink); text-align:center; pointer-events:none }
+#say { position:absolute; z-index:5; display:grid; grid-template-columns:1fr 44px; align-items:center; gap:2px 6px; width:max-content; left:50%; bottom:calc(var(--r05-dock,0px) + 14px); transform:translateX(-50%); max-width:min(440px,calc(100% - 24px)); padding:8px 8px 8px 18px; border-radius:20px; background:#132331ee; box-shadow:0 8px 28px #0006 }
+#sayLine { color:var(--ink); font-size:16px; line-height:1.55 }
+#sayClose { padding:0; border-color:transparent; font-size:20px }
+#say div { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:6px }
+#sayMusic { background:var(--amber); color:#192d3c; border-color:transparent; font-weight:650 }
+#shell #sketchCard b { color:#3d5a73 }
+#shell #sketchCard p { color:#22303c; font-size:16px }
+#shell #sketchCard [data-page-next] { background:#1d3549; color:#fff }
+#shell #sketchCard [data-page-close] { color:#44525d }
 #tools { position:absolute; top:12px; right:12px }
 #tools button { background:#132331de }
 #minus, #plus { font-size:20px; padding:0 }
@@ -51,7 +60,12 @@ footer { margin-top:12px }
 .full #intro, .full footer, .full header { display:none }
 .full main { min-height:0; flex:1; display:flex; flex-direction:column }
 .full #stage { height:auto; flex:1; min-height:0; border-radius:0 }
-.full #controls { padding:7px max(10px,env(safe-area-inset-left)) max(7px,env(safe-area-inset-bottom)); max-height:34dvh; overflow:auto }
+/* The dock from ../immersive-dock.js floats over the picture in full screen. */
+#shell.full #controls { position:absolute; z-index:4; border:0; max-height:42dvh; overflow:auto; justify-content:center; padding:8px 12px; background:#132331c4 }
+#shell.full .dock-toggle { background:#132331e6; border-color:var(--border) }
+@media not all and (min-width:769px) and (hover:hover) and (pointer:fine) {
+  #shell.full #controls { left:0; right:0; bottom:0; padding:8px max(10px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-bottom)) }
+}
 @media(max-width:1050px){
   #controls { justify-content:center }
   #views, #moods { justify-content:center }

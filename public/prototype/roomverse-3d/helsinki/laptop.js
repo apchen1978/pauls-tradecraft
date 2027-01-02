@@ -65,6 +65,7 @@ export function placeLaptop({put,rod,check},g,top,mat,notebook){
   check("keyboard in front of screen",keycaps.min.z-glass.max.z,.015,.03);
   check("trackpad in front of keys",pad.min.z-keycaps.max.z,.02,.03);
   check("display below sightline",1.168-bounds.max.y,.18,.22);
+  return bounds;
 }
 
 // Original, text-free furniture drawing. All three projections use the
