@@ -42,6 +42,7 @@ export async function start(canvas,initial,onTap,onSpot) {
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   let view="entry",yaw=views.entry[3],pitch=views.entry[4],zoom=1,frame=0,last=0,dirty=true;
   let spinning=false, brewing=false, kept=false, calm=reduced.matches;
+  let auroraVisible=false, canvasVisible=true;
   const degrees=Math.PI/180;
   const limit=(x,a,b)=>Math.min(b,Math.max(a,x));
   function render(t) {
@@ -56,11 +57,16 @@ export async function start(canvas,initial,onTap,onSpot) {
     // Close by, the record turns while it plays. From across the room only
     // the arm's short swing is drawn.
     const turning=spots.deck.shown && (player.swinging() || (spinning && near));
-    const drift=(mood.value===2 || turning || companion?.isActive()) && !reduced.matches && !document.hidden;
+    const motion=!reduced.matches && !document.hidden;
+    const vigorous=mood.value===2 || turning || companion?.isActive();
+    const aurora=mood.value===3 && auroraVisible && canvasVisible;
+    const drift=(vigorous || aurora) && motion;
     if(renderer.getContext().isContextLost()) return;
     // Snow or a turning record redraws the room. Steam alone needs only the
     // small window over each cup, fifteen times a second.
-    const turn=dirty || (drift && t-last>=40), wisp=!turn && !drift && brewing && t-last>=66;
+    // Aurora alone only needs ~11 redraws/s. Snow, the record and the
+    // companion keep their existing cadence; there is no new geometry.
+    const turn=dirty || (drift && t-last>=(vigorous?40:90)), wisp=!turn && !drift && brewing && t-last>=66;
     if(wisp && kept) {
       coffee.update(renderer,t/1000);
       coffee.redraw(renderer,camera);
@@ -71,10 +77,11 @@ export async function start(canvas,initial,onTap,onSpot) {
       camera.rotation.set(pitch*degrees,-yaw*degrees,0,"YXZ");
       camera.fov=limit((v[5]+(portrait?19:0)-(view==="entry" && camera.aspect>1.89?4:0))/zoom,28,94);
       camera.updateProjectionMatrix();
-      exterior.update(reduced.matches?0:t/1000);
       player.step(t,reduced.matches);
       companion?.step(t);
       camera.updateMatrixWorld();
+      auroraVisible=mood.value===3 && exterior.auroraInView(camera);
+      exterior.update(reduced.matches?0:t/1000, auroraVisible && canvasVisible && motion?t:null);
       findSpots();
       coffee.update(renderer,reduced.matches?7.3:t/1000);
       renderer.render(scene,camera);
@@ -85,7 +92,9 @@ export async function start(canvas,initial,onTap,onSpot) {
       dirty=false;
       last=t;
     }
-    if(drift || (brewing && !document.hidden)) frame=requestAnimationFrame(render);
+    // The camera may just have turned towards the aurora; keep the loop alive
+    // from this frame. Facing away, a quiet room returns to its idle behavior.
+    if(((vigorous || (mood.value===3 && auroraVisible && canvasVisible)) && motion) || (brewing && !document.hidden)) frame=requestAnimationFrame(render);
   }
   // Where the record player and the companion are on screen, for their taps
   // and their keyboard buttons. The eye only ever stands in eight places, so
@@ -221,8 +230,10 @@ export async function start(canvas,initial,onTap,onSpot) {
   }
   const observer=new ResizeObserver(resize);
   observer.observe(canvas);
+  const visibility=new IntersectionObserver(([entry])=>{canvasVisible=entry.isIntersecting;draw();});
+  visibility.observe(canvas);
   canvas.addEventListener("webglcontextlost",()=>{
-    observer.disconnect();
+    observer.disconnect(); visibility.disconnect();
     cancelAnimationFrame(frame);
     reduced.removeEventListener("change",settle);
     document.removeEventListener("visibilitychange",draw);
@@ -250,6 +261,7 @@ export async function start(canvas,initial,onTap,onSpot) {
     spots:()=>Object.fromEntries(Object.entries(spots).map(([id,s])=>[id,{shown:s.shown,at:screen(s.middle)}])),
     companion:()=>companion && {...companion.info(),shown:spots.companion.shown,at:screen(spots.companion.middle)},
     physicsAudit:()=>checks,
+    aurora:()=>({visible:auroraVisible && canvasVisible,...exterior.auroraInfo()}),
     info:()=>({view,eye:camera.position.toArray(),yaw,pitch,zoom,spinning,deck:spots.deck.shown,arm:player.lever.rotation.y,platter:player.plate.rotation.y,mood:mood.value,meshes:meshes.length,
       vertices:meshes.reduce((sum,m)=>sum+m.geometry.attributes.position.count,0),
       triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls,

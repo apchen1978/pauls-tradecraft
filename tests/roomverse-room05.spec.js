@@ -19,7 +19,7 @@ test.afterEach(({page})=>{expect(errors.get(page)).toEqual([]);});
 for(const lang of ["zh","en"]) for(const width of [390,1440]){
   test.describe(lang+" "+width,()=>{
     test.use({viewport:{width,height:width===390?844:900},hasTouch:width===390});
-    test("home to Helsinki, three lights, views, travel, return",async({page})=>{
+    test("home to Helsinki, four lights, views, travel, return",async({page})=>{
       test.setTimeout(180000);
       const hit=l=>width===390?l.tap():l.click();
       await page.goto("/?lang="+lang+"#home-immersive-collection");
@@ -35,7 +35,7 @@ for(const lang of ["zh","en"]) for(const width of [390,1440]){
       expect(initial.mood).toBe(1);
       const assets=await page.evaluate(()=>performance.getEntriesByType("resource")
         .map(r=>new URL(r.name).pathname.split("/").pop()).filter(n=>n.startsWith("harbour-")).sort());
-      expect(assets).toEqual(["blue","day","night"].map(k=>"harbour-"+k+(width===390?"-mobile":"")+".webp"));
+      expect(assets).toEqual(["aurora","blue","day","night"].map(k=>"harbour-"+k+(width===390?"-mobile":"")+".webp"));
       expect(initial.vertices).toBeLessThan(LEDGER.scene.vertices);
       expect(initial.drawCalls).toBeLessThan(LEDGER.openingDrawCalls.phone);
       expect(initial.triangles).toBeGreaterThan(50000);
@@ -81,7 +81,7 @@ for(const lang of ["zh","en"]) for(const width of [390,1440]){
       for(const [name,count] of [["desk",4],["desk chair",4],["side table",3],["lounge",4],["cabinet",8]]){
         for(const kind of ["sole","joint"]) expect(checks.filter(c=>c.tag===name+" "+kind)).toHaveLength(count);
       }
-      for(const [i,key] of ["day","blue","snow"].entries()){
+      for(const [i,key] of ["day","blue","snow","aurora"].entries()){
         const button=page.locator('[data-key="'+key+'"]');
         await hit(button);
         await expect(button).toHaveAttribute("aria-pressed","true");
@@ -119,6 +119,17 @@ for(const lang of ["zh","en"]) for(const width of [390,1440]){
       await fits(page);
       await hit(page.locator("#portfolioHome"));
       await expect(page).toHaveURL("/?lang="+(lang==="en"?"zh":"en"));
+      // A shared rare-night URL opens directly, with the same interior, silent until a gesture.
+      await page.goto(room+"?lang="+lang+"&mood=aurora");
+      await hit(page.locator("#enter"));
+      await ready(page);
+      await expect(page.locator('#moods [data-key="aurora"]')).toHaveText(lang==="en"?"Aurora Night":"極光之夜");
+      await expect(page.locator('#moods [data-key="aurora"]')).toHaveAttribute("aria-pressed","true");
+      expect((await info(page)).mood).toBe(3);
+      await expect(page.locator("#play")).toContainText(lang==="en"?"Prayer Beneath the Stars":"星空下的禱告");
+      expect((await page.evaluate(()=>window.__room05.physicsAudit())).filter(x=>!x.pass)).toEqual([]);
+      await expect(page.locator("audio")).not.toHaveAttribute("src",/.+/);
+      await fits(page);
     });
   });
 }
@@ -131,7 +142,7 @@ test("coffee steam moves in every light, rests when no cup is in view or motion 
   await page.locator("#enter").click();
   await ready(page);
   const frame=async()=>(await info(page)).frame;
-  for(const key of ["day","blue","snow"]){
+  for(const key of ["day","blue","snow","aurora"]){
     await page.locator('[data-key="'+key+'"]').click();
     await page.locator('[data-key="desk"]').click();
     const before=await frame();
@@ -150,6 +161,110 @@ test("coffee steam moves in every light, rests when no cup is in view or motion 
   const calm=await frame();
   await page.waitForTimeout(1500);
   expect(await frame()).toBe(calm);
+});
+
+for(const lang of ["zh","en"]) for(const width of [390,1440]){
+  test.describe("Aurora and Prayer "+lang+" "+width,()=>{
+    test.use({viewport:{width,height:width===390?844:900},hasTouch:width===390});
+    test("only cues in silence, pairs once while playing, and keeps the five-side cycle",async({page})=>{
+      test.setTimeout(180000);
+      const title=lang==="en"?"Prayer Beneath the Stars":"星空下的禱告";
+      const theme=lang==="en"?"Helsinki Blue Hour":"赫爾辛基的藍色時光";
+      const audio=page.locator("audio"), play=page.locator("#play"), next=page.locator("#next"), previous=page.locator("#previous");
+      const mood=key=>page.locator('#moods [data-key="'+key+'"]').click();
+      const open=async key=>{await page.goto(room+"?lang="+lang+"&mood="+key);await page.locator("#enter").click();await ready(page);};
+      const sounds=()=>page.evaluate(()=>window.__room05.harbour());
+      const requests=[];
+      page.on("request",r=>{if(new URL(r.url()).pathname.endsWith(".m4a"))requests.push(r.url());});
+      const playing=async name=>{
+        await expect(audio).toHaveAttribute("src",new RegExp(name+"\\.m4a"));
+        await expect.poll(()=>audio.evaluate(a=>!a.paused && a.currentTime>.1),{timeout:30000}).toBe(true);
+      };
+      await open("aurora");
+      await expect(play).toContainText(title);
+      await expect(audio).not.toHaveAttribute("src",/.+/);
+      expect(requests).toEqual([]);
+      await mood("aurora");
+      await expect(audio).not.toHaveAttribute("src",/.+/);
+      await mood("blue");
+      await expect(play).toContainText(theme);
+      await mood("aurora");
+      await expect(play).toContainText(title);
+      await expect(audio).not.toHaveAttribute("src",/.+/);
+      expect(requests).toEqual([]);
+      await play.click();
+      await playing("prayer-beneath-the-stars");
+      await expect.poll(async()=>(await sounds()).musicGain).toBe(.65);
+      const before=await audio.evaluate(a=>{
+        a.dataset.reloads="0"; a.addEventListener("loadstart",()=>a.dataset.reloads=String(+a.dataset.reloads+1));
+        return a.currentTime;
+      });
+      await mood("aurora");
+      await page.waitForTimeout(250);
+      expect(await audio.evaluate(a=>a.currentTime)).toBeGreaterThanOrEqual(before);
+      await expect(audio).toHaveAttribute("data-reloads","0");
+      await next.click(); await playing("helsinki-blue-hour");
+      await expect.poll(async()=>(await sounds()).musicGain).toBe(1);
+      // Re-clicking this already selected mood must not override an explicit next.
+      await mood("aurora"); await playing("helsinki-blue-hour");
+      await mood("snow"); await playing("helsinki-blue-hour");
+      await mood("aurora"); await playing("prayer-beneath-the-stars");
+      await expect.poll(async()=>(await sounds()).musicGain).toBe(.65);
+      const switched=await audio.evaluate(a=>({time:a.currentTime,reloads:a.dataset.reloads}));
+      await mood("aurora");
+      await page.waitForTimeout(250);
+      expect(await audio.evaluate(a=>a.currentTime)).toBeGreaterThanOrEqual(switched.time);
+      await expect(audio).toHaveAttribute("data-reloads",switched.reloads);
+      await play.click();
+      await expect.poll(()=>audio.evaluate(a=>a.paused)).toBe(true);
+      // Explicit skip uses the cued side even from a completely silent visit.
+      await open("aurora"); await previous.click(); await playing("windows-at-the-bay");
+      await play.click(); await expect.poll(()=>audio.evaluate(a=>a.paused)).toBe(true);
+      await mood("snow"); await mood("aurora"); await expect(play).toContainText(title);
+      await expect(audio).toHaveAttribute("src",/windows-at-the-bay/);
+      await mood("blue"); await expect(play).toContainText(lang==="en"?"Windows at the Bay":"海灣傍晚的窗");
+      await expect.poll(()=>audio.evaluate(a=>a.paused)).toBe(true);
+      await mood("aurora"); await next.click(); await playing("helsinki-blue-hour");
+      const audit=await page.evaluate(()=>window.__room05.physicsAudit());
+      expect(audit).toHaveLength(233); expect(audit.filter(x=>!x.pass)).toEqual([]);
+    });
+  });
+}
+
+test("Aurora emission drifts only while its upper window is visible and motion is allowed",async({page})=>{
+  test.setTimeout(180000);
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(room+"?lang=en&mood=aurora");
+  await page.locator("#enter").click();
+  await ready(page);
+  const state=()=>page.evaluate(()=>window.__room05.aurora());
+  await page.locator('#views [data-key="harbour"]').click();
+  await page.locator("#stage").scrollIntoViewIfNeeded();
+  await expect.poll(state).toMatchObject({visible:true,active:false,elapsed:0});
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await expect.poll(state).toMatchObject({visible:true,active:true});
+  const before=(await state()).elapsed;
+  await expect.poll(async()=>(await state()).elapsed,{timeout:12000}).toBeGreaterThan(before+.6);
+  await page.locator('#views [data-key="middle"]').click();
+  await page.evaluate(()=>window.__room05.look(180,0));
+  await expect.poll(state).toMatchObject({visible:false,active:false});
+  const still=(await state()).elapsed;
+  await page.waitForTimeout(600);
+  expect((await state()).elapsed).toBe(still);
+  await page.evaluate(()=>window.__room05.look(0,0));
+  await expect.poll(state).toMatchObject({visible:true,active:true});
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await expect.poll(state).toMatchObject({visible:true,active:false});
+  const calm=(await state()).elapsed;
+  await page.waitForTimeout(500);
+  expect((await state()).elapsed).toBe(calm);
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await expect.poll(state).toMatchObject({visible:true,active:true});
+  await page.evaluate(()=>{document.body.style.paddingBottom="200vh";scrollTo(0,document.body.scrollHeight);});
+  await expect.poll(state).toMatchObject({visible:false,active:false});
+  await page.locator('#moods [data-key="blue"]').click();
+  await expect.poll(state).toMatchObject({visible:false,active:false});
+  await expect(page.locator("audio")).not.toHaveAttribute("src",/.+/);
 });
 
 for(const width of [390,1440]){
@@ -370,6 +485,9 @@ for(const width of [390,1440]){
       await page.locator("#lang").click();
       await expect(line).toContainText("A letter from Taipei");
       await page.locator("#lang").click();
+      await next.click();
+      await expect(line).toContainText("今晚難得放晴");
+      expect((await info(page)).mood).toBe(3);
       await next.click();
       expect((await info(page)).mood).toBe(0);
       await page.keyboard.press("Escape");

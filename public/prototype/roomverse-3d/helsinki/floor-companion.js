@@ -608,14 +608,14 @@ export function createFloorCompanion(scene, robotGeo, moodValue, checks) {
   addCheck("floor companion clear of rug", 0.676 - worldBounds.max.x, 0.02, 0.25);
   addCheck("floor companion clear of desk chair", worldBounds.min.x - (-0.24), 0.30, 1.00);
 
-  // Match Room 05's three winter moods: snowy morning, blue hour and snowy night.
+  // Match the three winter light levels; Aurora Night shares the snowy-night interior.
   const LIGHTS = [
     { sky: 0xf0f4f8, ground: 0xd9cbb6, ambient: 1.48, glass: 0xf6fbff, edge: 1.28, lamp: 0, front: 0xf6f3ee, fill: 0.62, env: 0.62 },
     { sky: 0xc9dbf2, ground: 0xbea48a, ambient: 1.00, glass: 0x7ba5f0, edge: 1.30, lamp: 3.1, front: 0xffdfc0, fill: 0.34, env: 0.44 },
     { sky: 0xadc0dc, ground: 0xa28162, ambient: 0.72, glass: 0x4f75b5, edge: 0.85, lamp: 3.4, front: 0xffcea2, fill: 0.28, env: 0.30 },
   ];
   function syncMood(mode) {
-    const l = LIGHTS[mode];
+    const l = LIGHTS[Math.min(mode, LIGHTS.length - 1)];
     hemi.color.setHex(l.sky); hemi.groundColor.setHex(l.ground); hemi.intensity = l.ambient;
     key.color.setHex(l.glass); key.intensity = l.edge;
     lampFill.intensity = l.lamp;

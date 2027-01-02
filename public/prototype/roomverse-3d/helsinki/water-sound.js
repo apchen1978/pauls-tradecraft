@@ -10,6 +10,8 @@ function sequence(seed) {
 const MOODS=[
   {level:1,glass:1900,lap:1},
   {level:.92,glass:1500,lap:.85},
+  {level:.75,glass:950,lap:.6},
+  // The occasional clear aurora night keeps the same quiet harbour as snow night.
   {level:.75,glass:950,lap:.6}
 ];
 
