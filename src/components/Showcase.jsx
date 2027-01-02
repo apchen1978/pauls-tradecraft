@@ -12,6 +12,13 @@ const wideAt = (index, count, item) => {
   if (index === 4) return { li: "sm:col-span-2 xl:col-span-3", row: "sm:flex-row" };
   return { li: "xl:col-span-3", row: "xl:flex-row" };
 };
+// Published Roomverse Sessions used by the arts cards; Room 05 has no film yet.
+const roomFilms = {
+  "Room 01": { href: "https://youtu.be/mLVw8rXFeKE", zh: "台北客廳 · 60 分鐘", en: "Taipei Focus · 60 min" },
+  "Room 02": { href: "https://youtu.be/7wYYni7NzOo", zh: "布魯克林雨夜 · 60 分鐘", en: "Brooklyn Rain · 60 min" },
+  "Room 03": { href: "https://youtu.be/6fDyvGcvYfc", zh: "灣區夜未眠 · 50 分鐘", en: "A Quiet Night In · 50 min" },
+  "Room 04": { href: "https://youtu.be/9Q8NnHqQ3Dg", zh: "上海慢板 · 60 分鐘", en: "Shanghai, Slowly · 60 min" },
+};
 const wideImage = { "sm:flex-row": "sm:w-2/5 sm:shrink-0 sm:self-start", "xl:flex-row": "xl:w-2/5 xl:shrink-0 xl:self-start", "": "" };
 
 function ShowcaseImage({ item, index }) {
@@ -207,6 +214,7 @@ export default function Showcase() {
                 <ul className="mx-auto mt-10 grid w-full max-w-[28rem] grid-cols-1 gap-12 md:mx-0 md:mt-14 md:max-w-none md:grid-cols-2 md:gap-9 lg:grid-cols-5 lg:gap-5 max-sm:max-w-none max-sm:relative max-sm:-mx-5 max-sm:scroll-px-5 max-sm:flex max-sm:w-auto max-sm:snap-x max-sm:snap-mandatory max-sm:gap-4 max-sm:overflow-x-auto max-sm:px-5 max-sm:pb-2 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
                   {item.rooms.map((room, roomIndex) => {
                     const href = withDemoLang(room.href, lang);
+                    const film = roomFilms[room.no];
                     return (
                       <li key={room.href} id={"showcase-" + room.href.split("?")[0].split("/").filter(Boolean).at(-1)} className="scroll-mt-24 flex max-sm:w-[80%] max-sm:shrink-0 max-sm:snap-start">
                         <div className="flex w-full flex-col">
@@ -235,14 +243,15 @@ export default function Showcase() {
                             <p className="mt-1 text-sm text-[#b9ae9a]">{room.light}</p>
                             <p className="mt-2 text-xs text-[#9a8f7d]">{item.how}</p>
                             <p className="sr-only">{room.desc}</p>
-                            {room.no === "Room 03" && (
+                            {film && (
                               <a
-                                href="https://youtu.be/6fDyvGcvYfc"
+                                href={film.href}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="mt-3 inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-[#f2c48a] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d3ad62]"
+                                className="room-film-link mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-sm text-sm font-semibold text-[#f2c48a] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d3ad62]"
                               >
-                                {lang === "en" ? "A Quiet Night In · 50 min" : "灣區夜未眠 · 50 分鐘"}
+                                {film[lang]}
+                                <span className="sr-only"> · YouTube</span>
                                 <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
                               </a>
                             )}
