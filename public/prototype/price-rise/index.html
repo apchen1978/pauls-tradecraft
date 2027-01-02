@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="description" content="原紙漲價，五家紙杯客戶先跟誰談？AI 讀文件，程式算毛利，你做決定。示範資料。">
+<meta name="description" content="原紙漲價，30 家紙杯客戶先跟誰談？AI 讀文件，程式算毛利，你做決定。示範資料。">
 <meta name="color-scheme" content="light"><title>原紙漲了，先跟誰談？ · Paul's Tradecraft</title>
 <link rel="canonical" href="https://paulstradecraft.com/prototype/price-rise/">
 <link rel="stylesheet" href="./styles.css?v=auto">
@@ -14,7 +14,7 @@
 <main>
 <section class="intro">
   <h1>原紙漲了，先跟誰談？</h1>
-  <p>你是紙杯外銷的業務總監，今天是 2027 年 3 月 15 日。AI 讀完 14 份文件，程式依規則排好五家客戶，最後由你決定。</p>
+  <p>你是紙杯外銷的業務總監，今天是 2027 年 3 月 15 日。AI 讀完 14 份文件和 25 則業務備註，程式依規則排好 30 家客戶，最後由你決定。</p>
   <p class="small">示範／成效未驗證。公司、人物與數字都是合成資料。<span lang="en">This demo is in Chinese for now.</span></p>
 </section>
 
@@ -29,16 +29,17 @@
 
 <section class="sum" aria-live="polite">
   <div><span>成本實際上升</span><b id="up"></b></div>
-  <div class="loss"><span>不處理，五家一年少賺</span><b id="lost"></b></div>
+  <div class="loss"><span>不處理，30 家一年少賺</span><b id="lost"></b></div>
   <div class="back"><span id="back-label"></span><b id="back"></b><progress id="bar" max="1" value="0" aria-label="已決定條件的補回比例"></progress></div>
 </section>
 
 <div class="desk" id="desk">
   <section class="board" aria-labelledby="board-title">
-    <div class="board-head"><h2 id="board-title">五家客戶的決策矩陣</h2>
+    <div class="board-head"><h2 id="board-title">30 家客戶的決策矩陣</h2>
       <p class="legend"><span><i class="cell raise first">漲</i>往漲價推</span><span><i class="cell wait first">等</i>往等待推</span><span><i class="cell raise">漲</i>空心：有觸發，但排序在後</span></p></div>
+    <div class="batch" id="batch"></div>
     <table><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody></table>
-    <p class="small">規則有先後，排最前面的那一條（實心）決定分區。點一家客戶，打開試算和談判。</p>
+    <p class="small">規則有先後，排最前面的那一條（實心）決定分區。點一家客戶，打開情報和試算；前五家（A–E）另有完整文件和談判演練。</p>
   </section>
   <aside class="panel" id="panel" aria-labelledby="panel-title" hidden></aside>
 </div>

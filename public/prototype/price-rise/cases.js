@@ -68,4 +68,19 @@ ${t.price?`On its own it covers only part of the paper increase, so we propose $
 
 Could we speak before Friday?`
 }
-export const letter=(id,terms)=>plain[id](terms)
+// One plain notice for the customers without a story of their own.
+const chinese=['09','14','15','16','17','18','19','27','30']
+function notice(c,t) {
+  const sooner=t.days<c.terms
+  if(chinese.includes(c.id))return `您好：
+
+食品級淋膜原紙漲價，${c.goods}的單價需要調整 ${pct(t.price)}${t.freeze?`，前 ${t.freeze} 個月先維持原價`:''}。${sooner?`付款條件希望一併改為${t.days?` ${t.days} 天`:'預付'}。`:''}
+
+生效日與細節，等我們談定後以書面確認。有任何問題，請直接打給我。`
+  return `Hello,
+
+The cost of food-grade coated paper has risen. We need to change your unit prices by ${pct(t.price)}${t.freeze?`, and we will hold today's prices for the first ${t.freeze} months`:''}.${sooner?` We would also like to move to ${t.days?`payment within ${t.days} days`:'payment in advance'}.`:''}
+
+We will confirm the start date and details in writing once we have agreed them. Could we talk this week?`
+}
+export const letter=(c,terms)=>plain[c.id]?plain[c.id](terms):notice(c,terms)
