@@ -93,7 +93,7 @@ export function listeningNote(key, lang, selection="") {
       get("p").textContent=page.text;
       [...group.children].forEach((b,i)=>b.setAttribute("aria-pressed",String(i===n)));
       const piece=stories[id][1].some(f=>f[0]===page.piece)?page.piece:stories[id][1][0][0];
-      link.href="/?lang="+lang+"&object="+id+"&lens=art&piece="+piece+"#signature-story";
+      link.href="/?lang="+lang+"&object="+id+"&lens=art&piece="+piece+(room?"":"&track="+key)+"#signature-story";
     }
     pages.forEach(({label},i)=>{
       const b=document.createElement("button");

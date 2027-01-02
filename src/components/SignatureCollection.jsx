@@ -1,6 +1,7 @@
 import { ArrowUpRight, ArrowRight } from "@phosphor-icons/react";
 import { useState, useEffect, useRef } from "react";
 import {artImage,storyLinks} from "../../public/prototype/trade-radar/object-stories.js";
+import { Reveal } from "./Reveal.jsx";
 import { pageUrl } from "../portfolioPages.js";
 
 import { objects, initial, study, conversations, stories } from "../data/tradeObjects.js";
@@ -57,7 +58,8 @@ export function Expressions({lang}) {
     const resume=fromBuyer||(query.has("object")&&!object)?null:readDeal(object?.id);
     const scene=object&&lens==="art"?2:object&&lens==="english"?1:0;
     const frame=scene===2?stories[object.id][1].findIndex(([key])=>key===query.get("piece")):0;
-    return {id:object?.id||resume?.id,scene,frame:Math.max(0,frame),resume,fromBuyer,fromGallery:frame>=0&&scene===2};
+    const track=object&&scene===2&&frame>=0&&query.get("track")===stories[object.id][0]?stories[object.id][0]:null;
+    return {id:object?.id||resume?.id,scene,frame:Math.max(0,frame),resume,fromBuyer,track,fromGallery:!track&&frame>=0&&scene===2};
   });
   const {resume}=entry;
   const [index,pick]=useState(()=>Math.max(0,objects.findIndex(o=>o.id===entry.id)));
@@ -68,6 +70,7 @@ export function Expressions({lang}) {
     if(i===index)return;
     stop.current?.();
     report("");
+    setShowReveal(false);
     pick(i);
   }
   const [scene,select]=useState(entry.scene||0);
@@ -113,7 +116,7 @@ export function Expressions({lang}) {
     location.assign(href+"&table=1");
   }
   const talk=conversations[id];
-  const [,frames]=stories[id];
+  const [track,frames]=stories[id];
   const links=storyLinks(obj,!en);
   const [key,zh,eng,caption,english]=frames[frame];
   const image=[productImage(obj),radar+face+"-neutral-800.webp",artImage(key)][scene];
@@ -134,6 +137,14 @@ export function Expressions({lang}) {
   const fromBuyer=entry.fromBuyer&&id===entry.id;
   const fromGallery=entry.fromGallery&&id===entry.id&&entry.frame===frame;
   const circle=scene!==0||fromBuyer;
+  const pilot=id==="uk"||id==="tools-us";
+  const [showReveal,setShowReveal]=useState(false);
+  function nextScene(){
+    const reveal=scene===2&&pilot;
+    setShowReveal(reveal);
+    select((scene+1)%3);
+    if(reveal)requestAnimationFrame(()=>document.querySelector(".reveal-study summary")?.focus());
+  }
   const labels=t(["商務判斷","英文對話","美學故事"],["Trade","English","Art"]);
   const action=[t("帶入 TradeRadar","Take to TradeRadar"),t("和 "+buyer.split(" ")[0]+" 練習","Practise with "+buyer.split(" ")[0]),
     fromGallery?t("回到這幅畫","Back to the painting"):t("欣賞完整畫作","View artwork")][scene];
@@ -157,7 +168,7 @@ export function Expressions({lang}) {
           <span lang="en"><i>0{index+1} / 08</i>{scene===1?buyer:obj.title}</span>
         </div>
         <div className="sig-panel">
-          <small>{fromBuyer&&scene!==1&&<>{buyer} → </>}{["TradeRadar","Well Said","AI Arts"][scene]}　/　{(scene===2?name:t(obj.region+" · "+name,obj.market+" · "+name))}{scene!==2&&t(" 示範"," demo")}</small>
+          <small>{fromBuyer&&scene!==1&&<>{buyer} → </>}{["TradeRadar","Well Said","AI Arts"][scene]}　/　{(scene===2?name:t(obj.region+" · "+name,obj.market+" · "+name))}{scene!==2&&(fromBuyer?t(" · 標準示範"," · standard example"):t(" 示範"," demo"))}</small>
           <h3 lang={scene===1?"en":undefined}>{[trial.title,"“"+trial.ask.en+"”",t(zh,eng)][scene]}</h3>
           {scene===0&&<>
             <p>{trial.intro}</p>
@@ -173,6 +184,7 @@ export function Expressions({lang}) {
             {scene===0?<><strong>{trial.metric}</strong><p>{trial.note}</p></>:scene===1?
               <><q lang="en">{id==="de"||!tone?talk[2+tone*2]:trial.reply}</q>{!en&&<p>{id==="de"||!tone?talk[3+tone*2]:trial.tip}</p>}</>:<p>{t(caption,english)}</p>}
           </div>
+          {scene===0&&pilot&&<Reveal id={id} knobs={knobs} t={t} expanded={showReveal}/>}
           {scene!==2&&(scene===1||status||proposal||!samePick(comparison,knobs))&&<div className="sig-memory">
             <small>THE DEAL MEMORY</small>　{trial.line}
             {!samePick(comparison,knobs)&&<p>{proposal?t("試談提案","Proposal"):t("前案","Before")} · {other.metric}
@@ -185,11 +197,12 @@ export function Expressions({lang}) {
           </div>}
           <div className="sig-go">
             <a href={href} onClick={scene===0?visitRadar:scene===1?rehearse:visitPainting} {...(scene===1||(scene===2&&(busy||proposal))?outside:{})}>{action}{scene===1?<ArrowUpRight/>:<ArrowRight/>}</a>
-            <button type="button" onClick={()=>select((scene+1)%3)}>{t(["接著說英文","接著看故事","回到試算"][scene],["Try English","See the story","Back to trade"][scene])} →</button>
+            <button type="button" onClick={nextScene}>{scene===2&&pilot?(id==="uk"?t("看七天怎麼省","Find the week"):t("算算一半是多少","Price the split")):t(["接著說英文","接著看故事","回到試算"][scene],["Try English","See the story","Back to trade"][scene])} →</button>
           </div>
           {scene===2&&<div className="sig-pairing">
             {id==="de"&&<a className="sig-walks" href={"/prototype/roomverse-3d/?from=home&lang="+lang}>{t("走進台北客廳","Enter Taipei Living Room")} →</a>}
-            <a className="sig-walks" href={links.music}>♫　{links.song}</a>
+            {entry.track===track?<span className="sig-origin-track">♫　{t("從《"+links.song+"》延伸 · 切回原分頁聽","From "+links.song+" · Listen in the original tab")}</span>:
+              <a className="sig-walks" href={links.music}>♫　{links.song}</a>}
             {entry.scene===2&&<a className="sig-walks" href={radar+"?lang="+lang+"&product="+id}>{t("回雷達看"+name,"Explore "+name+" in Radar")} →</a>}
           </div>}
         </div>
@@ -201,7 +214,8 @@ export function Expressions({lang}) {
             </div>
           </div>}
       </div>
-      <p className="sig-epilogue"><small>{circle?"THE CIRCLE OF DISCOVERY":"TAKE IT TO THE TABLE"}</small> {!circle?t("想得透，談得清，也看得見另一種可能。","Think it through. Talk it through. See it differently."):t("從任何一處開始，都能發現同一個人的另一面。","Start anywhere. Discover another side of the same mind.")}</p>
+      {!pilot||scene!==0?<p className="sig-epilogue"><small>{circle?"THE CIRCLE OF DISCOVERY":"TAKE IT TO THE TABLE"}</small> {!circle?t("想得透，談得清，也看得見另一種可能。","Think it through. Talk it through. See it differently."):t("從任何一處開始，都能發現同一個人的另一面。","Start anywhere. Discover another side of the same mind.")}</p>:
+      <p className="sig-epilogue"><small>THE REVEAL</small> {t("每一次好奇，都值得得到一個有價值的發現。","Every connection should reward curiosity.")}</p>}
       <p className="sig-credit">{scene===2?t("每一件物品背後，都有一筆生意、一場對話，以及一個故事。","Every object has a business, a conversation, and a story."):t("只帶入示範選項，試談不構成報價或核准。","Demo choices only. No quote or approval.")}</p>
     </div>
   </section>;

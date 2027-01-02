@@ -44,7 +44,7 @@ export function openBuyer(id,pick,lang,report){
       if(d?.v!==1||d.type!=="table:return"||d.id!==id||d.token!==token||!validPick(id,d.pick)||Date.now()-opened>=life)return end("expired");
       if(!samePick(pick,d.pick))end("proposal",d.pick)
     };
-    popup.postMessage({v:1,type:"table:start",id,pick,token},origin,[pipe.port2]);
+    popup.postMessage({v:1,type:"table:start",id,pick,token,desk:location.pathname.startsWith("/prototype/trade-radar/")},origin,[pipe.port2]);
     report("connected")
   }
   const cancel=()=>end("cancel");

@@ -26,7 +26,7 @@ export default function BelowFold({ onReady }) {
       {home && (
         <div id="selected-works" className="scroll-mt-24 bg-[#0B101B]">
           <SignatureCollection lang={lang} />
-          <div className="signature-link"><a href="#signature-story"><em>One Mind. Three Expressions.</em>　{lang === "zh" ? "八件物品，三個角度" : "Eight objects, three perspectives"} ↓</a></div>
+          <div className="signature-link"><a href={"/?lang="+lang+"&object=uk#signature-story"}><em>One Mind. Three Expressions.</em><span>{lang === "zh" ? "只改簽樣順序，能省七天嗎？" : "Can the order of approvals save a week?"}</span></a></div>
           <HomePlayLine />
           <div id="business-stories" className="scroll-mt-24">
             <TradeRadarFeature />
