@@ -42,8 +42,8 @@ for(const lang of ["zh","en"]) for(const width of [390,1440]){
       await expect(page.locator("audio")).not.toHaveAttribute("src",/.+/);
       const checks=await page.evaluate(()=>window.__room05.physicsAudit());
       expect(checks.filter(x=>!x.pass)).toEqual([]);
-      // Released checks (233), plus 7 entry scarf & linen tote clearance checks.
-      expect(checks.length).toBeGreaterThanOrEqual(240);
+      // Released checks (233), plus 4 Taipei letter checks (#2347) and 7 entry scarf & tote checks.
+      expect(checks.length).toBeGreaterThanOrEqual(244);
       for(const [name,count] of [["yoke post behind face",2],["arm into rear post",2],["arm post clear of cushion",2],
         ["rear post rises past rail",2],["curtain clear of sill",2],["sill stone",3],["sill stone inside edge",3],
         ["bowl stone",2],["paper roll",2],["bud vase to sill",1],["sketchbook on felt",1],["paperweight on sketchbook",1],["steam from the coffee",2],
@@ -226,7 +226,7 @@ for(const lang of ["zh","en"]) for(const width of [390,1440]){
       await expect.poll(()=>audio.evaluate(a=>a.paused)).toBe(true);
       await mood("aurora"); await next.click(); await playing("helsinki-blue-hour");
       const audit=await page.evaluate(()=>window.__room05.physicsAudit());
-      expect(audit).toHaveLength(240); expect(audit.filter(x=>!x.pass)).toEqual([]);
+      expect(audit).toHaveLength(244); expect(audit.filter(x=>!x.pass)).toEqual([]);
     });
   });
 }
@@ -642,7 +642,7 @@ test("Room 04 door to 05 and back, the Helsinki theme leads the five recordings"
   await page.locator("#play").click();
   if(await page.locator("audio").evaluate(a=>!!a.canPlayType("audio/mp4"))){
     const tracks=["helsinki-blue-hour","lights-at-the-landing","first-lamps-of-dusk","windows-at-the-bay","prayer-beneath-the-stars"];
-    await expect(page.locator("audio")).toHaveAttribute("src",/helsinki-blue-hour\.m4a\?v=4d82c56d95$/);
+    await expect(page.locator("audio")).toHaveAttribute("src",/helsinki-blue-hour\.m4a\?v=1313f05c6c$/);
     for(const [i,name] of tracks.entries()){
       if(i) await page.locator("#next").click();
       await expect.poll(()=>page.locator("audio").evaluate((a,id)=>a.src.includes("/"+id+".m4a?") && !a.paused && a.currentTime>0,name),{timeout:30000}).toBe(true);

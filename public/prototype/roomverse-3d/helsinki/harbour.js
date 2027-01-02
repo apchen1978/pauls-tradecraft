@@ -79,25 +79,39 @@ export function harbour(scene,timeOfDay,maps) {
   scene.add(pane);
   const random=randomSequence(314);
   const flakes=new T.BufferGeometry();
-  const xyz=Array.from({length:2400},()=>[random()*26-13,random()*10,-2.78-random()*15]).flat();
+  const count=2400;
+  const xyz=Array.from({length:count},()=>[random()*26-13,random()*10,-2.78-random()*15]).flat();
+  const picks=Array.from({length:count},()=>random());
   flakes.setAttribute("position",new T.Float32BufferAttribute(xyz,3));
-  const clock={value:0};
+  flakes.setAttribute("pick",new T.Float32BufferAttribute(picks,1));
+  const clock={value:0}, daylight={value:timeOfDay.value===0?1:0};
   const snow=new T.Points(flakes,new T.ShaderMaterial({
-    uniforms:{clock},transparent:true,depthWrite:false,
-    vertexShader:`uniform float clock;
+    uniforms:{clock,daylight},transparent:true,depthWrite:false,
+    vertexShader:`attribute float pick; uniform float clock, daylight;
       void main(){
+        if(daylight>.5 && pick>.42){
+          gl_Position=vec4(2.,2.,2.,1.);
+          gl_PointSize=0.;
+          return;
+        }
         vec3 p=position;
-        p.y=mod(p.y-clock*(.19+.075*sin(p.x)),10.)-.52;
-        p.x+=.24*sin(clock*.5+position.y);
+        float speed=mix(.19,.105,daylight);
+        p.y=mod(p.y-clock*(speed+.075*sin(p.x)),10.)-.52;
+        p.x+=mix(.24,.18,daylight)*sin(clock*(.5-.15*daylight)+position.y);
         vec4 v=modelViewMatrix*vec4(p,1.);
         gl_Position=projectionMatrix*v;
-        gl_PointSize=clamp(25./(-v.z),1.,5.);
+        gl_PointSize=clamp(mix(25.,19.,daylight)/(-v.z),1.,mix(5.,3.6,daylight));
       }`,
-    fragmentShader:`void main(){gl_FragColor=vec4(.86,.92,1.,.74*(1.-smoothstep(.1,.5,length(gl_PointCoord-.5))));}`
+    fragmentShader:`uniform float daylight;
+      void main(){
+        vec3 tone=mix(vec3(.86,.92,1.),vec3(.96,.96,.94),daylight);
+        float alpha=mix(.74,.46,daylight);
+        gl_FragColor=vec4(tone,alpha*(1.-smoothstep(.1,.5,length(gl_PointCoord-.5))));
+      }`
   }));
   snow.frustumCulled=false;
   scene.add(snow);
-  snow.visible=timeOfDay.value===2;
+  snow.visible=timeOfDay.value===0 || timeOfDay.value===2;
   return {
     update(seconds,timestamp=null){
       clock.value=seconds;
@@ -113,7 +127,8 @@ export function harbour(scene,timeOfDay,maps) {
     auroraInfo(){return {active:auroraPhase.value>=0,elapsed};},
     change(mode){
       sky.value=maps[mode];
-      snow.visible=mode===2;
+      daylight.value=mode===0?1:0;
+      snow.visible=mode===0 || mode===2;
     }
   };
 }
