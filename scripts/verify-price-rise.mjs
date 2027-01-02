@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {FILES,file} from '../public/prototype/price-rise/files.js'
 import {ANSWER} from '../public/prototype/price-rise/answer.js'
-import {customers,defaults,signals,rules,place,squeeze,plan,blank,suggested,needsReason,daysLeft} from '../public/prototype/price-rise/model.js'
+import {customers,defaults,signals,rules,place,squeeze,plan,blank,suggested,needsReason,daysLeft,shortfall,verifyBy} from '../public/prototype/price-rise/model.js'
 import {talks,letter} from '../public/prototype/price-rise/cases.js'
 
 const by=id=>customers.find(c=>c.id===id)
@@ -39,7 +39,7 @@ test('days alone do not pay for paper, except as protection',()=>{
   near(plan(by('C'),defaults,blank(by('C'))).total,0,1e-9)
 })
 test('the order Paul set decides, and distrusting a paper moves the customer',()=>{
-  assert.deepEqual(rules.map(r=>r.id),['legal','complaint','base','launch','credit','scale'])
+  assert.deepEqual(rules.map(r=>r.id),['legal','link','complaint','base','launch','credit','scale'])
   assert.deepEqual(customers.map(c=>place(c).bucket),['now','hold','swap','check','cond'])
   assert.ok(customers.every(c=>place(c).conflict))
   assert.equal(place(by('A'),['clause']).bucket,'swap')
@@ -48,7 +48,16 @@ test('the order Paul set decides, and distrusting a paper moves the customer',()
   assert.equal(place(by('C'),['launch']).bucket,'cond')
   assert.equal(place(by('D'),['link']).bucket,'now')
   assert.equal(place(by('D'),['link']).conflict,false)
+  assert.equal(place(by('D')).fired[0].id,'link');assert.equal(verifyBy,'2027-03-17')
   assert.equal(daysLeft('2027-03-24'),9)
+})
+test('what is not recovered is explained by its real cause',()=>{
+  const g=id=>shortfall(by(id),defaults,suggested[id],[])
+  near(g('A').strategic/1000,42.6);near(g('C').strategic/1000,6.4);near(g('B').complaint/1000,8.6)
+  for(const id of ['A','B','C','D','E'])near(g(id).open,0,1e-6)
+  const sum=customers.reduce((a,c)=>a+g(c.id).strategic+g(c.id).complaint,0);near(sum/1e4,5.8,.05)
+  // A price set too low is not a strategic cost.
+  const low=shortfall(by('A'),defaults,{...suggested.A,price:2,freeze:0},[]);assert.equal(low.strategic,0);assert.ok(low.open>0)
 })
 test('every quote the AI gives is in the paper it names',()=>{
   for(const f of ANSWER.facts){assert.ok(file(f.file).text.includes(f.quote),f.file+' '+f.quote);assert.ok([f.who,null].includes(file(f.file).who))}

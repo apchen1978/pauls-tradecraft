@@ -27,11 +27,14 @@ export const buckets=[
   ['hold','暫不動','先處理別的事，訂好重談日'],
   ['check','先查證','缺一個會改變決定的答案']
 ]
+// A rumour about another customer is settled within 48 hours.
+export const verifyBy=new Date(Date.parse(TODAY)+48*36e5).toISOString().slice(0,10)
 export const daysLeft=end=>Math.round((Date.parse(end)-Date.parse(TODAY))/864e5)
 
 // Paul's order. The first rule that applies places the customer; the rest stay visible.
 export const rules=[
   {id:'legal',name:'合約與法律',push:'raise',bucket:'now',test:(c,on)=>on('clause')&&daysLeft('2027-03-24')>=0,why:()=>`重議期限剩 ${daysLeft('2027-03-24')} 天，逾期鎖價到年底`},
+  {id:'link',name:'跨客戶關聯／先查證',push:'wait',bucket:'check',test:(c,on)=>on('link'),why:()=>'可能影響禾川這張大單，48 小時內確認真偽'},
   {id:'complaint',name:'未結客訴',push:'wait',bucket:'hold',test:(c,on)=>on('complaint'),why:()=>'此時開口，等於逼對方轉單'},
   {id:'base',name:'產能基石',push:'wait',bucket:'swap',test:(c,on)=>on('base'),why:()=>'淡季靠它養線，不硬漲'},
   {id:'launch',name:'新品策略',push:'wait',bucket:'swap',test:(c,on)=>on('launch'),why:()=>'凍漲可以當成換取獨供的籌碼'},
@@ -41,14 +44,10 @@ export const rules=[
 export function place(c,rejected=[]) {
   const on=id=>signals.some(s=>s.id===id&&s.who===c.id)&&!rejected.includes(id)
   const fired=rules.filter(r=>r.test(c,on)).map(r=>({id:r.id,name:r.name,push:r.push,bucket:r.bucket,why:r.why(c)}))
-  const first=fired[0]
-  let bucket=first?.bucket??'cond'
-  // Added to Paul's order: a small account that may decide a large one is checked before a letter goes out.
-  const related=on('link')
-  if(related&&first?.id==='scale')bucket='check'
+  const bucket=fired[0]?.bucket??'cond'
   const pushes=new Set(fired.map(r=>r.push))
-  if(related||on('offer'))pushes.add('wait')
-  return {bucket,fired,related,conflict:pushes.size>1}
+  if(on('offer'))pushes.add('wait')
+  return {bucket,fired,conflict:pushes.size>1}
 }
 
 export const costUp=s=>s.rise/100*s.weight/100
@@ -79,6 +78,15 @@ export function plan(c,s,t) {
     warning:alone&&total<q.need&&!shield?'term':alone&&shield?'shield':t.lighter?'lighter':null
   }
 }
+// Why a decided customer is still short. Only the months of a freeze given for capacity or a new product count as a strategic cost.
+export function shortfall(c,s,t,rejected) {
+  const p=plan(c,s,t)
+  if(!p.need||p.cover>=.995)return {strategic:0,complaint:0,open:0}
+  const ids=place(c,rejected).fired.map(r=>r.id), frozen=Math.min(p.gap,c.rev*t.price/100*t.freeze/12)
+  const strategic=ids.includes('base')||ids.includes('launch')?frozen:0
+  const complaint=!strategic&&ids.includes('complaint')?frozen:0
+  return {strategic,complaint,open:p.gap-strategic-complaint}
+}
 export const suggested={
   A:{price:7.1,days:45,freeze:3,lighter:0,risk:false},
   B:{price:6.1,days:60,freeze:2,lighter:0,risk:false},
@@ -86,7 +94,7 @@ export const suggested={
   D:{price:7.3,days:30,freeze:0,lighter:0,risk:false},
   E:{price:4.9,days:0,freeze:0,lighter:0,risk:false}
 }
-export const suggestedDate={A:'2027-06-15',B:'2027-05-15',C:'2027-06-15',D:'2027-03-22',E:''}
+export const suggestedDate={A:'2027-06-15',B:'2027-05-15',C:'2027-06-15',D:verifyBy,E:''}
 // A choice that leaves the rules, or trades days for a freeze without cause, needs a written reason.
 export function needsReason(c,s,t,bucket,rejected) {
   return bucket!==place(c,rejected).bucket||plan(c,s,t).warning==='term'

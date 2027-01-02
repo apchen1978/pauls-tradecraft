@@ -46,15 +46,16 @@ table{width:100%;border-collapse:collapse}
 .board>.small{margin-top:10px}
 th{text-align:left;font-weight:400}
 thead th{font-size:13px;color:var(--soft);padding:10px 8px;vertical-align:bottom;line-height:1.35}
-th.rule,td.rule{text-align:center;padding-inline:4px}
+th.rule,td.rule{text-align:center;padding-inline:4px}th.rule{word-break:keep-all}
 .money{text-align:right;white-space:nowrap}
 .group th{padding:9px 14px;background:#dfe7e8;font-size:14px}.group span{margin-left:12px;color:var(--soft)}
 .row{cursor:pointer}.row:hover{background:#f5f8f8}.row.on{background:var(--wait-soft)}
-.row th,.row td{padding:12px 8px;border-top:1px solid #e3e9ea}.row th{padding-left:14px;min-width:170px}
+.row th,.row td{padding:12px 8px;border-top:1px solid #e3e9ea}.row th{padding-left:46px;min-width:170px}
 thead th:first-child{padding-left:14px}
 .tag{display:inline-block;min-width:22px;margin-right:8px;border-radius:4px;background:#dfe7e8;text-align:center;font-style:normal;font-size:13.5px;line-height:22px}
 .panel-head h2{display:inline;margin-right:8px}
-.row button{display:inline-block;min-height:28px;padding:0;border:0;background:none;text-align:left;font-weight:650;font-size:17px}
+.row th{position:relative}.row th .tag{position:absolute;left:14px;top:15px}
+.row button{display:block;min-height:28px;padding:0;border:0;background:none;text-align:left;font-weight:650;font-size:17px}
 .row small{display:block;line-height:1.45}
 .status{min-width:84px}.status em{font-style:normal;font-size:14px;color:var(--soft)}.status .ok{color:var(--good);font-weight:650}.status .stale{color:var(--raise);font-weight:650}
 
@@ -112,7 +113,7 @@ blockquote{font-size:17px;line-height:1.7}.tab-body blockquote+.ai{margin:20px 0
 .letters details{border-top:1px solid var(--line)}.letters summary{min-height:48px;padding:11px 0;font-weight:650}.letters pre{max-width:44em;padding:16px 18px;background:var(--sheet);border-radius:6px;margin-bottom:10px}.letters .quiet{margin:0 10px 16px 0}.letters>.small{margin:4px 0 12px}
 .how dl{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:14px 0}.how dt{font-weight:650}.how .quiet{margin-top:16px}
 
-@media(max-width:1180px){
+@media(max-width:1340px){
   .desk.open{grid-template-columns:1fr}
   .panel{position:fixed;inset:0;z-index:5;max-height:none;border:0;border-radius:0}
   .panel-head,.tab-body{padding-inline:max(18px,calc(50vw - 300px))}
@@ -124,7 +125,7 @@ blockquote{font-size:17px;line-height:1.7}.tab-body blockquote+.ai{margin:20px 0
   .sum{grid-template-columns:1fr 1.5fr;gap:12px}.sum b{font-size:22px}.back{grid-column:1/-1}
   .board thead{display:none}.board table,.board tbody,.board tr,.board th,.board td{display:block}
   .row{display:grid!important;grid-template-columns:1fr auto;padding:12px 14px;gap:6px 10px;border-top:1px solid #e3e9ea}
-  .row th,.row td{padding:0;border:0;min-width:0}.row th{grid-column:1}.row .money{grid-column:2;grid-row:1;padding-top:3px}
+  .row th,.row td{padding:0;border:0;min-width:0}.row th{grid-column:1;padding-left:32px}.row th .tag{left:0;top:3px}.row .money{grid-column:2;grid-row:1;padding-top:3px}
   .row td.rule{grid-column:1/-1;display:flex;align-items:center;gap:8px;text-align:left;font-size:14px}.row td.rule::after{content:attr(data-rule)}
   .row td.none{display:none}.row .status{grid-column:1/-1}
   .how dl{grid-template-columns:1fr;gap:16px}

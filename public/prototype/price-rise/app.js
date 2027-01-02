@@ -1,6 +1,6 @@
 import {TODAY,FILES,file} from './files.js?v=auto'
 import {RUN,ANSWER} from './answer.js?v=auto'
-import {defaults,customers,signals,buckets,rules,daysLeft,place,costUp,squeeze,blank,plan,suggested,suggestedDate,needsReason,needsDate} from './model.js?v=auto'
+import {defaults,customers,signals,buckets,rules,daysLeft,place,costUp,squeeze,blank,plan,shortfall,verifyBy,suggested,suggestedDate,needsReason,needsDate} from './model.js?v=auto'
 import {titles,talks,letter} from './cases.js?v=auto'
 
 const $=id=>document.getElementById(id)
@@ -45,6 +45,7 @@ const at=c=>place(c,state.rejected)
 const chosen=c=>state.drafts[c.id].bucket??at(c).bucket
 // What a decision rested on. If any of it changes, the decision asks to be looked at again.
 const mark=c=>JSON.stringify([state.s,at(c).bucket,at(c).fired.map(f=>f.id)])
+const dateOf=(c,b)=>state.drafts[c.id].date||(b==='check'?verifyBy:'')
 const stale=c=>!!state.done[c.id]&&state.done[c.id].mark!==mark(c)
 const shown=c=>state.done[c.id]?.bucket??at(c).bucket
 
@@ -64,16 +65,16 @@ function renderTop() {
 }
 
 function renderBoard() {
-  $('heads').innerHTML=`<th scope="col">客戶</th><th scope="col" class="money">一年少賺</th>${rules.map((r,i)=>`<th scope="col" class="rule">${i+1}<br>${r.name}</th>`).join('')}<th scope="col">狀態</th>`
+  $('heads').innerHTML=`<th scope="col">客戶</th><th scope="col" class="money">一年少賺</th>${rules.map((r,i)=>`<th scope="col" class="rule">${i+1}<br>${r.name.replace(/關聯／|法律|客訴|基石|策略|帳期|規模/,'<wbr>$&<wbr>')}</th>`).join('')}<th scope="col">狀態</th>`
   $('rows').innerHTML=buckets.map(([id,name,note])=>{
     const here=customers.filter(c=>shown(c)===id)
-    return `<tr class="group"><th colspan="9" scope="rowgroup"><b>${name}</b><span>${here.length?note:'目前沒有客戶'}</span></th></tr>`+here.map(c=>{
+    return `<tr class="group"><th colspan="10" scope="rowgroup"><b>${name}</b><span>${here.length?note:'目前沒有客戶'}</span></th></tr>`+here.map(c=>{
       const p=at(c), d=state.done[c.id]
       const cells=rules.map(r=>{
         const i=p.fired.findIndex(f=>f.id===r.id), f=p.fired[i]
         return `<td class="rule${f?'':' none'}" data-rule="${r.name}">${f?`<i class="cell ${f.push}${i?'':' first'}" title="${esc(f.why)}">${f.push==='raise'?'漲':'等'}</i>`:''}</td>`
       }).join('')
-      const status=stale(c)?'<em class="stale">條件變了，請重看</em>':d?'<em class="ok">已決定</em>':p.related?'<em>牽涉禾川</em>':p.fired.length<2&&p.conflict?'<em>對方有提議</em>':p.conflict?'<em>規則衝突</em>':'<em>待決定</em>'
+      const status=stale(c)?'<em class="stale">條件變了，請重看</em>':d?'<em class="ok">已決定</em>':p.bucket==='check'?'<em>48 小時內查證</em>':p.fired.length<2&&p.conflict?'<em>對方有提議</em>':p.conflict?'<em>規則衝突</em>':'<em>待決定</em>'
       return `<tr class="row${sel===c.id?' on':''}" data-id="${c.id}"><th scope="row"><i class="tag">${c.id}</i><button type="button" data-k="row-${c.id}" data-pick="${c.id}" aria-expanded="${sel===c.id}" aria-controls="panel">${c.name}</button><small>${titles[c.id]}</small></th><td class="money">${wan(squeeze(c,state.s).lost)}</td>${cells}<td class="status">${status}</td></tr>`
     }).join('')
   }).join('')
@@ -112,7 +113,7 @@ function decideHtml(c) {
   const d=state.drafts[c.id], b=chosen(c), rule=at(c).bucket
   return `<fieldset class="choose"><legend>你要放在哪一區？</legend>${buckets.map(([id,name])=>`<label><input type="radio" name="bucket" value="${id}" data-k="b-${id}" ${b===id?'checked':''}><span>${name}${id===rule?'<small>規則建議</small>':''}</span></label>`).join('')}</fieldset>
   ${needsReason(c,state.s,d.terms,b,state.rejected)?`<label class="wide">為什麼這樣決定？<textarea id="reason" data-k="reason" rows="2" maxlength="200" placeholder="例：負責人已同意，先保住五月的新品案">${esc(d.reason)}</textarea></label>`:''}
-  ${needsDate(d.terms,b)?`<label class="wide">哪一天重談？<input id="date" data-k="date" type="date" min="${TODAY}" value="${d.date}"></label>`:''}
+  ${needsDate(d.terms,b)?`<label class="wide">${b==='check'?'哪一天前確認真偽？預設 48 小時內':'哪一天重談？'}<input id="date" data-k="date" type="date" min="${TODAY}" value="${dateOf(c,b)}"></label>`:''}
   <button type="button" class="main" id="decide" data-k="decide">${state.done[c.id]?'更新這個決定':'記下這個決定'}</button>
   <p id="said" class="said" role="status">${message}</p>`
 }
@@ -129,7 +130,7 @@ function sumsTab(c) {
 }
 function againstTab(c) {
   const p=at(c)
-  return `<h3>規則在哪裡打架</h3><ol class="fired">${p.fired.map((f,i)=>`<li><i class="cell ${f.push}${i?'':' first'}">${f.push==='raise'?'漲':'等'}</i><div><b>${f.name}</b><span>${f.why}</span></div></li>`).join('')}${p.related?'<li><i class="cell wait">等</i><div><b>關聯客戶</b><span>可能影響禾川這張大單，先查證再開口</span></div></li>':''}${c.id==='E'&&!state.rejected.includes('offer')?'<li><i class="cell wait">等</i><div><b>客戶的提議</b><span>用預付換今年不漲價</span></div></li>':''}</ol>
+  return `<h3>規則在哪裡打架</h3><ol class="fired">${p.fired.map((f,i)=>`<li><i class="cell ${f.push}${i?'':' first'}">${f.push==='raise'?'漲':'等'}</i><div><b>${f.name}</b><span>${f.why}</span></div></li>`).join('')}${c.id==='E'&&!state.rejected.includes('offer')?'<li><i class="cell wait">等</i><div><b>客戶的提議</b><span>用預付換今年不漲價</span></div></li>':''}</ol>
   <h3>AI 的反對意見</h3><blockquote>${esc(ANSWER.challenge[c.id])}</blockquote>
   <h3>AI 說它還不知道</h3><blockquote>${esc(ANSWER.unknown[c.id])}</blockquote>
   <p class="ai">AI 真實輸出，文字未改。${RUN.model}，${RUN.date}。它讀過你的調價原則，但沒有計算金額。</p>
@@ -146,7 +147,7 @@ function renderPanel() {
   el.hidden=!c; $('desk').classList.toggle('open',!!c); document.body.classList.toggle('reading',!!c)
   if(!c){el.innerHTML='';return}
   const p=at(c), first=p.fired[0]
-  const why=p.bucket==='check'?'可能影響禾川，先確認再開口':first?`${first.name}：${first.why}`:'沒有規則成立，先用一般條件談'
+  const why=first?`${first.name}：${first.why}`:'沒有規則成立，先用一般條件談'
   el.innerHTML=`<div class="panel-head"><div><h2 id="panel-title" tabindex="-1">${c.name}</h2><i class="tag">${c.id}</i><p>年營業額 ${wan(c.rev)} · 規則放在「${bucketName(p.bucket)}」<br>${why}</p></div><button type="button" id="close" data-k="close" aria-label="關閉 ${c.name}">✕</button></div>
   <div class="tabs" role="tablist" aria-label="${c.name}">${tabs.map(([id,name])=>`<button type="button" role="tab" id="tab-${id}" data-k="tab-${id}" data-tab="${id}" aria-selected="${tab===id}" aria-controls="tab-body" tabindex="${tab===id?0:-1}">${name}</button>`).join('')}</div>
   <div class="tab-body" id="tab-body" role="tabpanel" aria-labelledby="tab-${tab}">${({facts:factsTab,sums:sumsTab,against:againstTab,talk:talkTab})[tab](c)}</div>`
@@ -166,14 +167,19 @@ function renderSheet() {
     $('letters').innerHTML='';$('letters').hidden=true;return
   }
   const left=customers.filter(c=>!state.done[c.id])
+  const gaps=done.map(c=>({c,...shortfall(c,state.s,state.done[c.id].terms,state.rejected)}))
+  const total=k=>gaps.reduce((a,g)=>a+g[k],0), names=k=>gaps.filter(g=>g[k]>=50).map(g=>`${g.c.name} ${wan(g[k])}`).join('、')
+  const short=total('strategic')+total('complaint')+total('open')
+  const gapLines=[['strategic','換取基石客與新品獨供的策略性過渡吸收成本'],['complaint','客訴結案前先不漲的成本'],['open','條件還沒補足，需要再談']].filter(([k])=>total(k)>=50).map(([k,t])=>`<li><b>${wan(total(k))}</b>${t}（${names(k)}）</li>`).join('')
   const kept=done.map(c=>{
     const d=state.done[c.id], p=at(c)
     return d.reason?`<li><b>${c.name}</b>${d.bucket===p.bucket?'':`規則放「${bucketName(p.bucket)}」，改放「${bucketName(d.bucket)}」。`}理由：${esc(d.reason)}</li>`:`<li><b>${c.name}</b>照規則處理。${p.bucket==='check'?'有關聯的小客戶，先查證再發信。':p.fired[0]?`${p.fired[0].name}排在前面。`:''}</li>`
   }).join('')+state.rejected.map(id=>signals.find(s=>s.id===id)).filter(s=>state.done[s.who]).map(s=>`<li><b>${by(s.who).name}</b>沒有採信「${s.label}」。</li>`).join('')
   $('sheet').innerHTML=`<div class="sheet-head"><h2 id="sheet-title">會議決策單</h2><button type="button" class="quiet" id="print">列印這一頁</button></div>
   <p class="small">${TODAY} · 原紙漲 ${state.s.rise}%，佔成本 ${state.s.weight}% · 守${state.s.target==='percent'?'毛利率':'毛利額'} · 示範資料</p>
-  <table><thead><tr><th scope="col">客戶</th><th scope="col">分區</th><th scope="col">條件</th><th scope="col">若談成補回</th><th scope="col">重談日</th></tr></thead><tbody>${done.map(c=>{const d=state.done[c.id],p=plan(c,state.s,d.terms);return `<tr><th scope="row">${c.name}</th><td data-label="分區">${bucketName(d.bucket)}${stale(c)?'（條件變了，請重看）':''}</td><td data-label="條件">${termsText(c,d.terms)}</td><td data-label="若談成補回">${wan(p.total)}${p.need?`（${Math.round(p.cover*100)}%）`:''}</td><td data-label="重談日">${d.date||'—'}</td></tr>`}).join('')}</tbody></table>
+  <table><thead><tr><th scope="col">客戶</th><th scope="col">分區</th><th scope="col">條件</th><th scope="col">若談成補回</th><th scope="col">下一個日期</th></tr></thead><tbody>${done.map(c=>{const d=state.done[c.id],p=plan(c,state.s,d.terms);return `<tr><th scope="row">${c.name}</th><td data-label="分區">${bucketName(d.bucket)}${stale(c)?'（條件變了，請重看）':''}</td><td data-label="條件">${termsText(c,d.terms)}</td><td data-label="若談成補回">${wan(p.total)}${p.need?`（${Math.round(p.cover*100)}%）`:''}</td><td data-label="下一個日期">${d.date?d.date+(d.bucket==='check'?' 前確認':' 重談'):'—'}</td></tr>`}).join('')}</tbody></table>
   ${left.length?`<p>還沒決定：${left.map(c=>c.name).join('、')}</p>`:''}
+  ${gapLines?`<h3>${left.length?'已決定的客戶，':''}還有 ${wan(short)} 沒補回</h3><ul id="gaps">${gapLines}</ul>`:''}
   <h3>這次留下的判斷，下次先看</h3><ul>${kept}</ul>`
   $('letters').hidden=false
   $('letters').innerHTML=`<h2 id="letters-title">信件草稿</h2><p class="small">程式依你的決定套入範本，不會寄出。寄出前請自己讀過、改過。</p>${done.map(c=>{
@@ -200,8 +206,9 @@ function decide() {
   const c=by(sel), d=state.drafts[sel], b=chosen(c)
   const reason=needsReason(c,state.s,d.terms,b,state.rejected), date=needsDate(d.terms,b)
   if(reason&&!d.reason.trim()){message='這個決定和規則不同，請先寫下理由。';render();$('reason').focus();return}
-  if(date&&(!d.date||d.date<TODAY)){message='請選一個重談日，今天或之後都可以。';render();$('date').focus();return}
-  state.done[sel]={terms:{...d.terms},bucket:b,reason:reason?d.reason.trim():'',date:date?d.date:'',mark:mark(c)}
+  const when=dateOf(c,b)
+  if(date&&(!when||when<TODAY)){message='請選一個日期，今天或之後都可以。';render();$('date').focus();return}
+  state.done[sel]={terms:{...d.terms},bucket:b,reason:reason?d.reason.trim():'',date:date?when:'',mark:mark(c)}
   const next=customers.find(x=>!state.done[x.id])
   message=next?`已記下。<button type="button" class="link" data-pick="${next.id}">下一家：${next.name}</button>`:'五家都決定了。<a href="#sheet" id="to-sheet">看會議決策單</a>'
   render()
