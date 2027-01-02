@@ -13,6 +13,12 @@ for(const [lang,width] of [["zh",390],["en",1440],["en",390],["zh",1440],["zh",3
     const decode=async s=>page.locator(s).evaluateAll(images=>Promise.all(images.map(async img=>{img.loading="eager";await img.decode()})));
     await expect(page.locator(".lc-scene img")).toBeInViewport();
     await expect(page.locator(".lc-gold")).toBeInViewport();
+    await expect(page.locator(".lc-cities button").nth(4)).toHaveAttribute("aria-pressed","true");
+    await expect(page.locator(".lc-copy h3")).toHaveText(lang==="zh"?"赫爾辛基的藍色時光":"Helsinki Blue Hour");
+    await expect(page.locator(".lc-gold")).toHaveAttribute("href",await page.locator(".room-entry-pill").nth(4).getAttribute("href"));
+    await decode(".lc-scene img");
+    expect(await page.locator(".lc-scene img").evaluate(img=>img.currentSrc)).toContain("/helsinki/poster");
+    await fits();
     for(let i=0;i<5;i++){
       await hit(".lc-cities button",i);
       await decode(".lc-scene img");

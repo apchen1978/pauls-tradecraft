@@ -67,12 +67,12 @@ for (const width of [390, 768, 1440]) {
       await section.scrollIntoViewIfNeeded();
       await page.screenshot({ path: `output/showcase-entry/after-${lang}-${width}.png` });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-      // Paul 2026-12-25: the suggested start is Room 04, Shanghai, Slowly.
-      const start = section.getByRole("link", { name: loose(lang === "zh" ? "從 Room 04 上海·慢板開始" : "Start with Room 04, Shanghai, Slowly") });
+      // Paul 2027-01-02: the suggested start is Room 05, Helsinki Blue Hour.
+      const start = section.getByRole("link", { name: loose(lang === "zh" ? "從 Room 05 赫爾辛基開始" : "Start with Room 05, Helsinki Blue Hour") });
       const popupPromise = page.waitForEvent("popup");
       await start.click();
       const popup = await popupPromise;
-      await expect(popup).toHaveURL(url => url.pathname === "/prototype/roomverse-3d/cafe/" && url.searchParams.get("lang") === lang);
+      await expect(popup).toHaveURL(url => url.pathname === "/prototype/roomverse-3d/helsinki/" && url.searchParams.get("lang") === lang);
       await popup.close();
     });
   }
