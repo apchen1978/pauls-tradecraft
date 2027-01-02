@@ -43,12 +43,12 @@ function contact() {
   }
   pool(desk[0],desk[2],1.34,.84,.21);
   pool(nook[0],nook[2],.71,.68,.19);
-  pool(2.633,-1.296,.245,.245,.9);
+  pool(2.633,-1.296,.235,.235,.62);
   pool(table[0],table[2],.38,.36,.4);
-  pool(-2.75,2.085,.172,.172,.94);
-  pool(-2.349,-1.51,.20,.20,1.);
-  pool(-2.99,-.395,.54,2.28,.88);
-  pool(-1.27,2.27,1.77,.58,.92);
+  pool(-2.75,2.085,.165,.165,.72);
+  pool(-2.349,-1.51,.19,.19,.74);
+  pool(-2.99,-.395,.44,1.86,.66);
+  pool(-1.27,2.27,1.42,.43,.68);
   pool(-.52,.152,.39,.36,.13);
   // Only the narrow occlusion at each sole is painted. The window and
   // the three lamps already cast the directional shadows via depth maps.
@@ -110,7 +110,7 @@ const fragmentShader=`
     float edge=1.-smoothstep(.32,.5,max(abs(q.x-.5),abs(q.y-.5)));
     float lit=0.;
     for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++){
-      float d=texture2D(depth,q.xy+vec2(float(x),float(y))*.00145).x;
+      float d=textureLod(depth,q.xy+vec2(float(x),float(y))*.00145,0.).x;
       lit+=step(q.z-.00017,d);
     }
     return mix(1.,lit/9.,edge);
@@ -122,22 +122,54 @@ const fragmentShader=`
     float down=smoothstep(-.23,.78,l.y);
     float strength=energy*(.12+.88*down)/(.14+r2);
     float spec=pow(max(dot(n,normalize(eye+l)),0.),mix(24.,38.,metal));
-    return vec3(1.,.645,.375)*strength*(.29+visible*.71)*(.17+max(dot(n,l),0.)+spec*(.08+metal*2.));
+    return vec3(1.,.615,.325)*strength*(.29+visible*.71)*(.17+max(dot(n,l),0.)+spec*(.08+metal*2.));
+  }
+  // Cloth and clay carry three local axes, so the pattern wraps a curved
+  // side instead of smearing along it. Explicit gradients keep the mip
+  // level defined inside the finish branches.
+  vec3 wrap(vec3 p, vec3 dx, vec3 dy, float scale){
+    vec3 w=abs(cross(dx,dy));
+    w=pow(w/max(max(w.x,max(w.y,w.z)),1e-12),vec3(4.));
+    // A flat side needs one lookup. Only the turn of an edge needs more.
+    w=max(w-.04,vec3(0.)); w/=w.x+w.y+w.z;
+    p*=scale; dx*=scale; dy*=scale;
+    vec3 sum=vec3(-.5);
+    if(w.x>0.) sum+=textureGrad(pattern,p.zy,dx.zy,dy.zy).rgb*w.x;
+    if(w.y>0.) sum+=textureGrad(pattern,p.xz,dx.xz,dy.xz).rgb*w.y;
+    if(w.z>0.) sum+=textureGrad(pattern,p.xy,dx.xy,dy.xy).rgb*w.z;
+    return sum;
+  }
+  // The three-bay window as polished brass, lacquer and glaze see it.
+  // soft widens the edge for rougher surfaces.
+  float windowIn(vec3 ray, float soft){
+    if(ray.z>-.02) return 0.;
+    vec3 hit=at+ray*((-2.58-at.z)/ray.z);
+    vec2 inside=vec2(2.27-abs(hit.x),min(hit.y-.79,2.79-hit.y));
+    vec2 edge=smoothstep(-soft,soft,inside);
+    float mullion=smoothstep(.03,.03+soft,abs(abs(hit.x)-.76));
+    return edge.x*edge.y*mix(mullion,1.,min(1.,soft*2.));
   }
   void main(){
     vec3 n=normalize(N)*(gl_FrontFacing?1.:-1.);
     vec3 eye=normalize(cameraPosition-at);
-    float kind=weave.z;
+    float kind=floor(weave.z+.5);
+    vec3 solid=vec3(weave.xy,(weave.z-kind)*5.), sx=dFdx(solid), sy=dFdy(solid);
     bool wood=kind>.5 && kind<1.5;
     bool wool=kind>1.5 && kind<2.5;
+    bool fine=kind>11.5, clay=kind>4.5 && kind<5.5;
     float brass=kind>2.5 && kind<3.5 ? 1.:0.;
     bool shade=kind>3.5 && kind<4.5;
     vec2 uv=weave.xy*(wood?vec2(.8,2.45):vec2(1.47));
     vec3 grain=texture2D(pattern,uv).rgb-.5;
-    float fibre=wood?grain.r*.43:wool?grain.g*.92:kind>10.5?grain.b*.025:kind>4.5?grain.b*.64:grain.b*.055;
-    if(wool) fibre+=(texture2D(pattern,uv*.325).g-.5)*.23;
-    if(wood) fibre+=(texture2D(pattern,uv*.19).r-.5)*.34;
-    n=normalize(n+vec3(fibre,-fibre,0.)*.36);
+    vec3 broad=texture2D(pattern,uv*.19).rgb-.5;
+    float fibre=grain.b*(kind>10.5?.025:kind>5.5?.2:.055);
+    if(wood) fibre=grain.r*.43+broad.r*.34;
+    if(wool || fine || clay){
+      // Rug and hangings, upholstery, linen and felt, then speckled clay.
+      vec3 thread=wrap(solid,sx,sy,wool?1.65:clay?1.9:kind<12.5?4.2:7.4);
+      fibre=clay?thread.b*.5:thread.g*(wool?.86:kind<12.5?.60:.36)+broad.r*(wool?.2:.26);
+    }
+    n=normalize(n+vec3(fibre,-fibre,0.)*(fine?.24:clay?.1:.36));
     float day=1.-step(.5,timeOfDay), night=step(1.5,timeOfDay);
     float wall=min(3.2-abs(at.x),2.5-abs(at.z));
     float trim=max(0.,min(3.-at.y,at.y));
@@ -159,37 +191,74 @@ const fragmentShader=`
     if(abs(at.y-.486)<.001) ao*=1.-.54*exp(-420.*dot(at.xz-vec2(1.933,-.064),at.xz-vec2(1.933,-.064)));
     // The contact field belongs to the upward floor/rug surfaces. Applying
     // it to vertical wood created a hard black band around every foot.
-    if(at.y<.03 && N.y>.85 && (wood || wool)) ao*=texture2D(floorAO,at.xz/vec2(6.4,5.)+.5).x;
+    if(at.y<.03 && N.y>.85 && (wood || wool)) ao*=textureLod(floorAO,at.xz/vec2(6.4,5.)+.5,0.).x;
     vec3 windowRay=vec3(0.,1.92,-2.66)-at;
     float windowLight=max(dot(n,normalize(windowRay)),0.);
     float sky=visibility(shadows[0],project[0],n,.016);
-    float spread=1./(1.+.107*dot(windowRay,windowRay));
-    vec3 indirect=mix(vec3(.239,.211,.199),vec3(.184,.142,.119),night);
+    // Evening daylight dies away towards the door, leaving that wall warm.
+    float reach=dot(windowRay,windowRay);
+    float spread=1./(1.+mix(.107+.0075*reach,.107,day)*reach);
+    if(n.y<-.5) spread*=mix(.5,1.,day);
+    vec3 indirect=mix(vec3(.182,.168,.167),vec3(.134,.108,.095),night);
     indirect=mix(indirect,vec3(.535,.502,.478),day);
     indirect*=.88+.19*n.y+.09*abs(n.z);
-    vec3 colour=indirect + mix(mix(vec3(.24,.367,.614),vec3(.09,.15,.285),night),vec3(1.,1.09,1.21),day)
-      * spread*(.21+windowLight*.95+max(n.y,0.)*.23)*(.62+sky*.38);
+    vec3 colour=indirect + mix(mix(vec3(.20,.455,.97),vec3(.08,.165,.37),night),vec3(1.,1.09,1.21),day)
+      * spread*(mix(.085,.21,day)+windowLight*mix(1.3,.95,day)+max(n.y,0.)*.23)*(.62+sky*.38);
     float glint=pow(max(dot(n,normalize(eye+normalize(windowRay))),0.),12.);
     colour+=vec3(.88,.9,1.)*glint*(.076+brass*1.9)*spread;
     if(day<.5){
-      colour+=lamp(sources[0],n,eye,.247,visibility(shadows[1],project[1],n,.004),brass);
-      colour+=lamp(sources[1],n,eye,1.58,visibility(shadows[2],project[2],n,.011),brass);
-      colour+=lamp(sources[2],n,eye,1.45,visibility(shadows[3],project[3],n,.007),brass);
+      // The small desk lamp contributes under 1% beyond two and a half metres.
+      vec3 near=sources[0]-at;
+      if(dot(near,near)<6.5) colour+=lamp(sources[0],n,eye,.19,visibility(shadows[1],project[1],n,.004),brass)*(1.-smoothstep(4.8,6.5,dot(near,near)));
+      colour+=lamp(sources[1],n,eye,2.35,visibility(shadows[2],project[2],n,.011),brass);
+      colour+=lamp(sources[2],n,eye,1.95,visibility(shadows[3],project[3],n,.007),brass);
     }
     // Broad reflected light from the three-bay window and the wall
     // beside the floor lamp. Keep the rear wall quiet, even at night.
     float bounce=exp(-.59*distance(at,vec3(2.39,1.05,-.86)));
-    colour+=mix(vec3(.32,.184,.082),vec3(.26,.237,.195),day)*bounce;
+    colour+=mix(vec3(.37,.198,.080),vec3(.26,.237,.195),day)*bounce;
+    // The pendant's own glow, returned by the plaster behind the desk.
+    colour+=vec3(.104,.066,.036)*(1.-day)*exp(-.42*distance(at,vec3(-.8,1.7,1.5)));
     colour+=vec3(.085,.062,.042)*max(0.,n.y)*exp(-.49*abs(at.z));
     vec3 rgb=dye*(1.+fibre)*sqrt(max(colour*ao,vec3(0.)));
-    if(kind>10.5){
+    // What a glossy surface sees: the window, a pale ceiling, a dark floor.
+    float facing=clamp(dot(n,eye),0.,1.);
+    vec3 ray=reflect(-eye,n);
+    vec3 sheen=mix(mix(vec3(.30,.50,.92),vec3(.12,.20,.40),night),vec3(.96,1.,1.05),day);
+    // One look at the window, as sharp as the surface is polished.
+    bool oiled=wood && N.y>.85;
+    float pane=oiled || clay || brass>.5?windowIn(ray,oiled?.55:clay?.2:.16):0.;
+    if(oiled){
+      // Oiled boards and tops take a broad, quiet reflection near grazing.
+      float gloss=(.06+.5*pow(1.-facing,4.))*(at.y<.03?1.:.3);
+      rgb+=sheen*pane*gloss*(.55+.45*sky)*ao;
+    }
+    if(clay) rgb+=sheen*pane*(.05+.3*pow(1.-facing,4.));
+    if(wool || fine) rgb+=dye*pow(1.-facing,3.)*(indirect*.35+sheen*spread*.16);
+    if(brass>.5){
+      float above=smoothstep(-.5,.75,ray.y);
+      vec3 around=mix(vec3(.36,.275,.19),mix(vec3(.60,.55,.52),vec3(.42,.36,.32),night),above);
+      around=mix(around,vec3(.20,.17,.15)+.75*vec3(above),day);
+      around+=sheen*pane*.55;
+      // A rod a few pixels wide cannot hold a sharp glint without crawling.
+      float thin=clamp(length(fwidth(n))*2.2,0.,1.), sharp=mix(70.,9.,thin), flash=mix(1.3,.22,thin);
+      if(day<.5) for(int i=0;i<3;i++){
+        vec3 glow=normalize(sources[i]-at);
+        around+=vec3(1.,.74,.47)*(flash*pow(max(dot(ray,glow),0.),sharp)+.22*pow(max(dot(ray,glow),0.),7.));
+      }
+      vec3 metal=mix(dye,vec3(1.),.35*pow(1.-facing,5.));
+      rgb=rgb*.34+metal*around*(.62+.38*ao);
+    }
+    if(fine){
+      // Cloth is finished above. Keep it out of the metal branch below.
+    } else if(kind>10.5){
       // A satin aluminium edge, with reflected sky and a quiet highlight.
       rgb=mix(rgb,vec3(dot(rgb,vec3(.23,.65,.12))),.52);
-      rgb+=vec3(.21,.24,.27)*(glint*.39+.58*pow(1.-abs(dot(n,eye)),3.));
+      rgb+=vec3(.21,.24,.27)*(glint*.39+.58*pow(1.-facing,3.));
     } else if(kind>9.5){
       vec3 drawing=texture2D(study,weave.xy).rgb;
       rgb=drawing*(.92+.075*day-.135*night)+vec3(.034,.043,.05)*day;
-      rgb+=vec3(.066,.082,.1)*pow(1.-abs(dot(n,eye)),2.);
+      rgb+=vec3(.066,.082,.1)*pow(1.-facing,2.);
     } else if(kind>8.5){
       if(texture2D(letters,weave.xy).a<.45) discard;
       rgb=vec3(1.,.847,.573)*mix(.93,1.,day);
@@ -210,9 +279,11 @@ const fragmentShader=`
         rgb+=vec3(.109,.121,.131)*stripe;
       }
     }
-    if(shade && day<.5) rgb=vec3(1.,.802,.536)+.105*max(0.,dot(n,eye))-.134*n.y;
-    if(brass>.5) rgb+=vec3(.38,.264,.093)*pow(1.-abs(dot(n,eye)),2.);
-    rgb=min(rgb,vec3(.86))+.14*(1.-exp(-max(rgb-.86,vec3(0.))/.14));
+    if(shade && day<.5){
+      // Opal glass: brightest through the face, amber where it turns away.
+      rgb=mix(vec3(.93,.66,.38),vec3(1.,.90,.70),pow(facing,.7))-.07*n.y;
+    }
+        rgb=min(rgb,vec3(.86))+.14*(1.-exp(-max(rgb-.86,vec3(0.))/.14));
     gl_FragColor=vec4(rgb,1.);
   }`;
 

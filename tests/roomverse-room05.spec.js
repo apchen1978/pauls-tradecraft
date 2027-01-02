@@ -42,8 +42,13 @@ for(const lang of ["zh","en"]) for(const width of [390,1440]){
       await expect(page.locator("audio")).not.toHaveAttribute("src",/.+/);
       const checks=await page.evaluate(()=>window.__room05.physicsAudit());
       expect(checks.filter(x=>!x.pass)).toEqual([]);
-      // Preserve the original 122 support and clearance checks.
-      expect(checks.length).toBeGreaterThanOrEqual(137);
+      // The 137 released checks, plus joints, stones, paper and curtains.
+      expect(checks.length).toBeGreaterThanOrEqual(160);
+      for(const [name,count] of [["yoke post behind face",2],["arm into rear post",2],["arm post clear of cushion",2],
+        ["rear post rises past rail",2],["curtain clear of sill",2],["sill stone",3],["sill stone inside edge",3],
+        ["bowl stone",2],["paper roll",2],["bud vase to sill",1],["sketchbook on felt",1],["paperweight on sketchbook",1],["steam from the coffee",2]]){
+        expect(checks.filter(c=>c.tag===name),name).toHaveLength(count);
+      }
       for(const tag of ["standard to rug","standard footprint","post socket depth",
         "post concentricity","post collar engagement","arm to collar","arm to holder",
         "opal shoulder to holder","picture flush back","picture above hooks","picture to door trim",
@@ -111,6 +116,35 @@ for(const lang of ["zh","en"]) for(const width of [390,1440]){
     });
   });
 }
+
+test("coffee steam moves in every light, rests when no cup is in view or motion is reduced",async({page})=>{
+  test.setTimeout(180000);
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.goto(room+"?lang=en&mood=blue");
+  await page.locator("#enter").click();
+  await ready(page);
+  const frame=async()=>(await info(page)).frame;
+  for(const key of ["day","blue","snow"]){
+    await page.locator('[data-key="'+key+'"]').click();
+    await page.locator('[data-key="desk"]').click();
+    const before=await frame();
+    await expect.poll(frame,{timeout:30000}).toBeGreaterThan(before+4);
+  }
+  // The record player's view holds no cup, and blue hour has no snow.
+  await page.locator('[data-key="blue"]').click();
+  await page.locator('[data-key="records"]').click();
+  await page.waitForTimeout(1500);
+  const still=await frame();
+  await page.waitForTimeout(1500);
+  expect(await frame()).toBe(still);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.locator('[data-key="desk"]').click();
+  await page.waitForTimeout(1500);
+  const calm=await frame();
+  await page.waitForTimeout(1500);
+  expect(await frame()).toBe(calm);
+});
 
 test("320px fallback keeps language, travel and portfolio available",async({page})=>{
   await page.setViewportSize({width:320,height:568});
