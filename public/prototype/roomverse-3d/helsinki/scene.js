@@ -14,7 +14,7 @@ const views={
   records:[-1.788,1.097,-.707,-72,-18,48],
   harbour:[.12,1.254,-1.782,1,-2,49],
   rear:[-.02,1.42,-1.57,180,-7,57],
-  middle:[.643,1.38,.69,0,-8,69],
+  middle:[0,1.38,0,0,-9,69],
   joinery:[.678,.36,.862,-49,-4,65]
 };
 
@@ -147,7 +147,7 @@ export async function start(canvas,initial,onRecord,onDoor) {
       mood.value=mode; exterior.change(mode); draw();
     },
     physicsAudit:()=>checks,
-    info:()=>({view,yaw,pitch,zoom,spinning,mood:mood.value,meshes:meshes.length,
+    info:()=>({view,eye:camera.position.toArray(),yaw,pitch,zoom,spinning,mood:mood.value,meshes:meshes.length,
       vertices:meshes.reduce((sum,m)=>sum+m.geometry.attributes.position.count,0),
       triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls,
       textures:renderer.info.memory.textures,frame:renderer.info.render.frame,
