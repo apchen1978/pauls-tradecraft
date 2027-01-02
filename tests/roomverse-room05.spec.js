@@ -642,7 +642,7 @@ test("Room 04 door to 05 and back, the Helsinki theme leads the five recordings"
   await page.locator("#play").click();
   if(await page.locator("audio").evaluate(a=>!!a.canPlayType("audio/mp4"))){
     const tracks=["helsinki-blue-hour","lights-at-the-landing","first-lamps-of-dusk","windows-at-the-bay","prayer-beneath-the-stars"];
-    await expect(page.locator("audio")).toHaveAttribute("src",/helsinki-blue-hour\.m4a\?v=4d82c56d95$/);
+    await expect(page.locator("audio")).toHaveAttribute("src",/helsinki-blue-hour\.m4a\?v=1313f05c6c$/);
     for(const [i,name] of tracks.entries()){
       if(i) await page.locator("#next").click();
       await expect.poll(()=>page.locator("audio").evaluate((a,id)=>a.src.includes("/"+id+".m4a?") && !a.paused && a.currentTime>0,name),{timeout:30000}).toBe(true);
