@@ -32,7 +32,7 @@ canvas:active { cursor:grabbing }
 #deck.hint::before { animation:breathe 2.8s ease-in-out infinite }
 @keyframes breathe { 0%,100% { opacity:.4 } 50% { opacity:1 } }
 @media(prefers-reduced-motion:reduce) { #deck.hint::before { animation:none; opacity:.8 } }
-#tip { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); max-width:calc(100% - 24px); padding:7px 16px; border-radius:2rem; background:#132331d9; color:var(--ink); text-align:center; pointer-events:none }
+#tip { position:absolute; width:max-content; left:50%; bottom:14px; transform:translateX(-50%); max-width:calc(100% - 24px); padding:7px 16px; border-radius:2rem; background:#132331d9; color:var(--ink); text-align:center; pointer-events:none }
 #tools { position:absolute; top:12px; right:12px }
 #tools button { background:#132331de }
 #minus, #plus { font-size:20px; padding:0 }
