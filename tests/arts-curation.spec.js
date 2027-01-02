@@ -8,7 +8,7 @@ for (const lang of ["zh", "en"]) {
       await page.goto(`/music-lounge/?lang=${lang}`);
       const featured = page.locator("#featured-list #series-night");
       await expect(featured.locator("h3")).toHaveText(lang === "zh" ? "追劇夜" : "Series Night");
-      await expect(featured.getByRole("link", { name: lang === "zh" ? "看影片 ↗" : "Watch film ↗" })).toHaveAttribute("href", "https://youtu.be/Yk5jtNnvSyg");
+      await expect(featured.getByRole("link", { name: lang === "zh" ? "看影片 ↗" : "Watch film ↗" })).toHaveAttribute("href", "https://youtu.be/nRkOG8jQypA");
       await expect(featured.locator(".play-button")).toBeVisible();
       await expect(featured.getByRole("link", { name: lang === "zh" ? "進房間 ↗" : "Enter room ↗" })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -38,7 +38,7 @@ for (const lang of ["zh", "en"]) {
       const film = page.locator("#showcase-short-film");
       await expect(film.locator("li")).toHaveCount(4);
       await expect(film.locator("#leave-the-light-on, #first-train-after-rain, #violet-ferry, #before-city-wakes")).toHaveCount(4);
-      await expect(film.locator("#violet-ferry a")).toHaveAttribute("href", "https://youtu.be/Yk5jtNnvSyg");
+      await expect(film.locator("#violet-ferry a")).toHaveAttribute("href", "https://youtu.be/nRkOG8jQypA");
       await expect(film.locator("#before-city-wakes a")).toHaveAttribute("href", "https://youtu.be/hyW98fGWmpQ");
       await expect(film.locator("#after-the-last-train, #one-beat-behind")).toHaveCount(0);
       await expect(page.locator('a[href*="YOCgv1o3kgk"], a[href*="cCfVdo6T0ww"]')).toHaveCount(0);

@@ -18,7 +18,7 @@ const programs = {
   bay: {
     title: ["紫光渡輪", "Violet Ferry"],
     video: "./kitchen/art/violet-ferry-v1.mp4", still: "./kitchen/art/violet-ferry-end-v1.webp",
-    links: [{ id: "Yk5jtNnvSyg", label: ["配樂版", "Music"] }],
+    links: [{ id: "nRkOG8jQypA", label: ["配樂版", "Music"] }],
   },
   shanghai: {
     title: ["弄堂到晨光", "From Lane to Dawn"],

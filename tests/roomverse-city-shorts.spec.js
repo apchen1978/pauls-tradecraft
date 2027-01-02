@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 for (const [room, hook, mood, links, last] of [
   ["bedroom", "__bedroom", "series", ["YOCgv1o3kgk"], "short-arrival-v1.webp"],
-  ["kitchen", "__room03", "movie", ["Yk5jtNnvSyg"], "violet-ferry-end-v1.webp"],
+  ["kitchen", "__room03", "movie", ["nRkOG8jQypA"], "violet-ferry-end-v1.webp"],
   ["cafe", "__room04", "series", ["YAJyhePzBUk", "4dkKkDzPqUQ"], "short-train-v1.webp"],
 ]) {
   test(`${room}: the short is optional, localized and reduced motion loads only the still`, async ({ page }) => {

@@ -51,7 +51,7 @@ for (const [width, height, lang] of [[390, 844, "zh"], [1440, 1000, "zh"], [390,
     const entries = [
       ["leave-the-light-on", "《那盞燈還亮著》", "Leave the Light On", 82.5, "YAJyhePzBUk", null, "leave-the-light-on-directors-cut-v4.webp"],
       ["first-train-after-rain", "《雨霽首班車》", "First Train After Rain", 61, "4dkKkDzPqUQ", "BV18zUuz7Eb7", "first-train-after-rain-mobile.webp"],
-      ["violet-ferry", "《紫光渡輪》", "Violet Ferry", 15, "Yk5jtNnvSyg", null, "/prototype/roomverse-3d/kitchen/art/violet-ferry-end-v1.webp"],
+      ["violet-ferry", "《紫光渡輪》", "Violet Ferry", 15, "nRkOG8jQypA", null, "/prototype/roomverse-3d/kitchen/art/violet-ferry-end-v1.webp"],
       ["before-city-wakes", "《城市醒來之前》", "Before the City Wakes", 60, "hyW98fGWmpQ", null, "before-the-city-wakes-mobile.webp"],
     ];
     await expect(film.getByRole("listitem")).toHaveCount(entries.length);
