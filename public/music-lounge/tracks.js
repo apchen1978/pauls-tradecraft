@@ -175,7 +175,7 @@ export const TRACKS = [
     made: { zh: "這首用 Room 04《慢板》的譜：每一小節的旋律都寫好，開頭那句會原樣回來一次，全曲只推上一次高潮，最後停在一個長音。在 Room 01 以 100 BPM 播放，並拿掉黑膠雜音；安靜的轉折和高潮鋪一層極輕的真小提琴長音（CC0 取樣）。", en: "This plays the score of Room 04’s “Adagio”: every bar’s tune is written, the opening line comes back once unchanged, and the piece builds to a single swell before ending on a long note. Room 01 plays it at 100 BPM without the vinyl crackle; the quiet turn and the swell carry a very soft sustained violin layer (CC0 samples)." },
   },
   {
-    id: "series-night", title: { zh: "追劇夜", en: "Series Night" }, video: "https://youtu.be/Yk5jtNnvSyg", rooms: ["Room 01", "Room 02", "Room 03", "Room 04"], engine: "night", index: 0, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-5-v1.webp",
+    id: "series-night", title: { zh: "追劇夜", en: "Series Night" }, video: "https://youtu.be/nRkOG8jQypA", rooms: ["Room 01", "Room 02", "Room 03", "Room 04"], engine: "night", index: 0, cover: "/prototype/roomverse-3d/cafe/art/room04-record-cover-5-v1.webp",
     mood: { zh: "低音鋼琴悄悄起，一路推向管弦高峰", en: "Low piano begins quietly, then rises to an orchestral peak." },
     made: { zh: "這首 D 小調 28 小節作品由低音鋼琴與弦樂開場，逐步加入銅管與定音鼓推向高峰，中段轉入關係大調橋段後再解決回 D 小調收束。主奏弦樂使用真實小提琴取樣，28 小節後回到開頭循環直到停止。", en: "This 28-bar piece in D minor opens with low piano and strings, builds with brass and timpani, passes through a relative-major bridge, and resolves back to D minor. The lead string line uses sampled violins, and the piece loops back to the start after 28 bars until stopped." },
   },
