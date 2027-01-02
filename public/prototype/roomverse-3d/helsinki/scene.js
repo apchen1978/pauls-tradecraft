@@ -4,6 +4,7 @@ import { atelier, cups } from "./atelier.js?v=auto";
 import { harbour, loadHarbour } from "./harbour.js?v=auto";
 import { lighting } from "./lighting.js?v=auto";
 import { steam } from "./steam.js?v=auto";
+import { createFloorCompanion } from "./floor-companion.js?v=auto";
 
 // Eye, yaw (clockwise towards the reading corner), pitch, vertical FOV.
 // Each location is a safe pivot. Cut between them instead of interpolating
@@ -16,19 +17,24 @@ const views={
   harbour:[.12,1.254,-1.782,1,-2,49],
   rear:[-.02,1.42,-1.57,180,-7,57],
   middle:[0,1.38,0,0,-9,69],
-  joinery:[.678,.36,.862,-49,-4,65]
+  joinery:[.78,.34,.90,-22,-10,58]
 };
 
-export async function start(canvas,initial,onRecord,onDoor,onDeck) {
+export async function start(canvas,initial,onRecord,onDoor,onSpot,onGreet) {
   const maps=loadHarbour(), models=loadProps();
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"low-power"});
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(48,1,.018,270);
   const mood={value:initial}, lights=lighting(mood);
   const [panoramas,props]=await Promise.all([maps,models,lights.printReady]);
+  // Room 05's cabinet robot paints its own copy, so take a clean one first.
+  const robotSource=props[0]?.clone();
   const {checks,player}=atelier(scene,lights.material,props);
   // The arm moves, so it leaves no fixed shadow.
   player.lever.visible=false;
+  const companion=createFloorCompanion(scene,robotSource,mood.value,checks);
+  companion?.shade(false);
   lights.bake(renderer,scene);
+  companion?.shade(true);
   player.lever.visible=true;
   const exterior=harbour(scene,mood,panoramas);
   const coffee=steam(scene,mood,cups);
@@ -41,8 +47,8 @@ export async function start(canvas,initial,onRecord,onDoor,onDeck) {
     frame=0;
     // Close by, the record turns while it plays. From across the room only
     // the arm's short swing is drawn.
-    const turning=deckShown && (player.swinging() || (spinning && near));
-    const drift=(mood.value===2 || turning) && !reduced.matches && !document.hidden;
+    const turning=spots.deck.shown && (player.swinging() || (spinning && near));
+    const drift=(mood.value===2 || turning || companion?.isActive()) && !reduced.matches && !document.hidden;
     if(renderer.getContext().isContextLost()) return;
     // Snow or a turning record redraws the room. Steam alone needs only the
     // small window over each cup, fifteen times a second.
@@ -59,8 +65,9 @@ export async function start(canvas,initial,onRecord,onDoor,onDeck) {
       camera.updateProjectionMatrix();
       exterior.update(reduced.matches?0:t/1000);
       player.step(t,reduced.matches);
+      companion?.step(t);
       camera.updateMatrixWorld();
-      findDeck();
+      findSpots();
       coffee.update(renderer,reduced.matches?7.3:t/1000);
       renderer.render(scene,camera);
       brewing=!reduced.matches && !document.hidden && coffee.inView(renderer,camera);
@@ -72,33 +79,49 @@ export async function start(canvas,initial,onRecord,onDoor,onDeck) {
     }
     if(drift || (brewing && !document.hidden)) frame=requestAnimationFrame(render);
   }
-  // Where the record player is on screen, for its soft light and its taps.
-  // The eye only ever stands in eight places, so one look from each says
-  // whether furniture is in the way.
-  const clear={}, middle=player.box.getCenter(new T.Vector3());
-  const corners=[0,1,2,3,4,5,6,7].map(i=>new T.Vector3(...["x","y","z"].map((k,n)=>player.box[i>>n&1?"max":"min"][k])));
-  let deckShown=null, near=false;
-  function findDeck() {
-    const eye=camera.position, seen=corners.map(c=>c.clone().project(camera));
-    const mid=middle.clone().project(camera);
-    near=eye.distanceTo(middle)<3.2;
-    let shown=null;
-    if(Math.abs(mid.x)<.96 && Math.abs(mid.y)<.94 && seen.every(p=>p.z<1)) {
-      // The first look comes before the first draw has placed the harbour.
-      if(!(view in clear)) scene.updateMatrixWorld();
-      clear[view]??=[middle,corners[2],corners[3],corners[6],corners[7]].filter(p=>{
-        const ray=new T.Raycaster(eye,p.clone().sub(eye).normalize());
-        const hit=ray.intersectObjects(scene.children.filter(m=>m.isMesh))[0];
-        return !hit || hit.distance>eye.distanceTo(p)-.3;
-      }).length>2;
-      if(clear[view]) {
-        const w=canvas.clientWidth, h=canvas.clientHeight, xs=seen.map(p=>(p.x+1)*w/2), ys=seen.map(p=>(1-p.y)*h/2);
-        const left=Math.min(...xs), top=Math.min(...ys);
-        shown={x:left,y:top,w:Math.max(...xs)-left,h:Math.max(...ys)-top};
+  // Where the record player and the companion are on screen, for their taps
+  // and their keyboard buttons. The eye only ever stands in eight places, so
+  // one look from each says whether furniture is in the way.
+  const spots={deck:{box:player.box}};
+  if(companion) spots.companion={box:companion.box};
+  for(const s of Object.values(spots)) {
+    s.middle=s.box.getCenter(new T.Vector3()); s.clear={}; s.shown=null;
+    s.corners=[0,1,2,3,4,5,6,7].map(i=>new T.Vector3(...["x","y","z"].map((k,n)=>s.box[i>>n&1?"max":"min"][k])));
+  }
+  const solid=()=>scene.children.filter(m=>m.isMesh);
+  let near=false;
+  const screen=p=>{
+    const q=p.clone().project(camera);
+    return [(q.x+1)*canvas.clientWidth/2,(1-q.y)*canvas.clientHeight/2];
+  };
+  function findSpots() {
+    const eye=camera.position;
+    near=eye.distanceTo(spots.deck.middle)<3.2;
+    for(const [id,s] of Object.entries(spots)) {
+      const seen=s.corners.map(c=>c.clone().project(camera)), mid=s.middle.clone().project(camera);
+      let shown=null;
+      if(Math.abs(mid.x)<.96 && Math.abs(mid.y)<.94 && seen.every(p=>p.z<1)) {
+        // The first look comes before the first draw has placed the harbour.
+        if(!(view in s.clear)) scene.updateMatrixWorld();
+        s.clear[view]??=[s.middle,...[2,3,6,7].map(i=>s.corners[i])].filter(p=>{
+          const ray=new T.Raycaster(eye,p.clone().sub(eye).normalize());
+          const hit=ray.intersectObjects(solid())[0];
+          return !hit || hit.distance>eye.distanceTo(p)-.3;
+        }).length>2;
+        if(s.clear[view]) {
+          const w=canvas.clientWidth, h=canvas.clientHeight, xs=seen.map(p=>(p.x+1)*w/2), ys=seen.map(p=>(1-p.y)*h/2);
+          const left=Math.min(...xs), top=Math.min(...ys);
+          shown={x:left,y:top,w:Math.max(...xs)-left,h:Math.max(...ys)-top};
+        }
       }
+      if(JSON.stringify(shown)!==JSON.stringify(s.shown)) onSpot(id,shown);
+      s.shown=shown;
     }
-    if(JSON.stringify(shown)!==JSON.stringify(deckShown)) onDeck(shown);
-    deckShown=shown;
+  }
+  function greet() {
+    if(!companion) return;
+    companion.trigger(performance.now(),reduced.matches,draw);
+    onGreet();
   }
   function draw() {
     dirty=true;
@@ -152,19 +175,24 @@ export async function start(canvas,initial,onRecord,onDoor,onDeck) {
   canvas.addEventListener("lostpointercapture",e=>{ contacts.delete(e.pointerId); tapped=null; });
   canvas.addEventListener("pointerup",e=>{
     contacts.delete(e.pointerId);
-    if(!tapped) return;
+    const from=tapped;
     tapped=null;
-    const rect=canvas.getBoundingClientRect();
-    if(deckShown) {
+    // A quick flick may end without a single move event in between.
+    if(!from || Math.hypot(from.clientX-e.clientX,from.clientY-e.clientY)>5) return;
+    const rect=canvas.getBoundingClientRect(), ray=new T.Raycaster();
+    ray.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},camera);
+    // Whatever stands nearest under the finger gets the tap.
+    const hit=ray.intersectObjects(solid())[0], wall=hit?.distance??Infinity, robot=companion?.hit(ray)??Infinity;
+    if(robot<wall) return greet();
+    const deck=spots.deck.shown;
+    if(deck && wall>camera.position.distanceTo(spots.deck.middle)-.3) {
       // Never smaller than a fingertip, however far away the player is.
-      const {x,y,w,h}=deckShown;
+      const {x,y,w,h}=deck;
       if(Math.abs(e.clientX-rect.left-x-w/2)<=Math.max(24,w/2) && Math.abs(e.clientY-rect.top-y-h/2)<=Math.max(24,h/2)) return onRecord();
     }
-    const ray=new T.Raycaster();
-    ray.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},camera);
-    const hit=ray.intersectObjects(scene.children.filter(m=>m.isMesh))[0]?.point;
     if(!hit) return;
-    if(hit.z>2.28 && Math.abs(hit.x-1.92)<.53 && hit.y<2.23) onDoor();
+    const {point}=hit;
+    if(point.z>2.28 && Math.abs(point.x-1.92)<.53 && point.y<2.23) onDoor();
   });
   canvas.addEventListener("keydown",e=>{
     const key=e.key, move={ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,10],ArrowDown:[0,-10]}[key];
@@ -174,22 +202,29 @@ export async function start(canvas,initial,onRecord,onDoor,onDeck) {
     else return;
     e.preventDefault();
   });
+  // Changing the motion setting mid-greeting puts the companion back at once.
+  function settle() {
+    companion?.rest();
+    draw();
+  }
   const observer=new ResizeObserver(resize);
   observer.observe(canvas);
   canvas.addEventListener("webglcontextlost",()=>{
     observer.disconnect();
     cancelAnimationFrame(frame);
-    reduced.removeEventListener("change",draw);
+    reduced.removeEventListener("change",settle);
     document.removeEventListener("visibilitychange",draw);
+    companion?.dispose();
   },{once:true});
-  reduced.addEventListener("change",draw);
+  reduced.addEventListener("change",settle);
   document.addEventListener("visibilitychange",draw);
   resize();
   cancelAnimationFrame(frame);
   render(performance.now());
-  const meshes=scene.children.filter(x=>x.isMesh);
+  const meshes=[];
+  scene.traverse(x=>{ if(x.isMesh && x.material.visible) meshes.push(x); });
   return {
-    go,look,magnify,
+    go,look,magnify,greet,
     playing(on){
       if(on===spinning) return;
       spinning=on;
@@ -198,10 +233,11 @@ export async function start(canvas,initial,onRecord,onDoor,onDeck) {
     },
     change(mode){
       if(mode===mood.value) return;
-      mood.value=mode; exterior.change(mode); draw();
+      mood.value=mode; exterior.change(mode); companion?.syncMood(mode); draw();
     },
+    companion:()=>companion && {...companion.info(),shown:spots.companion.shown,at:screen(spots.companion.middle)},
     physicsAudit:()=>checks,
-    info:()=>({view,eye:camera.position.toArray(),yaw,pitch,zoom,spinning,deck:deckShown,arm:player.lever.rotation.y,platter:player.plate.rotation.y,mood:mood.value,meshes:meshes.length,
+    info:()=>({view,eye:camera.position.toArray(),yaw,pitch,zoom,spinning,deck:spots.deck.shown,arm:player.lever.rotation.y,platter:player.plate.rotation.y,mood:mood.value,meshes:meshes.length,
       vertices:meshes.reduce((sum,m)=>sum+m.geometry.attributes.position.count,0),
       triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls,
       textures:renderer.info.memory.textures,frame:renderer.info.render.frame,

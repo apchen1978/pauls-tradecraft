@@ -1,4 +1,5 @@
 import { deskLamp, floorLamp, pendantLamp } from "./lamps.js?v=auto";
+import { curtain } from "./curtain.js?v=auto";
 import { recordPlayer } from "./record-player.js?v=auto";
 import { placeLaptop } from "./laptop.js?v=auto";
 import { fittings } from "./fittings.js?v=auto";
@@ -137,20 +138,13 @@ export function atelier(root, material, models=[]) {
       start=end;
     }
   }
-  // Pinch pleats open out below the track. Both fabric faces and hems
-  // are visible from the inside of the reveal.
+  // Both fabric faces and the hems are visible from inside the reveal.
   rod(brass,[-3.09,2.91,-2.212],[3.09,2.91,-2.212],.014);
   for(const s of sides) {
     rod(brass,[s*3,2.91,-2.212],[s*3,3,-2.212],.012);
-    const cloth=new T.PlaneGeometry(1,1,180,8), p=cloth.attributes.position;
-    for(let i=0;i<p.count;i++){
-      const u=p.getX(i)+.5, v=p.getY(i)+.5, a=tau*u*9;
-      p.setXYZ(i,s*2.644+(u-.5)*(.916-.1*v),.019+2.9*v+.006*Math.cos(a)*(1-v),
-        -2.212+(.07-.022*v)*Math.sin(a)+.012*Math.sin(2*a+v*2)+.01*Math.sin(a/3+v*4));
-    }
-    cloth.computeVertexNormals();
-    put(linen,cloth);
-    check("curtain clear of sill",cloth.boundingBox.min.z+2.3155,.002,.03);
+    const cloth=curtain(put,linen,s*2.644,-2.212,s>0?.4:2.1);
+    check("curtain clear of sill",cloth.min.z+2.3155,.002,.06);
+    check("curtain clear of floor",cloth.min.y,.002,.02);
   }
   // Woven hangings are mounted on timber stretchers.
   function textile(x,y,z,yaw,w,h) {

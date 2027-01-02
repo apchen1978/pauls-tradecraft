@@ -44,5 +44,11 @@ Same plan, views, music, outdoor pictures, cover and Gallery. Everything below i
 ## Record player (January 2027)
 
 * **Model.** Room 01's record player (`app.js`, `buildRoom01RecordPlayer`), same parts and sizes, in birch, matt black and brass: `record-player.js`. The platter and the tonearm are two small meshes of their own; while a tune plays the record turns at 33⅓ rpm when the eye is within 3.2 m, and the arm swings over in 0.65 s. From further off only the swing is drawn.
-* **Soft light.** `#deck` is a real button laid over the player. A CSS breath (4.8 s) marks it until the first tune of the visit, then never again. It costs no 3D frames. With reduced motion it is a steady, faint light and nothing turns. Taps and drags pass through it to the canvas, where the tap area is never under 48 px; the keyboard reaches it with Tab, then Enter or Space. Nothing plays until the visitor asks.
+* **Soft light.** `#deck` is a real button laid over the player. A warm gold light around it pulses every 2.8 s while the player is silent, stops while it plays and returns after a pause. It is CSS, so it costs no 3D frames. With reduced motion it is a steady light and nothing turns. The tests compare real screenshots with and without it in all three lights. Taps and drags pass through it to the canvas, where the tap area is never under 48 px; the keyboard reaches it with Tab, then Enter or Space. Nothing plays until the visitor asks.
 * **Two small things beside it,** reused and recoloured: Room 04's magazines and Room 01's mug on its coaster, in mist glaze. The mug is empty, so the desk and reading-table cups keep the only steam.
+
+## Helsi and the last finish (January 2027)
+
+* **Helsi** (小赫) is the small robot by the desk, `floor-companion.js`, from the shared `robot.glb` and `robot-detail.js`. The view keeps its key `joinery`; its label is 小赫的角落 / Meet Helsi. A tap or the `#companion` button starts a 1.9 s hello. The nearest thing under the finger takes a tap, so nothing answers through furniture, and a drag never counts. With reduced motion the hello is one still pose for 2.4 s. Changing that setting half way puts Helsi back at once.
+* **One light.** Helsi casts real baked shadows and is lit like the room: by the window by day, by the pendant after dark, so the shell stays white and the belt grey-blue.
+* **Curtains** (`curtain.js`) follow Room 01's sewn pair: two layers, uneven folds that loosen towards the floor, stitched heading and hem.
