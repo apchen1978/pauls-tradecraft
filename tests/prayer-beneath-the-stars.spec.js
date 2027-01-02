@@ -4,11 +4,19 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
   test(`Prayer Beneath the Stars: ${lang} ${width} plays only after a tap`, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
     await page.addInitScript(() => {
-      window.prayerMedia = [];
-      const play = HTMLMediaElement.prototype.play;
-      HTMLMediaElement.prototype.play = function (...args) { window.prayerMedia.push(this); return play.apply(this, args); };
+      window.prayerSources = [];
+      const start = AudioBufferSourceNode.prototype.start, stop = AudioBufferSourceNode.prototype.stop;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        window.prayerSources.push({ node: this, startedAt: this.context.currentTime, stopped: false });
+        return start.apply(this, args);
+      };
+      AudioBufferSourceNode.prototype.stop = function (...args) {
+        const record = window.prayerSources.find(r => r.node === this); if (record) record.stopped = true;
+        return stop.apply(this, args);
+      };
     });
-    const errors = []; page.on("pageerror", e => errors.push(e.message));
+    const errors = [], recordings = []; page.on("pageerror", e => errors.push(e.message));
+    page.on("request", r => { if (r.url().includes("prayer-beneath-the-stars.m4a")) recordings.push(r.url()); });
     await page.goto(`/music-lounge/?lang=${lang}#prayer-beneath-the-stars`);
     const card = page.locator("#prayer-beneath-the-stars");
     await expect(card.locator("h3")).toHaveText(lang === "zh" ? prayer.title : prayer.titleEn);
@@ -18,12 +26,14 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
     }
     const img = card.locator(".track-cover img"); await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate(i => i.complete && i.naturalWidth === 800)).toBe(true);
-    expect(await page.evaluate(() => window.prayerMedia.length)).toBe(0);
+    expect(recordings).toHaveLength(0);
+    expect(await page.evaluate(() => window.prayerSources.length)).toBe(0);
     const play = card.locator(".play-button"); await play.click();
-    await expect.poll(() => page.evaluate(() => window.prayerMedia.some(a => a.src.includes("prayer-beneath-the-stars.m4a") && !a.paused && a.currentTime > .15)), { timeout: 20000 }).toBe(true);
+    await expect.poll(() => recordings.length).toBe(1);
+    await expect.poll(() => page.evaluate(() => window.prayerSources.some(r => r.node.buffer?.duration >= 89.9 && r.node.buffer.duration <= 90.1 && !r.stopped && r.node.context.state === "running" && r.node.context.currentTime - r.startedAt > .15)), { timeout: 20000 }).toBe(true);
     await expect(play).toHaveAttribute("aria-pressed", "true");
     await play.click(); await expect(play).toHaveAttribute("aria-pressed", "false");
-    expect(await page.evaluate(() => window.prayerMedia.every(a => a.paused))).toBe(true);
+    expect(await page.evaluate(() => window.prayerSources.filter(r => r.node.buffer?.duration >= 89.9).every(r => r.stopped))).toBe(true);
     expect(errors).toEqual([]);
   });
 }
