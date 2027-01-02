@@ -86,6 +86,7 @@ for(const lang of ["zh","en"]) for(const width of [390,1440]){
       await expect(middle).toHaveAttribute("aria-pressed","true");
       // Interior faces are x = ±3.2 m and z = ±2.5 m. Check the rendered eye.
       await expect.poll(async()=>(await info(page)).eye).toEqual([0,1.38,0]);
+      expect((await info(page)).pitch).toBe(-9);
       const canvas=page.locator("#room");
       await canvas.focus();
       for(let i=0;i<8;i++){
