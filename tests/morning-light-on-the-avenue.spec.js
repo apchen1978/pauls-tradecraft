@@ -110,7 +110,7 @@ for (const width of [390, 1440]) {
           await page.goto("/music-lounge/?lang=" + lang + "#" + id);
 
           const card = page.locator("#" + id);
-          await expect(page.locator("#subtitle")).toHaveText(lang === "zh" ? "從晨曦到夜晚，22 首曲子，另有 3 個版本。" : "From morning to night: 22 tracks plus 3 alternate versions.");
+          await expect(page.locator("#subtitle")).toHaveText(lang === "zh" ? "從晨曦到夜晚，23 首曲子，另有 3 個版本。" : "From morning to night: 23 tracks plus 3 alternate versions.");
 
           await expect(card.locator("h3")).toHaveText(titles[lang]);
 

@@ -3,7 +3,7 @@ import { CITY_PIECES } from "./city-pieces.js?v=citywalks20";
 // Provenance and source-art records belong in docs/gallery/; visitor copy stays here.
 export const COLLECTION = {
   zh: {
-    title: "人機協作畫廊", subtitle: "320 幅畫作，從港口的第一束光，到三十七座城市的日常。",
+    title: "人機協作畫廊", subtitle: "321 幅畫作，從港口的第一束光，到三十七座城市的日常。",
     skip: "跳至畫作", hint: "挑一幅，停下來看看。", home: "回到 Paul’s Tradecraft",
     pairTitle: "同一束晨光，兩種港口",
     pairNote: "帆船與貨櫃船，在想像中共享晨光。這是創作想像的對照，不是航運史考據。",
@@ -27,7 +27,7 @@ export const COLLECTION = {
     back: "回到 AI Lab", lounge: "去聽 Music Lounge", soundTitle: "畫的聲音", soundNote: "從清晨的列車，到夜裡的外灘。點開封面看大圖，或選一首歌來聽。", soundCta: "AI Music Lounge", lyricsTitle: "Lyrics Generator · 歌詞封面選集", lyricsNote: "歌詞創作工作室 3.0 的 13 幅新封面。另有 14 幅已在上面各區展出。", lyricsCta: "前往 Lyrics Generator 3.0 ↗", open: "放大欣賞：", close: "關閉大圖 ×", previous: "← 上一幅", next: "下一幅 →", made: "怎麼做出來的", viewInRoom: "到房間看這幅", zoomOpen: "放大", zoomOpenLabel: "放大檢視這幅畫", zoomIn: "放大", zoomOut: "縮小", zoomFit: "適合畫面", zoomClose: "關閉放大 ×", zoomHint: "雙擊畫面、拖曳或用兩指縮放，也可以用 ＋ ／ － 鍵。",
   },
   en: {
-    title: "The Human–AI Gallery", subtitle: "320 artworks, from first light at the harbour to everyday life in thirty-seven cities.",
+    title: "The Human–AI Gallery", subtitle: "321 artworks, from first light at the harbour to everyday life in thirty-seven cities.",
     skip: "Skip to the paintings", hint: "Choose a picture. Stay a while.", home: "Back to Paul’s Tradecraft",
     pairTitle: "One Morning Light, Two Harbours",
     pairNote: "Sailing ships and container ships share an imagined morning. A creative pairing, rather than a study of shipping history.",
@@ -736,6 +736,14 @@ export const PIECES = [
     alt: { zh: "金色晨光透過林蔭大道的樹葉灑在石板路上，街角咖啡座的白瓷杯冒著熱氣。", en: "Golden morning light filters through trees onto a cobbled avenue; a white cup steams on a café table in the foreground." },
     caption: { zh: "晨光落在石板路上，一杯咖啡，城市開始醒來。", en: "Morning light falls across the cobbles; a cup of coffee, and the city begins to wake." },
     made: { zh: "以油畫筆觸表現樹影和暖光在石板街道的交錯，與鋼琴、長笛交接及柔亮曲式互相呼應。", en: "Painterly brushwork balances tree shade and warm sunlight against the avenue, echoing the instrumental dialogue and luminous arc of the music." },
+  },
+  {
+    id: "sleeve-helsinki-blue-hour", track: "helsinki-blue-hour", date: "2027-01-02", frame: "pale-oak", width: 1600, height: 900,
+    image: "assets/sleeve-helsinki-blue-hour.webp", imageSmall: "assets/sleeve-helsinki-blue-hour-thumb.webp", thumbnail: "assets/sleeve-helsinki-blue-hour-thumb.webp",
+    title: { zh: "赫爾辛基的藍色時光", en: "Helsinki Blue Hour" },
+    alt: { zh: "白樺工作桌與藍色閱讀椅面向冬日港灣，窗外映著燈光。", en: "A birch desk and blue reading chair face a winter harbour dotted with lights." },
+    caption: { zh: "Room 05 主題曲封面。窗外入夜，鋼琴在暖燈下響起。", en: "The Room 05 theme sleeve. Piano fills the lamplit studio as night falls." },
+    made: { zh: "沿用 Paul 與 AI 為 Room 05 共同創作的入口插畫，讓港灣的藍色暮光呼應鋼琴和顫音琴的對話。", en: "Paul and AI created this illustration for the Room 05 entrance. The blue twilight echoes the exchange between piano and vibraphone." },
   },
   {
     id: "lyrics-first-dream", date: "2026-12-22", frame: "ebony-brass", width: 1254, height: 1254,

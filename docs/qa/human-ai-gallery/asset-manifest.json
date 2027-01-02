@@ -7830,5 +7830,26 @@
       }
     ],
     "sourceSha256": "f7e05b545ac80194865c97f1605c350ecfa361c94b539fabbc73093be4940b5d"
+  },
+  {
+    "id": "sleeve-helsinki-blue-hour",
+    "source": "public/prototype/roomverse-3d/helsinki/poster.webp",
+    "sourceSha256": "1086bb0f3745a5dc090ca6df67acb7a13262b50b8a99dcf89e1dd2f8d59a654e",
+    "derivatives": [
+      {
+        "file": "sleeve-helsinki-blue-hour.webp",
+        "width": 1600,
+        "height": 900,
+        "bytes": 275394,
+        "sha256": "1086bb0f3745a5dc090ca6df67acb7a13262b50b8a99dcf89e1dd2f8d59a654e"
+      },
+      {
+        "file": "sleeve-helsinki-blue-hour-thumb.webp",
+        "width": 800,
+        "height": 450,
+        "bytes": 64816,
+        "sha256": "bcf5b58be0a75dca12d4911af4b1ee06a0a0fb0122d51e637f3d5be5d6590ad0"
+      }
+    ]
   }
 ]
