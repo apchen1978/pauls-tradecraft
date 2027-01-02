@@ -76,7 +76,7 @@ test("lists each release once and defers all music modules and piano samples unt
   await expect(page.locator(".track-cover img")).toHaveCount(cardTracks.length);
   await expect(page.locator(".version-row")).toHaveCount(Object.keys(otherTakes).length);
   await expect(page.locator("#featured-list h3")).toHaveText(["追劇夜"]);
-  await expect(page.locator(".listening-picks a")).toHaveText(["追劇夜", "渡口的燈", "布魯克林窗台"]);
+  await expect(page.locator(".listening-picks a")).toHaveText(["追劇夜", "布魯克林窗台", "星空下的禱告", "渡口的燈"]);
   await expect(page.locator("#a-window-before-dawn")).toHaveCount(0);
   await expect(page.locator("#recent-list h3")).toHaveCount(9);
   await expect(page.locator("#recent-list h3")).toHaveText(["晨光大道", "星空下的禱告", "赫爾辛基的藍色時光", "初燈時分", "海灣傍晚的窗", "渡口的燈", "雨霽首班車", "留燈的人", "僅此一次・星塵"]);
@@ -217,4 +217,24 @@ test("each other take keeps its own silent link inside its track's card and play
   await expect(page.locator("#bund-swing > .track-top .play-button")).toHaveAttribute("aria-pressed", "false");
   await play.click();
   await expect(play).toHaveAttribute("aria-pressed", "false");
+});
+
+
+test("four curated listening shortcuts remain responsive and silent", async ({ page }) => {
+  const ids = ["series-night", "brooklyn-windowsill", "prayer-beneath-the-stars", "lights-at-the-landing"];
+  for (const lang of ["zh", "en"]) for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/music-lounge/?lang=" + lang);
+    const picks = page.locator(".listening-picks");
+    await expect(picks.locator("strong")).toHaveText(lang === "zh" ? "主打四首" : "Featured tracks");
+    expect(await picks.locator("a").evaluateAll(a => a.map(x => x.getAttribute("href")))).toEqual(ids.map(id => "#" + id));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    for (const id of ids) {
+      await picks.locator('a[href="#' + id + '"]').click();
+      await expect(page.locator("#" + id)).toHaveCount(1);
+      await expect(page.locator(".track-card.is-live")).toHaveCount(0);
+    }
+    await expect(page.locator("#recent-list .track-card").nth(1)).toHaveAttribute("id", "prayer-beneath-the-stars");
+    await expect(page.locator("#recent-list .track-card").nth(2)).toHaveAttribute("id", "helsinki-blue-hour");
+  }
 });

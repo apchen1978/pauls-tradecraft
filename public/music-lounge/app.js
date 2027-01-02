@@ -722,9 +722,9 @@ const picks = document.createElement("nav");
 picks.className = "listening-picks";
 picks.setAttribute("aria-label", COPY[lang].featured);
 const picksLabel = document.createElement("strong");
-picksLabel.textContent = lang === "en" ? "Featured tracks" : "主打三首";
+picksLabel.textContent = lang === "en" ? "Featured tracks" : "主打四首";
 picks.append(picksLabel);
-for (const id of ["series-night", "lights-at-the-landing", "brooklyn-windowsill"]) {
+for (const id of ["series-night", "brooklyn-windowsill", "prayer-beneath-the-stars", "lights-at-the-landing"]) {
   const link = document.createElement("a");
   link.href = "#" + id;
   link.textContent = byId.get(id).title[lang];
