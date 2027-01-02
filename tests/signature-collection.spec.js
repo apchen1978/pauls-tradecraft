@@ -24,6 +24,9 @@ for(const lang of ['zh','en'])for(const [width,height] of [[320,740],[390,844],[
   await expect(page.locator('#signature-title')).toBeInViewport();
   if(width===1440)await expect.poll(()=>page.locator('#signature-story').evaluate(el=>Math.round(el.getBoundingClientRect().top))).toBe(88);
   const out=page.locator('.sig-outcome');
+  await expect(out).toContainText('54');
+  await expect(page.locator('.sig-shelf [aria-pressed=true]')).toHaveText(lang==='zh'?'雨傘':'Umbrella');
+  await hit('.sig-shelf button',0);
   await expect(out).toContainText('261.9 cm');
   await hit('.sig-choice button',1);
   await expect(out).toContainText('270.63 cm');

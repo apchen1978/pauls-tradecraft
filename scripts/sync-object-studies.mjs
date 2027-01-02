@@ -15,15 +15,16 @@ export function reference(){
   const lengths=[cuts[0],cuts[2]],rates=[1,3,5],mins=[100,150],kits=[1,10,20],fx=[32,30.5,29.5]
   const money=(mode,n)=>{const {parts,shipping}=wheelCosts(mode,n);return parts+shipping}
   const offer=(x,p)=>evaluateToolsOffer({sellerDutySharePct:p,fxRateTwdPerUsd:x})
+  const {input,active}=offer(fx[0],50)
   return {
     de:{lengths,rates,after:lengths.map(c=>rates.map(r=>Number(washLength(c,r).toFixed(2))))},
-    uk:{packed:[0,2].map(m=>packDays(m).finish),recheck:[0,4],target:50},
+    uk:{production:packDays(2).umbrella,lateBag:packDays(2).bag,packed:[0,2].map(m=>packDays(m).finish),recheck:[0,4],target:50},
     ae:{...sampleBook,books:[0,2,6]},
     us:{kits,local:[0,6,10,12],direct:kits.map(n=>money(0,n)),bulk:kits.map(n=>money(1,n))},
     sg:{units:[50,100,500],minimum:[0,1].map(bagMinimum)},
     jp:{colours,mins,production:colours.map(m=>mins.map(n=>m.reduce((a,b)=>a+b,0)+colourNeeds(m,n).extra))},
     au:{unpaid:['lids','stock'].map(r=>bottleTrial(r,300).exposure),recovered:[0,50,100]},
-    tools:{fx,floor:offer(fx[0],0).thresholds.minContributionRatePct,
+    tools:{fx,duty:active.totalDutyPerUnitUsd,customs:active.dutiableValuePerUnitUsd,units:input.moq,rate:input.baseDutyPct+input.extraDutyPct,floor:offer(fx[0],0).thresholds.minContributionRatePct,
       pct:fx.map(x=>[0,50,100].map(p=>offer(x,p).active.adjustedContributionRatePct.toFixed(2)))}
   }
 }
