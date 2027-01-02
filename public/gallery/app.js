@@ -1,5 +1,6 @@
 import { COLLECTION, LYRICS_COVERS, PIECES, validatePieces } from "./pieces.js?v=citywalks20-helsinki03";
 
+import { behind } from "./behind-the-object.js";
 validatePieces(PIECES);
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh";
 const copy = COLLECTION[lang];
@@ -177,6 +178,14 @@ function showPainting(index) {
   $("viewer-title").textContent = piece.title[lang];
   $("viewer-caption").textContent = piece.caption[lang];
   $("viewer-made").textContent = piece.made[lang];
+  const note = behind(piece.id, lang);
+  const link = $("behind-link");
+  if (!note && document.activeElement === link) $("close").focus();
+  $("behind-object").hidden = !note;
+  $("behind-note").textContent = note?.note || "";
+  link.textContent = note ? note.action + "  →" : "";
+  if (note) link.href = note.url;
+  else link.removeAttribute("href");
   const film = roomFilms[piece.filmRoom];
   if (film) {
     roomLink.textContent = (english ? "Watch " : "觀看") + film[lang] + " ↗";
@@ -423,7 +432,7 @@ const companion = new Map([
   ["room01-alishan-forest-train", ["", "window-afternoon"]],
 ]);
 function linkedPaintingIndex(slug) {
-  return PIECES.findIndex(piece => piece.id === slug && (piece.city || piece.id.startsWith("business-cover-") || piece.id.startsWith("roomverse-helsinki-") || piece.market || piece.track || piece.filmRoom || piece.roomEntrance || companion.has(slug) || exhibitByPiece.has(slug) || ["sleeve-brooklyn-night-vinyl", "mg-harbour", "room01-taipei-xiangshan", "starry-departure", "harbor-dusk", "modern-harbor", "imagined-harbor"].includes(piece.id)));
+  return PIECES.findIndex(piece => piece.id === slug && (behind(slug,lang) || piece.city || piece.id.startsWith("business-cover-") || piece.id.startsWith("roomverse-helsinki-") || piece.market || piece.track || piece.filmRoom || piece.roomEntrance || companion.has(slug) || exhibitByPiece.has(slug) || ["sleeve-brooklyn-night-vinyl", "mg-harbour", "room01-taipei-xiangshan", "starry-departure", "harbor-dusk", "modern-harbor", "imagined-harbor"].includes(piece.id)));
 }
 
 const roomFilms = {
