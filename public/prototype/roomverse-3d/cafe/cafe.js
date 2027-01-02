@@ -7486,7 +7486,7 @@ export async function start({ stage, onShortView = () => {}, onReady = () => {},
     page: compact ? station([-2.36, 1.42, 1.06], [-2.44, 0.56, 0.735], 50) : station([-2.24, 1.24, 1.02], [-2.36, 0.72, 0.56], 40),
     // Paul 2026-12-14: on a phone the room opens here and the cat's corner (now with its yarn, mouse, cat grass and treat jar) was small with half the picture bare floor. The phone camera
     // steps half a metre along its own line of sight towards the corner, tips up about 4 degrees and narrows by 2 degrees; the desktop view is unchanged.
-    middle: { position: new THREE.Vector3(compact ? -0.48 : 0.1, compact ? 1.48 : 1.55, compact ? 1.41 : 1.2), yaw: Math.PI * (compact ? 1.30 : 1.28), pitch: compact ? -0.18 : -0.22, fov: compact ? 78 : 72 }, // both street windows, the gallery wall, the cat in its basket and the window seat
+    middle: { position: new THREE.Vector3(compact ? 0.42 : 0.1, compact ? 1.48 : 1.55, compact ? 1.72 : 1.2), yaw: Math.PI * (compact ? 1.52 : 1.28), pitch: compact ? -0.14 : -0.22, fov: compact ? 84 : 72 }, // both street windows, the gallery wall, the cat in its basket and the window seat
   };
   const DEFAULT_STATION = "middle"; // Paul, 2026-11-16: the room opens on the corner with the cat, both street windows and the window seat
   let viewName = DEFAULT_STATION, viewRun = 0, centerDrag = null, centerQueued = false, glideRun = 0; // glideRun: a new drag or view ends the glide after a swipe
