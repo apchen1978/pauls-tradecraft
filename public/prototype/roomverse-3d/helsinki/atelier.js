@@ -1,3 +1,4 @@
+import { deskLamp, floorLamp, pendantLamp } from "./lamps.js?v=auto";
 import { placeLaptop } from "./laptop.js?v=auto";
 import { fittings } from "./fittings.js?v=auto";
 import * as T from "../vendor/three.module.min.js";
@@ -284,13 +285,7 @@ export function atelier(root, material, models=[]) {
     local(.39,top,.07,-.098,()=>{notebook=book(0,0,0,.316,.237,0x2b303a);});
     mug(.672,top,.172);
     vase(-.766,top,-.262);
-    const foot=disc(brass,-.562,top+.013,-.26,.075,.026);
-    foot.computeBoundingBox();
-    check("lamp base",foot.boundingBox.min.y-surface.boundingBox.max.y);
-    disc(brass,-.562,.92,-.26,.009,.318);
-    bend(brass,[[-.562,1.065,-.26],[-.558,1.107,-.26],[-.522,1.127,-.26],[-.308,1.19,-.26],[-.308,1.151,-.26]],.008);
-    disc(brass,-.308,1.15,-.26,.026,.042);
-    lathe(opal,-.308,1.062,-.26,[[0,0],[.097,0],[.098,.006],[.089,.039],[.069,.066],[.035,.081],[0,.083]]);
+    deskLamp({ put, box, disc, ball, lathe, bend, rod, check }, top, surface, { brass, opal });
     placeLaptop({put,rod,check},models[2],top,mat,notebook);
   });
   local(-.52,0,.152,0,()=>{
@@ -354,51 +349,8 @@ export function atelier(root, material, models=[]) {
     put(honey,new T.TorusGeometry(.224,.002,6,56),0,.461,0,[Math.PI/2,0,0]);
     mug(-.056,.47,-.022,.47);
   });
-  // Weighted brass standard. Both turned fittings have blind bores so the
-  // post and the return sit inside sockets, with no coincident outer skins.
-  const bx=2.633,bz=-1.296,[sx,,sz]=lamps[2];
-  const bronze=[0x906936,3];
-  const plinth=lathe(bronze,bx,pile,bz,[
-    [0,0],[.171,0],[.177,.003],[.18,.008],[.18,.023],[.178,.027],
-    [.173,.03],[.067,.034],[.047,.034],[.041,.037],[.03,.042],
-    [.023,.052],[.023,.067],[.021,.07],[.011,.07],[.011,.028],[0,.028]
-  ],64);
-  const post=rod(brass,[bx,pile+.028,bz],[bx,1.68,bz],.011,.011,32);
-  const collar=lathe(bronze,bx,1.68,bz,[
-    [.011,-.023],[.014,-.023],[.016,-.02],[.016,.018],[.014,.021],
-    [.009,.021],[.009,0],[.011,0],[.011,-.023]
-  ]);
-  const horizontal=new T.Vector3(sx-bx,0,sz-bz);
-  const point=(f,y)=>new T.Vector3(bx+horizontal.x*f,y,bz+horizontal.z*f);
-  const arc=new T.CurvePath();
-  arc.add(new T.CubicBezierCurve3(point(0,1.68),point(0,1.831),point(.08,1.89),point(.45,1.89)));
-  arc.add(new T.CubicBezierCurve3(point(.45,1.89),point(.88,1.89),point(1,1.89),point(1,1.80)));
-  const arm=put(brass,new T.TubeGeometry(arc,48,.009,16));
-  const holder=lathe(bronze,sx,1.752,sz,[
-    [0,0],[.044,0],[.044,.006],[.042,.01],[.031,.015],[.024,.045],
-    [.017,.05],[.017,.065],[.015,.067],[.009,.067],[.009,.048],[0,.048]
-  ]);
-  const shade=lathe(opal,sx,1.53,sz,[[0,0],[.163,0],[.164,.008],[.071,.196],[.044,.222],[0,.222]],64);
-  const base=plinth.boundingBox,shaft=post.boundingBox;
-  check("standard to rug",base.min.y-pile);
-  check("standard footprint",base.max.x-base.min.x,.35,.37);
-  check("standard rear rug margin",base.min.z-(-.368-1.18),.05,.15);
-  check("post socket depth",base.max.y-shaft.min.y,.04,.044);
-  check("post concentricity",Math.hypot(shaft.getCenter(new T.Vector3()).x-bx,shaft.getCenter(new T.Vector3()).z-bz));
-  check("post collar engagement",shaft.max.y-collar.boundingBox.min.y,.021,.025);
-  // Measure the actual first/last tube rings, not just the spline endpoints.
-  function ringCentre(i){
-    const ring=new T.Vector3(),p=arm.attributes.position;
-    for(let k=0;k<16;k++)ring.add(new T.Vector3().fromBufferAttribute(p,i*17+k));
-    return ring.divideScalar(16);
-  }
-  check("arm to collar",ringCentre(0).distanceTo(point(0,shaft.max.y)));
-  check("arm to holder",ringCentre(48).distanceTo(point(1,holder.boundingBox.max.y-.019)));
-  check("opal shoulder to holder",shade.boundingBox.max.y-holder.boundingBox.min.y);
-  disc(brass,-.99,2.987,-.38,.09,.026);
-  disc(brass,-.99,2.676,-.38,.006,.62);
-  disc(brass,-.99,2.365,-.38,.045,.096);
-  lathe(opal,-.99,2.136,-.38,[[0,0],[.116,0],[.174,.016],[.208,.045],[.215,.09],[.208,.133],[.175,.17],[.097,.188],[0,.19]],48);
+  floorLamp({ put, box, disc, ball, lathe, bend, rod, check }, lamps[2], pile, { brass, opal });
+  pendantLamp({ put, box, disc, ball, lathe, bend, rod, check }, lamps[1], { brass, opal });
   check("chair to desk aisle",nook[0]-.56-(desk[0]+.93),.8,1.2);
   check("rear circulation",2.251-.205-(.152+.304),.85,1.7);
   finish("Reading nook and pendant");
