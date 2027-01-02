@@ -274,6 +274,13 @@ for(const width of [390,1440]){
       await expect(page.locator("audio")).toHaveAttribute("src",/lights-at-the-landing/);
       await expect.poll(()=>page.locator("audio").evaluate(a=>!a.paused && a.currentTime>0),{timeout:20000}).toBe(true);
       expect((await sound()).on).toBe(true);
+      await page.locator("#previous").click();
+      await page.locator("#previous").click();
+      await expect(page.locator("audio")).toHaveAttribute("src",/prayer-beneath-the-stars/);
+      await expect.poll(async()=>(await sound()).musicGain).toBe(.65);
+      await page.locator("#next").click();
+      await expect(page.locator("audio")).toHaveAttribute("src",/helsinki-blue-hour/);
+      await expect.poll(async()=>(await sound()).musicGain).toBe(1);
       await page.locator("#play").click();
       await expect.poll(async()=>(await sound()).context,{timeout:8000}).toBe("suspended");
       expect((await sound()).on).toBe(false);
@@ -300,7 +307,7 @@ for(const width of [390,1440]){
       test.setTimeout(120000);
       await page.goto(room);
       const loud=await page.evaluate(async()=>{
-        const {harbourGraph,VOLUME}=await import("/prototype/roomverse-3d/helsinki/water-sound.js");
+        const {harbourGraph,VOLUME,PRAYER_HARBOUR_GAIN}=await import("/prototype/roomverse-3d/helsinki/water-sound.js");
         const rms=d=>20*Math.log10(Math.sqrt(d.reduce((s,v)=>s+v*v,0)/d.length));
         const c=new OfflineAudioContext(1,44100*40,44100), g=c.createGain();
         g.gain.value=VOLUME; g.connect(c.destination);
@@ -308,12 +315,16 @@ for(const width of [390,1440]){
         const out=[rms((await c.startRendering()).getChannelData(0))];
         for(const name of ["helsinki-blue-hour","lights-at-the-landing","first-lamps-of-dusk","windows-at-the-bay","prayer-beneath-the-stars"]) {
           const file=await (await fetch("/music-lounge/"+name+".m4a")).arrayBuffer();
-          try { out.push(rms((await new OfflineAudioContext(1,1,44100).decodeAudioData(file)).getChannelData(0))); } catch { /* no AAC here */ }
+          try {
+            const music=rms((await new OfflineAudioContext(1,1,44100).decodeAudioData(file)).getChannelData(0));
+            const bed=out[0]+20*Math.log10(name==="prayer-beneath-the-stars"?PRAYER_HARBOUR_GAIN:1);
+            out.push(music-bed);
+          } catch { /* no AAC here */ }
         }
         return out;
       });
       expect(loud[0]).toBeGreaterThan(-46);
-      for(const music of loud.slice(1)) expect(music-loud[0]).toBeGreaterThan(15);
+      for(const margin of loud.slice(1)) expect(margin).toBeGreaterThan(15);
     });
   });
 }

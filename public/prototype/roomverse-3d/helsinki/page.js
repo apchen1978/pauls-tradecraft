@@ -9,7 +9,7 @@ import { bayWindows } from "/music-lounge/windows-at-the-bay.js?v=auto";
 
 import { createStoryCard } from "../story-card.js?v=auto";
 import { initImmersiveDock } from "../immersive-dock.js?v=auto";
-import { createHarbourSound } from "./water-sound.js?v=auto";
+import { createHarbourSound, PRAYER_HARBOUR_GAIN } from "./water-sound.js?v=auto";
 import { ORDER, PAGES, CARD, LINES, HELSI } from "./story.js?v=auto";
 
 const $=id=>document.getElementById(id);
@@ -60,8 +60,8 @@ let water=true;
 try { water=localStorage.getItem(HARBOUR)!=="0"; } catch { /* not remembered, still works */ }
 harbour.change(mood);
 function showHarbour(){
-  const {playing,pending}=player.state();
-  harbour.set(water && (playing || (pending && harbour.playing())));
+  const {playing,pending,index}=player.state();
+  harbour.set(water && (playing || (pending && harbour.playing())), records[index]===prayer ? PRAYER_HARBOUR_GAIN : 1);
   $("harbour").textContent=copy[lang].harbour[+water];
   $("harbour").setAttribute("aria-pressed",String(water));
 }
