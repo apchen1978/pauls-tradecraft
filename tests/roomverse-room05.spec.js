@@ -300,7 +300,7 @@ for(const width of [390,1440]){
       test.setTimeout(120000);
       await page.goto(room);
       const loud=await page.evaluate(async()=>{
-        const {harbourGraph,VOLUME}=await import("/prototype/roomverse-3d/helsinki/harbour-sound.js");
+        const {harbourGraph,VOLUME}=await import("/prototype/roomverse-3d/helsinki/water-sound.js");
         const rms=d=>20*Math.log10(Math.sqrt(d.reduce((s,v)=>s+v*v,0)/d.length));
         const c=new OfflineAudioContext(1,44100*40,44100), g=c.createGain();
         g.gain.value=VOLUME; g.connect(c.destination);

@@ -8,7 +8,7 @@ import { bayWindows } from "/music-lounge/windows-at-the-bay.js?v=auto";
 
 import { createStoryCard } from "../story-card.js?v=auto";
 import { initImmersiveDock } from "../immersive-dock.js?v=auto";
-import { createHarbourSound } from "./harbour-sound.js?v=auto";
+import { createHarbourSound } from "./water-sound.js?v=auto";
 import { ORDER, PAGES, CARD, LINES, HELSI } from "./story.js?v=auto";
 
 const $=id=>document.getElementById(id);
