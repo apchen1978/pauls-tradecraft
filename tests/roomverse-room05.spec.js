@@ -42,13 +42,17 @@ for(const lang of ["zh","en"]) for(const width of [390,1440]){
       await expect(page.locator("audio")).not.toHaveAttribute("src",/.+/);
       const checks=await page.evaluate(()=>window.__room05.physicsAudit());
       expect(checks.filter(x=>!x.pass)).toEqual([]);
-      // Released checks, plus the lamps, the record player and its company.
-      expect(checks.length).toBeGreaterThanOrEqual(189);
+      // Released checks, plus the lamps, the record player and its company, and Helsi.
+      expect(checks.length).toBeGreaterThanOrEqual(233);
       for(const [name,count] of [["yoke post behind face",2],["arm into rear post",2],["arm post clear of cushion",2],
         ["rear post rises past rail",2],["curtain clear of sill",2],["sill stone",3],["sill stone inside edge",3],
         ["bowl stone",2],["paper roll",2],["bud vase to sill",1],["sketchbook on felt",1],["paperweight on sketchbook",1],["steam from the coffee",2],
         ["turntable feet",4],["turntable isolators",4],["platter over plinth",1],["arm pivot over plinth",1],["stylus above record",1],
-        ["stylus on the grooves",1],["parked stylus clear of platter",1],["magazine",2],["coaster",1],["mug on coaster",1]]){
+        ["stylus on the grooves",1],["parked stylus clear of platter",1],["magazine",2],["coaster",1],["mug on coaster",1],
+        ["floor companion sole left",1],["floor companion sole right",1],["floor companion clear of desk",1],["floor companion clear of rug",1],
+        ["curtain clear of floor",2],
+        ["books on the shelf",6],["lying books rest on each other",6],["leaning book meets the row",2],["books inside the bay",6],
+        ["books below the next shelf",6],["air between the book groups",6],["shelf left open",1]]){
         expect(checks.filter(c=>c.tag===name),name).toHaveLength(count);
       }
       for(const tag of ["standard to rug","standard footprint","post socket depth",
@@ -151,7 +155,7 @@ test("coffee steam moves in every light, rests when no cup is in view or motion 
 for(const width of [390,1440]){
   test.describe("record player "+width,()=>{
     test.use({viewport:{width,height:width===390?844:900},hasTouch:width===390});
-    test("breathes until the first tune, answers a tap and the keyboard, never starts alone",async({page})=>{
+    test("glows while silent, answers a tap and the keyboard, never starts alone",async({page})=>{
       test.setTimeout(180000);
       await page.emulateMedia({reducedMotion:"no-preference"});
       await page.goto(room+"?lang=en&mood=blue");
@@ -168,6 +172,34 @@ for(const width of [390,1440]){
       await page.emulateMedia({reducedMotion:"reduce"});
       expect((await glow()).name).toBe("none");
       expect((await glow()).opacity).toBeGreaterThan(.2);
+      // Not only a style: the light has to change the picture, in every mood.
+      for(const key of ["day","snow","blue"]){
+        await page.locator('[data-key="'+key+'"]').click();
+        await page.locator("#stage").scrollIntoViewIfNeeded();
+        await page.waitForTimeout(300);
+        const stage=await page.locator("#room").boundingBox(), d=(await info(page)).deck;
+        const clip={x:stage.x+d.x,y:stage.y+d.y-d.h*.5,width:d.w,height:d.h*2};
+        const lit=(await page.screenshot({clip})).toString("base64");
+        await deck.evaluate(e=>e.classList.remove("hint"));
+        const plain=(await page.screenshot({clip})).toString("base64");
+        await deck.evaluate(e=>e.classList.add("hint"));
+        const warmer=await page.evaluate(async pair=>{
+          const [a,b]=await Promise.all(pair.map(async data=>{
+            const image=new Image();
+            image.src="data:image/png;base64,"+data;
+            await image.decode();
+            const c=document.createElement("canvas");
+            c.width=image.width; c.height=image.height;
+            const ctx=c.getContext("2d");
+            ctx.drawImage(image,0,0);
+            return ctx.getImageData(0,0,c.width,c.height).data;
+          }));
+          let sum=0;
+          for(let i=0;i<a.length;i+=4) sum+=(a[i]-b[i])-(a[i+2]-b[i+2]);
+          return sum/(a.length/4);
+        },[lit,plain]);
+        expect(warmer,"warm light on the picture, "+key).toBeGreaterThan(10);
+      }
       await page.emulateMedia({reducedMotion:"no-preference"});
       await page.locator("#stage").scrollIntoViewIfNeeded();
       const at=async()=>{
@@ -194,8 +226,8 @@ for(const width of [390,1440]){
       await press();
       await expect(deck).toHaveAttribute("aria-pressed","false");
       await expect.poll(async()=>(await info(page)).arm).toBeCloseTo(-.52,5);
-      // The hint does not come back, and a stopped player draws nothing.
-      await expect(deck).not.toHaveClass(/hint/);
+      // The light returns after a pause, and a stopped player draws nothing.
+      await expect(deck).toHaveClass(/hint/);
       await page.waitForTimeout(400);
       const still=(await info(page)).frame;
       await page.waitForTimeout(800);
@@ -216,6 +248,75 @@ for(const width of [390,1440]){
       }
       await page.locator('[data-key="chair"]').click();
       await expect(deck).toBeHidden();
+    });
+  });
+}
+
+for(const width of [390,1440]){
+  test.describe("Helsi "+width,()=>{
+    test.use({viewport:{width,height:width===390?844:900},hasTouch:width===390});
+    test("says hello to a tap or a key, not through furniture or after a drag, and settles",async({page})=>{
+      test.setTimeout(180000);
+      await page.emulateMedia({reducedMotion:"no-preference"});
+      await page.goto(room+"?lang=zh&mood=blue");
+      await page.locator("#enter").click();
+      await ready(page);
+      const helsi=()=>page.evaluate(()=>window.__room05.companion());
+      const corner=page.locator('[data-key="joinery"]'), tip=page.locator("#tip"), audio=page.locator("audio");
+      await expect(corner).toHaveText("小赫的角落");
+      await expect(tip).toBeHidden();
+      await corner.click();
+      await expect(tip).toHaveText("點一下小赫，牠會跟你打招呼");
+      await expect(tip).toBeVisible();
+      await page.locator("#stage").scrollIntoViewIfNeeded();
+      const spot=async()=>{ const s=await page.locator("#room").boundingBox(), {at}=await helsi(); return [s.x+at[0],s.y+at[1]]; };
+      const press=async()=>{ const p=await spot(); return width===390?page.touchscreen.tap(...p):page.mouse.click(...p); };
+      const [x,y]=await spot();
+      await page.mouse.move(x,y); await page.mouse.down(); await page.mouse.move(x+40,y,{steps:3}); await page.mouse.up();
+      expect((await helsi()).active).toBe(false);
+      await corner.click();
+      await page.waitForTimeout(200);
+      await press();
+      expect(await helsi()).toMatchObject({active:true,still:false});
+      await expect(tip).toBeHidden();
+      await expect.poll(async()=>Math.abs((await helsi()).turnDeg)).toBeGreaterThan(1);
+      await expect.poll(async()=>(await helsi()).active,{timeout:8000}).toBe(false);
+      expect(await helsi()).toMatchObject({pose:"idle",turnDeg:0});
+      // The motion setting changes half way through, in both directions.
+      await press();
+      await page.waitForTimeout(250);
+      await page.emulateMedia({reducedMotion:"reduce"});
+      await expect.poll(helsi).toMatchObject({active:false,pose:"idle",turnDeg:0});
+      await press();
+      await expect.poll(helsi).toMatchObject({active:true,still:true,pose:"greet"});
+      await page.emulateMedia({reducedMotion:"no-preference"});
+      await expect.poll(helsi).toMatchObject({active:false,pose:"idle",turnDeg:0});
+      await page.emulateMedia({reducedMotion:"reduce"});
+      await press();
+      await expect.poll(async()=>(await helsi()).active,{timeout:8000}).toBe(false);
+      const calm=(await info(page)).frame;
+      await page.waitForTimeout(700);
+      expect((await info(page)).frame).toBe(calm);
+      // From behind the desk Helsi is hidden: no button, and the desk takes the tap.
+      await page.locator('[data-key="rear"]').click();
+      await page.evaluate(()=>window.__room05.look(165,-34));
+      await page.waitForTimeout(300);
+      await page.locator("#stage").scrollIntoViewIfNeeded();
+      await expect(page.locator("#companion")).toBeHidden();
+      await press();
+      await page.waitForTimeout(200);
+      expect((await helsi()).active).toBe(false);
+      await corner.click();
+      const button=page.locator("#companion");
+      await expect(button).toHaveAccessibleName("小赫，打個招呼");
+      await button.focus();
+      await page.keyboard.press("Enter");
+      await expect.poll(async()=>(await helsi()).active).toBe(true);
+      await expect(audio).not.toHaveAttribute("src",/.+/);
+      await page.locator("#lang").click();
+      await expect(corner).toHaveText("Meet Helsi");
+      await expect(tip).toHaveText("Tap Helsi to say hello");
+      await fits(page);
     });
   });
 }

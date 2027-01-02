@@ -1,4 +1,6 @@
 import { deskLamp, floorLamp, pendantLamp } from "./lamps.js?v=auto";
+import { library, plaqueShare } from "./library.js?v=auto";
+import { curtain } from "./curtain.js?v=auto";
 import { recordPlayer } from "./record-player.js?v=auto";
 import { placeLaptop } from "./laptop.js?v=auto";
 import { fittings } from "./fittings.js?v=auto";
@@ -137,20 +139,13 @@ export function atelier(root, material, models=[]) {
       start=end;
     }
   }
-  // Pinch pleats open out below the track. Both fabric faces and hems
-  // are visible from the inside of the reveal.
+  // Both fabric faces and the hems are visible from inside the reveal.
   rod(brass,[-3.09,2.91,-2.212],[3.09,2.91,-2.212],.014);
   for(const s of sides) {
     rod(brass,[s*3,2.91,-2.212],[s*3,3,-2.212],.012);
-    const cloth=new T.PlaneGeometry(1,1,180,8), p=cloth.attributes.position;
-    for(let i=0;i<p.count;i++){
-      const u=p.getX(i)+.5, v=p.getY(i)+.5, a=tau*u*9;
-      p.setXYZ(i,s*2.644+(u-.5)*(.916-.1*v),.019+2.9*v+.006*Math.cos(a)*(1-v),
-        -2.212+(.07-.022*v)*Math.sin(a)+.012*Math.sin(2*a+v*2)+.01*Math.sin(a/3+v*4));
-    }
-    cloth.computeVertexNormals();
-    put(linen,cloth);
-    check("curtain clear of sill",cloth.boundingBox.min.z+2.3155,.002,.03);
+    const cloth=curtain(put,linen,s*2.644,-2.212,s>0?.4:2.1);
+    check("curtain clear of sill",cloth.min.z+2.3155,.002,.06);
+    check("curtain clear of floor",cloth.min.y,.002,.02);
   }
   // Woven hangings are mounted on timber stretchers.
   function textile(x,y,z,yaw,w,h) {
@@ -209,9 +204,9 @@ export function atelier(root, material, models=[]) {
   });
   // Artwork faces into the room. Preserve its UVs through the static merge.
   function print(kind,w,h,depth) {
-    const g=put([0xffffff,kind],new T.PlaneGeometry(w,h),0,0,depth);
+    const g=put([0xffffff,kind],new T.PlaneGeometry(w,h),0,0,depth), share=kind===9?plaqueShare:1;
     const {grain,uv}=g.attributes;
-    for(let i=0;i<uv.count;i++)grain.setXY(i,uv.getX(i),uv.getY(i));
+    for(let i=0;i<uv.count;i++)grain.setXY(i,uv.getX(i),1-(1-uv.getY(i))*share);
     return g;
   }
   // 4:3 exhibition print, above the existing pegs. Flush back, ivory mat
@@ -253,22 +248,34 @@ export function atelier(root, material, models=[]) {
     }
     for(const x of [-1.409,-.002,1.409]) for(const z of [-.164,.164]) box(honey,x,1.666,z,.041,1.982,.044,.005);
     for(const y of [1.157,1.626,2.065,2.48]) box(birch,0,y,0,2.855,.03,.369,.004);
-    for(const [x,y,count] of [[-1.37,.675,20],[-1.34,1.172,7],[.06,1.641,15],[-1.37,1.641,23],[.836,2.08,10]]) {
-      let a=x;
-      for(let i=0;i<count;i++){
-        const w=.023+random()*.031, h=.214+random()*.107;
-        box(pick(),a+w/2,y+h/2,0,w,h,.227,.002);
-        box(ash,a+w/2,y+h*.8,.114,w*.72,.005,.002);
-        if(i%3) box(ash,a+w/2,y+.027,.114,w*.5,.014,.002);
-        a+=w+.002;
-      }
+    // Keep the shared sequence where it was: the branches drawn after the
+    // books must not change.
+    for(let i=0;i<229;i++) random();
+    const {run,pile,filled,count}=library({put,check});
+    const L=[-1.372,-.04], R=[.035,1.372];
+    for(const [y,next,[from,to],order] of [
+      [.675,1.142,L,[["run",.55,1],["pile",.32,4]]],
+      [1.172,1.611,L,[["pile",.34,5],["run",.58]]],
+      [1.641,2.05,L,[["run",.6,1],["pile",.27,3]]],
+      [1.641,2.05,R,[["pile",.31,4],["run",.6]]],
+      [2.08,2.465,L,[["run",.53],["pile",.34,3]]],
+      [2.08,2.465,R,[["pile",.3,3],["run",.58]]]
+    ]) {
+      // One group stands at each end of the bay, with air between them.
+      const [first,last]=order;
+      const build=([kind,size,n],x)=>kind==="run"?run(x,y,size,n):pile(x,y,size,n);
+      const one=build(first,from), two=build(last,to-last[1]);
+      check("air between the book groups",to-last[1]-one.edge,.2,.55);
+      check("books inside the bay",to-two.edge,-.002,.03);
+      check("books below the next shelf",next-y-Math.max(one.tall,two.tall),.05,.3);
     }
+    check("shelf left open",1-filled()/(3*(L[1]-L[0])+2*(R[1]-R[0])+(L[1]-L[0])),.27,.36);
+    check("book count",count()/1000,.085,.11);
     for(let i=0;i<4;i++) {
       const x=.177+i*.309;
       box(oak,x,1.335,-.06,.283,.326,.026);
       box([[0xe2d9c8,12],[0x5b6c83,12],[0xc8bdad,12],[0x95593f,12]][i],x,1.335,-.04,.275,.319,.015,.003);
     }
-    for(let i=0;i<4;i++) book(-.538,2.08+i*.03,0,.341,.215,pick());
     vase(.344,2.495,0,.62);
     deck=recordPlayer({local,put,box,check,finish},.689,.675);
     // Beside it, two things from the other rooms in this room's colours: the

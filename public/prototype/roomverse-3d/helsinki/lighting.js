@@ -1,6 +1,7 @@
 import * as T from "../vendor/three.module.min.js";
 import { chairStudy } from "./laptop.js?v=auto";
 import { lamps, desk, table, nook } from "./atelier.js?v=auto";
+import { paintTitles, sheet } from "./library.js?v=auto";
 import { randomSequence, vec } from "./workshop.js?v=auto";
 
 // One tile packs wood, warp/weft and ceramic speckle. Local coordinates
@@ -70,7 +71,8 @@ function contact() {
 const inscription="Christ is the Head of the House";
 function lettering(){
   const canvas=document.createElement("canvas");
-  canvas.width=1200; canvas.height=400;
+  // The plaque on top, the book titles below it.
+  [canvas.width,canvas.height]=sheet;
   const ctx=canvas.getContext("2d");
   ctx.strokeStyle=ctx.fillStyle="#fff";
   ctx.lineWidth=5;
@@ -80,6 +82,7 @@ function lettering(){
   const split=inscription.indexOf(" of ");
   ctx.fillText(inscription.slice(0,split),600,174,1090);
   ctx.fillText(inscription.slice(split+1),600,322,1090);
+  paintTitles(ctx);
   const texture=new T.CanvasTexture(canvas);
   texture.anisotropy=4;
   return texture;
@@ -157,7 +160,10 @@ const fragmentShader=`
     vec3 solid=vec3(weave.xy,(weave.z-kind)*5.), sx=dFdx(solid), sy=dFdy(solid);
     bool wood=kind>.5 && kind<1.5;
     bool wool=kind>1.5 && kind<2.5;
-    bool fine=kind>11.5, clay=kind>4.5 && kind<5.5;
+    // 14 is a satin book case, 15 a title stamped or printed on a spine.
+    bool cased=kind>13.5 && kind<14.5, title=kind>14.5;
+    if(title && texture2D(letters,weave.xy).a<.45) discard;
+    bool fine=kind>11.5 && kind<13.5, clay=kind>4.5 && kind<5.5;
     float brass=kind>2.5 && kind<3.5 ? 1.:0.;
     bool shade=kind>3.5 && kind<4.5;
     vec2 uv=weave.xy*(wood?vec2(.8,2.45):vec2(1.47));
@@ -237,12 +243,13 @@ const fragmentShader=`
     vec3 sheen=mix(mix(vec3(.30,.50,.92),vec3(.12,.20,.40),night),vec3(.96,1.,1.05),day);
     // One look at the window, as sharp as the surface is polished.
     bool oiled=wood && N.y>.85;
-    float pane=oiled || clay || brass>.5?windowIn(ray,oiled?.55:clay?.2:.16):0.;
+    float pane=oiled || clay || cased || brass>.5?windowIn(ray,oiled?.55:cased?.4:clay?.2:.16):0.;
     if(oiled){
       // Oiled boards and tops take a broad, quiet reflection near grazing.
       float gloss=(.06+.5*pow(1.-facing,4.))*(at.y<.03?1.:.3);
       rgb+=sheen*pane*gloss*(.55+.45*sky)*ao;
     }
+    if(cased) rgb+=sheen*pane*(.045+.34*pow(1.-facing,3.));
     if(clay) rgb+=sheen*pane*(.05+.3*pow(1.-facing,4.));
     if(wool || fine) rgb+=dye*pow(1.-facing,3.)*(indirect*.35+sheen*spread*.16);
     if(brass>.5){
@@ -259,8 +266,8 @@ const fragmentShader=`
       vec3 metal=mix(dye,vec3(1.),.35*pow(1.-facing,5.));
       rgb=rgb*.34+metal*around*(.62+.38*ao);
     }
-    if(fine){
-      // Cloth is finished above. Keep it out of the metal branch below.
+    if(fine || cased || title){
+      // Cloth and book covers are finished above. Keep it out of the metal branch below.
     } else if(kind>10.5){
       // A satin aluminium edge, with reflected sky and a quiet highlight.
       rgb=mix(rgb,vec3(dot(rgb,vec3(.23,.65,.12))),.52);
