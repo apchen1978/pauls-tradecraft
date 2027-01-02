@@ -52,3 +52,23 @@
 #followUp [data-prospect] small{color:#cce4d6}
 #followUp [data-prospect] span:first-of-type{flex:1;min-width:0;overflow-wrap:anywhere}
 #followUp{scroll-margin-top:12px}
+/* One rule from this round, sent back beside the first question. */
+.fu-rule{border-top:1px solid #dcd4c1;margin:6px 22px 0;padding:16px 0 6px}
+.fu-rule h3{font:700 20px/1.45 Georgia,"Songti TC",serif;margin:0;color:#173836}
+.fu-rule>div:first-of-type{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fu-rule label{font-weight:600;font-size:15px}
+.fu-rule textarea{display:block;width:100%;min-height:76px;margin-top:6px;padding:9px 11px;font:400 16px/1.5 inherit;font-family:inherit;color:#173836;background:#fff;border:1px solid #8fa79c;border-radius:10px;resize:vertical}
+.fu-rule textarea::placeholder{color:#60736a}
+.fu-rule .fu-footer{padding:12px 0}
+#followUp .fu-rule [type=submit]{color:#fff;background:#155544}
+#followUp [data-rule-notice]:empty{display:none}
+#followUp [data-rule-notice]{font-weight:600}
+#steps .ans-rule{grid-column:1/-1;border-left:0;padding-left:0}
+#steps .ans-rule dt{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#steps .ans-rule dt button{min-height:44px;padding:4px 10px;font:inherit;color:inherit;background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#steps .ans-rule dd p{margin:0 0 4px;font-size:15px;line-height:1.55;overflow-wrap:anywhere}
+#steps .ans-rule dd b{color:#f6ce8a;margin-right:4px}
+@media(max-width:780px){
+  .fu-rule{margin:6px 14px 0}
+  .fu-rule>div:first-of-type{grid-template-columns:minmax(0,1fr)}
+}

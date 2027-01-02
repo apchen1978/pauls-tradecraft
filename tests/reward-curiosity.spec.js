@@ -8,6 +8,15 @@ for(const [width,lang] of [[390,'zh'],[1440,'en']]){
     const click=async locator=>width===390?locator.tap():locator.press('Enter')
     await p.goto('/?lang='+lang+'&object=uk#signature-story')
     const reveal=p.locator('.reveal-study')
+    // No answer, no reasoning and no buyer's question before a first choice.
+    await expect(p.locator('.sig-outcome')).not.toContainText(/\d/)
+    await expect(reveal).toHaveCount(0)
+    await expect(p.locator('.sig-next')).toHaveCount(0)
+    await expect(p.locator('.sig-choice [aria-pressed=true]')).toHaveCount(0)
+    await click(p.locator('.sig-choice button').first())
+    await expect(p.locator('.sig-outcome strong')).toContainText('54')
+    await expect(p.locator('.sig-memory')).toHaveCount(0)
+    await expect(p.locator('.sig-next')).toBeVisible()
     await expect(reveal).not.toHaveAttribute('open','')
     await click(reveal.locator('summary'))
     for(const i of [0,1]){
@@ -15,6 +24,9 @@ for(const [width,lang] of [[390,'zh'],[1440,'en']]){
       await expect(reveal.locator('.reveal-bars strong')).toHaveText([0,2].map(m=>(packDays(m).finish+4*i)+(lang==='zh'?' 天':' days')))
     }
     await click(p.locator('.sig-shelf button').nth(7))
+    await expect(p.locator('.sig-outcome')).not.toContainText(/\d/)
+    await click(p.locator('.sig-choice').last().locator('button').nth(1))
+    await expect(p.locator('.sig-outcome strong')).toHaveText('17.21%')
     await click(reveal.locator('summary'))
     const dollars=share=>evaluateToolsOffer({sellerDutySharePct:share,fxRateTwdPerUsd:32}).active.sellerDutyUsd.toLocaleString('en-US')
     await expect(reveal.locator('dd').last()).toHaveText('US$'+dollars(50))

@@ -75,7 +75,7 @@ export function Expressions({lang}) {
   }
   const [scene,select]=useState(entry.scene||0);
   const [book,save]=useState(()=>entry.id?{[entry.id]:{
-    frame:entry.frame,knobs:resume?.now,before:resume?.before
+    frame:entry.frame,knobs:resume?.now,before:resume?.before,chosen:!!resume||entry.fromBuyer
   }}:{});
   function navigate(event,index,count,choose){
     const next={ArrowRight:(index+1)%count,ArrowLeft:(index+count-1)%count,Home:0,End:count-1}[event.key];
@@ -87,10 +87,13 @@ export function Expressions({lang}) {
   const obj=objects[index];
   const {id,face,buyer}=obj;
   const {knobs=initial[id],tone=0,frame=0}=book[id]||{};
+  // The result waits until the visitor has picked something. A trial brought
+  // back from the desk or a buyer is already a choice.
+  const chosen=!!book[id]?.chosen;
   const set=change=>save(old=>({...old,[id]:{...old[id],...change}}));
   const trial=decision(id,knobs,t);
-  const {before,proposal}=book[id]||{};
-  const comparison=proposal||before||initial[id];
+  const {before,proposal,first}=book[id]||{};
+  const comparison=proposal||before||first||initial[id];
   const other=study(id,comparison,t);
   const busy=status==="connected"||status==="waiting";
   function updateTerms(next,adopt=false){
@@ -99,13 +102,18 @@ export function Expressions({lang}) {
     set({knobs:next,proposal:null,before:adopt?knobs:null});
     if(adopt||readDeal(id))remember(id,initial[id],next,adopt?knobs:null);
   }
+  function choose(field,n){
+    const next=knobs.map((k,j)=>j===field?n:k);
+    if(!samePick(next,knobs))updateTerms(next);
+    if(!chosen)set({chosen:true,first:next});
+  }
   function rehearse(e){
     e.preventDefault();
     stop.current?.();
     set({proposal:null});
     stop.current=openBuyer(id,knobs,lang,(s,k)=>{
       report(s);
-      if(k){set({proposal:k});select(0)}
+      if(k){set({proposal:k,chosen:true});select(0)}
     });
   }
   function visitRadar(e){
@@ -142,6 +150,7 @@ export function Expressions({lang}) {
   function nextScene(){
     const reveal=scene===2&&pilot;
     setShowReveal(reveal);
+    if(reveal&&!chosen)set({chosen:true,first:knobs});
     select((scene+1)%3);
     if(reveal)requestAnimationFrame(()=>document.querySelector(".reveal-study summary")?.focus());
   }
@@ -172,20 +181,20 @@ export function Expressions({lang}) {
           <h3 lang={scene===1?"en":undefined}>{[trial.title,"“"+trial.ask.en+"”",t(zh,eng)][scene]}</h3>
           {scene===0&&<>
             <p>{trial.intro}</p>
-            {trial.fields.map(([label,values],i)=><Choices key={i} label={label} values={values} selected={knobs[i]}
-              onPick={n=>n!==knobs[i]&&updateTerms(knobs.map((k,j)=>j===i?n:k))}/>)}
+            {trial.fields.map(([label,values],i)=><Choices key={i} label={label} values={values} selected={chosen?knobs[i]:-1}
+              onPick={n=>choose(i,n)}/>)}
           </>}
           {scene===1&&<>
             {!en&&<p>{trial.ask.zh}</p>}
             <Choices label={t("你的回應","Your reply")} values={t(["先開口","談條件"],["Open","Negotiate"])} selected={tone} onPick={n=>set({tone:n})}/>
           </>}
           {scene===2&&<Choices label={t("換景","Scene")} values={frames.map(f=>t(f[1],f[2]))} selected={frame} onPick={n=>set({frame:n})}/>}
-          <div className="sig-outcome" aria-live="polite" aria-atomic="true">
-            {scene===0?<><strong>{trial.metric}</strong><p>{trial.note}</p></>:scene===1?
+          <div className="sig-outcome" data-waiting={scene===0&&!chosen||undefined} aria-live="polite" aria-atomic="true">
+            {scene===0&&!chosen?<><strong>{t("你會怎麼選？","What would you choose?")}</strong><p>{t("點一個選項，再看結果。另一項先照示範預設。","Pick an option to see the result. The other setting starts at its example value.")}</p></>:scene===0?<><strong>{trial.metric}</strong><p>{trial.note}</p></>:scene===1?
               <><q lang="en">{id==="de"||!tone?talk[2+tone*2]:trial.reply}</q>{!en&&<p>{id==="de"||!tone?talk[3+tone*2]:trial.tip}</p>}</>:<p>{t(caption,english)}</p>}
           </div>
-          {scene===0&&pilot&&<Reveal id={id} knobs={knobs} t={t} expanded={showReveal}/>}
-          {scene!==2&&(scene===1||status||proposal||!samePick(comparison,knobs))&&<div className="sig-memory">
+          {scene===0&&pilot&&chosen&&<Reveal id={id} knobs={knobs} t={t} expanded={showReveal}/>}
+          {scene!==2&&(scene===1||status||proposal||(chosen&&!samePick(comparison,knobs)))&&<div className="sig-memory">
             <small>THE DEAL MEMORY</small>　{trial.line}
             {!samePick(comparison,knobs)&&<p>{proposal?t("試談提案","Proposal"):t("前案","Before")} · {other.metric}
               {proposal?" ← ":" → "}{trial.metric}</p>}
@@ -206,7 +215,7 @@ export function Expressions({lang}) {
             {entry.scene===2&&<a className="sig-walks" href={radar+"?lang="+lang+"&product="+id}>{t("回雷達看"+name,"Explore "+name+" in Radar")} →</a>}
           </div>}
         </div>
-          {scene===0&&<div className="sig-next">
+          {scene===0&&chosen&&<div className="sig-next">
             <img src={radar+face+"-neutral-800.webp"} alt="" loading="lazy"/>
             <div><small>THE BUYER’S NEXT QUESTION　/　{buyer.split(" ")[0]}</small>
               <p lang="en">“{trial.ask.en}”</p>{!en&&<span>{trial.ask.zh}</span>}
