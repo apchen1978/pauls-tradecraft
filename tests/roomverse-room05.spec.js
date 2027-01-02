@@ -42,8 +42,8 @@ for(const lang of ["zh","en"]) for(const width of [390,1440]){
       await expect(page.locator("audio")).not.toHaveAttribute("src",/.+/);
       const checks=await page.evaluate(()=>window.__room05.physicsAudit());
       expect(checks.filter(x=>!x.pass)).toEqual([]);
-      // Released checks, plus the lamps, the record player and its company, and Helsi.
-      expect(checks.length).toBeGreaterThanOrEqual(233);
+      // Released checks (233), plus 4 Taipei letter contact/clearance checks.
+      expect(checks.length).toBeGreaterThanOrEqual(237);
       for(const [name,count] of [["yoke post behind face",2],["arm into rear post",2],["arm post clear of cushion",2],
         ["rear post rises past rail",2],["curtain clear of sill",2],["sill stone",3],["sill stone inside edge",3],
         ["bowl stone",2],["paper roll",2],["bud vase to sill",1],["sketchbook on felt",1],["paperweight on sketchbook",1],["steam from the coffee",2],
@@ -226,7 +226,7 @@ for(const lang of ["zh","en"]) for(const width of [390,1440]){
       await expect.poll(()=>audio.evaluate(a=>a.paused)).toBe(true);
       await mood("aurora"); await next.click(); await playing("helsinki-blue-hour");
       const audit=await page.evaluate(()=>window.__room05.physicsAudit());
-      expect(audit).toHaveLength(233); expect(audit.filter(x=>!x.pass)).toEqual([]);
+      expect(audit).toHaveLength(237); expect(audit.filter(x=>!x.pass)).toEqual([]);
     });
   });
 }

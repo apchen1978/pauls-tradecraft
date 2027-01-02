@@ -46,16 +46,65 @@ export function atelier(root, material, models=[]) {
     check(tag+" sole",g.boundingBox.min.y-ground);
     check(tag+" joint",g.boundingBox.max.y-ground-underside,.003,.009);
   }
-  function mug(x,y,z,turn=0) {
+  function mug(x,y,z,turn=0,guest=false) {
     local(x,y,z,turn,()=>{
-      const cup=lathe(ceramic,0,0,0,[[0,0],[.026,0],[.033,.004],[.038,.015],[.041,.08],[.039,.083],[.036,.08],[.033,.023],[.028,.012],[0,.012]]);
-      bend(ceramic,[[.037,.066,0],[.06,.069,0],[.067,.05,0],[.059,.032,0],[.035,.025,0]],.005);
+      let cup;
+      if(guest){
+        // Guest cup by the lounge chair: Nordic slate-blue glaze over warm stoneware
+        // foot and cream rim/interior so it reads distinctly from the desk mug.
+        // Outer height and coffee surface stay identical for steam anchor parity.
+        const foot=[0xcab99f,5], glaze=[0x6e8494,5];
+        cup=lathe(foot,0,0,0,[[0,0],[.026,0],[.033,.004],[.0365,.011]]);
+        lathe(glaze,0,0,0,[[.0365,.011],[.038,.015],[.0409,.074]]);
+        lathe(ceramic,0,0,0,[[.0409,.074],[.041,.08],[.039,.083],[.036,.08],[.033,.023],[.028,.012],[0,.012]]);
+        bend(glaze,[[.037,.066,0],[.06,.069,0],[.067,.05,0],[.059,.032,0],[.035,.025,0]],.005);
+      } else {
+        cup=lathe(ceramic,0,0,0,[[0,0],[.026,0],[.033,.004],[.038,.015],[.041,.08],[.039,.083],[.036,.08],[.033,.023],[.028,.012],[0,.012]]);
+        bend(ceramic,[[.037,.066,0],[.06,.069,0],[.067,.05,0],[.059,.032,0],[.035,.025,0]],.005);
+      }
       const coffee=disc(0x49311f,0,.068,0,.036,.002).boundingBox;
       const middle=coffee.getCenter(new T.Vector3());
       check("steam from the coffee",Math.min(...cups.map(c=>Math.hypot(c[0]-middle.x,c[1]-coffee.max.y,c[2]-middle.z))),0,.001);
       cup.computeBoundingBox();
       check("cup",cup.boundingBox.min.y-y-(y===.47?pile:0));
     });
+  }
+  // Opened C6 letter envelope echoing the "letter from Taipei" in story.js.
+  // Pure matte paper and restrained ink/stamp accents; zero new textures.
+  function letter(x,y,z,yaw,notebook,cupBounds) {
+    const w=.162, d=.114, t=.0028;
+    const stock=0xf0e8d6, inner=0xe6dcc8, sheet=0xf7f2e8, ink=0x5b6c83, stamp=0xb45c43;
+    let body;
+    local(x,y,z,yaw,()=>{
+      body=box(stock,0,t/2,0,w,t,d,.0007);
+      // Open triangular top flap lying flat behind the top edge on the desk.
+      const flapShape=new T.Shape([new T.Vector2(-w/2+.003,0),new T.Vector2(w/2-.003,0),new T.Vector2(0,.054)]);
+      const flap=new T.ExtrudeGeometry(flapShape,{depth:.0008,bevelEnabled:false});
+      flap.setIndex(Array.from({length:flap.attributes.position.count},(_,i)=>i));
+      flap.rotateX(-Math.PI/2);
+      put(inner,flap,0,.0004,-d/2);
+      // Folded letter sheet resting behind the envelope seam over the open flap
+      // (zero overlap over the postage stamp or front address face).
+      box(sheet,-.004,.0019,-d/2-.017,w-.024,.0012,.034,.0003,[0,.035,0]);
+      for(let i=0;i<3;i++) box(ink,-.028,.00265,-d/2-.024+i*.007,.052-(i===2?.018:0),.00025,.0011,0,[0,.035,0]);
+      // Postage stamp border + terracotta stamp + subtle slate postmark ring (front face unobstructed).
+      box(0xf9f6ef,w/2-.022,t+.0002,-d/2+.023,.024,.00035,.029);
+      box(stamp,w/2-.022,t+.00045,-d/2+.023,.019,.00035,.024);
+      put(ink,new T.TorusGeometry(.012,.00055,4,24).rotateX(Math.PI/2),w/2-.039,t+.0006,-d/2+.026);
+      // Subtle address rule strokes across the front face.
+      box(ink,.004,t+.00025,.008,.058,.0003,.0016);
+      box(ink,.000,t+.00025,.020,.044,.0003,.0014);
+      body.computeBoundingBox();
+    });
+    const b=body.boundingBox;
+    check("taipei letter on desk",b.min.y-y);
+    check("taipei letter inside desk",Math.min(b.min.x-(desk[0]-.93),(desk[0]+.93)-b.max.x,b.min.z-(desk[2]-.405),(desk[2]+.405)-b.max.z),.05,.45);
+    const nb=notebook.boundingBox, gapNb=Math.max(nb.min.x-b.max.x,b.min.x-nb.max.x,nb.min.z-b.max.z,b.min.z-nb.max.z);
+    check("taipei letter clear of notebook",gapNb,.015,.35);
+    if(cupBounds){
+      const gapCup=Math.max(cupBounds.min.x-b.max.x,b.min.x-cupBounds.max.x,cupBounds.min.z-b.max.z,b.min.z-cupBounds.max.z);
+      check("taipei letter clear of mug",gapCup,.05,.45);
+    }
   }
   function vase(x,y,z,scale=1) {
     const outer=new T.SplineCurve([[.05,.004],[.074,.03],[.086,.078],[.079,.124],[.052,.16],[.03,.181],[.0265,.2]].map(p=>new T.Vector2(...p))).getPoints(26).map(p=>p.toArray());
@@ -356,6 +405,7 @@ export function atelier(root, material, models=[]) {
     let notebook;
     local(.39,top,.07,-.098,()=>{notebook=book(0,0,0,.316,.237,0x2b303a);});
     mug(.672,top,.172);
+    letter(.42,top,-.205,.24,notebook,new T.Box3(new T.Vector3(desk[0]+.672-.045,top,desk[2]+.172-.045),new T.Vector3(desk[0]+.672+.072,top+.083,desk[2]+.172+.045)));
     vase(-.766,top,-.262);
     deskLamp(lampShop, top, surface, { brass, opal });
     things.laptop=placeLaptop({put,rod,check},models[2],top,mat,notebook);
@@ -428,7 +478,7 @@ export function atelier(root, material, models=[]) {
       check("tripod overlap",.167-(.196-.066)-.02,.003,.025);
     }
     put(honey,new T.TorusGeometry(.224,.002,6,56),0,.461,0,[Math.PI/2,0,0]);
-    mug(-.056,.47,-.022,.47);
+    mug(-.056,.47,-.022,.47,true);
   });
   floorLamp(lampShop, lamps[2], pile, { brass, opal });
   pendantLamp(lampShop, lamps[1], { brass, opal });

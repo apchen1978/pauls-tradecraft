@@ -60,12 +60,13 @@ export async function start(canvas,initial,onTap,onSpot) {
     const motion=!reduced.matches && !document.hidden;
     const vigorous=mood.value===2 || turning || companion?.isActive();
     const aurora=mood.value===3 && auroraVisible && canvasVisible;
-    const drift=(vigorous || aurora) && motion;
+    const daylightSnow=mood.value===0 && canvasVisible;
+    const drift=(vigorous || aurora || daylightSnow) && motion;
     if(renderer.getContext().isContextLost()) return;
     // Snow or a turning record redraws the room. Steam alone needs only the
     // small window over each cup, fifteen times a second.
-    // Aurora alone only needs ~11 redraws/s. Snow, the record and the
-    // companion keep their existing cadence; there is no new geometry.
+    // Aurora and sparse daylight snow only need ~11 redraws/s. Night snow,
+    // the record and the companion keep their existing cadence.
     const turn=dirty || (drift && t-last>=(vigorous?40:90)), wisp=!turn && !drift && brewing && t-last>=66;
     if(wisp && kept) {
       coffee.update(renderer,t/1000);
@@ -94,7 +95,7 @@ export async function start(canvas,initial,onTap,onSpot) {
     }
     // The camera may just have turned towards the aurora; keep the loop alive
     // from this frame. Facing away, a quiet room returns to its idle behavior.
-    if(((vigorous || (mood.value===3 && auroraVisible && canvasVisible)) && motion) || (brewing && !document.hidden)) frame=requestAnimationFrame(render);
+    if(((vigorous || daylightSnow || (mood.value===3 && auroraVisible && canvasVisible)) && motion) || (brewing && !document.hidden)) frame=requestAnimationFrame(render);
   }
   // Where the record player and the companion are on screen, for their taps
   // and their keyboard buttons. The eye only ever stands in eight places, so
