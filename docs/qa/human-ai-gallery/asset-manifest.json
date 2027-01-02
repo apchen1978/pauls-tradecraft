@@ -7851,5 +7851,36 @@
         "sha256": "bcf5b58be0a75dca12d4911af4b1ee06a0a0fb0122d51e637f3d5be5d6590ad0"
       }
     ]
+  },
+  {
+    "id": "sleeve-prayer-beneath-the-stars",
+    "source": "docs/gallery/sources/sleeve-prayer-beneath-the-stars.png",
+    "sourceSha256": "6a8204626e97c09a6aa7fb0765d989f9afc29f8dec7055420481364e099d81f3",
+    "derivatives": [
+      {
+        "file": "sleeve-prayer-beneath-the-stars.webp",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 312300,
+        "sha256": "345160703bd1fc6f21eed95db462127c61010a73e453506e5ca2267038ecd76d",
+        "quality": 88
+      },
+      {
+        "file": "sleeve-prayer-beneath-the-stars-mobile.webp",
+        "width": 800,
+        "height": 800,
+        "bytes": 113086,
+        "sha256": "b69d031d8cf6875fa44122134edd348fd4e62ee55f5b2725977affbeedcd1e3c",
+        "quality": 86
+      },
+      {
+        "file": "sleeve-prayer-beneath-the-stars-thumb.webp",
+        "width": 400,
+        "height": 400,
+        "bytes": 22548,
+        "sha256": "8bcca25cb5fd3929abc178387ea4cceddd6060dc9ee39e240d5294f52a76cfe2",
+        "quality": 84
+      }
+    ]
   }
 ]
