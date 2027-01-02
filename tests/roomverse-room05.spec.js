@@ -43,14 +43,16 @@ for(const lang of ["zh","en"]) for(const width of [390,1440]){
       const checks=await page.evaluate(()=>window.__room05.physicsAudit());
       expect(checks.filter(x=>!x.pass)).toEqual([]);
       // Released checks, plus the lamps, the record player and its company, and Helsi.
-      expect(checks.length).toBeGreaterThanOrEqual(197);
+      expect(checks.length).toBeGreaterThanOrEqual(233);
       for(const [name,count] of [["yoke post behind face",2],["arm into rear post",2],["arm post clear of cushion",2],
         ["rear post rises past rail",2],["curtain clear of sill",2],["sill stone",3],["sill stone inside edge",3],
         ["bowl stone",2],["paper roll",2],["bud vase to sill",1],["sketchbook on felt",1],["paperweight on sketchbook",1],["steam from the coffee",2],
         ["turntable feet",4],["turntable isolators",4],["platter over plinth",1],["arm pivot over plinth",1],["stylus above record",1],
         ["stylus on the grooves",1],["parked stylus clear of platter",1],["magazine",2],["coaster",1],["mug on coaster",1],
         ["floor companion sole left",1],["floor companion sole right",1],["floor companion clear of desk",1],["floor companion clear of rug",1],
-        ["curtain clear of floor",2]]){
+        ["curtain clear of floor",2],
+        ["books on the shelf",6],["lying books rest on each other",6],["leaning book meets the row",2],["books inside the bay",6],
+        ["books below the next shelf",6],["air between the book groups",6],["shelf left open",1]]){
         expect(checks.filter(c=>c.tag===name),name).toHaveLength(count);
       }
       for(const tag of ["standard to rug","standard footprint","post socket depth",

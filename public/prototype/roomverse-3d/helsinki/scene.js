@@ -40,11 +40,18 @@ export async function start(canvas,initial,onRecord,onDoor,onSpot,onGreet) {
   const coffee=steam(scene,mood,cups);
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   let view="entry",yaw=views.entry[3],pitch=views.entry[4],zoom=1,frame=0,last=0,dirty=true;
-  let spinning=false, brewing=false, kept=false;
+  let spinning=false, brewing=false, kept=false, calm=reduced.matches;
   const degrees=Math.PI/180;
   const limit=(x,a,b)=>Math.min(b,Math.max(a,x));
   function render(t) {
     frame=0;
+    // Reading the setting here can swallow its change event in Chrome, so the
+    // loop notices a change for itself as well.
+    if(calm!==reduced.matches) {
+      calm=reduced.matches;
+      companion?.rest();
+      dirty=true;
+    }
     // Close by, the record turns while it plays. From across the room only
     // the arm's short swing is drawn.
     const turning=spots.deck.shown && (player.swinging() || (spinning && near));
@@ -204,6 +211,7 @@ export async function start(canvas,initial,onRecord,onDoor,onSpot,onGreet) {
   });
   // Changing the motion setting mid-greeting puts the companion back at once.
   function settle() {
+    calm=reduced.matches;
     companion?.rest();
     draw();
   }
