@@ -1,4 +1,5 @@
 import { stages, reasons, validOutcome, followUp, shortlist, nextProspect, storageKey } from './follow-up.js?v=auto'
+import { ruleForm, bindRule, showRule } from './learned-rule.js?v=auto'
 
 function read() {
   try {
@@ -8,9 +9,9 @@ function read() {
   } catch { return null }
 }
 
-export function renderFollowUp(host, {market, rows, t, esc, lead, showStage}) {
+export function renderFollowUp(host, {market, rows, t, esc, lead, showStage, steps}) {
   host.hidden = !market || !rows.length
-  if (host.hidden) { host.replaceChildren(); return }
+  if (host.hidden) { host.replaceChildren(); showRule(steps,{}); return }
   const labels = {
     contacted:t('Contacted','已開發'), replied:t('Replied','已回覆'), quoted:t('Quoted','已報價'),
     won:t('Won','已成交'), lost:t('Lost','未成交'),
@@ -48,7 +49,7 @@ export function renderFollowUp(host, {market, rows, t, esc, lead, showStage}) {
       <p>${t('Preview a stage, then review and save. This browser keeps the latest outcome per sample and buyer. A reply or sale leaves buying authority and evidence checks open.','先試選進度，覆核後才保存。這台瀏覽器只留每個示範產品、每家買家的最近結果。收到回覆或成交後，採購權與證據仍須另行核對。')}</p>
       <button type="button" data-forget>${t('Remove record','移除此筆')}</button>
       <button type="button" data-apply>${t('Reviewed · Use next time','已覆核，帶入下一輪')}</button>
-    </div><p data-notice role="status"></p></details><div class="fu-saved" hidden></div>`
+    </div><p data-notice role="status"></p>${ruleForm(t)}</details><div class="fu-saved" hidden></div>`
   const buyer = get('[data-buyer]')
   const reason = get('[data-reason] select')
   const current = () => rows.find(r=>r.id===buyer.value)
@@ -90,7 +91,8 @@ export function renderFollowUp(host, {market, rows, t, esc, lead, showStage}) {
         <span><strong>${esc(row.name)} · ${labels[row.stage]}</strong><small>${esc(row.grade)} · ${esc(row.confidence)} · ${row.gate.done}/${row.gate.total}</small>${esc(task)}</span><span aria-hidden="true">↗</span></button>`
     }))
     const prospect = nextProspect(rows, records())
-    const priorLoss = groups.closed.find(row => row.reason !== 'other') ?? groups.closed[0]
+    // Only a confirmed reason teaches something about the next company.
+    const priorLoss = groups.closed.find(row => row.reason !== 'other')
     const prompt = priorLoss && lessons[priorLoss.reason]
     const research = prospect
       ? `<button type="button" data-prospect="${esc(prospect.id)}">
@@ -125,7 +127,7 @@ export function renderFollowUp(host, {market, rows, t, esc, lead, showStage}) {
   reason.onchange = preview
   host.onclick = event=>{
     const button=event.target.closest('button')
-    if (!button) return
+    if (!button || button.closest('.fu-rule')) return
     if (button.dataset.progress) { stage=button.dataset.progress; preview() }
     if (button.hasAttribute('data-apply')) save(false)
     if (button.hasAttribute('data-forget')) save(true)
@@ -140,4 +142,5 @@ export function renderFollowUp(host, {market, rows, t, esc, lead, showStage}) {
   }
   select()
   list()
+  bindRule(get('.fu-rule'), { market, t, steps })
 }

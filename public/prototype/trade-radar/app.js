@@ -2,6 +2,7 @@ import {mobileGuide} from './deal-guide.js?v=auto'
 import { isProduct } from './engine/product-checks.js?v=auto'
 import { renderFollowUp } from './follow-up-ui.js?v=auto'
 import { storageKey as followUpKey } from './follow-up.js?v=auto'
+import { ruleKey } from './learned-rule.js?v=auto'
 import {openCard} from './opportunity.js?v=auto'
 import {showRelay} from './relay.js?v=auto'
 import {flaskDesk, resetFlask, clearFlaskBuyer, flaskScope, flaskAssumption, flaskRisk, exploreFlask} from './flask.js?v=auto'
@@ -923,7 +924,7 @@ function terms() {
   showRelay(relay,{id:guided&&applied&&lead&&!paused?id:null,zh,scope:flaskScope()})
   if (easy) extras.hidden = run.hidden && relay.hidden
   renderFollowUp(followUp, {
-    market: guided && applied ? id : null, lead, t, esc,
+    market: guided && applied ? id : null, lead, t, esc, steps: $('steps'),
     showStage(stage) {
       const title = $('steps').querySelector('.ans-who dt > span:first-child')
       if (!title || !lead) return
@@ -1452,7 +1453,7 @@ document.addEventListener('click',async e=>{
     forgetSteps()
     forgetDoors()
     ownList?.forgetOwnList()
-    try { localStorage.removeItem(followUpKey) } catch { persisted=false; storage() }
+    try { localStorage.removeItem(followUpKey); localStorage.removeItem(ruleKey) } catch { persisted=false; storage() }
     await run(preset(0))
     try { localStorage.removeItem(key) } catch { persisted=false; storage() }
     forgetView()

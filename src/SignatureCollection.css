@@ -49,6 +49,7 @@
 .sig-outcome{padding:13px 17px;margin:19px 0;background:#193846;border-left:3px solid #ddad63}
 .sig-outcome strong,.sig-outcome q{font:italic 23px/1.35 Georgia;color:#ffedc9}
 .sig-outcome p{margin-top:4px}
+.sig-outcome[data-waiting]{background:none;border:1px dashed #ddad6399}
 .sig-go a{padding:11px 15px;min-height:46px;font-weight:650;border-radius:10px}
 .sig-go button{color:#f3d4a2}
 .sig-go a:hover{background:#ffe6c0}
