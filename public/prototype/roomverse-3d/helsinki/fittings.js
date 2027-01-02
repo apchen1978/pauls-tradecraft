@@ -130,7 +130,7 @@ function floorPlant(shop,plant){
     const leaves=painted(put,plant);
     check("plant to floor",leaves.min.y);
     check("foliage clear of console",leaves.min.x+2.788,.1,.2);
-    check("foliage clear of curtains",leaves.min.z+2.145,.3,.45);
+    check("foliage clear of curtains",leaves.min.z+2.12,.3,.45);
     check("foliage clear of valve", -1.432-leaves.max.x,.45,.65);
     local(-.005,0,.016,0,()=>{
       const pot=lathe([0xd8c9b5,5],0,0,0,[
@@ -193,9 +193,11 @@ function buildFlowerVase({local,put,check}){
     }
     clay.setAttribute("color", new T.Float32BufferAttribute(colours, 3));
     // gold-stoneware uses the room's speckled ceramic finish.
-    const pot=painted(put,clay.scale(sx,sy,sx));
+    clay.scale(sx,sy,sx);
+    const depth=Array.from({length:clay.attributes.position.count},(_,i)=>clay.attributes.position.getZ(i));
+    const pot=painted(put,clay);
     const grain=clay.attributes.grain;
-    for(let i=0;i<grain.count;i++) grain.setZ(i,5);
+    for(let i=0;i<grain.count;i++) grain.setZ(i,5+depth[i]*.2);
     check("flower vase to floor",pot.min.y);
     const bounds=pot.clone();
 

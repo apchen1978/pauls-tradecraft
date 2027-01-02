@@ -1,8 +1,9 @@
 import { loadProps } from "./fittings.js?v=auto";
 import * as T from "../vendor/three.module.min.js";
-import { atelier } from "./atelier.js?v=auto";
+import { atelier, cups } from "./atelier.js?v=auto";
 import { harbour, loadHarbour } from "./harbour.js?v=auto";
 import { lighting } from "./lighting.js?v=auto";
+import { steam } from "./steam.js?v=auto";
 
 // Eye, yaw (clockwise towards the reading corner), pitch, vertical FOV.
 // Each location is a safe pivot. Cut between them instead of interpolating
@@ -27,9 +28,10 @@ export async function start(canvas,initial,onRecord,onDoor) {
   const checks=atelier(scene,lights.material,props);
   lights.bake(renderer,scene);
   const exterior=harbour(scene,mood,panoramas);
+  const coffee=steam(scene,mood,cups);
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   let view="entry",yaw=views.entry[3],pitch=views.entry[4],zoom=1,frame=0,last=0,dirty=true;
-  let spinning=false;
+  let spinning=false, brewing=false, kept=false;
   const degrees=Math.PI/180;
   const limit=(x,a,b)=>Math.min(b,Math.max(a,x));
   function render(t) {
@@ -37,7 +39,14 @@ export async function start(canvas,initial,onRecord,onDoor) {
     const nearRecord=spinning && view==="records" && Math.cos((yaw+72)*degrees)>.6;
     const drift=(mood.value===2 || nearRecord) && !reduced.matches && !document.hidden;
     if(renderer.getContext().isContextLost()) return;
-    if(dirty || (drift && t-last>=40)) {
+    // Snow or a turning record redraws the room. Steam alone needs only the
+    // small window over each cup, fifteen times a second.
+    const turn=dirty || (drift && t-last>=40), wisp=!turn && !drift && brewing && t-last>=66;
+    if(wisp && kept) {
+      coffee.update(renderer,t/1000);
+      coffee.redraw(renderer,camera);
+      last=t;
+    } else if(turn || wisp) {
       const v=views[view], portrait=camera.aspect<.9;
       camera.position.set(v[0],v[1],v[2]);
       camera.rotation.set(pitch*degrees,-yaw*degrees,0,"YXZ");
@@ -45,11 +54,17 @@ export async function start(canvas,initial,onRecord,onDoor) {
       camera.updateProjectionMatrix();
       exterior.update(reduced.matches?0:t/1000);
       if(nearRecord && drift) lights.material.uniforms.rotationAngle.value=t*Math.PI/900;
+      camera.updateMatrixWorld();
+      coffee.update(renderer,reduced.matches?7.3:t/1000);
       renderer.render(scene,camera);
+      brewing=!reduced.matches && !document.hidden && coffee.inView(renderer,camera);
+      // The first quiet frame after a move is the one worth keeping.
+      kept=wisp;
+      if(kept) coffee.keep(renderer);
       dirty=false;
       last=t;
     }
-    if(drift) frame=requestAnimationFrame(render);
+    if(drift || (brewing && !document.hidden)) frame=requestAnimationFrame(render);
   }
   function draw() {
     dirty=true;

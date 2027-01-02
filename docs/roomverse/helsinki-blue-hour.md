@@ -30,3 +30,14 @@ Original Room 05 theme by Paul × AI. 88 BPM, 60 bars. The 48 kHz stereo master 
 - [Salamander Grand Piano](https://github.com/sfzinstruments/SalamanderGrandPiano) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), via Tonejs/audio. Trimmed, transposed, filtered and mixed with delay and reverb. See [piano credits](../../public/prototype/roomverse-3d/audio/piano/LICENSE.txt).
 - Vibraphone and percussion from Versilian Studios and contributors, [VCSL](https://github.com/sgossner/VCSL), [CC0](https://creativecommons.org/publicdomain/zero/1.0/). See [individual hits](../../public/prototype/roomverse-3d/audio/morning/LICENSE.txt). Electric piano, bass, kick and rim resonances use original synthesis.
 - Gallery and Lounge reuse the existing Room 05 entrance poster and its wide thumbnail byte for byte. The two earlier concept paintings retain their own entries.
+* The shared media player streams three existing ROOMVERSE recordings, **Lights at the Landing / 渡口的燈**, **First Lamps of Dusk / 初燈時分** and **Windows at the Bay / 海灣傍晚的窗**, from their Music Lounge manifests. No new recording, film, catalogue change or gallery item. Playback needs user interaction and AAC support.
+
+## Nordic finish, second pass (January 2027)
+
+Same plan, views, music, outdoor pictures, cover and Gallery. Everything below is inside `helsinki/`.
+
+* **Cloth and clay.** Finishes 2 (open weave), 5 (clay), 12 (upholstery wool) and 13 (linen, felt, book cloth) pack their third local axis into the finish number, so a pattern wraps a curved side. Add a new cloth to `solid` in `workshop.js` and keep it out of the aluminium branch (`kind` 11) in `lighting.js`.
+* **Brass** reflects the window, ceiling, floor and lamps. The lamp glint softens on rods a few pixels wide.
+* **Joinery.** `sweep()` shapes tapered posts, paddle arms and the chair yoke; `cushion()` makes a crowned, corded pad; `stone()` a beach stone that always rests flat. The checks measure the new joints.
+* **Coffee steam** (`steam.js`) is Room 04's `wispRig`: one shader point per cup, one extra draw call, no mesh. It starts at the coffee, shortens and fades as the eye climbs above the cup, and is tinted by the lamps after dark. While the view rests, only the small window over each cup is redrawn, 15 times a second, over a kept copy of the frame; with no cup in view, or with reduced motion, nothing is redrawn. Snow night redraws the whole room as before.
+* **Floor at -8 degrees.** The black sliver from the centre was the underside of a 2.8 m board whose top triangle the software rasteriser had dropped; the base also overlapped the boards by 1 mm. Boards are now built in panels of half a metre or less, 2 mm above the base. The floor is fully drawn at every angle.
