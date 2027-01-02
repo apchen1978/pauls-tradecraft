@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="原紙漲價，五家紙杯客戶先跟誰談？AI 讀文件，程式算毛利，你做決定。示範資料。">
+<meta name="color-scheme" content="light"><title>原紙漲了，先跟誰談？ · Paul's Tradecraft</title>
+<link rel="canonical" href="https://paulstradecraft.com/prototype/price-rise/">
+<link rel="stylesheet" href="./styles.css?v=auto">
+<script type="module" src="./app.js?v=auto"></script>
+</head>
+<body>
+<header class="mast"><a href="/?lang=zh&amp;view=business">← 商務作品</a><span>PAUL'S TRADECRAFT</span></header>
+<main>
+<section class="intro">
+  <h1>原紙漲了，先跟誰談？</h1>
+  <p>你是紙杯外銷的業務總監，今天是 2027 年 3 月 15 日。AI 讀完 14 份文件，程式依規則排好五家客戶，最後由你決定。</p>
+  <p class="small">示範／成效未驗證。公司、人物與數字都是合成資料。<span lang="en">This demo is in Chinese for now.</span></p>
+</section>
+
+<section class="controls" aria-label="計算條件">
+  <label>原紙漲幅<span class="num"><input id="rise" type="number" min="0" max="60" step="0.5" inputmode="decimal">%</span></label>
+  <label>原料佔成本<span class="num"><input id="weight" type="number" min="0" max="100" step="1" inputmode="decimal">%</span></label>
+  <label>資金年利率<span class="num"><input id="rate" type="number" min="0" max="30" step="0.5" inputmode="decimal">%</span></label>
+  <div class="field"><span id="target-label">這次要守住</span><div class="switch" role="group" aria-labelledby="target-label">
+    <button type="button" data-target="amount">毛利額</button><button type="button" data-target="percent">毛利率</button></div></div>
+  <label class="tick"><input id="cash" type="checkbox">公司現金流吃緊</label>
+</section>
+
+<section class="sum" aria-live="polite">
+  <div><span>成本實際上升</span><b id="up"></b></div>
+  <div class="loss"><span>不處理，五家一年少賺</span><b id="lost"></b></div>
+  <div class="back"><span id="back-label"></span><b id="back"></b><progress id="bar" max="1" value="0" aria-label="已決定條件的補回比例"></progress></div>
+</section>
+
+<div class="desk" id="desk">
+  <section class="board" aria-labelledby="board-title">
+    <div class="board-head"><h2 id="board-title">五家客戶的決策矩陣</h2>
+      <p class="legend"><span><i class="cell raise first">漲</i>往漲價推</span><span><i class="cell wait first">等</i>往等待推</span><span><i class="cell raise">漲</i>空心：有觸發，但排序在後</span></p></div>
+    <table><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody></table>
+    <p class="small">規則有先後，排最前面的那一條（實心）決定分區。點一家客戶，打開試算和談判。</p>
+  </section>
+  <aside class="panel" id="panel" aria-labelledby="panel-title" hidden></aside>
+</div>
+
+<section class="sheet" id="sheet" aria-labelledby="sheet-title"></section>
+<section class="letters" id="letters" aria-labelledby="letters-title"></section>
+
+<section class="how" aria-labelledby="how-title">
+  <h2 id="how-title">這張桌子怎麼分工</h2>
+  <dl>
+    <div><dt>AI 讀文件</dt><dd id="run"></dd></div>
+    <div><dt>程式算錢、排序</dt><dd>毛利與六條規則都寫在程式裡，同樣的條件永遠得到同樣的答案。AI 沒有碰金額。</dd></div>
+    <div><dt>人做決定</dt><dd>哪份情報可信、先談誰、給什麼條件，都由你定。和規則不同時，要留下理由，下次才有得查。</dd></div>
+  </dl>
+  <p class="small">客戶的台詞、回應建議和信件範本是事先寫好的。金額用一年營業額估算，沒有計入匯率、運費和客戶流失。你填的內容只存在這個瀏覽器。</p>
+  <button type="button" class="quiet" id="reset">清除我的決定，重新開始</button>
+</section>
+</main>
+</body></html>

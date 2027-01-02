@@ -1,0 +1,68 @@
+// The paper-price desk: sums, rule order, and that every quote the AI gives is really in the file it names.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {FILES,file} from '../public/prototype/price-rise/files.js'
+import {ANSWER} from '../public/prototype/price-rise/answer.js'
+import {customers,defaults,signals,rules,place,squeeze,plan,blank,suggested,needsReason,daysLeft} from '../public/prototype/price-rise/model.js'
+import {talks,letter} from '../public/prototype/price-rise/cases.js'
+
+const by=id=>customers.find(c=>c.id===id)
+const near=(a,b,d=.06)=>assert.ok(Math.abs(a-b)<=d,`${a} is not ${b}`)
+
+test('a 12% rise in paper is a 7.8% rise in cost, not 12%',()=>{
+  near(squeeze(by('A'),defaults).up*100,7.8,1e-9)
+  const want={A:[170.4,1.9,7.1],B:[52.3,15.9,6.1],C:[72.1,9.4,6.6],D:[2.8,-.3,7.3],E:[99.5,8.4,6.6]}
+  for(const c of customers){
+    const q=squeeze(c,defaults)
+    near(q.lost/1000,want[c.id][0]);near(q.afterGm*100,want[c.id][1]);near(q.ask*100,want[c.id][2])
+    near(q.after,q.before-q.lost,1e-6)
+  }
+  assert.equal(squeeze(by('A'),{...defaults,weight:0}).lost,0)
+})
+test('each target is really kept by the increase it asks for',()=>{
+  for(const c of customers)for(const target of ['amount','percent']){
+    const s={...defaults,target}, q=squeeze(c,s), sales=c.rev*(1+q.ask), cost=c.rev*(1-c.gm)*(1+q.up)
+    if(target==='amount')near(sales-cost,c.rev*c.gm,1e-6)
+    else near((sales-cost)/sales,c.gm,1e-12)
+  }
+})
+test('days alone do not pay for paper, except as protection',()=>{
+  const e=by('E'), only={...blank(e),days:0}
+  const p=plan(e,defaults,only)
+  near(p.total/1000,25.9);near(p.cover*100,26,.1);assert.equal(p.warning,'term')
+  assert.equal(needsReason(e,defaults,only,place(e).bucket,[]),true)
+  for(const [s,t] of [[{...defaults,cash:true},only],[defaults,{...only,risk:true}]]){
+    assert.equal(plan(e,s,t).warning,'shield')
+    assert.equal(needsReason(e,s,t,place(e).bucket,[]),false)
+  }
+  near(plan(e,defaults,suggested.E).cover,1,.01)
+  near(plan(by('C'),defaults,blank(by('C'))).total,0,1e-9)
+})
+test('the order Paul set decides, and distrusting a paper moves the customer',()=>{
+  assert.deepEqual(rules.map(r=>r.id),['legal','complaint','base','launch','credit','scale'])
+  assert.deepEqual(customers.map(c=>place(c).bucket),['now','hold','swap','check','cond'])
+  assert.ok(customers.every(c=>place(c).conflict))
+  assert.equal(place(by('A'),['clause']).bucket,'swap')
+  assert.equal(place(by('A'),['clause','base']).bucket,'cond')
+  assert.equal(place(by('B'),['complaint']).bucket,'now')
+  assert.equal(place(by('C'),['launch']).bucket,'cond')
+  assert.equal(place(by('D'),['link']).bucket,'now')
+  assert.equal(place(by('D'),['link']).conflict,false)
+  assert.equal(daysLeft('2027-03-24'),9)
+})
+test('every quote the AI gives is in the paper it names',()=>{
+  for(const f of ANSWER.facts){assert.ok(file(f.file).text.includes(f.quote),f.file+' '+f.quote);assert.ok([f.who,null].includes(file(f.file).who))}
+  for(const l of ANSWER.links)for(const id of l.files)assert.ok(file(id))
+  for(const s of signals)assert.ok(s.link===undefined?ANSWER.facts[s.fact].who===s.who:ANSWER.links[s.link].between.includes(s.who),s.id)
+  assert.equal(new Set(FILES.map(f=>f.id)).size,14)
+  const late=[...file('C1').text.matchAll(/晚 (\d+) 天/g)].map(m=>+m[1])
+  assert.equal(late.reduce((a,b)=>a+b)/late.length,by('C').late)
+})
+test('the letters never promise what was not decided',()=>{
+  for(const c of customers){
+    assert.equal(talks[c.id].options.filter(o=>o[1]==='signal-good').length,1)
+    assert.doesNotMatch(letter(c.id,blank(c)),/undefined|NaN|\$\{|0\.0%/)
+    assert.doesNotMatch(letter(c.id,suggested[c.id]),/undefined|NaN|\$\{/)
+  }
+  assert.doesNotMatch(letter('B',suggested.B),/price|%/i)
+})
