@@ -24,6 +24,8 @@ for (const lang of ["zh", "en"]) for (const width of [390, 1440]) {
     for (const [i, href] of ["/prototype/roomverse-3d/", "/prototype/roomverse-3d/bedroom/", "/prototype/roomverse-3d/helsinki/"].entries()) {
       expect(new URL(await card.locator(".room-tags a").nth(i).getAttribute("href"), page.url()).pathname).toBe(href);
     }
+    await expect(page.locator("#recent-list .track-card").nth(1)).toHaveAttribute("id", "prayer-beneath-the-stars");
+    await expect(card.locator("a.track-cover")).toHaveAttribute("href", `/gallery/?lang=${lang}#sleeve-prayer-beneath-the-stars`);
     const img = card.locator(".track-cover img"); await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate(i => i.complete && i.naturalWidth === 800)).toBe(true);
     expect(recordings).toHaveLength(0);
