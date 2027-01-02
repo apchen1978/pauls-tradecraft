@@ -106,7 +106,9 @@ export const TRACKS = [
     id: "helsinki-blue-hour", title: { zh: helsinki.title, en: helsinki.titleEn }, recording: helsinki.src,
     engine: "recording", seconds: 167, rooms: ["Room 05"], home: "Room 05", cover: helsinki.cover,
     mood: { zh: "冬日港灣漸藍，白樺桌上的燈亮了。", en: "A lamp comes on over the birch desk as the winter harbour turns blue." },
-    made: { zh: "鋼琴從弱拍起步，電鋼琴和貝斯以每分鐘 88 拍輕輕跟上。中段留給顫音琴回答，最後只剩一個鋼琴長音。", en: "Piano enters on the offbeat, joined by electric piano and bass at 88 BPM. A vibraphone answers midway through, and a single piano note lingers at the end." },
+    made: helsinki.originalTake
+      ? { zh: "鋼琴從弱拍起步，電鋼琴和貝斯以每分鐘 88 拍輕輕跟上。中段留給顫音琴回答，最後只剩一個鋼琴長音。", en: "Piano enters on the offbeat, joined by electric piano and bass at 88 BPM. A vibraphone answers midway through, and a single piano note lingers at the end." }
+      : { zh: "鋼琴從弱拍起句，電鋼琴和貝斯穩穩托住每分鐘 88 拍的律動。鋼琴歇手時，顫音琴接話。雪夜裡，開頭的四個音又響起，落在一個長音上。", en: "The piano comes in on the offbeat. Electric piano and bass hold the groove at 88 BPM, and the vibraphone answers in the pauses. As snow falls, the opening four notes return and settle on one long note." },
   },
   {
     id: "prayer-beneath-the-stars", title: { zh: prayer.title, en: prayer.titleEn }, recording: prayer.src,

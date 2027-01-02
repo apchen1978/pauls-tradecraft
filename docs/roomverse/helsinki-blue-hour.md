@@ -17,6 +17,17 @@ To reproduce the review, choose full screen. For each light, use Entry for the h
 * Exported with ImageMagick `convert harbour-MODE.png -quality 86 harbour-MODE.webp` and `convert harbour-MODE.png -resize 800x -quality 87 harbour-MODE-mobile.webp`. All three of the appropriate size load together only after Enter. One common distant environment sits beyond the continuous glazing. Snow is limited to the exterior and holds still for reduced motion. No duplicate scenery per pane.
 * The shared media player opens with **Helsinki Blue Hour / 赫爾辛基的藍色時光**, then plays **Lights at the Landing / 渡口的燈**, **First Lamps of Dusk / 初燈時分** and **Windows at the Bay / 海灣傍晚的窗**, from their Music Lounge manifests. Playback needs user interaction and AAC support.
 
+## Helsinki Blue Hour · V2 B speaker mix
+
+Music Lounge and Room 05 share the same 88 BPM, 60-bar recording. The speaker mix brings out the bass harmonics and electric piano, with short reflections behind the piano. The final four-note reprise leads to the sustained last note. The 48 kHz stereo AAC runs 167.236 s and measures −16.5 LUFS integrated and −2.53 dBTP.
+
+| File | SHA-256 |
+| --- | --- |
+| V2 B speaker master WAV | ab963f1d3788fbb30e6d7b2294755eb499e9b841794eef6bc3fa11128d9e1377 |
+| public/music-lounge/helsinki-blue-hour.m4a | 1313f05c6c2b7f4f4cd522f2ad34fa2ae26301dce8b35f7c51934960639f3b49 |
+
+For the original recording, use [Music Lounge V1](/music-lounge/?take=helsinki-v1#helsinki-blue-hour) or [Room 05 V1](/prototype/roomverse-3d/helsinki/?mood=blue&take=helsinki-v1).
+
 ## Helsinki Blue Hour · approved V1
 
 Original Room 05 theme by Paul × AI. 88 BPM, 60 bars. The 48 kHz stereo master runs 167.236354 s. The unchanged AAC and 24-bit master both measured −15.4 LUFS integrated and −1.5 dBTP. The private source archive holds the score, MIDI, render script, sample licenses and checksums.
@@ -25,7 +36,7 @@ Original Room 05 theme by Paul × AI. 88 BPM, 60 bars. The 48 kHz stereo master 
 | --- | --- |
 | V1 source ZIP | 4ded36168ddd0dd02981d2f2f7e4a66f72211a47e166dc0cb1476481f8196eb4 |
 | Master WAV | 677313e05e237773071d6afedc84db7ceb932f0e6ca492a8f9e8f9e86e2842d0 |
-| public/music-lounge/helsinki-blue-hour.m4a | 4d82c56d958cc8c0389ecfe4923bb9cec6c55d1c0df943378111fb9a245ead50 |
+| public/music-lounge/helsinki-blue-hour-v1.m4a | 4d82c56d958cc8c0389ecfe4923bb9cec6c55d1c0df943378111fb9a245ead50 |
 
 - [Salamander Grand Piano](https://github.com/sfzinstruments/SalamanderGrandPiano) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), via Tonejs/audio. Trimmed, transposed, filtered and mixed with delay and reverb. See [piano credits](../../public/prototype/roomverse-3d/audio/piano/LICENSE.txt).
 - Vibraphone and percussion from Versilian Studios and contributors, [VCSL](https://github.com/sgossner/VCSL), [CC0](https://creativecommons.org/publicdomain/zero/1.0/). See [individual hits](../../public/prototype/roomverse-3d/audio/morning/LICENSE.txt). Electric piano, bass, kick and rim resonances use original synthesis.

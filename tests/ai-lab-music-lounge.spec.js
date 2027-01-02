@@ -170,6 +170,20 @@ test("lists each release once and defers all music modules and piano samples unt
   await mobileContext.close();
 });
 
+test("Helsinki plays the speaker mix by default and keeps V1 by request", async ({ page }) => {
+  for (const [query, file, note] of [
+    ["", "helsinki-blue-hour.m4a?v=1313f05c6c", "the opening four notes"],
+    ["&take=helsinki-v1", "helsinki-blue-hour-v1.m4a?v=4d82c56d95", "a single piano note lingers"],
+  ]) {
+    await page.goto(`/music-lounge/?lang=en${query}#helsinki-blue-hour`);
+    await expect(page.locator("#helsinki-blue-hour .track-made")).toContainText(note);
+    const response = page.waitForResponse(r => r.url().endsWith("/music-lounge/" + file));
+    await page.locator("#helsinki-blue-hour .play-button").click();
+    expect((await response).ok()).toBe(true);
+    await expect(page.locator("#player-status")).toHaveText("Playing");
+  }
+});
+
 test("public entry, remembered language and direct recording links stay silent until play", async ({ page }) => {
   const media = [];
   page.on("request", request => {
