@@ -52,8 +52,12 @@ export function Expressions({lang}) {
     if(location.hash!=="#signature-story")return {};
     const query=new URLSearchParams(location.search);
     const object=objects.find(o=>o.id===query.get("object"));
-    const resume=query.has("object")&&!object?null:readDeal(object?.id);
-    return {id:object?.id||resume?.id,scene:object&&query.get("lens")==="art"?2:0,resume};
+    const lens=query.get("lens");
+    const fromBuyer=!!object&&query.get("via")==="buyer";
+    const resume=fromBuyer||(query.has("object")&&!object)?null:readDeal(object?.id);
+    const scene=object&&lens==="art"?2:object&&lens==="english"?1:0;
+    const frame=scene===2?stories[object.id][1].findIndex(([key])=>key===query.get("piece")):0;
+    return {id:object?.id||resume?.id,scene,frame:Math.max(0,frame),resume,fromBuyer,fromGallery:frame>=0&&scene===2};
   });
   const {resume}=entry;
   const [index,pick]=useState(()=>Math.max(0,objects.findIndex(o=>o.id===entry.id)));
@@ -67,7 +71,9 @@ export function Expressions({lang}) {
     pick(i);
   }
   const [scene,select]=useState(entry.scene||0);
-  const [book,save]=useState(()=>resume?{[resume.id]:{knobs:resume.now,before:resume.before}}:{});
+  const [book,save]=useState(()=>entry.id?{[entry.id]:{
+    frame:entry.frame,knobs:resume?.now,before:resume?.before
+  }}:{});
   function navigate(event,index,count,choose){
     const next={ArrowRight:(index+1)%count,ArrowLeft:(index+count-1)%count,Home:0,End:count-1}[event.key];
     if(!Number.isInteger(next))return;
@@ -111,16 +117,26 @@ export function Expressions({lang}) {
   const links=storyLinks(obj,!en);
   const [key,zh,eng,caption,english]=frames[frame];
   const image=[productImage(obj),radar+face+"-neutral-800.webp",artImage(key)][scene];
-  const artLink=id==="de"?"/prototype/roomverse-3d/?from=home&lang="+lang:"/gallery/?lang="+lang+"#"+key;
+  const artLink="/gallery/?lang="+lang+"#"+key;
+  function visitPainting(e){
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||busy||proposal)return;
+    if(!samePick(knobs,initial[id])&&!remember(id,initial[id],knobs,before)){
+      e.preventDefault();
+      window.open(artLink,"_blank","noopener,noreferrer");
+    }
+  }
   const href=[
     radar+"?lang="+lang+"&product="+id+"&case="+(id==="ae"?"corridor":"desk"),
     buyerLink(id,lang),
     artLink
   ][scene];
   const name=t(obj.zh,obj.en);
+  const fromBuyer=entry.fromBuyer&&id===entry.id;
+  const fromGallery=entry.fromGallery&&id===entry.id&&entry.frame===frame;
+  const circle=scene!==0||fromBuyer;
   const labels=t(["商務判斷","英文對話","美學故事"],["Trade","English","Art"]);
   const action=[t("帶入 TradeRadar","Take to TradeRadar"),t("和 "+buyer.split(" ")[0]+" 練習","Practise with "+buyer.split(" ")[0]),
-    id==="de"?t("走進台北客廳","Enter Taipei Living Room"):t("欣賞完整畫作","View artwork")][scene];
+    fromGallery?t("回到這幅畫","Back to the painting"):t("欣賞完整畫作","View artwork")][scene];
   return <section id="signature-story" aria-labelledby="signature-title">
     <div className="sig-inner">
       <div className="sig-intro">
@@ -141,7 +157,7 @@ export function Expressions({lang}) {
           <span lang="en"><i>0{index+1} / 08</i>{scene===1?buyer:obj.title}</span>
         </div>
         <div className="sig-panel">
-          <small>{["TradeRadar","Well Said","AI Arts"][scene]}　/　{(scene===2?name:t(obj.region+" · "+name,obj.market+" · "+name))}{scene!==2&&t(" 示範"," demo")}</small>
+          <small>{fromBuyer&&scene!==1&&<>{buyer} → </>}{["TradeRadar","Well Said","AI Arts"][scene]}　/　{(scene===2?name:t(obj.region+" · "+name,obj.market+" · "+name))}{scene!==2&&t(" 示範"," demo")}</small>
           <h3 lang={scene===1?"en":undefined}>{[trial.title,"“"+trial.ask.en+"”",t(zh,eng)][scene]}</h3>
           {scene===0&&<>
             <p>{trial.intro}</p>
@@ -168,10 +184,11 @@ export function Expressions({lang}) {
             {busy&&<button onClick={()=>stop.current?.()}>{t("結束交接","Disconnect")}</button>}
           </div>}
           <div className="sig-go">
-            <a href={href} onClick={scene===0?visitRadar:scene===1?rehearse:undefined} {...(scene===1?outside:{})}>{action}{scene===1?<ArrowUpRight/>:<ArrowRight/>}</a>
+            <a href={href} onClick={scene===0?visitRadar:scene===1?rehearse:visitPainting} {...(scene===1||(scene===2&&(busy||proposal))?outside:{})}>{action}{scene===1?<ArrowUpRight/>:<ArrowRight/>}</a>
             <button type="button" onClick={()=>select((scene+1)%3)}>{t(["接著說英文","接著看故事","回到試算"][scene],["Try English","See the story","Back to trade"][scene])} →</button>
           </div>
           {scene===2&&<div className="sig-pairing">
+            {id==="de"&&<a className="sig-walks" href={"/prototype/roomverse-3d/?from=home&lang="+lang}>{t("走進台北客廳","Enter Taipei Living Room")} →</a>}
             <a className="sig-walks" href={links.music}>♫　{links.song}</a>
             {entry.scene===2&&<a className="sig-walks" href={radar+"?lang="+lang+"&product="+id}>{t("回雷達看"+name,"Explore "+name+" in Radar")} →</a>}
           </div>}
@@ -184,7 +201,7 @@ export function Expressions({lang}) {
             </div>
           </div>}
       </div>
-      <p className="sig-epilogue"><small>TAKE IT TO THE TABLE</small> {t("想得透，談得清，也看得見另一種可能。","Think it through. Talk it through. See it differently.")}</p>
+      <p className="sig-epilogue"><small>{circle?"THE CIRCLE OF DISCOVERY":"TAKE IT TO THE TABLE"}</small> {!circle?t("想得透，談得清，也看得見另一種可能。","Think it through. Talk it through. See it differently."):t("從任何一處開始，都能發現同一個人的另一面。","Start anywhere. Discover another side of the same mind.")}</p>
       <p className="sig-credit">{scene===2?t("每一件物品背後，都有一筆生意、一場對話，以及一個故事。","Every object has a business, a conversation, and a story."):t("只帶入示範選項，試談不構成報價或核准。","Demo choices only. No quote or approval.")}</p>
     </div>
   </section>;

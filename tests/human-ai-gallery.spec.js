@@ -372,7 +372,9 @@ for (const width of [390, 768, 1440]) {
           if (await city.getAttribute("aria-pressed") !== "true") await city.click();
         }
         const area = PIECES[i].id.startsWith("lyrics-") ? "#lyrics" : "section:not(#lyrics-covers)";
-        await page.locator(area).getByRole("button", { name: openName(lang, i), exact: true }).click();
+        // A room and its record sleeve can share a title. Check the name on the exact artwork.
+        const card = page.locator(area + ' article[data-piece="' + PIECES[i].id + '"]');
+        await card.getByRole("button", { name: openName(lang, i), exact: true }).click();
         await loaded(page);
         await expect(page.locator("#viewer-caption")).toHaveText(PIECES[i].caption[lang]);
         await expect(page.locator("#viewer-made")).toHaveText(PIECES[i].made[lang]);
