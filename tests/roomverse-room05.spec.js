@@ -162,6 +162,42 @@ test("coffee steam moves in every light, rests when no cup is in view or motion 
   expect(await frame()).toBe(calm);
 });
 
+test("Aurora emission drifts only while its upper window is visible and motion is allowed",async({page})=>{
+  test.setTimeout(180000);
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(room+"?lang=en&mood=aurora");
+  await page.locator("#enter").click();
+  await ready(page);
+  const state=()=>page.evaluate(()=>window.__room05.aurora());
+  await page.locator('#views [data-key="harbour"]').click();
+  await page.locator("#stage").scrollIntoViewIfNeeded();
+  await expect.poll(state).toMatchObject({visible:true,active:false,elapsed:0});
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await expect.poll(state).toMatchObject({visible:true,active:true});
+  const before=(await state()).elapsed;
+  await expect.poll(async()=>(await state()).elapsed,{timeout:12000}).toBeGreaterThan(before+.6);
+  await page.locator('#views [data-key="middle"]').click();
+  await page.evaluate(()=>window.__room05.look(180,0));
+  await expect.poll(state).toMatchObject({visible:false,active:false});
+  const still=(await state()).elapsed;
+  await page.waitForTimeout(600);
+  expect((await state()).elapsed).toBe(still);
+  await page.evaluate(()=>window.__room05.look(0,0));
+  await expect.poll(state).toMatchObject({visible:true,active:true});
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await expect.poll(state).toMatchObject({visible:true,active:false});
+  const calm=(await state()).elapsed;
+  await page.waitForTimeout(500);
+  expect((await state()).elapsed).toBe(calm);
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await expect.poll(state).toMatchObject({visible:true,active:true});
+  await page.evaluate(()=>{document.body.style.paddingBottom="200vh";scrollTo(0,document.body.scrollHeight);});
+  await expect.poll(state).toMatchObject({visible:false,active:false});
+  await page.locator('#moods [data-key="blue"]').click();
+  await expect.poll(state).toMatchObject({visible:false,active:false});
+  await expect(page.locator("audio")).not.toHaveAttribute("src",/.+/);
+});
+
 for(const width of [390,1440]){
   test.describe("record player "+width,()=>{
     test.use({viewport:{width,height:width===390?844:900},hasTouch:width===390});
