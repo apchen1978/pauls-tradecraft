@@ -1,4 +1,5 @@
 import { morningAvenue } from "./morning-light-on-the-avenue.js?v=auto";
+import { helsinki } from "./helsinki-blue-hour.js?v=auto";
 import { firstLamps } from "./first-lamps-of-dusk.js?v=auto";
 import { bayWindows } from "./windows-at-the-bay.js?v=auto";
 import { landing } from "./lights-at-the-landing.js?v=auto";
@@ -99,6 +100,12 @@ export const TRACKS = [
     engine: "recording", seconds: 179, rooms: ["Room 01", "Room 02", "Room 03", "Room 04"], home: "Room 01", cover: firstLamps.cover,
     mood: { zh: "雨後的石板路剛亮起第一盞暖燈，暮色慢慢收進巷口。", en: "The first warm lantern lights a rain-wet lane as dusk settles toward the harbour." },
     made: { zh: "F 大調鋼琴先以長呼吸拉開對位樂句，電鋼琴與細碎節奏接著鋪底。長笛進來回應，大提琴在中段獨奏沉靜收束，最後由小提琴把主題帶向暖亮高潮。", en: "A grand piano opens in F major with unhurried contrapuntal lines over warm electric piano and a crisp modern pulse. Flute answers the phrase, solo cello steadies the middle, and violin lifts the returning theme." },
+  },
+  {
+    id: "helsinki-blue-hour", title: { zh: helsinki.title, en: helsinki.titleEn }, recording: helsinki.src,
+    engine: "recording", seconds: 167, rooms: ["Room 05"], home: "Room 05", cover: helsinki.cover,
+    mood: { zh: "冬日港灣漸藍，白樺桌上的燈亮了。", en: "A lamp comes on over the birch desk as the winter harbour turns blue." },
+    made: { zh: "鋼琴從弱拍起步，電鋼琴和貝斯以每分鐘 88 拍輕輕跟上。中段留給顫音琴回答，最後只剩一個鋼琴長音。", en: "Piano enters on the offbeat, joined by electric piano and bass at 88 BPM. A vibraphone answers midway through, and a single piano note lingers at the end." },
   },
   {
     id: "windows-at-the-bay", title: { zh: bayWindows.title, en: bayWindows.titleEn }, recording: bayWindows.src,

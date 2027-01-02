@@ -69,10 +69,11 @@ const ROOM_HREF = {
   "Room 02": "/prototype/roomverse-3d/bedroom/",
   "Room 03": "/prototype/roomverse-3d/kitchen/",
   "Room 04": "/prototype/roomverse-3d/cafe/",
+  "Room 05": "/prototype/roomverse-3d/helsinki/",
 };
 const GROUPS = [
   { id: "featured", ids: ["series-night"] }, // Paul 2026-12-25: 追劇夜 is the most complete piece, so it leads.
-  { id: "recent", ids: ["morning-light-on-the-avenue", "first-lamps-of-dusk", "windows-at-the-bay", "lights-at-the-landing", "first-train", "a-light-left-on", "one-listen-stardust"] },
+  { id: "recent", ids: ["morning-light-on-the-avenue", "first-lamps-of-dusk", "helsinki-blue-hour", "windows-at-the-bay", "lights-at-the-landing", "first-train", "a-light-left-on", "one-listen-stardust"] },
   { id: "morning", ids: ["window-afternoon", "morning-pour", "golden-tide"] },
   { id: "afternoon", ids: ["bund-swing", "afternoon-ascending", "bay-area-afternoon", "afternoon-alley", "sunday-waltz"] },
   { id: "night", ids: ["brooklyn-windowsill", "adagio", "bund-at-night", "rain-at-the-shikumen", "fire-escape-rain", "late-night-game"] },
@@ -469,6 +470,7 @@ const exhibitTracks = new Map([
 
 // Some covers and their room paintings are different works. Keep both destinations.
 const coverArt = new Map([
+  ["helsinki-blue-hour", "sleeve-helsinki-blue-hour"],
   ["morning-light-on-the-avenue", "sleeve-morning-light-on-the-avenue"],
   ["first-lamps-of-dusk", "sleeve-first-lamps-of-dusk"],
   ["windows-at-the-bay", "sleeve-windows-at-the-bay"],

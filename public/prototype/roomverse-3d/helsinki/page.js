@@ -1,5 +1,6 @@
 import { initTravelDoor } from "../travel-door.js?v=auto";
 import { createTrackPlayer } from "../media-player.js?v=auto";
+import { helsinki } from "/music-lounge/helsinki-blue-hour.js?v=auto";
 import { landing } from "/music-lounge/lights-at-the-landing.js?v=auto";
 
 import { firstLamps } from "/music-lounge/first-lamps-of-dusk.js?v=auto";
@@ -38,7 +39,7 @@ let lang=params.get("lang")==="en"?"en":"zh";
 let room, timer, view="entry", mood=times.includes(params.get("mood"))?times.indexOf(params.get("mood")):1;
 let full=false, status="";
 const door=initTravelDoor({currentRoom:"room05",getLang:()=>lang,onChoose:(_,href)=>location.assign(href)});
-const records=[landing,firstLamps,bayWindows];
+const records=[helsinki,landing,firstLamps,bayWindows];
 const player=createTrackPlayer({
   tracks:records.map(track=>({...track,sources:[{src:track.src,type:"audio/mp4"}],artwork:[{src:track.cover}]})),
   album:"ROOMVERSE · Helsinki Blue Hour",

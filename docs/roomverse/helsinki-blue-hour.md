@@ -15,4 +15,18 @@ To reproduce the review, choose full screen. For each light, use Entry for the h
 * The original blue-hour concept and two other room studies guided construction. Paul requested a specially drawn high-end cover after refining the actual room. The published entry poster, navigation cover and no-WebGL fallback use a new original AI-assisted architectural illustration derived from the refined room’s WebGL image at commit 1f7c766 and the initial concept, not a documentary photo or an actual 3D capture. The source 1672×941 PNG (SHA-256 c388c018789c02130e724e460f6c4ba1c5abe1d7390dc1078298a211f5f55858) is retained in the owner's Library; use wide desktop 1600×900, wide thumbnail 800×450, and portrait mobile 800×1112 cropped from that composition. Actual WebGL review stills remain separately in the review archive. Interior geometry, procedural finishes and lighting are local to this room.
 * Three original 2172 × 724 ImageGen panoramas were made for the January 2027 review. The base prompt described a level winter blue-hour view over Helsinki-inspired South Harbour, one broadside passenger ferry, an illuminated domed cathedral behind snow-covered facades and floating ice. The daylight and snow night images are locked-frame relights of the blue-hour master. These are artistic interpretations. The three source PNGs and checksums are in the review archive.
 * Exported with ImageMagick `convert harbour-MODE.png -quality 86 harbour-MODE.webp` and `convert harbour-MODE.png -resize 800x -quality 87 harbour-MODE-mobile.webp`. All three of the appropriate size load together only after Enter. One common distant environment sits beyond the continuous glazing. Snow is limited to the exterior and holds still for reduced motion. No duplicate scenery per pane.
-* The shared media player streams three existing ROOMVERSE recordings, **Lights at the Landing / 渡口的燈**, **First Lamps of Dusk / 初燈時分** and **Windows at the Bay / 海灣傍晚的窗**, from their Music Lounge manifests. No new recording, film, catalogue change or gallery item. Playback needs user interaction and AAC support.
+* The shared media player opens with **Helsinki Blue Hour / 赫爾辛基的藍色時光**, then plays **Lights at the Landing / 渡口的燈**, **First Lamps of Dusk / 初燈時分** and **Windows at the Bay / 海灣傍晚的窗**, from their Music Lounge manifests. Playback needs user interaction and AAC support.
+
+## Helsinki Blue Hour · approved V1
+
+Original Room 05 theme by Paul × AI. 88 BPM, 60 bars. The 48 kHz stereo master runs 167.236354 s. The unchanged AAC and 24-bit master both measured −15.4 LUFS integrated and −1.5 dBTP. The private source archive holds the score, MIDI, render script, sample licenses and checksums.
+
+| File | SHA-256 |
+| --- | --- |
+| V1 source ZIP | 4ded36168ddd0dd02981d2f2f7e4a66f72211a47e166dc0cb1476481f8196eb4 |
+| Master WAV | 677313e05e237773071d6afedc84db7ceb932f0e6ca492a8f9e8f9e86e2842d0 |
+| public/music-lounge/helsinki-blue-hour.m4a | 4d82c56d958cc8c0389ecfe4923bb9cec6c55d1c0df943378111fb9a245ead50 |
+
+- [Salamander Grand Piano](https://github.com/sfzinstruments/SalamanderGrandPiano) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), via Tonejs/audio. Trimmed, transposed, filtered and mixed with delay and reverb. See [piano credits](../../public/prototype/roomverse-3d/audio/piano/LICENSE.txt).
+- Vibraphone and percussion from Versilian Studios and contributors, [VCSL](https://github.com/sgossner/VCSL), [CC0](https://creativecommons.org/publicdomain/zero/1.0/). See [individual hits](../../public/prototype/roomverse-3d/audio/morning/LICENSE.txt). Electric piano, bass, kick and rim resonances use original synthesis.
+- Gallery and Lounge reuse the existing Room 05 entrance poster and its wide thumbnail byte for byte. The two earlier concept paintings retain their own entries.
