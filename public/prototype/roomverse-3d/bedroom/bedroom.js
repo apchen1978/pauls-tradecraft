@@ -2180,40 +2180,99 @@ export async function start({ stage, bubble = null, hitTarget = null, lang = "zh
   const steel = new THREE.MeshStandardMaterial({ color: "#b9bcc0", roughness: .3, metalness: .85 });
   const ceramicWhite = new THREE.MeshStandardMaterial({ color: "#f1ece2", roughness: .4 });
   const takeawayTexture = canvasTex(256, 256, (ctx, w, h) => {
-    // Upper third (lid): matte warm espresso-charcoal lid with subtle sip ridge shading
-    ctx.fillStyle = "#26282b"; ctx.fillRect(0, 0, w, h / 3);
-    ctx.fillStyle = "rgba(255,255,255,.07)"; ctx.fillRect(0, 4, w, 3);
-    ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(0, h / 3 - 6, w, 4);
-    // Middle third (kraft corrugated sleeve): warm kraft paper with vertical corrugation & subtle dark double rules
-    ctx.fillStyle = "#bc8e5e"; ctx.fillRect(0, h / 3, w, h / 3);
+    // Top cavity band (v: 0.90..1.00): deep shadow black for the hollow sip opening & vent pinhole
+    ctx.fillStyle = "#060607"; ctx.fillRect(0, 0, w, Math.round(h * .10));
+    // Upper plastic lid band (v: 0.67..0.90): rich matte-black molded polypropylene (no painted double ring)
+    ctx.fillStyle = "#222427"; ctx.fillRect(0, Math.round(h * .10), w, Math.round(h * .23));
+    ctx.fillStyle = "rgba(255,255,255,.04)"; ctx.fillRect(0, Math.round(h * .14), w, 2);
+    // Middle third (v: 0.33..0.67, kraft corrugated sleeve): warm kraft paper with vertical corrugation & double rule
+    ctx.fillStyle = "#bc8e5e"; ctx.fillRect(0, Math.round(h * .33), w, Math.round(h * .34));
     for (let x = 0; x < w; x += 5) {
       ctx.fillStyle = x % 2 === 0 ? "rgba(76,47,24,.18)" : "rgba(255,241,216,.15)";
-      ctx.fillRect(x, h / 3, 2, h / 3);
+      ctx.fillRect(x, Math.round(h * .33), 2, Math.round(h * .34));
     }
-    ctx.fillStyle = "rgba(68,42,20,.34)"; ctx.fillRect(0, h / 3 + 3, w, 2); ctx.fillRect(0, 2 * h / 3 - 5, w, 2);
-    ctx.fillStyle = "rgba(68,42,20,.26)"; ctx.fillRect(w * .34, h * .46, w * .32, 3); ctx.fillRect(w * .40, h * .53, w * .20, 2);
-    // Lower third (cup body): warm cream paper cup with subtle seam shading
-    ctx.fillStyle = "#f4efe4"; ctx.fillRect(0, 2 * h / 3, w, h / 3);
-    for (let y = 2 * h / 3 + 6; y < h; y += 10) { ctx.fillStyle = "rgba(151,135,111,.08)"; ctx.fillRect(0, y, w, 1); }
-    ctx.fillStyle = "rgba(120,98,74,.14)"; ctx.fillRect(0, 2 * h / 3, w, 3);
+    ctx.fillStyle = "rgba(68,42,20,.34)"; ctx.fillRect(0, Math.round(h * .33) + 3, w, 2); ctx.fillRect(0, Math.round(h * .67) - 5, w, 2);
+    ctx.fillStyle = "rgba(68,42,20,.24)"; ctx.fillRect(w * .34, h * .46, w * .32, 3); ctx.fillRect(w * .40, h * .53, w * .20, 2);
+    // Lower third (v: 0.00..0.33, cup body): warm cream paper cup with subtle seam shading
+    ctx.fillStyle = "#f4efe4"; ctx.fillRect(0, Math.round(h * .67), w, h - Math.round(h * .67));
+    for (let y = Math.round(h * .67) + 6; y < h; y += 10) { ctx.fillStyle = "rgba(151,135,111,.08)"; ctx.fillRect(0, y, w, 1); }
+    ctx.fillStyle = "rgba(120,98,74,.14)"; ctx.fillRect(0, Math.round(h * .67), w, 3);
   });
+  const takeawayRoughMap = canvasTex(64, 256, (ctx, w, h) => {
+    // Linear roughness per vertical band (Three.js flipY=true: y=0 is v=1 top, y=h is v=0 bottom).
+    ctx.fillStyle = "#f2f2f2"; ctx.fillRect(0, 0, w, Math.round(h * .10)); // recessed sip cavity (~0.95)
+    ctx.fillStyle = "#707070"; ctx.fillRect(0, Math.round(h * .10), w, Math.round(h * .23)); // satin-matte plastic lid (~0.44)
+    ctx.fillStyle = "#e8e8e8"; ctx.fillRect(0, Math.round(h * .33), w, Math.round(h * .34)); // kraft sleeve (~0.91)
+    ctx.fillStyle = "#e0e0e0"; ctx.fillRect(0, Math.round(h * .67), w, h - Math.round(h * .67)); // paper cup (~0.88)
+  });
+  takeawayRoughMap.colorSpace = THREE.NoColorSpace;
   const takeawayCoffee = new THREE.Group(); takeawayCoffee.name = "takeaway-coffee"; desk.add(takeawayCoffee);
   const takeawayX = -.52, takeawayZ = .06, takeawayBaseY = .75;
+  const cupH = .112, cupRBot = .0315, cupRTop = .0425;
+  const rCup = (y) => cupRBot + (cupRTop - cupRBot) * (y / cupH);
   const takeawayPiece = (geometry, v0, v1, y) => {
     const g = geometry.index ? geometry.toNonIndexed() : geometry;
+    if (!g.attributes.normal) g.computeVertexNormals();
     const uv = g.attributes.uv;
     for (let i = 0; i < uv.count; i++) uv.setY(i, v0 + uv.getY(i) * (v1 - v0));
     g.translate(takeawayX, y, takeawayZ);
     return g;
   };
-  const lidProfile = [[0, .011], [.037, .011], [.040, .015], [.0435, .015], [.0455, .009], [.047, .006], [.047, 0], [.0445, 0], [.0445, .005]].map(([r, y]) => new THREE.Vector2(r, y));
+  const stadiumShape = (w, d, r) => {
+    const sh = new THREE.Shape(), hw = w / 2, hd = d / 2;
+    sh.moveTo(-hw + r, -hd); sh.lineTo(hw - r, -hd);
+    sh.quadraticCurveTo(hw, -hd, hw, -hd + r); sh.lineTo(hw, hd - r);
+    sh.quadraticCurveTo(hw, hd, hw - r, hd); sh.lineTo(-hw + r, hd);
+    sh.quadraticCurveTo(-hw, hd, -hw, hd - r); sh.lineTo(-hw, -hd + r);
+    sh.quadraticCurveTo(-hw, -hd, -hw + r, -hd);
+    return sh;
+  };
+  // Snug closed-thickness corrugated kraft sleeve hugging the cup's exact taper (bottom -> top for outward CCW normals).
+  const sleeveProfile = [
+    [rCup(.038) - .0002, .0380],
+    [rCup(.038) + .0009, .0386],
+    [rCup(.041) + .0012, .0410],
+    [rCup(.077) + .0012, .0770],
+    [rCup(.080) + .0009, .0794],
+    [rCup(.080) - .0002, .0800],
+  ].map(([r, y]) => new THREE.Vector2(r, y));
+  // Realistic matte-black snap-on plastic lid (ordered bottom->up->inward so top & skirt normals face OUT, fixing the old inverted-face double ring).
+  const lidProfile = [
+    [.0422, -.0045],
+    [.0446, -.0045],
+    [.0460, -.0036],
+    [.0462, -.0006],
+    [.0456,  .0032],
+    [.0438,  .0066],
+    [.0414,  .0088],
+    [.0398,  .0114],
+    [.0380,  .0126],
+    [.0318,  .0138],
+    [.0220,  .0148],
+    [.0110,  .0154],
+    [.0000,  .0156],
+  ].map(([r, y]) => new THREE.Vector2(r, y));
+  // Molded stadium sip-opening collar + dark recessed cavity + tiny steam vent pinhole on the domed top.
+  const sipAngle = .55, sipR = .0292, sipY = .0140;
+  const sipRimOuter = stadiumShape(.0078, .0156, .0038);
+  sipRimOuter.holes.push(new THREE.Path(stadiumShape(.0046, .0118, .0022).getPoints(8).reverse()));
+  const sipRim = new THREE.ExtrudeGeometry(sipRimOuter, { depth: .0014, bevelEnabled: true, bevelThickness: .0004, bevelSize: .0004, bevelSegments: 1, curveSegments: 8 });
+  sipRim.rotateX(-Math.PI / 2).rotateZ(-0.11).translate(sipR, sipY - .0002, 0).rotateY(sipAngle);
+  const sipHole = new THREE.ShapeGeometry(stadiumShape(.0048, .0120, .0023), 8);
+  sipHole.rotateX(-Math.PI / 2).rotateZ(-0.11).translate(sipR, sipY + .0012, 0).rotateY(sipAngle);
+  const ventHole = new THREE.CircleGeometry(.0018, 12);
+  ventHole.rotateX(-Math.PI / 2).rotateZ(0.08).translate(-.021, .0149, 0).rotateY(sipAngle);
+  // Keep cup, sleeve, lid, sip collar, sip hole & vent in one merged Mesh (1 draw call).
   const takeawayGeometry = mergeVertices(mergeGeometries([
-    takeawayPiece(new THREE.CylinderGeometry(.0425, .0315, .112, 24), .02, .31, takeawayBaseY + .056),
-    takeawayPiece(new THREE.CylinderGeometry(.0405, .0358, .042, 24, 1, true), .35, .65, takeawayBaseY + .060),
-    takeawayPiece(new THREE.LatheGeometry(lidProfile, 24), .69, .98, takeawayBaseY + .110),
-    takeawayPiece(new THREE.BoxGeometry(.012, .004, .008).translate(.032, .016, 0), .72, .92, takeawayBaseY + .110),
+    takeawayPiece(new THREE.CylinderGeometry(cupRTop, cupRBot, cupH, 32), .02, .31, takeawayBaseY + cupH / 2),
+    takeawayPiece(new THREE.LatheGeometry(sleeveProfile, 32), .35, .65, takeawayBaseY),
+    takeawayPiece(new THREE.LatheGeometry(lidProfile, 32), .69, .88, takeawayBaseY + cupH - .002),
+    takeawayPiece(sipRim, .72, .86, takeawayBaseY + cupH - .002),
+    takeawayPiece(sipHole, .92, .98, takeawayBaseY + cupH - .002),
+    takeawayPiece(ventHole, .92, .98, takeawayBaseY + cupH - .002),
   ], false), 1e-5);
-  const takeawayMesh = new THREE.Mesh(takeawayGeometry, new THREE.MeshStandardMaterial({ map: takeawayTexture, roughness: .82 }));
+  takeawayGeometry.computeVertexNormals();
+  const takeawayMesh = new THREE.Mesh(takeawayGeometry, new THREE.MeshStandardMaterial({ map: takeawayTexture, roughness: 1.0, roughnessMap: takeawayRoughMap, metalness: .04 }));
   takeawayMesh.name = "takeaway-coffee-cup"; takeawayMesh.castShadow = false; takeawayMesh.receiveShadow = true; takeawayCoffee.add(takeawayMesh);
 
   // Cute Brooklyn desk accessories on the clear left-back corner (terracotta pen pot with colored pencils + retro split-flap desk clock).
